@@ -2,54 +2,51 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreProjectRequest;
+use App\Helpers\ModuleLangHelper;
+use App\Helpers\ResponseHelper;
+use App\Http\Requests\Project\StoreProjectRequest;
+use App\Http\Requests\Project\UpdateProjectRequest;
 use App\Http\Resources\ProjectResource;
 use App\Services\ProjectService;
 use Illuminate\Http\Request;
 
-
 class ProjectController extends Controller
 {
-    protected $projectService;
+    protected $service;
+    protected string $moduleName = 'project';
 
-    public function __construct(ProjectService $projectService)
+    public function __construct(ProjectService $service)
     {
-        $this->projectService = $projectService;
+        $this->service = $service;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        return ProjectResource::collection($this->projectService->getAllProjects());
+        $projects = $this->service->index($request);
+        return ResponseHelper::success(ProjectResource::collection($projects), ModuleLangHelper::get($this->moduleName, 'index'));
     }
 
     public function show($id)
     {
-        return response()->json($this->projectService->getProject($id));
+        $project = $this->service->show($id);
+        return ResponseHelper::success(new ProjectResource($project), ModuleLangHelper::get($this->moduleName, 'show'));
     }
 
     public function store(StoreProjectRequest $request)
     {
-        $validated = $request->validated();
-        $project = $this->projectService->createProject($validated);
-        return response()->json($project, 201);
+        $project = $this->service->store($request->validated());
+        return ResponseHelper::success(new ProjectResource($project), ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateProjectRequest $request, $id)
     {
-        $validated = $request->validate([
-            'name'        => 'sometimes|string',
-            'description' => 'sometimes|string',
-            'status'      => 'sometimes|in:pending,in_progress,completed',
-            'lead_uuid'   => 'sometimes|uuid',
-        ]);
-
-        $project = $this->projectService->updateProject($id, $validated);
-        return response()->json($project);
+        $project = $this->service->update($id, $request->validated());
+        return ResponseHelper::success(new ProjectResource($project), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 
     public function destroy($id)
     {
-        $this->projectService->deleteProject($id);
-        return response()->json(null, 204);
+        $project = $this->service->destroy($id);
+        return ResponseHelper::success(new ProjectResource($project), ModuleLangHelper::get($this->moduleName, 'destroy'));
     }
 }

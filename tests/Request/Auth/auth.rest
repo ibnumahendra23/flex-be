@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:8000
+
+### Register
+# @name Register
+POST {{baseUrl}}/api/register
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "John Doe",
+    "email": "john.doe@example.com",
+    "password": "password",
+    "password_confirmation": "password"
+}
+
+### Login
+# @name Login
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "frenzo@example.com",
+    "password": "Password123_"
+}
+
+### Logout
+# @name Logout
+POST {{baseUrl}}/api/logout
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 20|eXCl4mw8nng2ePiC09n2IlMF0ca8uPAJsWBISUjjb4b6fce7
+
+
+### Get Authenticated User
+# @name Get Authenticated User
+GET {{baseUrl}}/api/me
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 7|JikA8XDdIzutGGZNSSrnIEvpstMhSnhDdHvoYYhH1b293acf
+

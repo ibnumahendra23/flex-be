@@ -27,7 +27,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => static::$password ??= Hash::make('Password123_'),
             'remember_token' => Str::random(10),
         ];
     }
@@ -37,8 +37,22 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the model's email address should be verified.
+     *
+     * @return static
+     */
+    public function verified(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'email_verified_at'                  => now(),
+            // 'email_verification_code'            => null,
+            // 'email_verification_code_expires_at' => null,
         ]);
     }
 }

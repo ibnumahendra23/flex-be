@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+
+return [
+    'project' => [
+        'index' => 'Projectenlijst succesvol opgehaald.',
+        'show' => 'Projectdetails succesvol opgehaald.',
+        'store' => 'Project succesvol aangemaakt.',
+        'update' => 'Project succesvol bijgewerkt.',
+        'destroy' => 'Project succesvol verwijderd.',
+    ],
+    'invoice' => [
+        'store' => 'Factuur succesvol aangemaakt.',
+        'update' => 'Factuur succesvol bijgewerkt.',
+    ],
+];

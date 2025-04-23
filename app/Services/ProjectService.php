@@ -6,35 +6,35 @@ use App\Repositories\ProjectRepositoryInterface;
 
 class ProjectService
 {
-    protected $projectRepository;
+    protected $repository;
 
-    public function __construct(ProjectRepositoryInterface $projectRepository)
+    public function __construct(ProjectRepositoryInterface $repository)
     {
-        $this->projectRepository = $projectRepository;
+        $this->repository = $repository;
     }
 
-    public function getAllProjects()
+    public function index($request)
     {
-        return $this->projectRepository->paginate();
+        return $this->repository->paginate($request);
     }
 
-    public function getProject($id)
+    public function show($id)
     {
-        return $this->projectRepository->find($id);
+        return $this->repository->findOrFail($id);
     }
 
-    public function createProject(array $data)
+    public function store(array $data)
     {
-        return $this->projectRepository->create($data);
+        return $this->repository->create($data);
     }
 
-    public function updateProject($id, array $data)
+    public function update($id, array $data)
     {
-        return $this->projectRepository->update($id, $data);
+        return $this->repository->update($id, $data);
     }
 
-    public function deleteProject($id)
+    public function destroy($id)
     {
-        return $this->projectRepository->delete($id);
+        return $this->repository->delete($id);
     }
 }

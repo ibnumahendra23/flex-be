@@ -126,4 +126,8 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    // 'providers' => [
+    //     // ...existing providers...
+    //     App\Providers\RepositoryServiceProvider::class,
+    // ],
 ];

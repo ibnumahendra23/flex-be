@@ -11,14 +11,43 @@ class ProjectRepository implements ProjectRepositoryInterface
         return Project::all();
     }
 
-    public function paginate($perPage = 15, $columns = ['*'], $pageName = 'page', $page = null)
+    public function paginate($request)
     {
-        return Project::paginate($perPage, $columns, $pageName, $page);
+        $search = $request->search;
+        $dateRange = $request->input('date', []);
+        $searchDecimal = str_replace(',', '.', $search);
+
+        return Project::query()
+            // ->with('workdays')
+            ->when($search, function ($query) use ($search, $searchDecimal) {
+                $query->where(function ($q) use ($search, $searchDecimal) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                    // ->orWhere('phone_number', 'like', "%{$search}%")
+                    // ->orWhere('job_title', 'like', "%{$search}%")
+                    // ->orWhere('hourly_rate', 'like', "%{$searchDecimal}%")
+                    // ->orWhere('daily_rate', 'like', "%{$searchDecimal}%");
+                });
+            })
+            // ->when(isset($dateRange['start_date']), function ($query) use ($dateRange) {
+            //     $startDate = Carbon::parse($dateRange['start_date'])->startOfDay()->format('Y-m-d');
+            //     $query->where(function ($q) use ($startDate) {
+            //         $q->whereDate('start_date', '=', $startDate)
+            //             ->orWhereDate('created_at', '=', $startDate);
+            //     });
+            // })
+            ->orderBy($request->input('sort_by', 'created_at'), $request->input('sort_dir', 'desc'))
+            ->paginate($request->input('per_page', 10));
     }
 
     public function find($id)
     {
-        return Project::find($id);
+        return Project::findOrFail($id);
+    }
+
+    public function findOrFail($id)
+    {
+        return Project::findOrFail($id);
     }
 
     public function create(array $data)
@@ -28,14 +57,15 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function update($id, array $data)
     {
-        $project = Project::findOrFail($id);
+        $project = $this->findOrFail($id);
         $project->update($data);
         return $project;
     }
 
     public function delete($id)
     {
-        $project = Project::findOrFail($id);
-        return $project->delete();
+        $project = $this->findOrFail($id);
+        $project->delete();
+        return $project;
     }
 }
