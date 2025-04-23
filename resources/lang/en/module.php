@@ -10,6 +10,11 @@ return [
         'store' => 'Project created successfully.',
         'update' => 'Project updated successfully.',
         'destroy' => 'Project deleted successfully.',
+        'status' => [
+            'active' => 'Active',
+            'inactive' => 'Inactive',
+            'archived' => 'Archived',
+        ],
     ],
     'invoice' => [
         'store' => 'Invoice created successfully.',

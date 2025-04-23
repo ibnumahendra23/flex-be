@@ -34,13 +34,13 @@ class ProjectController extends Controller
 
     public function store(StoreProjectRequest $request)
     {
-        $project = $this->service->store($request->validated());
+        $project = $this->service->store($request->toDTO());
         return ResponseHelper::success(new ProjectResource($project), ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
     public function update(UpdateProjectRequest $request, $id)
     {
-        $project = $this->service->update($id, $request->validated());
+        $project = $this->service->update($id, $request->toDTO());
         return ResponseHelper::success(new ProjectResource($project), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 

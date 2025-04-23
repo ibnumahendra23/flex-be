@@ -23,6 +23,11 @@ class StoreProjectRequest extends BaseRequest
         ];
     }
 
+    /**
+     * Convert validated data to ProjectDTO.
+     *
+     * @return ProjectDTO
+     */
     public function toDTO(): ProjectDTO
     {
         $validated = $this->validated();

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\DTOs\ProjectDTO;
+use App\Models\Project;
 use App\Repositories\ProjectRepositoryInterface;
 
 class ProjectService
@@ -23,14 +25,14 @@ class ProjectService
         return $this->repository->findOrFail($id);
     }
 
-    public function store(array $data)
+    public function store(ProjectDTO $dto): Project
     {
-        return $this->repository->create($data);
+        return $this->repository->create($dto);
     }
 
-    public function update($id, array $data)
+    public function update($id, ProjectDTO $dto): Project
     {
-        return $this->repository->update($id, $data);
+        return $this->repository->update($id, $dto);
     }
 
     public function destroy($id)

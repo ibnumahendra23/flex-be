@@ -10,6 +10,11 @@ return [
         'store' => 'Project succesvol aangemaakt.',
         'update' => 'Project succesvol bijgewerkt.',
         'destroy' => 'Project succesvol verwijderd.',
+        'status' => [
+            'active' => 'Actief',
+            'inactive' => 'Inactief',
+            'archived' => 'Gearchiveerd',
+        ],
     ],
     'invoice' => [
         'store' => 'Factuur succesvol aangemaakt.',

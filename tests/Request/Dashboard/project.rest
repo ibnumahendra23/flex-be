@@ -3,10 +3,10 @@
 
 ### Get Project List
 # @name Get Project List
-GET {{baseUrl}}/api/projects?search=&per_page=3&page=1
+GET {{baseUrl}}/api/projects?search=&per_page=30&page=1
 Content-Type: application/json
 Accept: application/json
-Authorization: Bearer 21|Pchyc5nPlog47uONNCQaMABWTRhmMlf0X3EZWXFge71e9ad0
+Authorization: Bearer 019663b0-5c86-7339-b92e-81864626c897|m8prr4WAxNjRbQfDp6Fr1t9dyioUuxci4BAqFnuRbb59dbd2
 
 ### Get Project Details
 # @name Get Project Details

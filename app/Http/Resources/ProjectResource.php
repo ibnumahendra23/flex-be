@@ -15,11 +15,16 @@ class ProjectResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $statusEnum = ProjectStatusEnum::from($this->status);
+
         return [
             'id' => $this->id,
             'name' => $this->name ?? '-',
             'description' => $this->description ?? '-',
-            'status' => ProjectStatusEnum::from($this->status)->value,
+            // 'status' => ProjectStatusEnum::from($this->status)->value,
+            'status' => $statusEnum->value,
+            'status_label' => $statusEnum->label(), // <-- Tambah label lokal
+
             'created_at' => optional($this->created_at)->toDateTimeString(),
             'updated_at' => optional($this->updated_at)->toDateTimeString(),
         ];

@@ -20,7 +20,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-    "email": "frenzo@example.com",
+    "email": "ibnumahendra23@gmail.com",
     "password": "Password123_"
 }
 

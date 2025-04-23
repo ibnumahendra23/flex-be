@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\DTOs\ProjectDTO;
 use App\Models\Project;
 
 class ProjectRepository implements ProjectRepositoryInterface
@@ -50,15 +51,15 @@ class ProjectRepository implements ProjectRepositoryInterface
         return Project::findOrFail($id);
     }
 
-    public function create(array $data)
+    public function create(ProjectDTO $dto): Project
     {
-        return Project::create($data);
+        return Project::create($dto->toArray());
     }
 
-    public function update($id, array $data)
+    public function update($id, ProjectDTO $dto): Project
     {
         $project = $this->findOrFail($id);
-        $project->update($data);
+        $project->update($dto->toArray());
         return $project;
     }
 
