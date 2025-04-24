@@ -15,7 +15,7 @@ return new class extends Migration {
         });
 
         Schema::table('users', function (Blueprint $table) {
-            $table->foreignUuid('role_id')->nullable()->constrained('roles')->onDelete('set null');
+            $table->foreignUuid('role_id')->nullable()->constrainedUuid('roles')->onDelete('set null');
         });
     }
 

@@ -29,7 +29,7 @@ class UserSeeder extends Seeder
 
         User::factory()->verified()->create([
             'name'  => 'Frenzo',
-            'email' => 'frenzo@example.com',
+            'email' => 'frenzo@gmail.com',
             'language' => 'nl',
             'role_id' => Role::where('name', RoleEnum::Company->value)->first()->id,
         ]);

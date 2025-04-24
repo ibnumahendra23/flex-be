@@ -6,24 +6,24 @@
 GET {{baseUrl}}/api/projects?search=&per_page=30&page=1
 Content-Type: application/json
 Accept: application/json
-Authorization: Bearer 019663b0-5c86-7339-b92e-81864626c897|m8prr4WAxNjRbQfDp6Fr1t9dyioUuxci4BAqFnuRbb59dbd2
+Authorization: Bearer 019663b1-21bc-7038-91fd-5be19ab9dc69|0elFAntRaMG8LrQylbp5KKo5jk5Ixst7t1LFiY7T1eaf488d
 
 ### Get Project Details
 # @name Get Project Details
 GET {{baseUrl}}/api/projects/0196633d-24cf-729c-841f-5b5562adc3ac
 Content-Type: application/json
 Accept: application/json
-Authorization:Bearer 21|Pchyc5nPlog47uONNCQaMABWTRhmMlf0X3EZWXFge71e9ad0
+Authorization:Bearer 019663b1-21bc-7038-91fd-5be19ab9dc69|0elFAntRaMG8LrQylbp5KKo5jk5Ixst7t1LFiY7T1eaf488d
 
 ### Create Project
 # @name Create Project
 POST {{baseUrl}}/api/projects
 Content-Type: application/json
 Accept: application/json
-Authorization: Bearer 21|Pchyc5nPlog47uONNCQaMABWTRhmMlf0X3EZWXFge71e9ad0
+Authorization: Bearer 019663d0-ecd4-702c-aa2b-7b31f0bb2edc|22oSd1q2qINJMyXhApLiPFMcSmXpo4R3qPSxSv0z1ec83b89
 
 {
-    "name": "asd",
+    "name": "ae",
     "description": "This is a new project.",
     "status": "active"
 }
