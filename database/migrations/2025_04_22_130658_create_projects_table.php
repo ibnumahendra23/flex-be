@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('projects', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
-            $table->text('description');
+            $table->text('description')->nullable();
             $table->enum('status', ProjectStatusEnum::values())->default(ProjectStatusEnum::ACTIVE->value);
             $table->timestamps();
             $table->softDeletes();

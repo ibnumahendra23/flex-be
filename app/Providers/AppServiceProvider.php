@@ -2,12 +2,17 @@
 
 namespace App\Providers;
 
+use App\Http\Resources\Json\ResourceCollection;
 use App\Models\PersonalAccessToken;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\ServiceProvider;
 use App\Repositories\ProjectRepositoryInterface;
 use App\Repositories\ProjectRepository;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Resources\Json\ResourceCollection as JsonResourceCollection;
 use Laravel\Sanctum\Sanctum;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Messages\MailMessage;
 
 class AppServiceProvider extends ServiceProvider
 {

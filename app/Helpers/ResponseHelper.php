@@ -10,7 +10,7 @@ class ResponseHelper
             'status' => 'success',
             'code' => $code,
             'message' => self::translateMessage($message, 'messages.success'),
-            'data' => $data,
+            'result' => $data,
         ], $code);
     }
 

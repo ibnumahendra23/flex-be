@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Repositories\Dashboard\Project\ProjectRepository;
+use App\Repositories\Dashboard\Project\ProjectRepositoryInterface;
+use App\Repositories\UserRepository;
+use App\Repositories\UserRepositoryInterface;
 use Illuminate\Support\ServiceProvider;
-use App\Repositories\ProjectRepositoryInterface;
-use App\Repositories\ProjectRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -12,6 +14,7 @@ class RepositoryServiceProvider extends ServiceProvider
     {
         // Bind the interface to the implementation
         $this->app->bind(ProjectRepositoryInterface::class, ProjectRepository::class);
+        $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
     }
 
     public function boot()

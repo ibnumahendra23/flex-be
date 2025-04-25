@@ -28,21 +28,35 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->api(prepend: [
-            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
-        ]);
 
-        $middleware->alias([
-            // 'block-in-production' => BlockInProduction::class,
-            'verified'            => EnsureEmailIsVerified::class,
-            'localize' => Localize::class,
-            // 'throttle_login'      => ThrottleLogin::class,
-        ]);
+        // $middleware->api(prepend: [
+        //     \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+        // ]);
+        // $middleware->alias([
+        //     // 'block-in-production' => BlockInProduction::class,
+        //     'verified'            => EnsureEmailIsVerified::class,
+        //     'localize' => Localize::class,
+        //     // 'throttle_login'      => ThrottleLogin::class,
+        // ]);
 
-        // $middleware->append(SecureHeadersMiddleware::class);
+        // // $middleware->append(SecureHeadersMiddleware::class);
+        // $middleware->append(Localize::class);
+        // // $middleware->prepend(Localize::class);
+
+        // $middleware->preventRequestsDuringMaintenance(except: [
+        //     'auth/login',
+        //     'maintenance/up',
+        //     'maintenance/down',
+        // ]);
+        // $middleware->trustProxies(
+        //     headers: Request::HEADER_X_FORWARDED_FOR |
+        //         Request::HEADER_X_FORWARDED_HOST |
+        //         Request::HEADER_X_FORWARDED_PORT |
+        //         Request::HEADER_X_FORWARDED_PROTO |
+        //         Request::HEADER_X_FORWARDED_AWS_ELB
+        // );
+        $middleware->append(SecureHeadersMiddleware::class);
         $middleware->append(Localize::class);
-        // $middleware->prepend(Localize::class);
-
         $middleware->preventRequestsDuringMaintenance(except: [
             'auth/login',
             'maintenance/up',
@@ -55,6 +69,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 Request::HEADER_X_FORWARDED_PROTO |
                 Request::HEADER_X_FORWARDED_AWS_ELB
         );
+        $middleware->alias([
+            // 'block-in-production' => BlockInProduction::class,
+            'verified'            => EnsureEmailIsVerified::class,
+            'localize' => Localize::class,
+            // 'throttle_login'      => ThrottleLogin::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontFlash([

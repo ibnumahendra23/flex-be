@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Helpers\ResponseHelper;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -68,10 +69,17 @@ class TranslatableException extends Exception
      */
     public function render(Request $request): JsonResponse
     {
-        return response()->json([
-            'error'   => $this->getMessage(),
-            'message' => $this->friendlyMessage,
-        ], $this->getCode());
+        // return response()->json([
+        //     'error'   => $this->getMessage(),
+        //     'message' => $this->friendlyMessage,
+        // ], $this->getCode());
+
+        return ResponseHelper::error(
+            null,
+            $this->friendlyMessage,
+            $this->getCode(),
+            $this->context
+        );
     }
 
     /**

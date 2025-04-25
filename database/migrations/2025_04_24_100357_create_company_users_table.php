@@ -20,6 +20,8 @@ return new class extends Migration
             $table->boolean('is_owner')->default(false);
             $table->timestamp('joined_at')->nullable();
             $table->unique(['company_id', 'user_id']);
+            $table->foreignUuid('company_role_id')->nullable()->constrainedUuid('company_roles')->nullOnDelete();
+
             $table->timestamps();
         });
 

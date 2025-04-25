@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\Dashboard\ProjectController;
 
-Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
+Route::middleware(['api', 'auth:sanctum', 'localize', 'verified'])->group(function () {
     Route::apiResource('projects', ProjectController::class);
 });
 
