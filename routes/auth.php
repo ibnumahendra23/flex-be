@@ -24,8 +24,8 @@ Route::middleware('api')->group(function () {
     // });
 
     // Auth routes
-    Route::post('/login', [PublicController::class, 'postLogin']);
-    Route::post('/register', [PublicController::class, 'postRegister']);
+    Route::post('/login', [PublicController::class, 'login']);
+    Route::post('/register', [PublicController::class, 'register']);
     Route::post('/password/reset/request', [PublicController::class, 'postPasswordResetRequest']);
     Route::post('/password/reset/submit', [PublicController::class, 'postPasswordResetSubmit']);
 
@@ -34,6 +34,11 @@ Route::middleware('api')->group(function () {
     Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/email/verification', [PrivateController::class, 'getEmailVerification']);
         Route::post('/email/verification', [PrivateController::class, 'postEmailVerification']);
+
+        Route::delete('/logout', [PrivateController::class, 'postLogout']);
+
+        Route::get('/user', [PrivateController::class, 'getUser']);
+        Route::patch('/user', [PrivateController::class, 'patchUser']);
     });
 
     Route::middleware(['auth:sanctum', 'verified'])->group(function () {
@@ -42,10 +47,7 @@ Route::middleware('api')->group(function () {
         // Route::post('/maintenance/down', [MaintenanceController::class, 'postDown']);
 
         // Auth routes
-        Route::get('/user', [PrivateController::class, 'getUser']);
-        Route::patch('/user', [PrivateController::class, 'patchUser']);
         Route::put('/user/devices/{uuid}', [PrivateController::class, 'putUserDevice']);
-        Route::delete('/logout', [PrivateController::class, 'postLogout']);
         Route::post('/logout/all', [PrivateController::class, 'postLogoutAll']);
         Route::post('/password/change', [PrivateController::class, 'postPasswordChange']);
     });

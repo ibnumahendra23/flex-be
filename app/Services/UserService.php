@@ -3,14 +3,17 @@
 namespace App\Services;
 
 use App\Enums\Language;
+use App\Enums\RoleEnum;
 use App\Exceptions\TranslatableException;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\Auth\NewAccessTokenResource;
 use App\Mail\Auth\EmailVerification;
 use App\Mail\Auth\PasswordReset;
+use App\Models\Dashboard\Role;
 use App\Models\Device;
 use App\Models\PersonalAccessToken;
 use App\Models\User;
+use App\Repositories\UserRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -23,19 +26,58 @@ use Laravel\Sanctum\NewAccessToken;
 
 class UserService
 {
+    protected $repository;
+
+    public function __construct(UserRepositoryInterface $repository)
+    {
+        $this->repository = $repository;
+    }
+
     public function login($request): NewAccessToken
     {
         if (!Auth::attempt($request->only(['email', 'password']))) {
             throw new TranslatableException(
                 401,
                 __('auth.failed'),
-                'Controleer uw referenties en probeer het opnieuw.',
+                __('auth.failed')
             );
         }
 
         return User::findOrFail(Auth::user()?->id)->createToken('api');
     }
 
+    /**
+     * Create a new user.
+     *
+     * @param array<string, string> $input
+     *
+     * @return User
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function createUser($request): User
+    {
+        $normalizedEmail = strtolower($request->email);
+
+        $userData = [
+            'name'                               => $request->name,
+            'email'                              => $normalizedEmail,
+            'phone'                              => $request->phone,
+            'language'                           => $request->language,
+            'password'                           => Hash::make($request->password),
+            'email_verified_at'                  => null,
+            'email_verification_code'            => rand(100000, 999999),
+            'email_verification_code_expires_at' => now()->addHour(),
+            'remember_token'                     => Str::random(10),
+            'global_role_id' => Role::where('name', RoleEnum::Admin->value)->first()->id,
+        ];
+
+        $user = $this->repository->create($userData);
+
+        Mail::to($user)->queue(new EmailVerification($user));
+
+        return $user;
+    }
 
     /**
      * Revoke the current user access token, logging the user out from the current device.
@@ -103,66 +145,6 @@ class UserService
 
         // Revoke other tokens
         $user->tokens()->whereNot('id', $currentAccessToken->id)->delete();
-    }
-
-    /**
-     * Create a new user.
-     *
-     * @param array<string, string> $input
-     *
-     * @return User
-     *
-     * @throws \Illuminate\Validation\ValidationException
-     */
-    public function createUser(array $input): User
-    {
-        // Make sure the email is lowercased
-        if (isset($input['email'])) {
-            $input['email'] = strtolower($input['email']);
-        }
-
-        // Validate input
-        $validated = Validator::make($input, [
-            'name' => [
-                'required',
-                'string',
-                'min:3',
-                'max:255',
-            ],
-            'email' => [
-                'required',
-                'string',
-                'email:filter',
-                'max:255',
-                'lowercase',
-                'unique:users,email',
-            ],
-            'password' => [
-                'required',
-                'string',
-                Rules\Password::defaults(),
-            ],
-            'language' => [
-                'required',
-                'string',
-                new Rules\Enum(Language::class),
-            ],
-        ])->validate();
-
-        $user = User::create([
-            'name'                               => $validated['name'],
-            'email'                              => $validated['email'],
-            'password'                           => Hash::make($validated['password']),
-            'language'                           => $validated['language'],
-            'email_verified_at'                  => null,
-            'email_verification_code'            => rand(100000, 999999),
-            'email_verification_code_expires_at' => now()->addHour(),
-            'remember_token'                     => Str::random(10),
-        ]);
-
-        Mail::to($user)->queue(new EmailVerification($user));
-
-        return $user;
     }
 
     /**

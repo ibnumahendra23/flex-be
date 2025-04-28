@@ -13,18 +13,6 @@ use Illuminate\Http\Request;
 class PrivateController extends AuthenticatedController
 {
     /**
-     * Return the authenticated user information.
-     *
-     * @param Request $request
-     *
-     * @return UserResource
-     */
-    public function getUser(Request $request): UserResource
-    {
-        return new UserResource($this->user);
-    }
-
-    /**
      * Update user attributes.
      *
      * @param Request     $request

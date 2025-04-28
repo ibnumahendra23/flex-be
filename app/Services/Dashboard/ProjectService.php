@@ -18,17 +18,17 @@ class ProjectService
 
     public function index($request): LengthAwarePaginator
     {
-        return $this->repository->paginate($request);
+        return $this->repository->index($request);
     }
 
     public function show($id): Project
     {
-        return $this->repository->findOrFail($id);
+        return $this->repository->show($id);
     }
 
     public function store(ProjectDTO $dto): Project
     {
-        return $this->repository->create($dto);
+        return $this->repository->store($dto);
     }
 
     public function update($id, ProjectDTO $dto): Project
@@ -38,6 +38,6 @@ class ProjectService
 
     public function destroy($id): Project
     {
-        return $this->repository->delete($id);
+        return $this->repository->destroy($id);
     }
 }

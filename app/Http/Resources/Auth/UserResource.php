@@ -22,14 +22,18 @@ class UserResource extends BaseResource
      *
      * @return array<string, bool|string>
      */
-    public function toArray(Request $request): array
+    public function toArray($request): array
     {
         return [
-            'user_id'        => $this->resource->id,
-            'name'           => $this->resource->name,
-            'email'          => $this->resource->email,
-            'language'       => $this->resource->language,
-            'email_verified' => $this->resource->email_verified,
+            'user_id'        => $this->id,
+            'name'           => $this->name,
+            'email'          => $this->email,
+            'language'       => $this->language,
+            'has_payment_method' => $this->hasPaymentMethod(),
+            'has_active_subscription' => $this->hasActiveSubscription(),
+            'is_on_trial' => $this->isOnTrial(),
+            'trial_ends_at' => $this->trial_ends_at,
+            'subscription_ends_at' => $this->subscription_ends_at,
         ];
     }
 }

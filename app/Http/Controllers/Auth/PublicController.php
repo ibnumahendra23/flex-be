@@ -7,6 +7,7 @@ use App\Helpers\ResponseHelper;
 use App\Http\Controllers\UnauthenticatedController;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\PostLoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\Auth\NewAccessTokenResource;
 use App\Http\Resources\Auth\UserResource;
 use App\Models\User;
@@ -34,7 +35,7 @@ class PublicController extends UnauthenticatedController
      *
      * @throws AuthenticationException
      */
-    public function postLogin(PostLoginRequest $request): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
         $res = $this->service->login($request);
         return ResponseHelper::success(
@@ -51,13 +52,13 @@ class PublicController extends UnauthenticatedController
      *
      * @return UserResource
      */
-    public function postRegister(Request $request, UserService $userService): JsonResponse
+    public function register(RegisterRequest $request, UserService $userService): JsonResponse
     {
-        $user = $userService->createUser($request->all());
+        $res = $userService->createUser($request);
 
         // return new UserResource($user);
         return ResponseHelper::success(
-            new UserResource($user),
+            new UserResource($res),
             __('auth.register_success')
         );
     }

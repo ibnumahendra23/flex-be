@@ -9,12 +9,12 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProjectRepository implements ProjectRepositoryInterface
 {
-    public function getAll()
-    {
-        return Project::all();
-    }
+    // public function getAll()
+    // {
+    //     return Project::all();
+    // }
 
-    public function paginate($request): LengthAwarePaginator
+    public function index($request): LengthAwarePaginator
     {
         $search = $request->search;
         $dateRange = $request->input('date', []);
@@ -43,31 +43,31 @@ class ProjectRepository implements ProjectRepositoryInterface
             ->paginate($request->input('per_page', 10));
     }
 
-    public function find($id): ?Project
-    {
-        return Project::find($id);
-    }
+    // public function find($id): ?Project
+    // {
+    //     return Project::find($id);
+    // }
 
-    public function findOrFail($id): Project
+    public function show($id): Project
     {
         return Project::findOrFail($id);
     }
 
-    public function create(ProjectDTO $dto): Project
+    public function store(ProjectDTO $dto): Project
     {
         return Project::create($dto->toArray());
     }
 
     public function update($id, ProjectDTO $dto): Project
     {
-        $project = $this->findOrFail($id);
+        $project = $this->show($id);
         $project->update($dto->toArray());
         return $project;
     }
 
-    public function delete($id): Project
+    public function destroy($id): Project
     {
-        $project = $this->findOrFail($id);
+        $project = $this->show($id);
         $project->delete();
         return $project;
     }

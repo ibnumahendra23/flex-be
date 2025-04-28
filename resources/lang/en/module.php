@@ -20,4 +20,8 @@ return [
         'store' => 'Invoice created successfully.',
         'update' => 'Invoice updated successfully.',
     ],
+    'profile' => [
+        'show' => 'Profile retrieved successfully.',
+        'update' => 'Profile updated successfully.',
+    ],
 ];

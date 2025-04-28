@@ -20,4 +20,8 @@ return [
         'store' => 'Factuur succesvol aangemaakt.',
         'update' => 'Factuur succesvol bijgewerkt.',
     ],
+    'profile' => [
+        'show' => 'Profiel succesvol opgehaald.',
+        'update' => 'Profiel succesvol bijgewerkt.',
+    ],
 ];

@@ -13,11 +13,12 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Cashier\Billable;
 
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes, Billable;
 
     /**
      * The attributes that should be cast to native types.
@@ -45,12 +46,14 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     protected $fillable = [
         'name',
         'email',
+        'phone',
         'language',
         'password',
         'language',
         'email_verified_at',
         'email_verification_code',
         'email_verification_code_expires_at',
+        'global_role_id',
     ];
 
     /**
@@ -137,9 +140,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->role?->name === $role;
     }
 
-
-
-
     /**
      * Get the user's avatar URL.
      *
@@ -150,5 +150,20 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         // return $this->avatar_public_id
         //     ? cloudinary()->getUrl($this->avatar_public_id)
         //     : null;
+    }
+
+    public function hasPaymentMethod(): bool
+    {
+        return $this->paymentMethods()->isNotEmpty();
+    }
+
+    public function hasActiveSubscription(string $subscriptionName = 'default'): bool
+    {
+        return $this->subscribed($subscriptionName);
+    }
+
+    public function isOnTrial(string $subscriptionName = 'default'): bool
+    {
+        return $this->onTrial($subscriptionName);
     }
 }
