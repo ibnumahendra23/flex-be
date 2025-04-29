@@ -69,11 +69,6 @@ class TranslatableException extends Exception
      */
     public function render(Request $request): JsonResponse
     {
-        // return response()->json([
-        //     'error'   => $this->getMessage(),
-        //     'message' => $this->friendlyMessage,
-        // ], $this->getCode());
-
         return ResponseHelper::error(
             null,
             $this->friendlyMessage,

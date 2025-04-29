@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Dashboard\Profile;
 
 use App\Enums\ProjectStatusEnum;
-use App\DTOs\Dashboard\ProfileDTO;
+use App\DTOs\Dashboard\Profile\ProfileDTO;
 use App\Http\Requests\BaseRequest;
 
 class UpdateProfileRequest extends BaseRequest

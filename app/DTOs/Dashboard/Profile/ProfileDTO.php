@@ -1,6 +1,6 @@
 <?php
 
-namespace App\DTOs\Dashboard;
+namespace App\DTOs\Dashboard\Profile;
 
 use App\Http\Requests\Dashboard\Profile\UpdateProfileRequest;
 

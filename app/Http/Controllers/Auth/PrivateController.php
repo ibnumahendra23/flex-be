@@ -91,33 +91,33 @@ class PrivateController extends AuthenticatedController
         return [];
     }
 
-    /**
-     * Request an email verification code to be sent to the requested email.
-     *
-     * @param Request     $request
-     * @param UserService $userService
-     *
-     * @return array<void>
-     */
-    public function getEmailVerification(Request $request, UserService $userService): array
-    {
-        $userService->requestEmailVerificationCode($this->user);
+    // /**
+    //  * Request an email verification code to be sent to the requested email.
+    //  *
+    //  * @param Request     $request
+    //  * @param UserService $userService
+    //  *
+    //  * @return array<void>
+    //  */
+    // public function getEmailVerification(Request $request, UserService $userService): array
+    // {
+    //     $userService->requestEmailVerificationCode($this->user);
 
-        return [];
-    }
+    //     return [];
+    // }
 
-    /**
-     * Verify an email by the verification code.
-     *
-     * @param Request     $request
-     * @param UserService $userService
-     *
-     * @return array<void>
-     */
-    public function postEmailVerification(Request $request, UserService $userService): array
-    {
-        $userService->verifyEmail($this->user, $request->all());
+    // /**
+    //  * Verify an email by the verification code.
+    //  *
+    //  * @param Request     $request
+    //  * @param UserService $userService
+    //  *
+    //  * @return array<void>
+    //  */
+    // public function postEmailVerification(Request $request, UserService $userService): array
+    // {
+    //     $userService->verifyEmail($this->user, $request->all());
 
-        return [];
-    }
+    //     return [];
+    // }
 }

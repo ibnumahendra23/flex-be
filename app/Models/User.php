@@ -152,10 +152,10 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         //     : null;
     }
 
-    public function hasPaymentMethod(): bool
-    {
-        return $this->paymentMethods()->isNotEmpty();
-    }
+    // public function hasPaymentMethod(): bool
+    // {
+    //     return $this->paymentMethods()->isNotEmpty();
+    // }
 
     public function hasActiveSubscription(string $subscriptionName = 'default'): bool
     {

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Exceptions\TranslatableException;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\UnauthenticatedController;
 use App\Http\Requests\Auth\LoginRequest;
@@ -10,18 +9,16 @@ use App\Http\Requests\Auth\PostLoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\Auth\NewAccessTokenResource;
 use App\Http\Resources\Auth\UserResource;
-use App\Models\User;
-use App\Services\UserService;
+use App\Services\Auth\AuthService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
-class PublicController extends UnauthenticatedController
+class AuthController extends UnauthenticatedController
 {
-    protected UserService $service;
+    protected AuthService $service;
 
-    public function __construct(UserService $service)
+    public function __construct(AuthService $service)
     {
         $this->service = $service;
     }
@@ -52,44 +49,27 @@ class PublicController extends UnauthenticatedController
      *
      * @return UserResource
      */
-    public function register(RegisterRequest $request, UserService $userService): JsonResponse
+    public function register(RegisterRequest $request): JsonResponse
     {
-        $res = $userService->createUser($request);
-
-        // return new UserResource($user);
+        $res = $this->service->register($request);
         return ResponseHelper::success(
             new UserResource($res),
             __('auth.register_success')
         );
     }
 
-    /**
-     * Send a password reset token by email to the user.
-     *
-     * @param Request     $request
-     * @param UserService $userService
-     *
-     * @return array<void>
-     */
-    public function postPasswordResetRequest(Request $request, UserService $userService): array
-    {
-        $userService->requestPasswordResetToken($request->all());
-
-        return [];
-    }
 
     /**
-     * Reset the user password if token is valid.
+     * Logout the user.
      *
-     * @param Request     $request
-     * @param UserService $userService
-     *
-     * @return array<void>
+     * @return JsonResponse
      */
-    public function postPasswordResetSubmit(Request $request, UserService $userService): array
+    public function logout(): JsonResponse
     {
-        $userService->resetPassword($request->all());
-
-        return [];
+        $this->service->logout();
+        return ResponseHelper::success(
+            null,
+            __('auth.logout')
+        );
     }
 }

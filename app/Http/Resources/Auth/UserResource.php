@@ -29,11 +29,12 @@ class UserResource extends BaseResource
             'name'           => $this->name,
             'email'          => $this->email,
             'language'       => $this->language,
-            'has_payment_method' => $this->hasPaymentMethod(),
-            'has_active_subscription' => $this->hasActiveSubscription(),
             'is_on_trial' => $this->isOnTrial(),
             'trial_ends_at' => $this->trial_ends_at,
             'subscription_ends_at' => $this->subscription_ends_at,
+            'has_payment_method' => $this->hasPaymentMethod(),
+            'has_active_subscription' => $this->hasActiveSubscription(),
+            'has_verified_email' => $this->hasVerifiedEmail(),
         ];
     }
 }

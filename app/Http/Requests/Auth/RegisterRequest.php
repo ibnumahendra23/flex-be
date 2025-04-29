@@ -26,19 +26,6 @@ class RegisterRequest extends BaseRequest
     public function rules(): array
     {
         return [
-            // 'name' => ['required', 'string', 'max:255'],
-            // 'email' => ['required', 'string', 'email:dns', 'max:255', 'unique:users'],
-            // 'phone' => ['nullable', 'string', 'max:255', Rule::unique('users')->whereNotNull('phone')],
-            // 'password' => [
-            //     'required',
-            //     'confirmed',
-            //     Password::min(8)
-            //         ->letters()
-            //         ->mixedCase()
-            //         ->numbers()
-            //         ->symbols()
-            //         ->uncompromised(),
-            // ],
             'name' => [
                 'required',
                 'string',
