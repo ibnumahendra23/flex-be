@@ -2,7 +2,7 @@
 
 namespace App\Policies\Dashboard;
 
-use App\Models\Dashboard\Project;
+use App\Models\Project;
 use App\Models\User;
 
 class ProjectPolicy

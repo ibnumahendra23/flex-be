@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Mail\Auth\Notifications;
+namespace App\Notifications\Auth;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;

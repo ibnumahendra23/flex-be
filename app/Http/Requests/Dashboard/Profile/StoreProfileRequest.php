@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Requests\Dashboard\Project;
+namespace App\Http\Requests\Dashboard\Profile;
 
 use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\ProjectStatusEnum;
 use App\DTOs\Dashboard\ProjectDTO;
 use App\Http\Requests\BaseRequest;
 
-class StoreProjectRequest extends BaseRequest
+class StoreProfileRequest extends BaseRequest
 {
     public function authorize(): bool
     {

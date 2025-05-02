@@ -1,8 +1,8 @@
 <?php
 
-namespace Database\Seeders\Dashboard;
+namespace Database\Seeders;
 
-use App\Models\Dashboard\Role;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
 
 class RoleSeeder extends Seeder

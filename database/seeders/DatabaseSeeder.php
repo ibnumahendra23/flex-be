@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Database\Seeders\Dashboard\RoleSeeder;
-use Database\Seeders\Dashboard\CompanySeeder;
-use Database\Seeders\Dashboard\ProjectSeeder;
+use Database\Seeders\RoleSeeder;
+use Database\Seeders\CompanySeeder;
+use Database\Seeders\ProjectSeeder;
 
 class DatabaseSeeder extends Seeder
 {

@@ -4,7 +4,7 @@ namespace App\Repositories\Dashboard\Project;
 
 
 use App\DTOs\Dashboard\ProjectDTO;
-use App\Models\Dashboard\Project;
+use App\Models\Project;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProjectRepository implements ProjectRepositoryInterface
@@ -60,15 +60,15 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function update($id, ProjectDTO $dto): Project
     {
-        $project = $this->show($id);
-        $project->update($dto->toArray());
-        return $project;
+        $data = $this->show($id);
+        $data->update($dto->toArray());
+        return $data;
     }
 
     public function destroy($id): Project
     {
-        $project = $this->show($id);
-        $project->delete();
-        return $project;
+        $data = $this->show($id);
+        $data->delete();
+        return $data;
     }
 }

@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
-
+// use App\Models\Company;
+// use App\Models\Role;
+// use App\Models\CompanyUser;
+use App\Enums\RoleEnum;
 use Laravel\Sanctum\HasApiTokens;
-use App\Models\Dashboard\Role;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,29 +22,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes, Billable;
 
-    /**
-     * The attributes that should be cast to native types.
-     * 
-     * @var array<string, string>
-     */
-    protected $guarded = ['id'];
-
-    /**
-     * The "type" of the primary key ID.
-     *
-     * @var string
-     */
-    protected $keyType = 'string';
-
-
     public $incrementing = false;
 
+    protected $guarded = ['id'];
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    protected $keyType = 'string';
+
     protected $fillable = [
         'name',
         'email',
@@ -56,21 +41,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'global_role_id',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -81,17 +56,46 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
 
+    // ======================================================================
+    // RELATIONS
+    // ======================================================================
+
     /**
-     * Interact with the user's email_verified.
+     * Get the user's role.
      *
-     * @return \Illuminate\Database\Eloquent\Casts\Attribute<bool, never>
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
-    protected function emailVerified(): Attribute
+    public function role()
     {
-        return Attribute::make(
-            get: fn() => $this->email_verified_at !== null,
-        );
+        return $this->belongsTo(Role::class, 'global_role_id');
     }
+
+    /**
+     * Get the company associated with the user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function companies()
+    {
+        return $this->belongsToMany(Company::class, 'company_users');
+    }
+
+
+    /**
+     * Get the user's company primary
+     * When the column in table company users is_main is 1
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function mainCompany()
+    {
+        return $this->hasOne(CompanyUser::class)
+            ->where('is_main', true)
+            ->with('company');
+    }
+
+    // ======================================================================
+    // METHODS
+    // ======================================================================
 
     /**
      * Interact with the user's email.
@@ -105,10 +109,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         );
     }
 
-    // ======================================================================
-    // METHODS
-    // ======================================================================
-
     /**
      * Get the user's preferred locale.
      *
@@ -120,24 +120,14 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
-     * Get the user's role.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function role()
-    {
-        return $this->belongsTo(Role::class);
-    }
-
-    /**
      * Check if the user has a specific role.
      *
      * @param string $role
      * @return bool
      */
-    public function hasRole(string $role): bool
+    public function hasRole(RoleEnum $roleName): bool
     {
-        return $this->role?->name === $role;
+        return $this->role?->name === $roleName->value;
     }
 
     /**
@@ -165,5 +155,17 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function isOnTrial(string $subscriptionName = 'default'): bool
     {
         return $this->onTrial($subscriptionName);
+    }
+
+
+    // has company
+    public function hasMainCompany(): bool
+    {
+        return $this->mainCompany()->exists();
+    }
+
+    public function hasCompanies(): bool
+    {
+        return $this->companies()->exists();
     }
 }

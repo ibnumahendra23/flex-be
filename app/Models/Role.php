@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Dashboard;
+namespace App\Models;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -11,25 +11,11 @@ class Role extends Model
 {
     use HasFactory, HasUuids;
 
-    /**
-     * The attributes that should be cast to native types.
-     * 
-     * @var array<string, string>
-     */
+    protected $guarded = ['id'];
 
-    /**
-     * The "type" of the primary key ID.
-     *
-     * @var string
-     */
     protected $keyType = 'string';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'description'];
 
     protected $casts = [
         'created_at' => 'datetime',

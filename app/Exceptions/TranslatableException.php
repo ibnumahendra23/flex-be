@@ -33,20 +33,10 @@ class TranslatableException extends Exception
 
     /**
      * Create a new exception instance.
-     *
-     * @param int                      $status
-     * @param string                   $error
-     * @param string                   $message
-     * @param null|Throwable           $previous
-     * @param bool                     $messageTranslatable
-     * @param array<int|string, mixed> $context
-     * @param bool                     $shouldReport
-     *
-     * @return void
      */
     public function __construct(
         int $status,
-        string $error,
+        string|array $error,
         string $message,
         ?Throwable $previous = null,
         bool $messageTranslatable = true,
@@ -54,33 +44,28 @@ class TranslatableException extends Exception
         bool $shouldReport = true
     ) {
         $this->shouldReport = $shouldReport;
-        $this->friendlyMessage = $messageTranslatable ? strval(__($message)) : $message;
-        $this->context = $context;
+        $this->friendlyMessage = $messageTranslatable ? __(strval($message)) : $message;
 
-        parent::__construct($error, $status, $previous);
+        // Simpan array error langsung sebagai context, kalau string biarkan context default
+        $this->context = is_array($error) ? $error : $context;
+
+        parent::__construct(is_string($error) ? $error : $message, $status, $previous);
     }
 
     /**
      * Render the exception into an HTTP response.
-     *
-     * @param \Illuminate\Http\Request $request
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function render(Request $request): JsonResponse
     {
         return ResponseHelper::error(
-            null,
+            $this->context,
             $this->friendlyMessage,
-            $this->getCode(),
-            $this->context
+            $this->getCode()
         );
     }
 
     /**
      * Get the context of the error.
-     *
-     * @return array<int|string, mixed>
      */
     public function context(): array
     {
@@ -89,12 +74,6 @@ class TranslatableException extends Exception
 
     /**
      * Determine if the exception should use a custom logic for reporting.
-     *
-     * Notice that the method name is misleading, you'd the return value to
-     * determine if the exception should be reported or not. But returning
-     * false means there's no custom logic and the report will use the standard
-     * report method.
-     * More at https://laravel.com/docs/10.x/errors#renderable-exceptions
      *
      * @return bool
      */

@@ -2,17 +2,16 @@
 
 namespace Database\Factories;
 
-use App\Models\Dashboard\Role;
+use App\Models\Company;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
-class RoleFactory extends Factory
+class CompanyTeamUserFactory extends Factory
 {
-    protected $model = Role::class;
-
     public function definition(): array
     {
         return [
-            'name' => $this->faker->unique()->word,
+            'id' => Str::uuid(),
         ];
     }
 }

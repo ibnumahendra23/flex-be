@@ -3,7 +3,7 @@
 namespace App\Services\Dashboard;
 
 use App\DTOs\Dashboard\ProjectDTO;
-use App\Models\Dashboard\Project;
+use App\Models\Project;
 use App\Repositories\Dashboard\Project\ProjectRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 

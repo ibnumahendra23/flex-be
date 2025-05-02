@@ -4,8 +4,9 @@ namespace App\Services\Auth;
 
 use App\Enums\RoleEnum;
 use App\Exceptions\TranslatableException;
+use App\Helpers\ResponseHelper;
 use App\Mail\Auth\EmailVerification;
-use App\Models\Dashboard\Role;
+use App\Models\Role;
 use App\Models\User;
 use App\Repositories\Auth\AuthRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
@@ -28,16 +29,18 @@ class AuthService
 
     public function login($request): NewAccessToken
     {
-        if (!Auth::attempt($request->only(['email', 'password']))) {
+        $credentials = $request->only(['email', 'password']);
+
+        if (!Auth::attempt($credentials)) {
             throw new TranslatableException(
                 401,
-                __('auth.failed'),
-                __('auth.failed')
+                'AUTH.INVALID_CREDENTIALS',
+                'api.ERROR.AUTH.INVALID_CREDENTIALS'
             );
         }
 
         $user = Auth::user();
-        return $this->repository->findOrFail($user?->id)->createToken('api');
+        return $user->createToken('api');
     }
 
     /**

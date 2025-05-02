@@ -23,7 +23,10 @@ class ProfileService
 
     public function show(): User
     {
-        return Auth::user();
+        return Auth::user()->load([
+            'role',
+            'mainCompany'
+        ]);
     }
 
     public function update(ProfileDTO $dto): User

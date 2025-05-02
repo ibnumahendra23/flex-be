@@ -1,8 +1,8 @@
 <?php
 
-namespace Database\Seeders\Dashboard;
+namespace Database\Seeders;
 
-use App\Models\Dashboard\Project;
+use App\Models\Project;
 use Illuminate\Database\Seeder;
 
 class ProjectSeeder extends Seeder

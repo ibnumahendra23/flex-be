@@ -1,15 +1,12 @@
 <?php
 
-namespace Database\Factories\Dashboard;
+namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Enums\ProjectStatusEnum;
-use App\Models\Dashboard\Project;
 
 class ProjectFactory extends Factory
 {
-    protected $model = Project::class;
-
     public function definition(): array
     {
         return [

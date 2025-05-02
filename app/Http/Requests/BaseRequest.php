@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Exceptions\TranslatableException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -11,10 +12,10 @@ abstract class BaseRequest extends FormRequest
 {
     protected function failedValidation(Validator $validator)
     {
-        throw new HttpResponseException(response()->json([
-            'status' => 'error',
-            'message' => __('validation.failed'),
-            'errors' => $validator->errors(),
-        ], 422));
+        throw new TranslatableException(
+            422,
+            $validator->errors()->toArray(),
+            __('validation.failed')
+        );
     }
 }

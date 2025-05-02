@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('phone')->nullable()->unique();
+            $table->string('phone', 25)->nullable()->unique();
             $table->string('password');
             $table->string('language')->default('nl');
             $table->string('avatar_url')->nullable();

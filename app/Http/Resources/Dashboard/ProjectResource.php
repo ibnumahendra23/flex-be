@@ -24,8 +24,8 @@ class ProjectResource extends JsonResource
             // 'status' => ProjectStatusEnum::from($this->status)->value,
             'status' => $statusEnum->value,
             'status_label' => $statusEnum->label(),
-            'created_at' => optional($this->created_at)->toDateTimeString(),
-            'updated_at' => optional($this->updated_at)->toDateTimeString(),
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }
