@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             LanguageLineSeeder::class,
-            CompanySeeder::class,
+            // CompanySeeder::class,
             ProjectSeeder::class,
         ]);
     }

@@ -1,10 +1,8 @@
 <?php
 
 use App\Exceptions\TranslatableException;
-use App\Http\Middleware\BlockInProduction;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\Localize;
-use App\Http\Middleware\ThrottleLogin;
 use Bepsvpt\SecureHeaders\SecureHeadersMiddleware;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -14,11 +12,12 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Stripe\Exception\ApiErrorException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -28,7 +27,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-
         // $middleware->api(prepend: [
         //     \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         // ]);
@@ -94,10 +92,15 @@ return Application::configure(basePath: dirname(__DIR__))
                 return;
             }
 
+            // ✅ Tangani TranslatableException secara langsung
+            if ($e instanceof \App\Exceptions\TranslatableException) {
+                return $e->render($request);
+            }
+
             if ($e instanceof AuthenticationException) {
-                throw new TranslatableException(
+                throw new \App\Exceptions\TranslatableException(
                     status: 401,
-                    error: 'Unauthenticated.',
+                    error: $e->getMessage(),
                     message: 'api.ERROR.AUTH.UNAUTHENTICATED',
                     previous: $e,
                     shouldReport: false
@@ -105,9 +108,9 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($e instanceof AuthorizationException || $e instanceof AccessDeniedHttpException) {
-                throw new TranslatableException(
+                throw new \App\Exceptions\TranslatableException(
                     status: 403,
-                    error: 'This action is unauthorized.',
+                    error: $e->getMessage(),
                     message: 'api.ERROR.AUTH.UNAUTHORIZED',
                     previous: $e,
                     shouldReport: false
@@ -115,7 +118,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($e instanceof ModelNotFoundException) {
-                throw new TranslatableException(
+                throw new \App\Exceptions\TranslatableException(
                     status: 404,
                     error: $e->getMessage(),
                     message: 'api.ERROR.MODEL_NOT_FOUND',
@@ -125,7 +128,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($e instanceof NotFoundHttpException) {
-                throw new TranslatableException(
+                throw new \App\Exceptions\TranslatableException(
                     status: $e->getStatusCode(),
                     error: $e->getMessage(),
                     message: 'api.ERROR.ROUTE_NOT_FOUND',
@@ -135,34 +138,49 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($e instanceof ValidationException) {
-                throw new TranslatableException(
+                throw new \App\Exceptions\TranslatableException(
                     status: $e->status,
                     error: collect($e->errors())->flatten()->implode(' '),
-                    message: $e->getMessage(),
+                    message: 'api.ERROR.VALIDATION',
                     previous: $e,
                     messageTranslatable: false,
-                    shouldReport: false,
+                    shouldReport: false
                 );
             }
 
             if ($e instanceof HttpException && App::isDownForMaintenance()) {
-                throw new TranslatableException(
+                throw new \App\Exceptions\TranslatableException(
                     status: $e->getStatusCode(),
                     error: 'Application under maintenance.',
                     message: 'api.ERROR.MAINTENANCE',
                     previous: $e,
-                    shouldReport: false,
+                    shouldReport: false
                 );
             }
 
-            // Generic response to other exceptions, hiding important data when debug is disabled.
+            if ($e instanceof ApiErrorException) {
+                throw new TranslatableException(
+                    status: $e->getHttpStatus(),
+                    error: $e->getMessage(),
+                    message: 'api.ERROR.STRIPE',
+                    previous: $e,
+                    shouldReport: false
+                );
+            }
+
+            // ✅ Fallback generic error handling
             $error = get_class($e) . ' in ' . basename($e->getFile()) . ' line ' . $e->getLine() . ': ' . $e->getMessage();
 
-            throw new TranslatableException(
-                status: $e instanceof Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $e->getStatusCode() !== null ? $e->getStatusCode() : 500,
-                error: config('app.debug') && !App::runningUnitTests() ? $error : $e->getMessage(),
+            throw new \App\Exceptions\TranslatableException(
+                status: $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $e->getStatusCode() !== null
+                    ? $e->getStatusCode()
+                    : 500,
+                error: config('app.debug') && !App::runningUnitTests()
+                    ? $error
+                    : 'Something went wrong.',
                 message: 'api.ERROR.SOMETHING_WENT_WRONG',
                 previous: $e
             );
         });
-    })->create();
+    })
+    ->create();

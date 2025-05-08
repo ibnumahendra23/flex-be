@@ -24,4 +24,14 @@ class Company extends Model
     {
         return $this->belongsToMany(User::class, 'company_users');
     }
+
+    public function teams()
+    {
+        return $this->hasMany(CompanyTeam::class);
+    }
+
+    public function address()
+    {
+        return $this->hasOne(CompanyAddress::class);
+    }
 }

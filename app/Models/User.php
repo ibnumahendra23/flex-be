@@ -19,7 +19,6 @@ use Laravel\Cashier\Billable;
 
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes, Billable;
 
     public $incrementing = false;
@@ -27,19 +26,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     protected $guarded = ['id'];
 
     protected $keyType = 'string';
-
-    protected $fillable = [
-        'name',
-        'email',
-        'phone',
-        'language',
-        'password',
-        'language',
-        'email_verified_at',
-        'email_verification_code',
-        'email_verification_code_expires_at',
-        'global_role_id',
-    ];
 
     protected $hidden = [
         'password',
@@ -59,7 +45,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     // ======================================================================
     // RELATIONS
     // ======================================================================
-
     /**
      * Get the user's role.
      *
@@ -81,6 +66,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
 
+    public function userPackageItem()
+    {
+        return $this->hasOne(UserPackageItem::class);
+    }
+
     /**
      * Get the user's company primary
      * When the column in table company users is_main is 1
@@ -90,13 +80,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     {
         return $this->hasOne(CompanyUser::class)
             ->where('is_main', true)
-            ->with('company');
+            ->with('company.address');
     }
 
     // ======================================================================
     // METHODS
     // ======================================================================
-
     /**
      * Interact with the user's email.
      *
@@ -117,6 +106,20 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function preferredLocale(): string
     {
         return $this->language;
+    }
+
+    // create a striper customer
+    public function stripeCreateCustomer(): void
+    {
+        $this->createOrGetStripeCustomer([
+            'address' => [
+                'country' => 'NL',
+            ],
+            'metadata' => [
+                'user_id' => $this->id,
+            ],
+            'description' => 'Initial customer for ' . $this->name . ' (' . $this->email . ')',
+        ]);
     }
 
     /**
@@ -142,23 +145,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         //     : null;
     }
 
-    // public function hasPaymentMethod(): bool
-    // {
-    //     return $this->paymentMethods()->isNotEmpty();
-    // }
-
     public function hasActiveSubscription(string $subscriptionName = 'default'): bool
     {
         return $this->subscribed($subscriptionName);
     }
 
-    public function isOnTrial(string $subscriptionName = 'default'): bool
-    {
-        return $this->onTrial($subscriptionName);
-    }
-
-
-    // has company
     public function hasMainCompany(): bool
     {
         return $this->mainCompany()->exists();

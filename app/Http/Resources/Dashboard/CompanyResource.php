@@ -22,8 +22,7 @@ class CompanyResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name ?? '-',
             'description' => $this->description ?? '-',
-            // 'status' => $statusEnum->value,
-            // 'status_label' => $statusEnum->label(),
+            'address' => $this->whenLoaded('address'),
             'users' => UserResource::collection(
                 $this->whenLoaded('users')
             ),

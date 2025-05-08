@@ -21,7 +21,7 @@ class CompanyRepository implements CompanyRepositoryInterface
         $searchDecimal = str_replace(',', '.', $search);
 
         return Company::query()
-            ->with('users')
+            ->with('users', 'teams', 'address')
             ->when($search, function ($query) use ($search, $searchDecimal) {
                 $query->where(function ($q) use ($search, $searchDecimal) {
                     $q->where('name', 'like', "%{$search}%")

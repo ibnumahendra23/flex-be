@@ -11,7 +11,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Profile\UpdateProfileRequest;
 use App\Http\Requests\Dashboard\Profile\VerifyEmailProfileRequest;
 use App\Http\Resources\Auth\UserResource;
+use App\Http\Resources\Dashboard\PackageResource;
 use Illuminate\Http\JsonResponse;
+use App\Http\Resources\Dashboard\SubscriptionResource;
+use Illuminate\Http\Request;
 
 class ProfileController extends Controller
 {
@@ -44,24 +47,24 @@ class ProfileController extends Controller
         );
     }
 
-    public function requestEmailVerification(): JsonResponse
+    public function requestEmail(): JsonResponse
     {
-        $res = $this->service->requestEmailVerification();
+        $res = $this->service->requestEmail();
 
         return ResponseHelper::success(
             new UserResource($res),
-            ModuleLangHelper::get($this->moduleName, 'email_verification')
+            ModuleLangHelper::get($this->moduleName, 'request_email_verification')
         );
     }
 
-    public function verifyEmailVerification(VerifyEmailProfileRequest $request): JsonResponse
+    public function verifyEmail(VerifyEmailProfileRequest $request): JsonResponse
     {
         $dto = VerifyEmailVerificationDTO::fromRequest($request);
-        $res = $this->service->verifyEmailVerification($dto);
+        $res = $this->service->verifyEmail($dto);
 
         return ResponseHelper::success(
             new UserResource($res),
-            ModuleLangHelper::get($this->moduleName, 'email_verification')
+            ModuleLangHelper::get($this->moduleName, 'verify_email_verification')
         );
     }
 
@@ -73,5 +76,29 @@ class ProfileController extends Controller
             new UserResource($res),
             ModuleLangHelper::get($this->moduleName, 'destroy')
         );
+    }
+
+    public function updatePackage(Request $request): JsonResponse
+    {
+        $res = $this->service->updatePackage($request);
+        return ResponseHelper::success(new UserResource($res), ModuleLangHelper::get($this->moduleName, 'update_package'));
+    }
+
+    public function updatePayment(Request $request): JsonResponse
+    {
+        $res = $this->service->updatePayment($request);
+        return ResponseHelper::success(new SubscriptionResource($res), ModuleLangHelper::get($this->moduleName, 'update_payment'));
+    }
+
+    public function createIntent(Request $request): JsonResponse
+    {
+        $res = $this->service->createIntent($request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'create_intent'));
+    }
+
+    public function createTrial(): JsonResponse
+    {
+        $res = $this->service->createTrial();
+        return ResponseHelper::success(new PackageResource($res), ModuleLangHelper::get($this->moduleName, 'create_trial'));
     }
 }

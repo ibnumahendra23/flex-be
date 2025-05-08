@@ -2,12 +2,13 @@
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Stripe\Collection;
 
 if (!function_exists('paginate_with_resource')) {
     /**
      * Paginate with a resource and append meta & links manually.
      */
-    function paginate_with_resource(string $resourceClass, LengthAwarePaginator $collection): array
+    function paginate_with_resource(string $resourceClass, Collection|LengthAwarePaginator $collection): array
     {
         return [
             'data' => $resourceClass::collection($collection),

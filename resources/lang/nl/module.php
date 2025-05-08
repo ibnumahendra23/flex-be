@@ -23,5 +23,14 @@ return [
     'profile' => [
         'show' => 'Profiel succesvol opgehaald.',
         'update' => 'Profiel succesvol bijgewerkt.',
+        'request_email_verification' => 'E-mailverificatieverzoek succesvol verzonden.',
+        'verify_email_verification' => 'E-mailverificatie succesvol.',
+        'destroy' => 'Profiel succesvol verwijderd.',
+        'update_package' => 'Pakket succesvol bijgewerkt.',
     ],
+    'payment' => [
+        'create_stripe_customer' => 'Stripe-klant succesvol aangemaakt.',
+        'setup_stripe_intent' => 'Stripe-opzetintentie succesvol aangemaakt.',
+        'add_stripe_credit_card' => 'Stripe-creditcard succesvol toegevoegd.',
+    ]
 ];

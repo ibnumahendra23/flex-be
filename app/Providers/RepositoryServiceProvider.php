@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\ServiceProvider;
 use App\Repositories\Auth\AuthRepository;
 use App\Repositories\Auth\AuthRepositoryInterface;
 use App\Repositories\Dashboard\Company\CompanyRepository;
@@ -10,7 +11,18 @@ use App\Repositories\Dashboard\Project\ProjectRepository;
 use App\Repositories\Dashboard\Project\ProjectRepositoryInterface;
 use App\Repositories\Dashboard\Profile\ProfileRepository;
 use App\Repositories\Dashboard\Profile\ProfileRepositoryInterface;
-use Illuminate\Support\ServiceProvider;
+use App\Repositories\Dashboard\Payment\PaymentRepository;
+use App\Repositories\Dashboard\Payment\PaymentRepositoryInterface;
+use App\Repositories\Dashboard\Package\PackageRepository;
+use App\Repositories\Dashboard\Package\PackageRepositoryInterface;
+use App\Repositories\Dashboard\PackageItem\PackageItemRepository;
+use App\Repositories\Dashboard\PackageItem\PackageItemRepositoryInterface;
+use App\Repositories\Dashboard\UserPackageItem\UserPackageItemRepository;
+use App\Repositories\Dashboard\UserPackageItem\UserPackageItemRepositoryInterface;
+use App\Repositories\Dashboard\Lead\LeadRepository;
+use App\Repositories\Dashboard\Lead\LeadRepositoryInterface;
+use App\Repositories\Dashboard\Subscription\SubscriptionRepository;
+use App\Repositories\Dashboard\Subscription\SubscriptionRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -21,6 +33,12 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(AuthRepositoryInterface::class, AuthRepository::class);
         $this->app->bind(ProfileRepositoryInterface::class, ProfileRepository::class);
         $this->app->bind(CompanyRepositoryInterface::class, CompanyRepository::class);
+        $this->app->bind(PaymentRepositoryInterface::class, PaymentRepository::class);
+        $this->app->bind(PackageRepositoryInterface::class, PackageRepository::class);
+        $this->app->bind(SubscriptionRepositoryInterface::class, SubscriptionRepository::class);
+        $this->app->bind(PackageItemRepositoryInterface::class, PackageItemRepository::class);
+        $this->app->bind(UserPackageItemRepositoryInterface::class, UserPackageItemRepository::class);
+        $this->app->bind(LeadRepositoryInterface::class, LeadRepository::class);
     }
 
     public function boot()

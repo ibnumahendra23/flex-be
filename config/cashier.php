@@ -124,4 +124,9 @@ return [
 
     'logger' => env('CASHIER_LOGGER'),
 
+    'trial' => [
+        'active' => env('CASHIER_TRIAL_ACTIVE', true),
+        'days' => env('CASHIER_TRIAL_DAYS', 14),
+    ],
+
 ];

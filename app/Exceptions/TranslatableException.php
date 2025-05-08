@@ -46,8 +46,8 @@ class TranslatableException extends Exception
         $this->shouldReport = $shouldReport;
         $this->friendlyMessage = $messageTranslatable ? __(strval($message)) : $message;
 
-        // Simpan array error langsung sebagai context, kalau string biarkan context default
-        $this->context = is_array($error) ? $error : $context;
+        $this->context = is_array($error) ? $error : ($context ?: [$error]);
+
 
         parent::__construct(is_string($error) ? $error : $message, $status, $previous);
     }

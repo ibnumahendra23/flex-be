@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Console\Commands\Subscription;
+
+use App\Models\Package;
+use App\Models\PackageItem;
+use App\Models\SaasSetting;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Stripe\Stripe;
+use Stripe\Product;
+use Stripe\Price;
+use Illuminate\Support\Str;
+use Stripe\TaxRate;
+
+class InitialPackage extends Command
+{
+    protected $signature = 'stripe:init-package';
+    protected $description = 'Create default Stripe products, prices, and tax for subscriptions';
+
+    public function handle()
+    {
+        Stripe::setApiKey(config('cashier.secret'));
+
+        $yearlyDiscount = 5.00;
+
+        DB::beginTransaction();
+
+        try {
+            $this->createSubscriptionPackage(
+                'Basic',
+                'Basis subscription for small businesses',
+                [
+                    'price' => '€29,99/maand',
+                    'max_leads' => 'Maximaal 10 leads per maand',
+                    'max_offers' => 'Maximaal 5 offertes per maand',
+                    'max_invoices' => 'Maximaal 5 facturen per maand',
+                    'work_contracts' => 'Geen werkovereenkomsten',
+                    'email_templates' => 'Beperkte email templates',
+                ],
+                29.99,
+                $yearlyDiscount,
+                'basic'
+            );
+
+            $this->createSubscriptionPackage(
+                'Pro',
+                'Pro subscription for growing businesses',
+                [
+                    'price' => '€49,99/maand',
+                    'max_leads' => 'Maximaal 50 leads per maand',
+                    'max_offers' => 'Maximaal 25 offertes per maand',
+                    'max_invoices' => 'Maximaal 25 facturen per maand',
+                    'work_contracts' => 'Ja, werkovereenkomsten inbegrepen',
+                    'email_templates' => 'Onbeperkte email templates',
+                ],
+                49.99,
+                $yearlyDiscount,
+                'pro'
+            );
+
+            $this->createSubscriptionPackage(
+                'Enterprise',
+                'Enterprise subscription for large businesses',
+                [
+                    'price' => '€99,99/maand',
+                    'max_leads' => 'Maximaal 100 leads per maand',
+                    'max_offers' => 'Maximaal 50 offertes per maand',
+                    'max_invoices' => 'Maximaal 50 facturen per maand',
+                    'work_contracts' => 'Ja, werkovereenkomsten inbegrepen',
+                    'email_templates' => 'Onbeperkte email templates',
+                ],
+                99.99,
+                $yearlyDiscount,
+                'enterprise'
+            );
+
+            // Create a tax rate for the Netherlands
+            $existingSetting = SaasSetting::where('tax_name', 'VAT')->first();
+            if (!$existingSetting) {
+                $tax = TaxRate::create([
+                    'display_name' => 'VAT',
+                    'description' => 'Dutch VAT 21%',
+                    'jurisdiction' => 'NL',
+                    'percentage' => 21.0,
+                    'inclusive' => false,
+                ]);
+
+                SaasSetting::create([
+                    'id' => Str::uuid(),
+                    'tax_id' => $tax->id,
+                    'tax_name' => $tax->display_name,
+                    'tax_description' => $tax->description,
+                    'tax_percentage' => $tax->percentage,
+                ]);
+
+                $this->info('VAT tax rate created and saved to database.');
+            } else {
+                $this->warn('VAT tax rate already exists. Skipping...');
+            }
+
+            DB::commit();
+            $this->info('All subscription products, prices and tax have been created successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $this->error('An error occurred: ' . $e->getMessage());
+        }
+    }
+
+    private function createSubscriptionPackage($name, $description, $features, $monthlyPrice, $yearlyDiscount, $category)
+    {
+        $product = Package::where('name', $name)->first();
+
+        if ($product) {
+            $this->warn("Package {$name} already exists. Skipping...");
+            return;
+        }
+
+        $product = Product::create([
+            'name' => $name,
+            'description' => $description,
+            'metadata' => [
+                'type' => 'subscription',
+                'category' => $category,
+            ],
+        ]);
+
+        $package = Package::create([
+            'id' => Str::uuid(),
+            'stripe_product_id' => $product->id,
+            'name' => $product->name,
+            'description' => $product->description,
+            'features' => json_encode($features),
+        ]);
+
+        $monthly = Price::create([
+            'unit_amount' => (int) ($monthlyPrice * 100),
+            'currency' => 'eur',
+            'recurring' => ['interval' => 'month'],
+            'product' => $product->id,
+        ]);
+
+        PackageItem::create([
+            'id' => Str::uuid(),
+            'package_id' => $package->id,
+            'stripe_price_id' => $monthly->id,
+            'stripe_product_id' => $product->id,
+            'unit_amount' => $monthly->unit_amount,
+            'currency' => $monthly->currency,
+            'interval' => $monthly->recurring->interval,
+            'trial_period' => 7,
+            'discount_amount' => 0,
+        ]);
+
+        $yearlyPrice = $monthlyPrice * 12 * ((100 - $yearlyDiscount) / 100);
+        $yearly = Price::create([
+            'unit_amount' => (int) round($yearlyPrice * 100),
+            'currency' => 'eur',
+            'recurring' => ['interval' => 'year'],
+            'product' => $product->id,
+        ]);
+
+        PackageItem::create([
+            'id' => Str::uuid(),
+            'package_id' => $package->id,
+            'stripe_price_id' => $yearly->id,
+            'stripe_product_id' => $product->id,
+            'unit_amount' => $yearly->unit_amount,
+            'currency' => $yearly->currency,
+            'interval' => $yearly->recurring->interval,
+            'trial_period' => 14,
+            'discount_amount' => $yearlyDiscount,
+        ]);
+
+        $this->info("$name plan created.");
+    }
+}

@@ -43,11 +43,6 @@ class ProjectRepository implements ProjectRepositoryInterface
             ->paginate($request->input('per_page', 10));
     }
 
-    // public function find($id): ?Project
-    // {
-    //     return Project::find($id);
-    // }
-
     public function show($id): Project
     {
         return Project::findOrFail($id);

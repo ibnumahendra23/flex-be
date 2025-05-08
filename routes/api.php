@@ -1,23 +1,45 @@
 <?php
 
-use App\Http\Controllers\Dashboard\CompanyController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Dashboard\CompanyController;
+use App\Http\Controllers\Dashboard\PackageController;
+use App\Http\Controllers\Dashboard\PaymentController;
 use App\Http\Controllers\Dashboard\ProjectController;
 use App\Http\Controllers\Dashboard\ProfileController;
+use App\Http\Controllers\Dashboard\SubscriptionController;
+use App\Http\Controllers\LeadController;
+
+Route::apiResource('package', PackageController::class)
+    ->only(['index', 'show']);
 
 Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
-    Route::get('/profile', [ProfileController::class, 'show']);
-    Route::put('/profile', [ProfileController::class, 'update']);
-    Route::get('/profile/email/request', [ProfileController::class, 'requestEmailVerification']);
-    Route::put('/profile/email/verify', [ProfileController::class, 'verifyEmailVerification']);
-    Route::post('/profile/credit-card', [ProfileController::class, 'creditCard']);
-    Route::delete('/profile', [ProfileController::class, 'destroy']);
+    Route::prefix('profile')->group(function () {
+        Route::get('/', [ProfileController::class, 'show']);
+        Route::put('/', [ProfileController::class, 'update']);
+        Route::delete('/', [ProfileController::class, 'destroy']);
 
+        Route::post('/email', [ProfileController::class, 'requestEmail']);
+        Route::put('/email', [ProfileController::class, 'verifyEmail']);
 
-    Route::apiResource('company', CompanyController::class)
-        ->only(['index', 'show', 'store', 'update', 'destroy']);
+        Route::post('/intent', [ProfileController::class, 'createIntent']);
+        Route::post('/trial', [ProfileController::class, 'createTrial']);
+        Route::put('/package', [ProfileController::class, 'updatePackage']);
+        Route::put('/payment', [ProfileController::class, 'updatePayment']);
+    });
+
+    Route::apiResource('subscription', SubscriptionController::class)
+        ->only(['index', 'show']);
+
+    Route::apiResource('lead', LeadController::class);
+
+    // Route::post('/payment/setup-intent', [PaymentController::class, 'setupStripeIntent']);
+    // Route::post('/payment/add-payment-method', [PaymentController::class, 'addPaymentMethod']);
+    // Route::post('/payment/webhook', [PaymentController::class, 'handleWebhook']);
+
 
     Route::middleware(['verified'])->group(function () {
+        Route::apiResource('company', CompanyController::class)
+            ->only(['index', 'show', 'store', 'update', 'destroy']);
         Route::apiResource('projects', ProjectController::class);
     });
 });

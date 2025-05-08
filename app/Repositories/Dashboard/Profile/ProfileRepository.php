@@ -6,6 +6,7 @@ use App\Models\User;
 use App\DTOs\Dashboard\Profile\ProfileDTO;
 use App\DTOs\Dashboard\Profile\RequestEmailVerificationDTO;
 use App\DTOs\Dashboard\Profile\VerifyEmailVerificationDTO;
+use App\Models\UserPackageItem;
 
 class ProfileRepository implements ProfileRepositoryInterface
 {
@@ -21,13 +22,13 @@ class ProfileRepository implements ProfileRepositoryInterface
         return $user;
     }
 
-    public function requestEmailVerification(User $user, RequestEmailVerificationDTO $dto)
+    public function requestEmail(User $user, RequestEmailVerificationDTO $dto)
     {
         $user->update($dto->toArray());
         return $user;
     }
 
-    public function verifyEmailVerification(User $user, VerifyEmailVerificationDTO $dto)
+    public function verifyEmail(User $user, VerifyEmailVerificationDTO $dto)
     {
         $user->update($dto->toArray());
         return $user;
