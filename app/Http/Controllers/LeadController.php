@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
-use App\Http\Requests\Dashboard\Project\StoreLeadRequest;
-use App\Http\Requests\Dashboard\Project\UpdateLeadRequest;
+use App\Http\Requests\Dashboard\Lead\StoreLeadRequest;
+use App\Http\Requests\Dashboard\Lead\UpdateLeadRequest;
 use App\Services\Dashboard\LeadService;
 
 class LeadController extends Controller
@@ -61,12 +61,19 @@ class LeadController extends Controller
         return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 
+
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Lead $data): JsonResponse
+    public function destroy(Request $request): JsonResponse
     {
-        $res = $this->service->destroy($data);
-        return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'destroy'));
+        $ids = $request->input('ids');
+        $force = $request->input('force', false);
+        $deletedLeads = $this->service->destroy($ids, $force);
+
+        return ResponseHelper::success(
+            LeadResource::collection($deletedLeads),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
     }
 }

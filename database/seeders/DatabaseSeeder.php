@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             LanguageLineSeeder::class,
             // CompanySeeder::class,
             ProjectSeeder::class,
+            LeadSeeder::class,
         ]);
     }
 }

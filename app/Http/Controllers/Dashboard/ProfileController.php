@@ -78,6 +78,12 @@ class ProfileController extends Controller
         );
     }
 
+
+    /**
+     * @throws \Exception
+     * @throws \Throwable
+     * @throws \Illuminate\Validation\ValidationException
+     */
     public function updatePackage(Request $request): JsonResponse
     {
         $res = $this->service->updatePackage($request);

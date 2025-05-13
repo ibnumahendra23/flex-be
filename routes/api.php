@@ -30,7 +30,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     Route::apiResource('subscription', SubscriptionController::class)
         ->only(['index', 'show']);
 
-    Route::apiResource('lead', LeadController::class);
+    Route::apiResource('lead', LeadController::class)
+        ->only(['index', 'show', 'store', 'update'])
+        ->parameters(['lead' => 'data']);
+    Route::delete('/lead', [LeadController::class, 'destroy']);
+
 
     // Route::post('/payment/setup-intent', [PaymentController::class, 'setupStripeIntent']);
     // Route::post('/payment/add-payment-method', [PaymentController::class, 'addPaymentMethod']);

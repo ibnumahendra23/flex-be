@@ -15,21 +15,23 @@ return new class extends Migration
         Schema::create('leads', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
-            $table->string('phone', 20)->nullable();
+            $table->string('phone')->nullable();
             $table->string('email')->nullable();
             $table->enum('status', LeadStatusEnum::values())->default(LeadStatusEnum::NEW->value);
+            $table->softDeletes();
             $table->timestamps();
         });
 
         Schema::create('lead_addresses', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('lead_id')->constrainedUuid('leads')->cascadeOnDelete();
+            $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
             $table->string('street');
             $table->string('postal_code');
             $table->string('house_number');
             $table->string('house_number_addition')->nullable();
             $table->string('city');
             $table->string('province')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

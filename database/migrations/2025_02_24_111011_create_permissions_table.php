@@ -19,8 +19,8 @@ return new class extends Migration
         });
 
         Schema::create('role_permissions', function (Blueprint $table) {
-            $table->uuid('role_id')->constrainedUuid('roles')->cascadeOnDelete();
-            $table->foreignUuid('permission_id')->constrainedUuid('permissions')->cascadeOnDelete();
+            $table->uuid('role_id')->constrained('roles')->cascadeOnDelete();
+            $table->foreignUuid('permission_id')->constrained('permissions')->cascadeOnDelete();
             $table->primary(['role_id', 'permission_id']);
         });
     }

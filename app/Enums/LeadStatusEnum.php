@@ -31,6 +31,6 @@ enum LeadStatusEnum: string
      */
     public function label(): string
     {
-        return __('module.project.status.' . $this->value);
+        return __('module.lead.status.' . $this->value);
     }
 }

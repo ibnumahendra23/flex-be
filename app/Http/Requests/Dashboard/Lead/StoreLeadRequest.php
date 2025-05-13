@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Dashboard\Project;
+namespace App\Http\Requests\Dashboard\Lead;
 
 use App\DTOs\Dashboard\LeadDTO;
 use App\Enums\LeadStatusEnum;
@@ -25,20 +25,22 @@ class StoreLeadRequest extends BaseRequest
                 'email:dns',
                 'lowercase',
                 'max:255',
-                Rule::unique('users')->whereNull('deleted_at'),
+                Rule::unique('leads')->whereNull('deleted_at'),
             ],
             'phone' => [
-                'nullable',
+                'required',
                 'string',
                 'max:255',
-                Rule::unique('users')->whereNull('deleted_at'),
+                Rule::unique('leads')->whereNull('deleted_at'),
             ],
-            'address' => ['required', 'string', 'max:255'],
-            'postal_code' => ['required', 'string', 'max:10'],
-            'house_number' => ['required', 'string', 'max:10'],
-            'house_number_addition' => ['nullable', 'string', 'max:10'],
-            'city' => ['required', 'string', 'max:255'],
-            'province' => ['required', 'string', 'max:255'],
+
+            'address.street' => ['required', 'string', 'max:255'],
+            'address.postal_code' => ['required', 'string', 'max:10'],
+            'address.house_number' => ['required', 'string', 'max:10'],
+            'address.house_number_addition' => ['nullable', 'string', 'max:10'],
+            'address.city' => ['required', 'string', 'max:255'],
+            'address.province' => ['required', 'string', 'max:255'],
+
             'status' => ['nullable', Rule::enum(LeadStatusEnum::class)],
         ];
     }
@@ -51,13 +53,13 @@ class StoreLeadRequest extends BaseRequest
             $validated['name'],
             $validated['email'],
             $validated['phone'] ?? null,
-            $validated['address'],
-            $validated['postal_code'],
-            $validated['house_number'],
-            $validated['house_number_addition'] ?? null,
-            $validated['city'],
-            $validated['province'],
-            LeadStatusEnum::tryFrom($validated['status'] ?? LeadStatusEnum::NEW->value)
+            $validated['address']['street'],
+            $validated['address']['postal_code'],
+            $validated['address']['house_number'],
+            $validated['address']['house_number_addition'] ?? null,
+            $validated['address']['city'],
+            $validated['address']['province'],
+            LeadStatusEnum::tryFrom($validated['status'] ?? LeadStatusEnum::NEW->value),
         );
     }
 }

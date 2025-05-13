@@ -25,7 +25,7 @@ class LeadResource extends JsonResource
             'status' => $statusEnum->value,
             'status_label' => $statusEnum->label(),
             'address' => [
-                'address' => $this->address->address ?? '-',
+                'street' => $this->address->street ?? '-',
                 'postal_code' => $this->address->postal_code ?? '-',
                 'house_number' => $this->address->house_number ?? '-',
                 'house_number_addition' => $this->address->house_number_addition ?? null,

@@ -6,6 +6,7 @@ use App\DTOs\Dashboard\LeadDTO;
 use App\Models\Lead;
 use App\Repositories\Dashboard\Lead\LeadRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
 class LeadService
@@ -29,20 +30,22 @@ class LeadService
 
     public function store(LeadDTO $dto): Lead
     {
-        $lead = $this->repository->store($dto);
-        $lead->address()->create($dto->address());
-        return $lead->load('address');
+        return $this->repository->store($dto);
     }
 
     public function update(LeadDTO $dto, Lead $data): Lead
     {
-        $updated = $this->repository->update($dto, $data);
-        $updated->address()->updateOrCreate([], $dto->address());
-        return $updated->load('address');
+        return $this->repository->update($dto, $data);
     }
 
-    public function destroy(Lead $lead): Lead
+    public function destroy(array $ids, bool $force = false): Collection
     {
-        return $this->repository->destroy($lead);
+        $leads = $this->repository->getByIds($ids);
+
+        foreach ($leads as $lead) {
+            $this->repository->destroy($lead, $force);
+        }
+
+        return $leads;
     }
 }

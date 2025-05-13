@@ -3,15 +3,15 @@
 namespace App\DTOs\Dashboard;
 
 use App\Enums\LeadStatusEnum;
-use App\Http\Requests\Dashboard\Project\StoreLeadRequest;
+use App\Http\Requests\Dashboard\Lead\StoreLeadRequest;
 
 class LeadDTO
 {
     public function __construct(
         public string $name,
         public string $email,
-        public string $phone_number,
-        public string $address,
+        public string $phone,
+        public string $street,
         public string $postal_code,
         public string $house_number,
         public ?string $house_number_addition,
@@ -30,8 +30,8 @@ class LeadDTO
         return new self(
             $data['name'],
             $data['email'],
-            $data['phone_number'],
-            $data['address'],
+            $data['phone'],
+            $data['street'],
             $data['postal_code'],
             $data['house_number'],
             $data['house_number_addition'] ?? null,
@@ -46,7 +46,7 @@ class LeadDTO
         return [
             'name' => $this->name,
             'email' => $this->email,
-            'phone_number' => $this->phone_number,
+            'phone' => $this->phone,
             'status' => $this->status->value,
         ];
     }
@@ -54,7 +54,7 @@ class LeadDTO
     public function address(): array
     {
         return [
-            'address' => $this->address,
+            'street' => $this->street,
             'postal_code' => $this->postal_code,
             'house_number' => $this->house_number,
             'house_number_addition' => $this->house_number_addition,
