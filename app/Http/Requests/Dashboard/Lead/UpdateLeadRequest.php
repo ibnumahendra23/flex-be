@@ -2,11 +2,9 @@
 
 namespace App\Http\Requests\Dashboard\Lead;
 
-use App\DTOs\Dashboard\LeadDTO;
 use App\Enums\LeadStatusEnum;
 use Illuminate\Validation\Rule;
 use App\Http\Requests\BaseRequest;
-
 
 class UpdateLeadRequest extends BaseRequest
 {
@@ -42,23 +40,5 @@ class UpdateLeadRequest extends BaseRequest
             'address.province' => ['required', 'string', 'max:255'],
             'status' => ['nullable', Rule::enum(LeadStatusEnum::class)],
         ];
-    }
-
-    public function toDTO(): LeadDTO
-    {
-        $validated = $this->validated();
-
-        return new LeadDTO(
-            $validated['name'],
-            $validated['email'],
-            $validated['phone'],
-            $validated['address']['street'],
-            $validated['address']['postal_code'],
-            $validated['address']['house_number'],
-            $validated['address']['house_number_addition'] ?? null,
-            $validated['address']['city'],
-            $validated['address']['province'],
-            LeadStatusEnum::tryFrom($validated['status'] ?? LeadStatusEnum::NEW->value)
-        );
     }
 }

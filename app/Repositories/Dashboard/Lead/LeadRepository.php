@@ -2,7 +2,6 @@
 
 namespace App\Repositories\Dashboard\Lead;
 
-use App\DTOs\Dashboard\LeadDTO;
 use App\Models\Lead;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -51,34 +50,40 @@ class LeadRepository implements LeadRepositoryInterface
         return Lead::with('address')->whereIn('id', $ids)->get();
     }
 
-    public function store(LeadDTO $dto, User $user): Lead
+    public function store(array $data, User $user): Lead
     {
-        $lead = Lead::create($dto->toArray());
+        $address = $data['address'] ?? [];
+        unset($data['address']);
 
-        if (!empty($dto->address())) {
-            $lead->address()->create($dto->address());
+        $lead = Lead::create($data);
+
+        if (!empty($address)) {
+            $lead->address()->create($address);
         }
 
         if ($user->isCompany()) {
-            $company = $user->mainCompany?->company;
+            $company = $user->company?->company;
 
             if ($company) {
-                $company->leads()->attach($lead->id);
+                $company->leads()->syncWithoutDetaching([$lead->id]);
             }
         }
 
         return $lead->fresh('address');
     }
 
-    public function update(LeadDTO $dto, Lead $data): Lead
+    public function update(array $data, Lead $lead): Lead
     {
-        $data->update($dto->toArray());
+        $address = $data['address'] ?? [];
+        unset($data['address']);
 
-        if (!empty($dto->address())) {
-            $data->address()->updateOrCreate([], $dto->address());
+        $lead->update($data);
+
+        if (!empty($address)) {
+            $lead->address()->updateOrCreate([], $address);
         }
 
-        return $data->fresh('address');
+        return $lead->fresh('address');
     }
 
     public function destroy(Lead $data, bool $force = false): Lead

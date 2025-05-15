@@ -49,7 +49,6 @@ class Company extends Model
             ->where('is_active', true);
     }
 
-
     public function leads(): BelongsToMany
     {
         return $this->belongsToMany(Lead::class, 'company_leads')

@@ -2,7 +2,6 @@
 
 namespace App\Repositories\Dashboard\Lead;
 
-use App\DTOs\Dashboard\LeadDTO;
 use App\Models\Lead;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -14,7 +13,7 @@ interface LeadRepositoryInterface
     public function index(Request $request, User $user): LengthAwarePaginator;
     public function getByIds(array $ids): Collection;
     public function show(Lead $data): Lead;
-    public function store(LeadDTO $dto, User $user): Lead;
-    public function update(LeadDTO $dto, Lead $data): Lead;
+    public function store(array $data, User $user): Lead;
+    public function update(array $data, Lead $lead): Lead;
     public function destroy(Lead $lead, bool $force = false): Lead;
 }

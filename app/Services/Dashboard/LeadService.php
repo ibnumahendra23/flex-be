@@ -2,7 +2,6 @@
 
 namespace App\Services\Dashboard;
 
-use App\DTOs\Dashboard\LeadDTO;
 use App\Models\Lead;
 use App\Repositories\Dashboard\Lead\LeadRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -30,15 +29,15 @@ class LeadService
         return $this->repository->show($data);
     }
 
-    public function store(LeadDTO $dto): Lead
+    public function store(array $data): Lead
     {
         $user = Auth::user();
-        return $this->repository->store($dto, $user);
+        return $this->repository->store($data, $user);
     }
 
-    public function update(LeadDTO $dto, Lead $data): Lead
+    public function update(array $data, Lead $lead): Lead
     {
-        return $this->repository->update($dto, $data);
+        return $this->repository->update($data, $lead);
     }
 
     public function destroy(array $ids, bool $force = false): Collection

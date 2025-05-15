@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Dashboard\Lead;
 
-use App\DTOs\Dashboard\LeadDTO;
 use App\Enums\LeadStatusEnum;
 use App\Http\Requests\BaseRequest;
 use Illuminate\Validation\Rule;
@@ -41,23 +40,5 @@ class StoreLeadRequest extends BaseRequest
 
             'status' => ['nullable', Rule::enum(LeadStatusEnum::class)],
         ];
-    }
-
-    public function toDTO(): LeadDTO
-    {
-        $validated = $this->validated();
-
-        return new LeadDTO(
-            $validated['name'],
-            $validated['email'],
-            $validated['phone'] ?? null,
-            $validated['address']['street'],
-            $validated['address']['postal_code'],
-            $validated['address']['house_number'],
-            $validated['address']['house_number_addition'] ?? null,
-            $validated['address']['city'],
-            $validated['address']['province'],
-            LeadStatusEnum::tryFrom($validated['status'] ?? LeadStatusEnum::NEW->value),
-        );
     }
 }

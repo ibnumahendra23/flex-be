@@ -118,6 +118,15 @@ class UserSeeder extends Seeder
             $company->leads()->attach($lead->id, [
                 'status' => fake()->randomElement(LeadStatusEnum::values()),
             ]);
+
+            $lead->address()->create([
+                'street' => fake()->streetName(),
+                'postal_code' => fake()->postcode(),
+                'house_number' => fake()->buildingNumber(),
+                'house_number_addition' => fake()->randomElement([null, 'A', 'B']),
+                'city' => fake()->city(),
+                'province' => fake()->state(),
+            ]);
         }
     }
 }

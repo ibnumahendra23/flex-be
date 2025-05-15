@@ -41,7 +41,7 @@ class LeadController extends Controller
     public function store(StoreLeadRequest $request): JsonResponse
     {
         $this->authorize('create', Lead::class);
-        $res = $this->service->store($request->toDTO());
+        $res = $this->service->store($request->validated());
         return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
@@ -62,7 +62,7 @@ class LeadController extends Controller
     {
         $this->authorize('update', $data);
 
-        $res = $this->service->update($request->toDTO(), $data);
+        $res = $this->service->update($request->validated(), $data);
         return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 
