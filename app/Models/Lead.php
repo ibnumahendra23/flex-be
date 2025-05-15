@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Lead extends Model
 {
@@ -101,5 +102,13 @@ class Lead extends Model
     public function address()
     {
         return $this->hasOne(LeadAddress::class, 'lead_id', 'id');
+    }
+
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class, 'company_leads')
+            ->using(CompanyLead::class)
+            ->withPivot('status')
+            ->withTimestamps();
     }
 }

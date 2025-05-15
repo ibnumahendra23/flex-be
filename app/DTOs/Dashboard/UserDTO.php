@@ -1,10 +1,10 @@
 <?php
 
-namespace App\DTOs\Dashboard\Profile;
+namespace App\DTOs\Dashboard;
 
 use App\Http\Requests\Dashboard\Profile\UpdateProfileRequest;
 
-class ProfileDTO
+class UserDTO
 {
     public function __construct(
         public string $name,

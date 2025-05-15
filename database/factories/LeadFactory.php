@@ -17,7 +17,7 @@ class LeadFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'phone' => fake()->phoneNumber(),
-            'status' => fake()->randomElement(LeadStatusEnum::values()),
+            // 'status' => fake()->randomElement(LeadStatusEnum::values()),
         ];
     }
 

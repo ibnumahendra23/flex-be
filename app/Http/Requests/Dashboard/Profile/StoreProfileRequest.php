@@ -2,10 +2,9 @@
 
 namespace App\Http\Requests\Dashboard\Profile;
 
-use Illuminate\Foundation\Http\FormRequest;
-use App\Enums\ProjectStatusEnum;
-use App\DTOs\Dashboard\ProjectDTO;
+
 use App\Http\Requests\BaseRequest;
+use App\DTOs\Dashboard\Profile\ProfileDTO;
 
 class StoreProfileRequest extends BaseRequest
 {
@@ -17,24 +16,12 @@ class StoreProfileRequest extends BaseRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'status' => 'required|in:' . implode(',', ProjectStatusEnum::values()), // Use values() to get string values
+            'name' => ['required', 'string', 'max:255'],
         ];
     }
 
-    /**
-     * Convert validated data to ProjectDTO.
-     *
-     * @return ProjectDTO
-     */
-    public function toDTO(): ProjectDTO
+    public function toDTO(): ProfileDTO
     {
-        $validated = $this->validated();
-        return new ProjectDTO(
-            $validated['name'],
-            $validated['description'] ?? null,
-            ProjectStatusEnum::from($validated['status'])
-        );
+        return ProfileDTO::fromArray($this->validated());
     }
 }

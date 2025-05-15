@@ -14,15 +14,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         $this->call([
             RoleSeeder::class,
+            PermissionSeeder::class,
+            FeatureSeeder::class,
+            FeaturePackageSeeder::class,
             UserSeeder::class,
             LanguageLineSeeder::class,
-            // CompanySeeder::class,
             ProjectSeeder::class,
-            LeadSeeder::class,
+
         ]);
     }
 }

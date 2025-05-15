@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('name');
             $table->string('phone')->nullable();
             $table->string('email')->nullable();
-            $table->enum('status', LeadStatusEnum::values())->default(LeadStatusEnum::NEW->value);
             $table->softDeletes();
             $table->timestamps();
         });

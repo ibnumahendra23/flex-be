@@ -25,6 +25,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('/trial', [ProfileController::class, 'createTrial']);
         Route::put('/package', [ProfileController::class, 'updatePackage']);
         Route::put('/payment', [ProfileController::class, 'updatePayment']);
+
+        Route::post('/company', [ProfileController::class, 'createCompany']);
+        Route::get('/company', [ProfileController::class, 'showCompany']);
+        Route::put('/company', [ProfileController::class, 'updateCompany']);
+        Route::delete('/company', [ProfileController::class, 'destroyCompany']);
     });
 
     Route::apiResource('subscription', SubscriptionController::class)

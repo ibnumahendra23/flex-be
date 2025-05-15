@@ -9,12 +9,12 @@ class LeadSeeder extends Seeder
 {
     public function run(): void
     {
-        Lead::factory()
-            ->count(60)
-            ->sequence(fn($sequence) => [
-                'created_at' => now()->subDays($sequence->index),
-                'updated_at' => now()->subDays($sequence->index),
-            ])
-            ->create();
+        // Lead::factory()
+        //     ->count(60)
+        //     ->sequence(fn($sequence) => [
+        //         'created_at' => now()->subDays($sequence->index),
+        //         'updated_at' => now()->subDays($sequence->index),
+        //     ])
+        //     ->create();
     }
 }

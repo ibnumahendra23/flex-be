@@ -11,11 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user_package_items', function (Blueprint $table) {
+        Schema::create('company_banks', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignUuid('package_item_id')->constrained('package_items')->cascadeOnDelete();
-            $table->boolean('is_active')->default(false);
+            $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->string('bank_name');
+            $table->string('account_number');
+            $table->string('iban', 20)->nullable();
+            $table->string('bic')->nullable();
             $table->timestamps();
         });
     }
@@ -25,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('user_package_items');
+        Schema::dropIfExists('company_banks');
     }
 };

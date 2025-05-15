@@ -12,37 +12,40 @@ use App\Exceptions\TranslatableException;
 use App\Mail\Auth\EmailVerification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use App\Repositories\Dashboard\UserPackageItem\UserPackageItemRepositoryInterface;
+use App\Repositories\Dashboard\CompanyPackageItem\CompanyPackageItemRepositoryInterface;
 use App\Services\StripeService;
-use App\Models\UserPackageItem;
+use App\Models\CompanyPackageItem;
+use App\Models\Company;
 use App\Repositories\Dashboard\PackageItem\PackageItemRepositoryInterface;
+use Laravel\Cashier\PaymentMethod;
+use Laravel\Cashier\Subscription;
+use Stripe\SetupIntent;
 
 class ProfileService
 {
     protected $repository;
     protected $packageItemRepository;
-    protected $userPackageItemRepository;
+    protected $companyPackageItemRepository;
     protected $stripeService;
 
     public function __construct(
         ProfileRepositoryInterface $repository,
         PackageItemRepositoryInterface $packageItemRepository,
-        UserPackageItemRepositoryInterface $userPackageItemRepository,
+        CompanyPackageItemRepositoryInterface $companyPackageItemRepository,
         StripeService $stripeService
     ) {
         $this->repository = $repository;
         $this->packageItemRepository = $packageItemRepository;
-        $this->userPackageItemRepository = $userPackageItemRepository;
+        $this->companyPackageItemRepository = $companyPackageItemRepository;
         $this->stripeService = $stripeService;
     }
 
 
     public function show(): User
     {
-        return Auth::user()->load([
-            'role',
-            'mainCompany',
-            'userPackageItem.packageItem',
+        $user = Auth::user();
+        return $user->load([
+            'role'
         ]);
     }
 
@@ -58,7 +61,7 @@ class ProfileService
         return $this->repository->destroy($user);
     }
 
-    public function requestEmail()
+    public function requestEmail(): User
     {
         $user = Auth::user();
 
@@ -75,7 +78,7 @@ class ProfileService
         return $this->repository->requestEmail($user, $dto);
     }
 
-    public function verifyEmail(VerifyEmailVerificationDTO $dto)
+    public function verifyEmail(VerifyEmailVerificationDTO $dto): User
     {
         $user = Auth::user();
 
@@ -87,7 +90,6 @@ class ProfileService
             );
         }
 
-        // Expired code
         if (is_null($user->email_verification_code_expires_at) || now()->gt($user->email_verification_code_expires_at)) {
             $this->requestEmail($user);
 
@@ -109,44 +111,37 @@ class ProfileService
         return $this->repository->verifyEmail($user, $dto);
     }
 
-    public function updatePackage(Request $request): User
+    public function createTrial(): Subscription
     {
         $user = Auth::user();
+
+        $activePackageItem = $this->companyPackageItemRepository->findActiveCompanyPackageItem($user->getCompany())
+            ?? $this->assignDefaultPackageToUser($user);
+
+        return $this->stripeService->createTrialSubscription($user->getCompany(), $activePackageItem->packageItem);
+    }
+
+    public function updatePackage(Request $request): CompanyPackageItem
+    {
         $stripe_price_id = $request->input('stripe_price_id');
 
-        return $this->userPackageItemRepository->update(
-            $user,
+        return $this->companyPackageItemRepository->update(
+            Auth::user()->getCompany(),
             $stripe_price_id,
         );
     }
 
-    public function updatePayment(Request $request)
+    public function updatePayment(Request $request): ?PaymentMethod
     {
-        $user = Auth::user();
-        $this->stripeService->updateDefaultPaymentMethod($user, $request->input('setup_intent_id'));
-        return $user;
+        return $this->stripeService->updateDefaultPaymentMethod(Auth::user()->getCompany(), $request->input('setup_intent_id'));
     }
 
-    public function createIntent()
+    public function createIntent(): SetupIntent
     {
-        $intent = $this->stripeService->createIntent(Auth::user());
-
-        return $intent;
+        return $this->stripeService->createIntent(Auth::user()->getCompany());
     }
 
-    public function createTrial(): User
-    {
-        $user = Auth::user();
-
-        $activePackageItem = $this->userPackageItemRepository->findActiveUserPackageItem($user)
-            ?? $this->assignDefaultPackageToUser($user);
-
-        $this->stripeService->createTrialSubscription($user, $activePackageItem->packageItem);
-
-        return $user;
-    }
-
-    protected function assignDefaultPackageToUser(User $user): UserPackageItem
+    protected function assignDefaultPackageToUser(User $user): CompanyPackageItem
     {
         $firstPackageItem = $this->packageItemRepository->findFirstPackageItem();
 
@@ -158,37 +153,32 @@ class ProfileService
             );
         }
 
-        return $this->userPackageItemRepository->assignPackageItemToUser($user, $firstPackageItem->id);
+        return $this->companyPackageItemRepository->assignPackageItemToCompany($user->getCompany(), $firstPackageItem->id);
     }
 
-    // public function createTrial()
-    // {
-    //     $user = Auth::user();
+    public function showCompany(): Company
+    {
+        $user = Auth::user();
+        return $user->getCompany()->load([
+            'address',
+        ]);
+    }
 
-    //     // Step 1: Retrieve the active package for the user
-    //     $activePackageItem = $this->repository->findActiveUserPackageItem($user);
+    public function storeCompany(ProfileDTO $dto): Company
+    {
+        $user = Auth::user();
+        return $this->repository->storeCompany($user->getCompany(), $dto);
+    }
 
-    //     // If no active package is found, assign the first package item to the user
-    //     if (!$activePackageItem) {
-    //         $firstPackageItem = $this->repository->findFirstPackageItem();
+    public function updateCompany(ProfileDTO $dto): Company
+    {
+        $user = Auth::user();
+        return $this->repository->updateCompany($user->getCompany(), $dto);
+    }
 
-    //         if (!$firstPackageItem) {
-    //             throw new TranslatableException(
-    //                 422,
-    //                 'api.ERROR.NO_PACKAGE_AVAILABLE',
-    //                 'api.ERROR.NO_PACKAGE_AVAILABLE'
-    //             );
-    //         }
-
-    //         $activePackageItem = $this->repository->assignPackageItemToUser($user, $firstPackageItem);
-    //     }
-
-    //     // Step 2: Create a new subscription with the default payment method
-    //     $user->newSubscription('default', $activePackageItem->packageItem->stripe_price_id)
-    //         ->trialDays($activePackageItem->packageItem->trial_period)
-    //         ->create($user->defaultPaymentMethod()->id);
-
-    //     return $user;
-    // }
-
+    public function destroyCompany(): Company
+    {
+        $user = Auth::user();
+        return $this->repository->destroyCompany($user->getCompany());
+    }
 }

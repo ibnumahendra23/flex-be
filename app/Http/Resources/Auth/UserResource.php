@@ -6,7 +6,7 @@ use App\Http\Resources\BaseResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\PackageItemResource;
 use App\Http\Resources\Dashboard\RoleResource;
-use App\Http\Resources\Dashboard\UserPackageItemResource;
+use App\Http\Resources\Dashboard\CompanyPackageItemResource;
 use App\Models\User;
 
 class UserResource extends BaseResource
@@ -27,30 +27,35 @@ class UserResource extends BaseResource
      */
     public function toArray($request): array
     {
+        $mainCompany = optional($this->whenLoaded('mainCompany'))->company;
+
         return [
             'user_id'        => $this->id,
             'name'           => $this->name,
             'email'          => $this->email,
             'language'       => $this->language,
-            'is_on_trial' => $this->onTrial(),
-            'trial_ends_at' => $this->trialEndsAt(),
-            'subscription_ends_at' => $this->subscription_ends_at,
-            'has_payment_method' => $this->hasPaymentMethod(),
-            'payment_method' => $this->paymentMethods(),
-            'has_active_subscription' => $this->hasActiveSubscription(),
+
             'has_verified_email' => $this->hasVerifiedEmail(),
-            'has_company' => $this->hasMainCompany(),
-            'has_subscription' => $this->hasActiveSubscription('default'),
-            'company' => $this->when(
-                $this->hasCompanies(),
-                fn() => new CompanyResource(optional($this->whenLoaded('mainCompany'))->company)
-            ),
+
+            'has_payment_method' => $mainCompany?->hasPaymentMethod() ?? false,
+            'payment_method' => $mainCompany?->paymentMethods() ?? [],
+
+            'has_subscription' => $mainCompany?->hasActiveSubscription() ?? false,
+            'is_on_trial' => $mainCompany?->onTrial() ?? false,
+            'trial_ends_at' => $mainCompany?->trial_ends_at,
+
+            // 'has_subscription' => $mainCompany?->subscribed('default') ?? false,
+            // 'subscription' => $mainCompany?->whenLoaded('packageItems'),
+            // 'subscription_ends_at' => $mainCompany?->subscription('default')?->ends_at,
+            // 'packages' => $mainCompany?->package(),
+
+            'has_company' => $this->hasCompany(),
+            'company' =>  $this->whenLoaded('company'),
+
             'role' => new RoleResource(
                 $this->whenLoaded('role')
             ),
-            'subscription' => [
-                'selected_package_item' => $this->whenLoaded('userPackageItem'),
-            ],
+
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

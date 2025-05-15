@@ -2,41 +2,40 @@
 
 namespace App\Services;
 
-use App\Models\User;
+use App\Models\Company;
 use Stripe\StripeClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PackageItem;
+use Laravel\Cashier\PaymentMethod;
+use Laravel\Cashier\Subscription;
 use Stripe\SetupIntent;
 
 class StripeService
 {
-    /**
-     * Update the default payment method for a user.
-     *
-     * @param User $user
-     * @param string $setupIntentId
-     * @return void
-     */
-    public function updateDefaultPaymentMethod(User $user, string $setupIntentId): void
+    public function updateDefaultPaymentMethod(Company $company, string $setupIntentId): ?PaymentMethod
     {
         $stripe = new StripeClient(config('cashier.secret'));
         $intent = $stripe->setupIntents->retrieve($setupIntentId);
-        $paymentMethod = $intent->payment_method;
+        // $paymentMethod = $intent->payment_method;
+        $paymentMethod = $stripe->paymentMethods->retrieve($intent->payment_method);
 
-        $user->addPaymentMethod($paymentMethod);
-        $user->updateDefaultPaymentMethod($paymentMethod);
+
+        $res = $company->addPaymentMethod($paymentMethod);
+        $company->updateDefaultPaymentMethod($paymentMethod);
+
+        return $res;
     }
 
-    public function createIntent(User $user): SetupIntent
+    public function createIntent(Company $company): SetupIntent
     {
-        return $user->createSetupIntent();
+        return $company->createSetupIntent();
     }
 
-    public function createTrialSubscription(User $user, PackageItem $packageItem): void
+    public function createTrialSubscription(Company $company, PackageItem $packageItem): Subscription
     {
-        $user->newSubscription('default', $packageItem->stripe_price_id)
+        return $company->newSubscription('default', $packageItem->stripe_price_id)
             ->trialDays($packageItem->trial_period)
-            ->create($user->defaultPaymentMethod()->id);
+            ->create($company->defaultPaymentMethod()->id);
     }
 }

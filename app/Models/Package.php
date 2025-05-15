@@ -19,4 +19,10 @@ class Package extends Model
     {
         return $this->hasMany(PackageItem::class, 'package_id');
     }
+
+    public function features()
+    {
+        return $this->belongsToMany(Feature::class, 'feature_package')
+            ->withPivot('type');
+    }
 }

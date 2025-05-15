@@ -8,9 +8,11 @@ use App\Services\Dashboard\ProfileService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Profile\StoreProfileRequest;
 use App\Http\Requests\Dashboard\Profile\UpdateProfileRequest;
 use App\Http\Requests\Dashboard\Profile\VerifyEmailProfileRequest;
 use App\Http\Resources\Auth\UserResource;
+use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\PackageResource;
 use Illuminate\Http\JsonResponse;
 use App\Http\Resources\Dashboard\SubscriptionResource;
@@ -26,6 +28,7 @@ class ProfileController extends Controller
         $this->service = $service;
     }
 
+    // ----------------- User ----------------- \\
     public function show(): JsonResponse
     {
         $res = $this->service->show();
@@ -78,22 +81,17 @@ class ProfileController extends Controller
         );
     }
 
-
-    /**
-     * @throws \Exception
-     * @throws \Throwable
-     * @throws \Illuminate\Validation\ValidationException
-     */
+    // ----------------- Subscription ----------------- \\
     public function updatePackage(Request $request): JsonResponse
     {
         $res = $this->service->updatePackage($request);
-        return ResponseHelper::success(new UserResource($res), ModuleLangHelper::get($this->moduleName, 'update_package'));
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update_package'));
     }
 
     public function updatePayment(Request $request): JsonResponse
     {
         $res = $this->service->updatePayment($request);
-        return ResponseHelper::success(new SubscriptionResource($res), ModuleLangHelper::get($this->moduleName, 'update_payment'));
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update_payment'));
     }
 
     public function createIntent(Request $request): JsonResponse
@@ -105,6 +103,31 @@ class ProfileController extends Controller
     public function createTrial(): JsonResponse
     {
         $res = $this->service->createTrial();
-        return ResponseHelper::success(new PackageResource($res), ModuleLangHelper::get($this->moduleName, 'create_trial'));
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'create_trial'));
+    }
+
+    // ----------------- Company ----------------- \\
+    public function storeCompany(StoreProfileRequest $request): JsonResponse
+    {
+        $res = $this->service->storeCompany($request->toDTO());
+        return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'create_company'));
+    }
+
+    public function showCompany(): JsonResponse
+    {
+        $res = $this->service->showCompany();
+        return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'show_company'));
+    }
+
+    public function updateCompany(UpdateProfileRequest $request): JsonResponse
+    {
+        $res = $this->service->updateCompany($request->toDTO());
+        return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'update_company'));
+    }
+
+    public function destroyCompany(): JsonResponse
+    {
+        $res = $this->service->destroyCompany();
+        return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'destroy_company'));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\LeadStatusEnum;
 use App\Enums\RoleEnum;
 use App\Models\Role;
 use App\Models\User;
@@ -9,9 +10,12 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\App;
 use App\Models\Company;
 use App\Models\CompanyAddress;
+use App\Models\CompanyLead;
 use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
+use App\Models\Lead;
+
 
 class UserSeeder extends Seeder
 {
@@ -22,7 +26,7 @@ class UserSeeder extends Seeder
 
     public function run(): void
     {
-        // Create a super admin for non-production environments
+        // Super admin
         if (!App::environment('production')) {
             User::factory()->verified()->create([
                 'name' => 'Ibnu Mahendra',
@@ -35,7 +39,6 @@ class UserSeeder extends Seeder
         $roles = Role::all();
         $companyCount = 0;
 
-        // Buat 10 user acak dengan email sesuai rolenya
         for ($i = 0; $i < 10; $i++) {
             $role = $roles->random();
 
@@ -53,12 +56,10 @@ class UserSeeder extends Seeder
 
             if ($role->name === RoleEnum::Company->value) {
                 $this->createCompanyRelatedData($user);
-                $user->stripeCreateCustomer();
                 $companyCount++;
             }
         }
 
-        // Tambahan perusahaan jika belum mencapai minimal 5
         while ($companyCount < 5) {
             $email = 'company' . $this->companyCounter++ . '@gmail.com';
 
@@ -68,11 +69,10 @@ class UserSeeder extends Seeder
             $user->save();
 
             $this->createCompanyRelatedData($user);
-            $user->stripeCreateCustomer();
             $companyCount++;
         }
 
-        // Specific user tambahan
+        // Admin tambahan
         User::factory()->verified()->create([
             'name' => 'Frenzo',
             'email' => 'frenzo@gmail.com',
@@ -84,6 +84,9 @@ class UserSeeder extends Seeder
     protected function createCompanyRelatedData(User $user): void
     {
         $company = Company::factory()->create();
+
+        // Generate Stripe customer for the company (karena Billable sudah pindah ke model Company)
+        $company->stripeCreateCustomer();
 
         CompanyAddress::factory()->create([
             'company_id' => $company->id,
@@ -108,5 +111,13 @@ class UserSeeder extends Seeder
             'company_team_id' => $teams->random()->id,
             'company_user_id' => $companyUser->id,
         ]);
+
+        // Leads
+        $leads = Lead::factory()->count(2)->create();
+        foreach ($leads as $lead) {
+            $company->leads()->attach($lead->id, [
+                'status' => fake()->randomElement(LeadStatusEnum::values()),
+            ]);
+        }
     }
 }

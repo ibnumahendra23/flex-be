@@ -24,8 +24,6 @@ class UpdateLeadRequest extends BaseRequest
             'email' => [
                 'required',
                 'string',
-                'email:filter',
-                'email:dns',
                 'lowercase',
                 'max:255',
                 Rule::unique('leads')->ignore($leadId)->whereNull('deleted_at'),

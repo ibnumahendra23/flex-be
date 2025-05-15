@@ -6,7 +6,8 @@ use App\Models\User;
 use App\DTOs\Dashboard\Profile\ProfileDTO;
 use App\DTOs\Dashboard\Profile\RequestEmailVerificationDTO;
 use App\DTOs\Dashboard\Profile\VerifyEmailVerificationDTO;
-use App\Models\UserPackageItem;
+use App\Models\CompanyPackageItem;
+use App\Models\Company;
 
 class ProfileRepository implements ProfileRepositoryInterface
 {
@@ -32,5 +33,17 @@ class ProfileRepository implements ProfileRepositoryInterface
     {
         $user->update($dto->toArray());
         return $user;
+    }
+
+    public function createCompany(Company $company, ProfileDTO $dto): Company
+    {
+        $company->create($dto->toArray());
+        return $company;
+    }
+
+    public function updateCompany(Company $company, ProfileDTO $dto): Company
+    {
+        $company->update($dto->toArray());
+        return $company;
     }
 }

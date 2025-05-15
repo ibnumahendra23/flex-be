@@ -7,36 +7,37 @@ use App\Models\Lead;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class LeadRepository implements LeadRepositoryInterface
 {
-    // public function index(Request $request): LengthAwarePaginator
-    // {
-    //     return Lead::with('address')
-    //         ->filter($request->only(['search', 'date']))
-    //         ->orderBy($request->input('sort_by', 'created_at'), $request->input('sort_dir', 'desc'))
-    //         ->paginate($request->input('per_page', 10));
-    // }
 
     public function index(Request $request): LengthAwarePaginator
     {
+        $user = Auth::user();
         // Pull the pieces out of the request
         $search    = $request->input('search', null);
         $perPage   = $request->input('per_page', 10);
         $filters  = (array) $request->input('filters', []);
         $sorts    = (array) $request->input('sorts', []);
 
-        Log::debug('Sorts:', $request->input('sorts', []));
-
-
         // Build query
         $query = Lead::with('address')
             ->filter((array)$filters)
             ->search($search);
 
-        if (! empty($sorts)) {
+        // Check if the user is an company
+        if ($user->isCompany()) {
+            $companyIds = $user->companies()->pluck('companies.id');
+
+            $query->whereHas(
+                'companies',
+                fn($q) =>
+                $q->whereIn('companies.id', $companyIds)
+            );
+        }
+
+        if (!empty($sorts)) {
             $query->sorts($sorts);
         } else {
             $query->orderBy('created_at', 'desc');
@@ -58,10 +59,20 @@ class LeadRepository implements LeadRepositoryInterface
 
     public function store(LeadDTO $dto): Lead
     {
+        $user = Auth::user();
         $lead = Lead::create($dto->toArray());
 
         if (!empty($dto->address())) {
             $lead->address()->create($dto->address());
+        }
+
+        // Attach the lead to the user's company
+        if ($user->isCompany()) {
+            $company = $user->mainCompany?->company;
+
+            if ($company) {
+                $company->leads()->attach($lead->id);
+            }
         }
 
         return $lead->fresh('address');
@@ -80,7 +91,6 @@ class LeadRepository implements LeadRepositoryInterface
 
     public function destroy(Lead $data, bool $force = false): Lead
     {
-        $data->load('address');
         $data->load('address');
 
         if ($force) {

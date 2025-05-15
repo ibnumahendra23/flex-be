@@ -14,12 +14,14 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Laravel\Cashier\Billable;
 
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes, Billable;
+    use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes;
 
     public $incrementing = false;
 
@@ -50,7 +52,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
-    public function role()
+    public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'global_role_id');
     }
@@ -60,27 +62,20 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
-    public function companies()
+    public function companies(): BelongsToMany
     {
         return $this->belongsToMany(Company::class, 'company_users');
-    }
-
-
-    public function userPackageItem()
-    {
-        return $this->hasOne(UserPackageItem::class);
     }
 
     /**
      * Get the user's company primary
      * When the column in table company users is_main is 1
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
-    public function mainCompany()
+    public function company(): HasOne
     {
         return $this->hasOne(CompanyUser::class)
-            ->where('is_main', true)
-            ->with('company.address');
+            ->where('is_main', true);
     }
 
     // ======================================================================
@@ -108,20 +103,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->language;
     }
 
-    // create a striper customer
-    public function stripeCreateCustomer(): void
-    {
-        $this->createOrGetStripeCustomer([
-            'address' => [
-                'country' => 'NL',
-            ],
-            'metadata' => [
-                'user_id' => $this->id,
-            ],
-            'description' => 'Initial customer for ' . $this->name . ' (' . $this->email . ')',
-        ]);
-    }
-
     /**
      * Check if the user has a specific role.
      *
@@ -145,18 +126,39 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         //     : null;
     }
 
-    public function hasActiveSubscription(string $subscriptionName = 'default'): bool
+    public function hasCompany(): bool
     {
-        return $this->subscribed($subscriptionName);
-    }
-
-    public function hasMainCompany(): bool
-    {
-        return $this->mainCompany()->exists();
+        return $this->company()->exists();
     }
 
     public function hasCompanies(): bool
     {
         return $this->companies()->exists();
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(RoleEnum::Admin);
+    }
+
+    public function isCompany(): bool
+    {
+        return $this->hasRole(RoleEnum::Company);
+    }
+
+    public function isCustomer(): bool
+    {
+        return $this->hasRole(RoleEnum::Customer);
+    }
+
+    public function isEmployee(): bool
+    {
+        return $this->hasRole(RoleEnum::Employee);
+    }
+
+
+    public function getCompany(): ?Company
+    {
+        return $this->company()->first()?->company;
     }
 }

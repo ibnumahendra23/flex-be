@@ -17,8 +17,8 @@ use App\Repositories\Dashboard\Package\PackageRepository;
 use App\Repositories\Dashboard\Package\PackageRepositoryInterface;
 use App\Repositories\Dashboard\PackageItem\PackageItemRepository;
 use App\Repositories\Dashboard\PackageItem\PackageItemRepositoryInterface;
-use App\Repositories\Dashboard\UserPackageItem\UserPackageItemRepository;
-use App\Repositories\Dashboard\UserPackageItem\UserPackageItemRepositoryInterface;
+use App\Repositories\Dashboard\CompanyPackageItem\CompanyPackageItemRepository;
+use App\Repositories\Dashboard\CompanyPackageItem\CompanyPackageItemRepositoryInterface;
 use App\Repositories\Dashboard\Lead\LeadRepository;
 use App\Repositories\Dashboard\Lead\LeadRepositoryInterface;
 use App\Repositories\Dashboard\Subscription\SubscriptionRepository;
@@ -37,7 +37,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(PackageRepositoryInterface::class, PackageRepository::class);
         $this->app->bind(SubscriptionRepositoryInterface::class, SubscriptionRepository::class);
         $this->app->bind(PackageItemRepositoryInterface::class, PackageItemRepository::class);
-        $this->app->bind(UserPackageItemRepositoryInterface::class, UserPackageItemRepository::class);
+        $this->app->bind(CompanyPackageItemRepositoryInterface::class, CompanyPackageItemRepository::class);
         $this->app->bind(LeadRepositoryInterface::class, LeadRepository::class);
     }
 
