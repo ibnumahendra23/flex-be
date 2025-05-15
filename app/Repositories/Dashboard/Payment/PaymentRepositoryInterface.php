@@ -3,9 +3,6 @@
 namespace App\Repositories\Dashboard\Payment;
 
 use App\Models\User;
-use App\DTOs\Dashboard\Profile\RequestEmailVerificationDTO;
-use App\DTOs\Dashboard\Profile\ProfileDTO;
-use App\DTOs\Dashboard\Profile\VerifyEmailVerificationDTO;
 use Illuminate\Database\Eloquent\Collection;
 use App\Models\SubscriptionPackage;
 use App\Models\SubscriptionPackagePrice;

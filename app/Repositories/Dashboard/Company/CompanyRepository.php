@@ -3,7 +3,6 @@
 namespace App\Repositories\Dashboard\Company;
 
 
-use App\DTOs\Dashboard\CompanyDTO;
 use App\Models\Company;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -53,16 +52,16 @@ class CompanyRepository implements CompanyRepositoryInterface
         return Company::findOrFail($id);
     }
 
-    public function store(CompanyDTO $dto): Company
+    public function store(array $data): Company
     {
-        return Company::create($dto->toArray());
+        return Company::create($data);
     }
 
-    public function update($id, CompanyDTO $dto): Company
+    public function update($id, array $data): Company
     {
-        $data = $this->show($id);
-        $data->update($dto->toArray());
-        return $data;
+        $company = $this->show($id);
+        $company->update($data);
+        return $company;
     }
 
     public function destroy($id): Company

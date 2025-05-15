@@ -40,13 +40,13 @@ class ProjectController extends Controller
 
     public function store(StoreProjectRequest $request): JsonResponse
     {
-        $res = $this->service->store($request->toDTO());
+        $res = $this->service->store($request->validated());
         return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
     public function update(UpdateProjectRequest $request, $id): JsonResponse
     {
-        $res = $this->service->update($id, $request->toDTO());
+        $res = $this->service->update($id, $request->validated());
         return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 

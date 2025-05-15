@@ -3,7 +3,6 @@
 namespace App\Repositories\Dashboard\Project;
 
 
-use App\DTOs\Dashboard\ProjectDTO;
 use App\Models\Project;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -48,16 +47,16 @@ class ProjectRepository implements ProjectRepositoryInterface
         return Project::findOrFail($id);
     }
 
-    public function store(ProjectDTO $dto): Project
+    public function store(array $data): Project
     {
-        return Project::create($dto->toArray());
+        return Project::create($data);
     }
 
-    public function update($id, ProjectDTO $dto): Project
+    public function update($id, array $data): Project
     {
-        $data = $this->show($id);
-        $data->update($dto->toArray());
-        return $data;
+        $project = $this->show($id);
+        $project->update($data);
+        return $project;
     }
 
     public function destroy($id): Project

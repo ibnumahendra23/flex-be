@@ -4,7 +4,6 @@ namespace App\Http\Requests\Dashboard\Profile;
 
 use App\Http\Requests\BaseRequest;
 use Illuminate\Validation\Rule;
-use App\DTOs\Dashboard\Profile\ProfileDTO;
 
 class StoreProfileCompanyRequest extends BaseRequest
 {
@@ -40,23 +39,5 @@ class StoreProfileCompanyRequest extends BaseRequest
 
             // 'status' => ['nullable', Rule::enum(LeadStatusEnum::class)],
         ];
-    }
-
-    public function toDTO(): ProfileDTO
-    {
-        $validated = $this->validated();
-
-        return new ProfileDTO(
-            $validated['name'],
-            $validated['email'],
-            $validated['phone'] ?? null,
-            $validated['address']['street'],
-            $validated['address']['postal_code'],
-            $validated['address']['house_number'],
-            $validated['address']['house_number_addition'] ?? null,
-            $validated['address']['city'],
-            $validated['address']['province'],
-            // LeadStatusEnum::tryFrom($validated['status'] ?? LeadStatusEnum::NEW->value),
-        );
     }
 }

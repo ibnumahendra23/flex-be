@@ -2,8 +2,6 @@
 
 namespace App\Http\Requests\Dashboard\Profile;
 
-use App\DTOs\Dashboard\LeadDTO;
-use App\DTOs\Dashboard\Profile\ProfileDTO;
 use Illuminate\Validation\Rule;
 use App\Http\Requests\BaseRequest;
 
@@ -41,22 +39,5 @@ class UpdateProfileCompanyRequest extends BaseRequest
             'address.city' => ['required', 'string', 'max:255'],
             'address.province' => ['required', 'string', 'max:255'],
         ];
-    }
-
-    public function toDTO(): ProfileDTO
-    {
-        $validated = $this->validated();
-
-        return new ProfileDTO(
-            $validated['name'],
-            $validated['email'],
-            $validated['phone'],
-            $validated['address']['street'],
-            $validated['address']['postal_code'],
-            $validated['address']['house_number'],
-            $validated['address']['house_number_addition'] ?? null,
-            $validated['address']['city'],
-            $validated['address']['province'],
-        );
     }
 }

@@ -73,8 +73,6 @@ class AuthService
 
         Mail::to($user)->queue(new EmailVerification($user));
 
-        $user->stripeCreateCustomer();
-
         return $user;
     }
 

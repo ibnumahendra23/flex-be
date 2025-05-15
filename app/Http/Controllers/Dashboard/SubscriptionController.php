@@ -34,22 +34,4 @@ class SubscriptionController extends Controller
         $res = $this->service->show($id);
         return ResponseHelper::success(new SubscriptionResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
-
-    // public function store(StoreProjectRequest $request): JsonResponse
-    // {
-    //     $res = $this->service->store($request->toDTO());
-    //     return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
-    // }
-
-    // public function update(UpdateProjectRequest $request, $id): JsonResponse
-    // {
-    //     $res = $this->service->update($id, $request->toDTO());
-    //     return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
-    // }
-
-    // public function destroy($id): JsonResponse
-    // {
-    //     $res = $this->service->destroy($id);
-    //     return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'destroy'));
-    // }
 }

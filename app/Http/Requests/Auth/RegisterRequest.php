@@ -35,10 +35,8 @@ class RegisterRequest extends BaseRequest
             'email' => [
                 'required',
                 'string',
-                'email:filter',
                 'max:255',
                 'lowercase',
-                'email:dns',
                 Rule::unique('users')->whereNull('deleted_at'),
             ],
             'phone' => [

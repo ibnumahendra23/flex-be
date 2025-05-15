@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\DTOs\Dashboard\Profile\ProfileDTO;
-use App\DTOs\Dashboard\Profile\VerifyEmailVerificationDTO;
 use App\Services\Dashboard\ProfileService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
@@ -43,7 +41,7 @@ class ProfileController extends Controller
 
     public function update(UpdateProfileRequest $request): JsonResponse
     {
-        $res = $this->service->update($request->toDTO());
+        $res = $this->service->update($request->validated());
 
         return ResponseHelper::success(
             new UserResource($res),
@@ -63,7 +61,7 @@ class ProfileController extends Controller
 
     public function verifyEmail(VerifyEmailProfileRequest $request): JsonResponse
     {
-        $res = $this->service->verifyEmail($request->toDTO());
+        $res = $this->service->verifyEmail($request->validated());
 
         return ResponseHelper::success(
             new UserResource($res),
@@ -109,7 +107,7 @@ class ProfileController extends Controller
     // ----------------- Company ----------------- \\
     public function storeCompany(StoreProfileCompanyRequest $request): JsonResponse
     {
-        $res = $this->service->storeCompany($request->toDTO());
+        $res = $this->service->storeCompany($request->validated());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'create_company'));
     }
 
@@ -119,9 +117,9 @@ class ProfileController extends Controller
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'show_company'));
     }
 
-    public function updateCompany(UpdateProfileCompanyRequest $request): JsonResponse
+    public function updateCompany(UpdateProfileCompanyRequest $request)
     {
-        $res = $this->service->updateCompany($request->toDTO());
+        $res = $this->service->updateCompany($request->validated());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'update_company'));
     }
 

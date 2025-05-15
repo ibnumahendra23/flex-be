@@ -2,7 +2,6 @@
 
 namespace App\Services\Dashboard;
 
-use App\DTOs\Dashboard\ProjectDTO;
 use App\Models\Project;
 use App\Repositories\Dashboard\Project\ProjectRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -26,14 +25,14 @@ class ProjectService
         return $this->repository->show($id);
     }
 
-    public function store(ProjectDTO $dto): Project
+    public function store(array $data): Project
     {
-        return $this->repository->store($dto);
+        return $this->repository->store($data);
     }
 
-    public function update($id, ProjectDTO $dto): Project
+    public function update($id, array $data): Project
     {
-        return $this->repository->update($id, $dto);
+        return $this->repository->update($id, $data);
     }
 
     public function destroy($id): Project

@@ -4,7 +4,6 @@ namespace App\Http\Requests\Dashboard\Profile;
 
 
 use App\Http\Requests\BaseRequest;
-use App\DTOs\Dashboard\Profile\ProfileDTO;
 
 class StoreProfileRequest extends BaseRequest
 {
@@ -18,10 +17,5 @@ class StoreProfileRequest extends BaseRequest
         return [
             'name' => ['required', 'string', 'max:255'],
         ];
-    }
-
-    public function toDTO(): ProfileDTO
-    {
-        return ProfileDTO::fromArray($this->validated());
     }
 }

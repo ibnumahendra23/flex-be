@@ -2,9 +2,6 @@
 
 namespace App\Services\Dashboard;
 
-use App\DTOs\Dashboard\Profile\RequestEmailVerificationDTO;
-use App\DTOs\Dashboard\Profile\ProfileDTO;
-use App\DTOs\Dashboard\Profile\VerifyEmailVerificationDTO;
 use App\Models\User;
 use App\Repositories\Dashboard\Profile\ProfileRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
@@ -20,6 +17,7 @@ use App\Repositories\Dashboard\PackageItem\PackageItemRepositoryInterface;
 use Laravel\Cashier\PaymentMethod;
 use Laravel\Cashier\Subscription;
 use Stripe\SetupIntent;
+use Cloudinary\Cloudinary;
 
 class ProfileService
 {
@@ -49,10 +47,10 @@ class ProfileService
         ]);
     }
 
-    public function update(ProfileDTO $dto): User
+    public function update(array $data): User
     {
         $user = Auth::user();
-        return $this->repository->update($user, $dto);
+        return $this->repository->update($user, $data);
     }
 
     public function destroy(): User
@@ -73,12 +71,11 @@ class ProfileService
             );
         }
 
-        $dto = RequestEmailVerificationDTO::fromRequest();
         Mail::to($user)->queue(new EmailVerification($user));
-        return $this->repository->requestEmail($user, $dto);
+        return $this->repository->requestEmail($user, []);
     }
 
-    public function verifyEmail(VerifyEmailVerificationDTO $dto): User
+    public function verifyEmail(array $data): User
     {
         $user = Auth::user();
 
@@ -100,7 +97,7 @@ class ProfileService
             );
         }
 
-        if ($user->email_verification_code !== $dto->email_verification_code) {
+        if ($user->email_verification_code !== $data['email_verification_code']) {
             throw new TranslatableException(
                 422,
                 'api.ERROR.EMAIL.VERIFICATION_CODE_MISMATCH',
@@ -108,7 +105,7 @@ class ProfileService
             );
         }
 
-        return $this->repository->verifyEmail($user, $dto);
+        return $this->repository->verifyEmail($user, $data);
     }
 
     public function createTrial(): Subscription
@@ -164,16 +161,30 @@ class ProfileService
         ]);
     }
 
-    public function storeCompany(ProfileDTO $dto): Company
+    public function storeCompany(array $data): Company
     {
         $user = Auth::user();
-        return $this->repository->storeCompany($user->getCompany(), $dto);
+        return $this->repository->storeCompany($user->getCompany(), $data);
     }
 
-    public function updateCompany(ProfileDTO $dto): Company
+    public function updateCompany(array $data): Company
     {
         $user = Auth::user();
-        return $this->repository->updateCompany($user->getCompany(), $dto);
+
+        if (request()->hasFile('image')) {
+            $cloudinary = new Cloudinary();
+            $file = request()->file('image');
+            $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
+                'folder' => 'company_logo',
+                'public_id' => $user->getCompany()->id,
+                'overwrite' => true,
+            ]);
+
+            $data['logo_url'] = $upload['secure_url'] ?? null;
+            $data['logo_public_id'] = $upload['public_id'] ?? null;
+        }
+
+        return $this->repository->updateCompany($user->getCompany(), $data);
     }
 
     public function destroyCompany(): Company

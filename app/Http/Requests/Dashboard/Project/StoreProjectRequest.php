@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests\Dashboard\Project;
 
-use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\ProjectStatusEnum;
-use App\DTOs\Dashboard\ProjectDTO;
 use App\Http\Requests\BaseRequest;
 
 class StoreProjectRequest extends BaseRequest
@@ -21,20 +19,5 @@ class StoreProjectRequest extends BaseRequest
             'description' => 'nullable|string',
             'status' => 'required|in:' . implode(',', ProjectStatusEnum::values()), // Use values() to get string values
         ];
-    }
-
-    /**
-     * Convert validated data to ProjectDTO.
-     *
-     * @return ProjectDTO
-     */
-    public function toDTO(): ProjectDTO
-    {
-        $validated = $this->validated();
-        return new ProjectDTO(
-            $validated['name'],
-            $validated['description'] ?? null,
-            ProjectStatusEnum::from($validated['status'])
-        );
     }
 }

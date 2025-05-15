@@ -2,8 +2,6 @@
 
 namespace App\Http\Requests\Dashboard\Profile;
 
-use App\Enums\ProjectStatusEnum;
-use App\DTOs\Dashboard\Profile\ProfileDTO;
 use App\Http\Requests\BaseRequest;
 
 class UpdateProfileRequest extends BaseRequest
@@ -18,10 +16,5 @@ class UpdateProfileRequest extends BaseRequest
         return [
             'name' => ['required', 'string', 'max:255'],
         ];
-    }
-
-    public function toDTO(): ProfileDTO
-    {
-        return ProfileDTO::fromArray($this->validated());
     }
 }

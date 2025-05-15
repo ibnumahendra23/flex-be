@@ -2,7 +2,6 @@
 
 namespace App\Services\Dashboard;
 
-use App\DTOs\Dashboard\CompanyDTO;
 use App\Models\Company;
 use App\Repositories\Dashboard\Company\CompanyRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -26,14 +25,14 @@ class CompanyService
         return $this->repository->show($id);
     }
 
-    public function store(CompanyDTO $dto): Company
+    public function store(array $data): Company
     {
-        return $this->repository->store($dto);
+        return $this->repository->store($data);
     }
 
-    public function update($id, CompanyDTO $dto): Company
+    public function update($id, array $data): Company
     {
-        return $this->repository->update($id, $dto);
+        return $this->repository->update($id, $data);
     }
 
     public function destroy($id): Company

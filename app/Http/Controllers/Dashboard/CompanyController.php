@@ -38,13 +38,13 @@ class CompanyController extends Controller
 
     public function store(StoreCompanyRequest $request): JsonResponse
     {
-        $res = $this->service->store($request->toDTO());
+        $res = $this->service->store($request->validated());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
     public function update(UpdateCompanyRequest $request, $id): JsonResponse
     {
-        $res = $this->service->update($id, $request->toDTO());
+        $res = $this->service->update($id, $request->validated());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 
