@@ -8,14 +8,16 @@ use App\Services\Dashboard\ProfileService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Profile\StoreProfileCompanyRequest;
 use App\Http\Requests\Dashboard\Profile\StoreProfileRequest;
+use App\Http\Requests\Dashboard\Profile\UpdateProfileCompanyRequest;
 use App\Http\Requests\Dashboard\Profile\UpdateProfileRequest;
 use App\Http\Requests\Dashboard\Profile\VerifyEmailProfileRequest;
 use App\Http\Resources\Auth\UserResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\PackageResource;
-use Illuminate\Http\JsonResponse;
 use App\Http\Resources\Dashboard\SubscriptionResource;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ProfileController extends Controller
@@ -41,8 +43,7 @@ class ProfileController extends Controller
 
     public function update(UpdateProfileRequest $request): JsonResponse
     {
-        $dto = ProfileDTO::fromRequest($request);
-        $res = $this->service->update($dto);
+        $res = $this->service->update($request->toDTO());
 
         return ResponseHelper::success(
             new UserResource($res),
@@ -62,8 +63,7 @@ class ProfileController extends Controller
 
     public function verifyEmail(VerifyEmailProfileRequest $request): JsonResponse
     {
-        $dto = VerifyEmailVerificationDTO::fromRequest($request);
-        $res = $this->service->verifyEmail($dto);
+        $res = $this->service->verifyEmail($request->toDTO());
 
         return ResponseHelper::success(
             new UserResource($res),
@@ -107,7 +107,7 @@ class ProfileController extends Controller
     }
 
     // ----------------- Company ----------------- \\
-    public function storeCompany(StoreProfileRequest $request): JsonResponse
+    public function storeCompany(StoreProfileCompanyRequest $request): JsonResponse
     {
         $res = $this->service->storeCompany($request->toDTO());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'create_company'));
@@ -119,7 +119,7 @@ class ProfileController extends Controller
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'show_company'));
     }
 
-    public function updateCompany(UpdateProfileRequest $request): JsonResponse
+    public function updateCompany(UpdateProfileCompanyRequest $request): JsonResponse
     {
         $res = $this->service->updateCompany($request->toDTO());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'update_company'));

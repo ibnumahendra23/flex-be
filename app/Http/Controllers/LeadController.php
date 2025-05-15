@@ -12,8 +12,6 @@ use App\Http\Requests\Dashboard\Lead\StoreLeadRequest;
 use App\Http\Requests\Dashboard\Lead\UpdateLeadRequest;
 use App\Services\Dashboard\LeadService;
 
-use Illuminate\Support\Facades\Auth;
-
 class LeadController extends Controller
 {
     protected $service;
@@ -63,10 +61,10 @@ class LeadController extends Controller
     public function update(UpdateLeadRequest $request, Lead $data): JsonResponse
     {
         $this->authorize('update', $data);
+
         $res = $this->service->update($request->toDTO(), $data);
         return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
-
 
     /**
      * Remove the specified resource from storage.
@@ -74,12 +72,13 @@ class LeadController extends Controller
     public function destroy(Request $request): JsonResponse
     {
         $this->authorize('destroy', Lead::class);
+
         $ids = $request->input('ids');
         $force = $request->input('force', false);
-        $deletedLeads = $this->service->destroy($ids, $force);
+        $res = $this->service->destroy($ids, $force);
 
         return ResponseHelper::success(
-            LeadResource::collection($deletedLeads),
+            LeadResource::collection($res),
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }

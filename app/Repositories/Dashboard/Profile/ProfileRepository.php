@@ -11,39 +11,45 @@ use App\Models\Company;
 
 class ProfileRepository implements ProfileRepositoryInterface
 {
-    public function update(User $user, ProfileDTO $dto): User
+    public function update(User $data, ProfileDTO $dto): User
     {
-        $user->update($dto->toArray());
-        return $user;
+        $data->update($dto->toArray());
+        return $data;
     }
 
-    public function destroy(User $user): User
+    public function destroy(User $data): User
     {
-        $user->delete();
-        return $user;
+        $data->delete();
+        return $data;
     }
 
-    public function requestEmail(User $user, RequestEmailVerificationDTO $dto)
+    public function requestEmail(User $data, RequestEmailVerificationDTO $dto)
     {
-        $user->update($dto->toArray());
-        return $user;
+        $data->update($dto->toArray());
+        return $data;
     }
 
-    public function verifyEmail(User $user, VerifyEmailVerificationDTO $dto)
+    public function verifyEmail(User $data, VerifyEmailVerificationDTO $dto)
     {
-        $user->update($dto->toArray());
-        return $user;
+        $data->update($dto->toArray());
+        return $data;
     }
 
-    public function createCompany(Company $company, ProfileDTO $dto): Company
+    public function storeCompany(Company $data, ProfileDTO $dto): Company
     {
-        $company->create($dto->toArray());
-        return $company;
+        $data->create($dto->toArray());
+        return $data;
     }
 
-    public function updateCompany(Company $company, ProfileDTO $dto): Company
+    public function updateCompany(Company $data, ProfileDTO $dto): Company
     {
-        $company->update($dto->toArray());
-        return $company;
+        $data->update($dto->toArray());
+        return $data;
+    }
+
+    public function destroyCompany(Company $data): Company
+    {
+        $data->delete();
+        return $data;
     }
 }

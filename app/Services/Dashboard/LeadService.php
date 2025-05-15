@@ -8,6 +8,7 @@ use App\Repositories\Dashboard\Lead\LeadRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class LeadService
 {
@@ -20,7 +21,8 @@ class LeadService
 
     public function index(Request $request): LengthAwarePaginator
     {
-        return $this->repository->index($request);
+        $user = Auth::user();
+        return $this->repository->index($request, $user);
     }
 
     public function show(Lead $data): Lead
@@ -30,7 +32,8 @@ class LeadService
 
     public function store(LeadDTO $dto): Lead
     {
-        return $this->repository->store($dto);
+        $user = Auth::user();
+        return $this->repository->store($dto, $user);
     }
 
     public function update(LeadDTO $dto, Lead $data): Lead
@@ -41,11 +44,9 @@ class LeadService
     public function destroy(array $ids, bool $force = false): Collection
     {
         $leads = $this->repository->getByIds($ids);
-
         foreach ($leads as $lead) {
             $this->repository->destroy($lead, $force);
         }
-
         return $leads;
     }
 }

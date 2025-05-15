@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Dashboard\LEad;
+namespace App\Http\Requests\Dashboard\Lead;
 
 use App\DTOs\Dashboard\LeadDTO;
 use App\Enums\LeadStatusEnum;

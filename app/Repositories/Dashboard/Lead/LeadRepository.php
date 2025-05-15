@@ -7,26 +7,21 @@ use App\Models\Lead;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class LeadRepository implements LeadRepositoryInterface
 {
-
-    public function index(Request $request): LengthAwarePaginator
+    public function index(Request $request, User $user): LengthAwarePaginator
     {
-        $user = Auth::user();
-        // Pull the pieces out of the request
         $search    = $request->input('search', null);
         $perPage   = $request->input('per_page', 10);
         $filters  = (array) $request->input('filters', []);
         $sorts    = (array) $request->input('sorts', []);
 
-        // Build query
         $query = Lead::with('address')
             ->filter((array)$filters)
             ->search($search);
 
-        // Check if the user is an company
         if ($user->isCompany()) {
             $companyIds = $user->companies()->pluck('companies.id');
 
@@ -43,7 +38,6 @@ class LeadRepository implements LeadRepositoryInterface
             $query->orderBy('created_at', 'desc');
         }
 
-        // Paginate
         return $query->paginate($perPage);
     }
 
@@ -57,16 +51,14 @@ class LeadRepository implements LeadRepositoryInterface
         return Lead::with('address')->whereIn('id', $ids)->get();
     }
 
-    public function store(LeadDTO $dto): Lead
+    public function store(LeadDTO $dto, User $user): Lead
     {
-        $user = Auth::user();
         $lead = Lead::create($dto->toArray());
 
         if (!empty($dto->address())) {
             $lead->address()->create($dto->address());
         }
 
-        // Attach the lead to the user's company
         if ($user->isCompany()) {
             $company = $user->mainCompany?->company;
 
