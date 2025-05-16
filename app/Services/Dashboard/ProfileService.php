@@ -13,11 +13,13 @@ use App\Repositories\Dashboard\CompanyPackageItem\CompanyPackageItemRepositoryIn
 use App\Services\StripeService;
 use App\Models\CompanyPackageItem;
 use App\Models\Company;
+use App\Models\CompanyTeam;
 use App\Repositories\Dashboard\PackageItem\PackageItemRepositoryInterface;
 use Laravel\Cashier\PaymentMethod;
 use Laravel\Cashier\Subscription;
 use Stripe\SetupIntent;
 use Cloudinary\Cloudinary;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ProfileService
 {
@@ -191,5 +193,45 @@ class ProfileService
     {
         $user = Auth::user();
         return $this->repository->destroyCompany($user->getCompany());
+    }
+
+    // ----------------- Team ----------------- \\
+    public function indexTeam(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        return $this->repository->indexTeam($request, $user);
+    }
+
+    public function showTeam(CompanyTeam $data): CompanyTeam
+    {
+        return $this->repository->showTeam($data);
+    }
+
+    public function storeTeam(array $input): CompanyTeam
+    {
+        $user = Auth::user();
+        $company = $user->getCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        return $this->repository->storeTeam($company, $input);
+    }
+
+    public function updateTeam(CompanyTeam $data, array $input): CompanyTeam
+    {
+        $user = Auth::user();
+        return $this->repository->updateTeam($data, $input);
+    }
+
+    public function destroyTeam(CompanyTeam $data): CompanyTeam
+    {
+        $user = Auth::user();
+        return $this->repository->destroyTeam($data);
     }
 }

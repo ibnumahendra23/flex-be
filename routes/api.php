@@ -30,6 +30,12 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('/company', [ProfileController::class, 'showCompany']);
         Route::post('/company', [ProfileController::class, 'updateCompany']);
         Route::delete('/company', [ProfileController::class, 'destroyCompany']);
+
+        Route::post('/team', [ProfileController::class, 'storeTeam']);
+        Route::get('/team', [ProfileController::class, 'indexTeam']);
+        Route::get('/team/{data}', [ProfileController::class, 'showTeam']);
+        Route::put('/team/{data}', [ProfileController::class, 'updateTeam']);
+        Route::delete('/team/{data}', [ProfileController::class, 'destroyTeam']);
     });
 
     Route::apiResource('subscription', SubscriptionController::class)

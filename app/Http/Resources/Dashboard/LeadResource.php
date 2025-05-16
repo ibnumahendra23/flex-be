@@ -3,10 +3,10 @@
 namespace App\Http\Resources\Dashboard;
 
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 use App\Enums\LeadStatusEnum;
+use App\Http\Resources\BaseResource;
 
-class LeadResource extends JsonResource
+class LeadResource extends BaseResource
 {
     /**
      * Transform the resource into an array.

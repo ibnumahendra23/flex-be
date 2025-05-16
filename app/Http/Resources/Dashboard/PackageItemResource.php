@@ -2,10 +2,10 @@
 
 namespace App\Http\Resources\Dashboard;
 
+use App\Http\Resources\BaseResource;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-class PackageItemResource extends JsonResource
+class PackageItemResource extends BaseResource
 {
     /**
      * Transform the resource into an array.

@@ -3,9 +3,9 @@
 namespace App\Http\Resources\Dashboard;
 
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\BaseResource;
 
-class CompanyPackageItemResource extends JsonResource
+class CompanyPackageItemResource extends BaseResource
 {
     /**
      * Transform the resource into an array.

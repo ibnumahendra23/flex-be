@@ -3,10 +3,10 @@
 namespace App\Http\Resources\Dashboard;
 
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\Auth\UserResource;
+use App\Http\Resources\BaseResource;
 
-class CompanyResource extends JsonResource
+class CompanyResource extends BaseResource
 {
     /**
      * Transform the resource into an array.

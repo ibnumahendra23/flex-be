@@ -10,7 +10,7 @@ use App\Models\User;
 
 class LeadRepository implements LeadRepositoryInterface
 {
-    public function index(Request $request, User $user): LengthAwarePaginator
+    public function index(Request $request, User $data): LengthAwarePaginator
     {
         $search    = $request->input('search', null);
         $perPage   = $request->input('per_page', 10);
@@ -21,8 +21,8 @@ class LeadRepository implements LeadRepositoryInterface
             ->filter((array)$filters)
             ->search($search);
 
-        if ($user->isCompany()) {
-            $companyIds = $user->companies()->pluck('companies.id');
+        if ($data->isCompany()) {
+            $companyIds = $data->companies()->pluck('companies.id');
 
             $query->whereHas(
                 'companies',
@@ -50,7 +50,7 @@ class LeadRepository implements LeadRepositoryInterface
         return Lead::with('address')->whereIn('id', $ids)->get();
     }
 
-    public function store(array $data, User $user): Lead
+    public function store(User $data, array $input): Lead
     {
         $address = $data['address'] ?? [];
         unset($data['address']);
@@ -61,8 +61,8 @@ class LeadRepository implements LeadRepositoryInterface
             $lead->address()->create($address);
         }
 
-        if ($user->isCompany()) {
-            $company = $user->company?->company;
+        if ($data->isCompany()) {
+            $company = $data->company?->company;
 
             if ($company) {
                 $company->leads()->syncWithoutDetaching([$lead->id]);
@@ -72,18 +72,18 @@ class LeadRepository implements LeadRepositoryInterface
         return $lead->fresh('address');
     }
 
-    public function update(array $data, Lead $lead): Lead
+    public function update(Lead $data, array $input): Lead
     {
         $address = $data['address'] ?? [];
         unset($data['address']);
 
-        $lead->update($data);
+        $data->update($data);
 
         if (!empty($address)) {
-            $lead->address()->updateOrCreate([], $address);
+            $data->address()->updateOrCreate([], $address);
         }
 
-        return $lead->fresh('address');
+        return $data->fresh('address');
     }
 
     public function destroy(Lead $data, bool $force = false): Lead

@@ -20,8 +20,8 @@ class LeadService
 
     public function index(Request $request): LengthAwarePaginator
     {
-        $user = Auth::user();
-        return $this->repository->index($request, $user);
+        $data = Auth::user();
+        return $this->repository->index($request, $data);
     }
 
     public function show(Lead $data): Lead
@@ -29,23 +29,23 @@ class LeadService
         return $this->repository->show($data);
     }
 
-    public function store(array $data): Lead
+    public function store(array $input): Lead
     {
-        $user = Auth::user();
-        return $this->repository->store($data, $user);
+        $data = Auth::user();
+        return $this->repository->store($data, $input);
     }
 
-    public function update(array $data, Lead $lead): Lead
+    public function update(array $input, Lead $data): Lead
     {
-        return $this->repository->update($data, $lead);
+        return $this->repository->update($data, $input);
     }
 
     public function destroy(array $ids, bool $force = false): Collection
     {
-        $leads = $this->repository->getByIds($ids);
-        foreach ($leads as $lead) {
+        $data = $this->repository->getByIds($ids);
+        foreach ($data as $lead) {
             $this->repository->destroy($lead, $force);
         }
-        return $leads;
+        return $data;
     }
 }
