@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Http\Requests\Dashboard\Profile;
+namespace App\Http\Requests\Dashboard\Company;
 
-use Illuminate\Validation\Rule;
 use App\Http\Requests\BaseRequest;
+use Illuminate\Validation\Rule;
 
-
-class UpdateProfileCompanyRequest extends BaseRequest
+class StoreCompanyRequest extends BaseRequest
 {
     public function authorize(): bool
     {
@@ -15,8 +14,6 @@ class UpdateProfileCompanyRequest extends BaseRequest
 
     public function rules(): array
     {
-        $id = $this->route('data')?->id ?? null;
-
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -24,14 +21,30 @@ class UpdateProfileCompanyRequest extends BaseRequest
                 'string',
                 'lowercase',
                 'max:255',
-                Rule::unique('leads')->ignore($id)->whereNull('deleted_at'),
+                Rule::unique('companies'),
             ],
             'phone' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('leads')->ignore($id)->whereNull('deleted_at'),
+                Rule::unique('companies'),
             ],
+            'description' => ['nullable', 'string', 'max:255'],
+            'kvk_number' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('companies'),
+            ],
+            'vat_number' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('companies'),
+            ],
+            'website' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+
             'address.street' => ['required', 'string', 'max:255'],
             'address.postal_code' => ['required', 'string', 'max:10'],
             'address.house_number' => ['required', 'string', 'max:10'],

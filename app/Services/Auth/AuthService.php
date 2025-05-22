@@ -34,7 +34,7 @@ class AuthService
         if (!Auth::attempt($credentials)) {
             throw new TranslatableException(
                 401,
-                'AUTH.INVALID_CREDENTIALS',
+                '',
                 'api.ERROR.AUTH.INVALID_CREDENTIALS'
             );
         }
@@ -56,7 +56,7 @@ class AuthService
     {
         $normalizedEmail = strtolower($request->email);
 
-        $userData = [
+        $data = [
             'name'                               => $request->name,
             'email'                              => $normalizedEmail,
             'phone'                              => $request->phone,
@@ -69,11 +69,11 @@ class AuthService
             'global_role_id' => Role::where('name', RoleEnum::Admin->value)->first()->id,
         ];
 
-        $user = $this->repository->store($userData);
+        $res = $this->repository->store($data);
 
-        Mail::to($user)->queue(new EmailVerification($user));
+        Mail::to($res)->queue(new EmailVerification($res));
 
-        return $user;
+        return $res;
     }
 
     /**

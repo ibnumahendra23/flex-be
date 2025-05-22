@@ -62,7 +62,7 @@ class LeadController extends Controller
     {
         $this->authorize('update', $data);
 
-        $res = $this->service->update($request->validated(), $data);
+        $res = $this->service->update($data, $request->validated());
         return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 

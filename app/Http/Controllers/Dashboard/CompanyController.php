@@ -10,6 +10,9 @@ use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Services\Dashboard\CompanyService;
+use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
+use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
+
 
 class CompanyController extends Controller
 {

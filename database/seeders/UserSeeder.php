@@ -85,7 +85,6 @@ class UserSeeder extends Seeder
     {
         $company = Company::factory()->create();
 
-        // Generate Stripe customer for the company (karena Billable sudah pindah ke model Company)
         $company->stripeCreateCustomer();
 
         CompanyAddress::factory()->create([

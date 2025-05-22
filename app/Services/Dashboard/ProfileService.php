@@ -7,37 +7,16 @@ use App\Repositories\Dashboard\Profile\ProfileRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use App\Exceptions\TranslatableException;
 use App\Mail\Auth\EmailVerification;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use App\Repositories\Dashboard\CompanyPackageItem\CompanyPackageItemRepositoryInterface;
-use App\Services\StripeService;
-use App\Models\CompanyPackageItem;
-use App\Models\Company;
-use App\Models\CompanyTeam;
-use App\Repositories\Dashboard\PackageItem\PackageItemRepositoryInterface;
-use Laravel\Cashier\PaymentMethod;
-use Laravel\Cashier\Subscription;
-use Stripe\SetupIntent;
-use Cloudinary\Cloudinary;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ProfileService
 {
     protected $repository;
-    protected $packageItemRepository;
-    protected $companyPackageItemRepository;
-    protected $stripeService;
 
     public function __construct(
         ProfileRepositoryInterface $repository,
-        PackageItemRepositoryInterface $packageItemRepository,
-        CompanyPackageItemRepositoryInterface $companyPackageItemRepository,
-        StripeService $stripeService
     ) {
         $this->repository = $repository;
-        $this->packageItemRepository = $packageItemRepository;
-        $this->companyPackageItemRepository = $companyPackageItemRepository;
-        $this->stripeService = $stripeService;
     }
 
 
@@ -61,7 +40,7 @@ class ProfileService
         return $this->repository->destroy($user);
     }
 
-    public function requestEmail(): User
+    public function requestEmail(): array
     {
         $user = Auth::user();
 
@@ -73,11 +52,18 @@ class ProfileService
             );
         }
 
+        $data = [
+            'email_verification_code' => $user->generateEmailVerificationCode(),
+            'email_verification_code_expires_at' => now()->addHour(),
+        ];
+
+        $this->repository->update($user, $data);
+
         Mail::to($user)->queue(new EmailVerification($user));
-        return $this->repository->requestEmail($user, []);
+        return $data;
     }
 
-    public function verifyEmail(array $data): User
+    public function verifyEmail(array $data): array
     {
         $user = Auth::user();
 
@@ -99,7 +85,7 @@ class ProfileService
             );
         }
 
-        if ($user->email_verification_code !== $data['email_verification_code']) {
+        if ((int)$user->email_verification_code !== (int)$data['email_verification_code']) {
             throw new TranslatableException(
                 422,
                 'api.ERROR.EMAIL.VERIFICATION_CODE_MISMATCH',
@@ -107,131 +93,14 @@ class ProfileService
             );
         }
 
-        return $this->repository->verifyEmail($user, $data);
-    }
+        $data = [
+            'email_verified_at' => now(),
+            'email_verification_code' => null,
+            'email_verification_code_expires_at' => null,
+        ];
 
-    public function createTrial(): Subscription
-    {
-        $user = Auth::user();
+        $this->repository->update($user, $data);
 
-        $activePackageItem = $this->companyPackageItemRepository->findActiveCompanyPackageItem($user->getCompany())
-            ?? $this->assignDefaultPackageToUser($user);
-
-        return $this->stripeService->createTrialSubscription($user->getCompany(), $activePackageItem->packageItem);
-    }
-
-    public function updatePackage(Request $request): CompanyPackageItem
-    {
-        $stripe_price_id = $request->input('stripe_price_id');
-
-        return $this->companyPackageItemRepository->update(
-            Auth::user()->getCompany(),
-            $stripe_price_id,
-        );
-    }
-
-    public function updatePayment(Request $request): ?PaymentMethod
-    {
-        return $this->stripeService->updateDefaultPaymentMethod(Auth::user()->getCompany(), $request->input('setup_intent_id'));
-    }
-
-    public function createIntent(): SetupIntent
-    {
-        return $this->stripeService->createIntent(Auth::user()->getCompany());
-    }
-
-    protected function assignDefaultPackageToUser(User $user): CompanyPackageItem
-    {
-        $firstPackageItem = $this->packageItemRepository->findFirstPackageItem();
-
-        if (!$firstPackageItem) {
-            throw new TranslatableException(
-                422,
-                'api.ERROR.NO_PACKAGE_AVAILABLE',
-                'api.ERROR.NO_PACKAGE_AVAILABLE'
-            );
-        }
-
-        return $this->companyPackageItemRepository->assignPackageItemToCompany($user->getCompany(), $firstPackageItem->id);
-    }
-
-    public function showCompany(): Company
-    {
-        $user = Auth::user();
-        return $user->getCompany()->load([
-            'address',
-        ]);
-    }
-
-    public function storeCompany(array $data): Company
-    {
-        $user = Auth::user();
-        return $this->repository->storeCompany($user->getCompany(), $data);
-    }
-
-    public function updateCompany(array $data): Company
-    {
-        $user = Auth::user();
-
-        if (request()->hasFile('image')) {
-            $cloudinary = new Cloudinary();
-            $file = request()->file('image');
-            $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
-                'folder' => 'company_logo',
-                'public_id' => $user->getCompany()->id,
-                'overwrite' => true,
-            ]);
-
-            $data['logo_url'] = $upload['secure_url'] ?? null;
-            $data['logo_public_id'] = $upload['public_id'] ?? null;
-        }
-
-        return $this->repository->updateCompany($user->getCompany(), $data);
-    }
-
-    public function destroyCompany(): Company
-    {
-        $user = Auth::user();
-        return $this->repository->destroyCompany($user->getCompany());
-    }
-
-    // ----------------- Team ----------------- \\
-    public function indexTeam(Request $request): LengthAwarePaginator
-    {
-        $user = Auth::user();
-        return $this->repository->indexTeam($request, $user);
-    }
-
-    public function showTeam(CompanyTeam $data): CompanyTeam
-    {
-        return $this->repository->showTeam($data);
-    }
-
-    public function storeTeam(array $input): CompanyTeam
-    {
-        $user = Auth::user();
-        $company = $user->getCompany();
-
-        if (!$company) {
-            throw new TranslatableException(
-                404,
-                'api.ERROR.COMPANY.NOT_FOUND',
-                'api.ERROR.COMPANY.NOT_FOUND'
-            );
-        }
-
-        return $this->repository->storeTeam($company, $input);
-    }
-
-    public function updateTeam(CompanyTeam $data, array $input): CompanyTeam
-    {
-        $user = Auth::user();
-        return $this->repository->updateTeam($data, $input);
-    }
-
-    public function destroyTeam(CompanyTeam $data): CompanyTeam
-    {
-        $user = Auth::user();
-        return $this->repository->destroyTeam($data);
+        return $data;
     }
 }

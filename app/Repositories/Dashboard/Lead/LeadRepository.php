@@ -74,10 +74,10 @@ class LeadRepository implements LeadRepositoryInterface
 
     public function update(Lead $data, array $input): Lead
     {
-        $address = $data['address'] ?? [];
-        unset($data['address']);
+        $address = $input['address'] ?? [];
+        unset($input['address']);
 
-        $data->update($data);
+        $data->update($input);
 
         if (!empty($address)) {
             $data->address()->updateOrCreate([], $address);

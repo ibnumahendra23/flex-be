@@ -11,9 +11,15 @@ class CompanyPackageItemRepository implements CompanyPackageItemRepositoryInterf
     public function update(Company $company, string $package_item_id): CompanyPackageItem
     {
         return DB::transaction(function () use ($company, $package_item_id) {
-            CompanyPackageItem::where('company_id', $company->id)
-                ->where('is_active', true)
-                ->update(['is_active' => false]);
+            $companyPackageItem = CompanyPackageItem::where('company_id', $company->id)->first();
+
+            if ($companyPackageItem) {
+                $companyPackageItem->update([
+                    'package_item_id' => $package_item_id,
+                    'is_active' => true,
+                ]);
+                return $companyPackageItem;
+            }
 
             return CompanyPackageItem::create([
                 'company_id' => $company->id,

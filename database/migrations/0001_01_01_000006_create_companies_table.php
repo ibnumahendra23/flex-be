@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CompanyTeamTypeEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +43,8 @@ return new class extends Migration
             $table->string('name');
             $table->text('description')->nullable();
             $table->string('color')->default('#000000');
+            $table->enum('status', ['active', 'inactive', 'suspended'])->default('active');
+            $table->enum('type', CompanyTeamTypeEnum::values())->default(CompanyTeamTypeEnum::Executive->value);
             $table->timestamps();
         });
 

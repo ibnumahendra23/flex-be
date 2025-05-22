@@ -19,6 +19,10 @@ class CompanyTeamResource extends BaseResource
             'name' => $this->name ?? '-',
             'description' => $this->description ?? '-',
             'color' => $this->color ?? '#000000',
+            'type' => $this->type,
+            'company_user' => $this->whenLoaded('company_user'),
+            'permissions' => $this->whenLoaded('permissions'),
+            'company_team_user' => $this->whenLoaded('company_team_user'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at
         ];

@@ -35,7 +35,7 @@ class LeadService
         return $this->repository->store($data, $input);
     }
 
-    public function update(array $input, Lead $data): Lead
+    public function update(Lead $data, array $input): Lead
     {
         return $this->repository->update($data, $input);
     }

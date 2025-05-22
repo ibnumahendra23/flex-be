@@ -81,6 +81,17 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     // ======================================================================
     // METHODS
     // ======================================================================
+
+    /**
+     * Generate user verification code.
+     * 
+     * @return string
+     */
+    public function generateEmailVerificationCode(): string
+    {
+        return $this->email_verification_code = rand(100000, 999999);
+    }
+
     /**
      * Interact with the user's email.
      *
@@ -155,7 +166,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     {
         return $this->hasRole(RoleEnum::Employee);
     }
-
 
     public function getCompany(): ?Company
     {
