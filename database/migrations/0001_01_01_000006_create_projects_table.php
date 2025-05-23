@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::create('projects', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
             $table->enum('status', ProjectStatusEnum::values())->default(ProjectStatusEnum::ACTIVE->value);

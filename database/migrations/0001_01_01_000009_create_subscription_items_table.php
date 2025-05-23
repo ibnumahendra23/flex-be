@@ -12,15 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('subscription_items', function (Blueprint $table) {
-            $table->id();
-            $table->foreignUuid('subscription_id');
+            $table->uuid('id')->primary();
+            $table->foreignUuid('subscription_id')->constrained('subscriptions')->cascadeOnDelete();
             $table->string('stripe_id')->unique();
             $table->string('stripe_product');
             $table->string('stripe_price');
             $table->integer('quantity')->nullable();
             $table->timestamps();
-
-            $table->index(['subscription_id', 'stripe_price']);
         });
     }
 

@@ -66,7 +66,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     {
         return $this->belongsToMany(Company::class, 'company_users');
     }
-
+    
     /**
      * Get the user's company primary
      * When the column in table company users is_main is 1

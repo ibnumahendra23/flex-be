@@ -49,6 +49,11 @@ class Company extends Model
             ->where('is_active', true);
     }
 
+    public function projects()
+    {
+        return $this->hasMany(Project::class);
+    }
+
     public function leads(): BelongsToMany
     {
         return $this->belongsToMany(Lead::class, 'company_leads')

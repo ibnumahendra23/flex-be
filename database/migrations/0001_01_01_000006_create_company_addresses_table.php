@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('company_addresses', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('company_id')->references('id')->on('companies')->cascadeOnDelete();
+            $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->string('street');
             $table->string('postal_code');
             $table->string('house_number');

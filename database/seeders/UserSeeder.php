@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\LeadStatusEnum;
+use App\Enums\ProjectStatusEnum;
 use App\Enums\RoleEnum;
 use App\Models\Role;
 use App\Models\User;
@@ -15,7 +16,7 @@ use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
 use App\Models\Lead;
-
+use App\Models\Project;
 
 class UserSeeder extends Seeder
 {
@@ -127,5 +128,10 @@ class UserSeeder extends Seeder
                 'province' => fake()->state(),
             ]);
         }
+
+        Project::factory()->count(2)->create([
+            'company_id' => $company->id,
+            'status' => fake()->randomElement(ProjectStatusEnum::values()),
+        ]);
     }
 }

@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('companies', function (Blueprint $table) {
+         Schema::create('companies', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
             $table->text('description')->nullable();
@@ -25,6 +25,10 @@ return new class extends Migration
             $table->string('logo_url')->nullable();
             $table->string('logo_public_id')->nullable();
             $table->enum('status', ['active', 'inactive', 'suspended', 'archived'])->default('active');
+            $table->string('stripe_id')->nullable()->index();
+            $table->string('pm_type')->nullable();
+            $table->string('pm_last_four', 4)->nullable();
+            $table->timestamp('trial_ends_at')->nullable();
             $table->timestamps();
         });
 
@@ -49,9 +53,9 @@ return new class extends Migration
         });
 
         Schema::create('company_team_permissions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
             $table->foreignUuid('company_team_id')->constrained('company_teams')->cascadeOnDelete();
             $table->foreignUuid('permission_id')->constrained('permissions')->cascadeOnDelete();
-            $table->primary(['company_team_id', 'permission_id']);
             $table->timestamps();
         });
 
@@ -75,12 +79,11 @@ return new class extends Migration
             $table->uuid('id')->primary()->default(DB::raw('(UUID())'));
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('company_user_role_id')->nullable()->constrained('company_user_roles')->nullOnDelete();
             $table->enum('status', ['invited', 'active', 'suspended', 'inactive'])->nullable();
             $table->boolean('is_owner')->default(false);
             $table->boolean('is_main')->default(false);
             $table->timestamp('joined_at')->nullable();
-            $table->unique(['company_id', 'user_id']);
-            $table->foreignUuid('company_user_role_id')->nullable()->constrained('company_user_roles')->nullOnDelete();
             $table->timestamps();
         });
 
@@ -92,19 +95,19 @@ return new class extends Migration
         });
 
         Schema::create('company_user_permissions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
             $table->foreignUuid('company_user_id')->constrained('company_users')->cascadeOnDelete();
             $table->foreignUuid('permission_id')->constrained('permissions')->cascadeOnDelete();
-            $table->primary(['company_user_id', 'permission_id']);
             $table->timestamps();
         });
 
         Schema::create('company_invitations', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->foreignUuid('invited_by')->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('team_id')->nullable()->constrained('company_teams')->nullOnDelete();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->string('email');
             $table->string('role')->nullable();
-            $table->uuid('team_id')->nullable();
-            $table->uuid('invited_by');
             $table->timestamp('accepted_at')->nullable();
             $table->timestamps();
         });

@@ -17,4 +17,9 @@ class Project extends Model
         'description',
         'status',
     ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
 }

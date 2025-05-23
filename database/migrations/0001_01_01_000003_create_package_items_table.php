@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('package_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('package_id');
+            $table->foreignUuid('package_id')->constrained('packages')->cascadeOnDelete();
             $table->string('stripe_price_id')->unique();
             $table->string('stripe_product_id');
             $table->decimal('unit_amount', 10, 2)->default(0);
@@ -23,12 +23,6 @@ return new class extends Migration
             $table->decimal('discount_amount', 5, 2)->default(0);
             $table->date('discount_valid_at')->nullable();
             $table->timestamps();
-
-            // Define foreign key constraint
-            $table->foreign('package_id')
-                ->references('id')
-                ->on('packages')
-                ->onDelete('cascade');
         });
     }
 

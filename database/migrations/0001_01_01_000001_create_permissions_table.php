@@ -11,17 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('permissions', function (Blueprint $table) {
+       Schema::create('permissions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name')->unique();
             $table->text('description')->nullable();
             $table->timestamps();
-        });
-
-        Schema::create('role_permissions', function (Blueprint $table) {
-            $table->uuid('role_id')->constrained('roles')->cascadeOnDelete();
-            $table->foreignUuid('permission_id')->constrained('permissions')->cascadeOnDelete();
-            $table->primary(['role_id', 'permission_id']);
         });
     }
 
@@ -31,6 +25,5 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('permissions');
-        Schema::dropIfExists('role_permissions');
     }
 };

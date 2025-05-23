@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('stripe_product_id')->unique();
             $table->string('name');
             $table->string('description')->nullable();
-            $table->json('features')->nullable();
+            // $table->json('features')->nullable();
             $table->timestamps();
         });
     }

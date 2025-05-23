@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
             FeaturePackageSeeder::class,
             UserSeeder::class,
             LanguageLineSeeder::class,
-            ProjectSeeder::class,
+            // ProjectSeeder::class,
 
         ]);
     }

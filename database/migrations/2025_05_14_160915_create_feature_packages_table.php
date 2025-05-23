@@ -11,14 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('feature_packages', function (Blueprint $table) {
-            $table->uuid('feature_id');
-            $table->uuid('package_id');
+         Schema::create('feature_packages', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('feature_id')->constrained('features')->cascadeOnDelete();
+            $table->foreignUuid('package_id')->constrained('packages')->cascadeOnDelete();
             $table->enum('type', ['monthly', 'yearly'])->default('monthly');
-
-            $table->primary(['feature_id', 'package_id', 'type']);
-            $table->foreign('feature_id')->references('id')->on('features')->cascadeOnDelete();
-            $table->foreign('package_id')->references('id')->on('packages')->cascadeOnDelete();
+            $table->timestamps();
         });
     }
 
