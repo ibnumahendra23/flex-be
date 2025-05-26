@@ -25,6 +25,8 @@ use App\Repositories\Dashboard\Subscription\SubscriptionRepository;
 use App\Repositories\Dashboard\Subscription\SubscriptionRepositoryInterface;
 use App\Repositories\Dashboard\Setting\SettingRepository;
 use App\Repositories\Dashboard\Setting\SettingRepositoryInterface;
+use App\Repositories\Dashboard\LeadAddress\LeadAddressRepository;
+use App\Repositories\Dashboard\LeadAddress\LeadAddressRepositoryInterface;
 
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -43,6 +45,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(CompanyPackageItemRepositoryInterface::class, CompanyPackageItemRepository::class);
         $this->app->bind(LeadRepositoryInterface::class, LeadRepository::class);
         $this->app->bind(SettingRepositoryInterface::class, SettingRepository::class);
+        $this->app->bind(LeadAddressRepositoryInterface::class, LeadAddressRepository::class);
     }
 
     public function boot()

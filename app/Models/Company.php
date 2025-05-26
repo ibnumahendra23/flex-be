@@ -1,73 +1,157 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Laravel\Cashier\Billable;
 
+/**
+ * Class Company
+ * 
+ * @property string $id
+ * @property string $name
+ * @property string|null $description
+ * @property string|null $vat_number
+ * @property string|null $kvk_number
+ * @property string|null $phone
+ * @property string|null $email
+ * @property string|null $website
+ * @property string|null $logo_url
+ * @property string|null $logo_public_id
+ * @property string $status
+ * @property string|null $stripe_id
+ * @property string|null $pm_type
+ * @property string|null $pm_last_four
+ * @property Carbon|null $trial_ends_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * 
+ * @property Collection|CompanyAddress[] $company_addresses
+ * @property Collection|CompanyBank[] $company_banks
+ * @property Collection|CompanyCustomer[] $company_customers
+ * @property Collection|CompanyDomain[] $company_domains
+ * @property Collection|CompanyInvitation[] $company_invitations
+ * @property Collection|Lead[] $leads
+ * @property Collection|PackageItem[] $package_items
+ * @property Collection|CompanyPosition[] $company_positions
+ * @property Collection|CompanyTeam[] $company_teams
+ * @property Collection|CompanyUserRole[] $company_user_roles
+ * @property Collection|User[] $users
+ * @property Collection|Project[] $projects
+ * @property Collection|Subscription[] $subscriptions
+ *
+ * @package App\Models
+ */
 class Company extends Model
 {
-    use HasFactory, HasUuids, Billable;
+	use HasFactory;
+	use HasUuids;
+	use Billable;
 
-    protected $guarded = ['id'];
+	protected $table = 'companies';
+	public $incrementing = false;
 
-    protected $keyType = 'string';
+	protected $casts = [
+		'trial_ends_at' => 'datetime'
+	];
 
+	protected $fillable = [
+		'name',
+		'description',
+		'vat_number',
+		'kvk_number',
+		'phone',
+		'email',
+		'website',
+		'logo_url',
+		'logo_public_id',
+		'status',
+		'stripe_id',
+		'pm_type',
+		'pm_last_four',
+		'trial_ends_at'
+	];
 
-    // ======================================================================
-    // RELATIONS
-    // ======================================================================
+	public function company_addresses()
+	{
+		return $this->hasMany(CompanyAddress::class);
+	}
 
-    public function users(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class, 'company_users');
-    }
+	public function company_banks()
+	{
+		return $this->hasMany(CompanyBank::class);
+	}
 
-    public function teams(): HasMany
-    {
-        return $this->hasMany(CompanyTeam::class);
-    }
+	public function company_customers()
+	{
+		return $this->hasMany(CompanyCustomer::class);
+	}
 
-    public function address(): HasOne
-    {
-        return $this->hasOne(CompanyAddress::class);
-    }
+	public function company_domains()
+	{
+		return $this->hasMany(CompanyDomain::class);
+	}
 
-    public function packages(): HasMany
-    {
-        return $this->hasMany(CompanyPackageItem::class);
-    }
+	public function company_invitations()
+	{
+		return $this->hasMany(CompanyInvitation::class);
+	}
 
-    public function package(): HasOne
-    {
-        return $this->hasOne(CompanyPackageItem::class)
-            ->where('is_active', true);
-    }
+	public function leads()
+	{
+		return $this->belongsToMany(Lead::class, 'company_leads')
+					->withPivot('id', 'status')
+					->withTimestamps();
+	}
 
-    public function projects()
-    {
-        return $this->hasMany(Project::class);
-    }
+	public function package_items()
+	{
+		return $this->belongsToMany(PackageItem::class, 'company_package_items')
+					->withPivot('id', 'is_active')
+					->withTimestamps();
+	}
 
-    public function leads(): BelongsToMany
-    {
-        return $this->belongsToMany(Lead::class, 'company_leads')
-            ->using(CompanyLead::class)
-            ->withPivot('status')
-            ->withTimestamps();
-    }
+	public function company_positions()
+	{
+		return $this->hasMany(CompanyPosition::class);
+	}
 
-    public function hasActiveSubscription(string $subscriptionName = 'default'): bool
-    {
-        return $this->subscribed($subscriptionName);
-    }
+	public function company_teams()
+	{
+		return $this->hasMany(CompanyTeam::class);
+	}
 
-    /**
+	public function company_user_roles()
+	{
+		return $this->hasMany(CompanyUserRole::class);
+	}
+
+	public function users()
+	{
+		return $this->belongsToMany(User::class, 'company_users')
+					->withPivot('id', 'company_user_role_id', 'status', 'is_owner', 'is_main', 'joined_at')
+					->withTimestamps();
+	}
+
+	public function projects()
+	{
+		return $this->hasMany(Project::class);
+	}
+
+	public function subscriptions()
+	{
+		return $this->hasMany(Subscription::class);
+	}
+
+	/**
      * Get the user's Stripe customer ID.
      *
      * @return string|null

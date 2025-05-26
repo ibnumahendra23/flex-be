@@ -20,9 +20,11 @@ class CompanyTeamResource extends BaseResource
             'description' => $this->description ?? '-',
             'color' => $this->color ?? '#000000',
             'type' => $this->type,
-            'company_user' => $this->whenLoaded('company_user'),
-            'permissions' => $this->whenLoaded('permissions'),
-            'company_team_user' => $this->whenLoaded('company_team_user'),
+            'company_users' => $this->whenLoaded('company_team_users', function () {
+                return $this->company_team_users->pluck('company_user')->map(function ($companyUser) {
+                    return $companyUser;
+                });
+            }),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at
         ];

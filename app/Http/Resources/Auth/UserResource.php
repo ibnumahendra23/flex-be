@@ -49,7 +49,7 @@ class UserResource extends BaseResource
             // 'subscription_ends_at' => $mainCompany?->subscription('default')?->ends_at,
             // 'packages' => $mainCompany?->package(),
 
-            'has_company' => $this->hasCompany(),
+            // 'has_company' => $this->hasCompany(),
             'company' =>  $this->whenLoaded('company'),
 
             'role' => new RoleResource(

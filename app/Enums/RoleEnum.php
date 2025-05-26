@@ -4,10 +4,10 @@ namespace App\Enums;
 
 enum RoleEnum: string
 {
-    case Company = 'Company';
-    case Employee = 'Employee';
-    case Customer = 'Customer';
-    case Admin = 'Admin';
+    case Company = 'company';
+    case Employee = 'employee';
+    case Customer = 'customer';
+    case Admin = 'admin';
 
     public static function values(): array
     {

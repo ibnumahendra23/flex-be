@@ -15,7 +15,7 @@ class UpdateCompanyRequest extends BaseRequest
 
     public function rules(): array
     {
-        $id = $this->user()?->getCompany()?->id;
+        $id = $this->user()?->companies()->first()?->id;
 
         return [
             'name' => ['required', 'string', 'max:255'],

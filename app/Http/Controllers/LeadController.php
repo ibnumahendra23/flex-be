@@ -10,6 +10,7 @@ use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\Dashboard\Lead\StoreLeadRequest;
 use App\Http\Requests\Dashboard\Lead\UpdateLeadRequest;
+use App\Http\Requests\DeleteMultipleRequest;
 use App\Services\Dashboard\LeadService;
 
 class LeadController extends Controller
@@ -69,12 +70,12 @@ class LeadController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request): JsonResponse
+    public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
         $this->authorize('destroy', Lead::class);
 
-        $ids = $request->input('ids');
-        $force = $request->input('force', false);
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroy($ids, $force);
 
         return ResponseHelper::success(

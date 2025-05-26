@@ -21,10 +21,10 @@ class SettingRepository implements SettingRepositoryInterface
         $company->users()->attach($data->id, ['is_main' => true]);
 
         if ($addressData) {
-            $company->address()->create($addressData);
+            $company->company_addresses()->create($addressData);
         }
 
-        return $company->fresh(['address']);
+        return $company->fresh(['company_addresses']);
     }
 
     public function updateCompany(Company $data, array $input): Company
@@ -32,10 +32,10 @@ class SettingRepository implements SettingRepositoryInterface
         $data->update($input);
 
         if (!empty($input['address'])) {
-            $data->address()->updateOrCreate([], $input['address']);
+            $data->company_addresses()->updateOrCreate([], $input['address']);
         }
 
-        return $data->fresh(['address']);
+        return $data->fresh(['company_addresses']);
     }
 
     public function destroyCompany(Company $data): Company
@@ -47,7 +47,7 @@ class SettingRepository implements SettingRepositoryInterface
     // ----------------- Team ----------------- \\
     public function indexTeam(Request $request, User $data): LengthAwarePaginator
     {
-        return $data->getCompany()->teams()
+        return $data->companies()->first()->company_teams()
             ->when($request->input('search'), function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->input('search') . '%');
             })
@@ -60,17 +60,21 @@ class SettingRepository implements SettingRepositoryInterface
 
     public function showTeam(CompanyTeam $data): CompanyTeam
     {
-        return $data->load(['company_user','company_team_user']);
+        return $data->load(['company_team_users.company_user']);
     }
 
     public function storeTeam(Company $data, array $input): CompanyTeam
     {
-        return $data->teams()->create($input);
+        $team = $data->company_teams()->create($input);
+
+        return $team;
     }
 
     public function updateTeam(CompanyTeam $data, array $input): CompanyTeam
     {
-        return $data->update($input);
+        $data->update($input);
+
+        return $data;
     }
 
     public function destroyTeam(CompanyTeam $data): CompanyTeam

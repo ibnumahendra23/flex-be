@@ -10,28 +10,21 @@ use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\SubscriptionController;
 use App\Http\Controllers\LeadController;
 
-Route::apiResource('package', PackageController::class)
-    ->only(['index', 'show']);
-
-// Route::get('pricing', [PublicController::class, 'pricing']);
-// Route::get('faq', [PublicController::class, 'faq']);
-// Route::get('landing', [PublicController::class, 'landing']);
+Route::apiResource('package', PackageController::class)->only(['index', 'show']);
 
 Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
-    // Admin Routes
+    Route::middleware(['verified'])->group(function () {
+        Route::apiResource('company', CompanyController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
+        Route::apiResource('projects', ProjectController::class);
 
-
-
-    // Company Routes
-
-
-
-    // Employee Routes
-
-
-
-    // Customer Routes
-
+        Route::prefix('setting')->group(function () {
+            Route::post('/team', [SettingController::class, 'storeTeam']);
+            Route::get('/team', [SettingController::class, 'indexTeam']);
+            Route::get('/team/{data}', [SettingController::class, 'showTeam']);
+            Route::put('/team/{data}', [SettingController::class, 'updateTeam']);
+            Route::delete('/team/{data}', [SettingController::class, 'destroyTeam']);
+        });
+    });
 
     // All Routes
     Route::prefix('profile')->group(function () {
@@ -53,12 +46,6 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('/company', [SettingController::class, 'showCompany']);
         Route::put('/company', [SettingController::class, 'updateCompany']);
         Route::delete('/company', [SettingController::class, 'destroyCompany']);
-
-        Route::post('/team', [SettingController::class, 'storeTeam']);
-        Route::get('/team', [SettingController::class, 'indexTeam']);
-        Route::get('/team/{data}', [SettingController::class, 'showTeam']);
-        Route::put('/team/{data}', [SettingController::class, 'updateTeam']);
-        Route::delete('/team/{data}', [SettingController::class, 'destroyTeam']);
     });
 
 
@@ -69,12 +56,6 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         ->only(['index', 'show', 'store', 'update'])
         ->parameters(['lead' => 'data']);
     Route::delete('/lead', [LeadController::class, 'destroy']);
-
-    Route::middleware(['verified'])->group(function () {
-        Route::apiResource('company', CompanyController::class)
-            ->only(['index', 'show', 'store', 'update', 'destroy']);
-        Route::apiResource('projects', ProjectController::class);
-    });
 });
 
 

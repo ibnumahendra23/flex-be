@@ -22,8 +22,8 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropForeign(['role_id']);
-            $table->dropColumn('role_id');
+            $table->dropForeign(['global_role_id']);
+            $table->dropColumn('global_role_id');
         });
 
         Schema::dropIfExists('roles');

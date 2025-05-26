@@ -18,7 +18,7 @@ class PackageResource extends BaseResource
             'id' => $this->id,
             'name' => $this->name ?? '-',
             'description' => $this->description ?? '-',
-            'items' => PackageItemResource::collection($this->whenLoaded('items')),
+            'package_items' => PackageItemResource::collection($this->whenLoaded('package_items')),
             'features' => $this->features ?? '-',
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

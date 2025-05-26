@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\CompanyLeads>
@@ -17,8 +18,7 @@ class CompanyLeadFactory extends Factory
     public function definition(): array
     {
         return [
-            'company_id' => $this->faker->uuid(),
-            'lead_id' => $this->faker->uuid(),
+            'id' => Str::uuid(),
             'created_at' => now(),
             'updated_at' => now(),
         ];

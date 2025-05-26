@@ -24,7 +24,7 @@ class LeadFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (Lead $lead) {
-            $lead->address()->create([
+            $lead->lead_addresses()->create([
                 'street' => fake()->streetAddress(),
                 'postal_code' => fake()->postcode(),
                 'house_number' => fake()->buildingNumber(),

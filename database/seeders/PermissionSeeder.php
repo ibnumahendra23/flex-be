@@ -7,6 +7,7 @@ use App\Models\Role;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use App\Enums\RoleEnum;
+use App\Models\RolePermission;
 
 class PermissionSeeder extends Seeder
 {
@@ -23,27 +24,40 @@ class PermissionSeeder extends Seeder
 
     public function run(): void
     {
-        $permissions = [];
-
         foreach ($this->features as $feature => $actions) {
             foreach ($actions as $action) {
                 $key = "{$feature}.{$action}";
-                $permissions[] = [
-                    'id' => (string) Str::uuid(),
-                    'name' => $key,
-                    'description' => ucfirst($action) . ' ' . ucfirst($feature),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
+
+                Permission::firstOrCreate(
+                    ['name' => $key],
+                    [
+                        'id' => (string) Str::uuid(),
+                        'description' => ucfirst($action) . ' ' . ucfirst($feature),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]
+                );
             }
         }
 
-        Permission::insert($permissions);
-
-        // Assign all permissions to Admin role
         $adminRole = Role::where('name', RoleEnum::Admin->value)->first();
-        $allPermissionIds = Permission::pluck('id')->toArray();
 
-        $adminRole->permissions()->syncWithoutDetaching($allPermissionIds);
+        if ($adminRole) {
+            $permissionIds = Permission::pluck('id');
+
+            foreach ($permissionIds as $permissionId) {
+                RolePermission::firstOrCreate(
+                    [
+                        'role_id' => $adminRole->id,
+                        'permission_id' => $permissionId,
+                    ],
+                    [
+                        'id' => (string) Str::uuid(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]
+                );
+            }
+        }
     }
 }

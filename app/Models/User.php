@@ -1,108 +1,112 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
-// use App\Models\Company;
-// use App\Models\Role;
-// use App\Models\CompanyUser;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+
 use App\Enums\RoleEnum;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * Class User
+ * 
+ * @property string $id
+ * @property string $name
+ * @property string $email
+ * @property string $phone
+ * @property string $password
+ * @property string $language
+ * @property string|null $avatar_url
+ * @property string|null $avatar_public_id
+ * @property Carbon|null $email_verified_at
+ * @property int|null $email_verification_code
+ * @property Carbon|null $email_verification_code_expires_at
+ * @property string|null $remember_token
+ * @property string|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property string|null $global_role_id
+ * 
+ * @property Role|null $role
+ * @property Collection|CompanyCustomer[] $company_customers
+ * @property Collection|CompanyInvitation[] $company_invitations
+ * @property Collection|Company[] $companies
+ *
+ * @package App\Models
+ */
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes;
 
-    public $incrementing = false;
+	protected $table = 'users';
+	public $incrementing = false;
 
-    protected $guarded = ['id'];
+	protected $casts = [
+		'email_verified_at' => 'datetime',
+		'email_verification_code' => 'int',
+		'email_verification_code_expires_at' => 'datetime'
+	];
 
-    protected $keyType = 'string';
+	protected $hidden = [
+		'password',
+		'remember_token'
+	];
 
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+	protected $fillable = [
+		'name',
+		'email',
+		'phone',
+		'password',
+		'language',
+		'avatar_url',
+		'avatar_public_id',
+		'email_verified_at',
+		'email_verification_code',
+		'email_verification_code_expires_at',
+		'remember_token',
+		'global_role_id'
+	];
 
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'email_verification_code_expires_at' => 'datetime',
-        ];
-    }
+	public function role()
+	{
+		return $this->belongsTo(Role::class, 'global_role_id');
+	}
 
+	public function company_customers()
+	{
+		return $this->hasMany(CompanyCustomer::class);
+	}
 
-    // ======================================================================
-    // RELATIONS
-    // ======================================================================
-    /**
-     * Get the user's role.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function role(): BelongsTo
-    {
-        return $this->belongsTo(Role::class, 'global_role_id');
-    }
+	public function company_invitations()
+	{
+		return $this->hasMany(CompanyInvitation::class, 'invited_by');
+	}
 
-    /**
-     * Get the company associated with the user.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function companies(): BelongsToMany
-    {
-        return $this->belongsToMany(Company::class, 'company_users');
-    }
-    
-    /**
-     * Get the user's company primary
-     * When the column in table company users is_main is 1
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
-     */
-    public function company(): HasOne
-    {
-        return $this->hasOne(CompanyUser::class)
-            ->where('is_main', true);
-    }
-
-    // ======================================================================
-    // METHODS
-    // ======================================================================
-
-    /**
-     * Generate user verification code.
-     * 
-     * @return string
-     */
-    public function generateEmailVerificationCode(): string
-    {
-        return $this->email_verification_code = rand(100000, 999999);
-    }
-
-    /**
-     * Interact with the user's email.
-     *
-     * @return \Illuminate\Database\Eloquent\Casts\Attribute<string, string>
-     */
-    protected function email(): Attribute
-    {
-        return Attribute::make(
-            set: fn($value) => strtolower(strval($value)),
-        );
-    }
+	public function companies()
+	{
+		return $this->belongsToMany(Company::class, 'company_users')
+					->withPivot('id', 'company_user_role_id', 'status', 'is_owner', 'is_main', 'joined_at')
+					->withTimestamps();
+	}
+	
 
     /**
      * Get the user's preferred locale.
@@ -114,61 +118,14 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->language;
     }
 
-    /**
-     * Check if the user has a specific role.
-     *
-     * @param string $role
-     * @return bool
+
+	/**
+     * Generate user verification code.
+     * 
+     * @return string
      */
-    public function hasRole(RoleEnum $roleName): bool
+    public function generateEmailVerificationCode(): string
     {
-        return $this->role?->name === $roleName->value;
-    }
-
-    /**
-     * Get the user's avatar URL.
-     *
-     * @return string|null
-     */
-    public function getAvatarUrlAttribute()
-    {
-        // return $this->avatar_public_id
-        //     ? cloudinary()->getUrl($this->avatar_public_id)
-        //     : null;
-    }
-
-    public function hasCompany(): bool
-    {
-        return $this->company()->exists();
-    }
-
-    public function hasCompanies(): bool
-    {
-        return $this->companies()->exists();
-    }
-
-    public function isAdmin(): bool
-    {
-        return $this->hasRole(RoleEnum::Admin);
-    }
-
-    public function isCompany(): bool
-    {
-        return $this->hasRole(RoleEnum::Company);
-    }
-
-    public function isCustomer(): bool
-    {
-        return $this->hasRole(RoleEnum::Customer);
-    }
-
-    public function isEmployee(): bool
-    {
-        return $this->hasRole(RoleEnum::Employee);
-    }
-
-    public function getCompany(): ?Company
-    {
-        return $this->company()->first()?->company;
+        return $this->email_verification_code = rand(100000, 999999);
     }
 }

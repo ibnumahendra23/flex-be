@@ -76,7 +76,7 @@ return new class extends Migration
         });
 
         Schema::create('company_users', function (Blueprint $table) {
-            $table->uuid('id')->primary()->default(DB::raw('(UUID())'));
+            $table->uuid('id')->primary()->default();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignUuid('company_user_role_id')->nullable()->constrained('company_user_roles')->nullOnDelete();

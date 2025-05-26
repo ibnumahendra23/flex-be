@@ -70,6 +70,9 @@ return [
         'use' => [
             // Reliese\Database\Eloquent\BitBooleans::class,
             // Reliese\Database\Eloquent\BlamableBehavior::class,
+            // App\Traits\HasUuid::class,
+            Illuminate\Database\Eloquent\Factories\HasFactory::class,
+            Illuminate\Database\Eloquent\Concerns\HasUuids::class,
         ],
 
         /*
@@ -170,7 +173,7 @@ return [
         |
         */
 
-        'base_files' => false,
+        'base_files' => true,
 
         /*
         |--------------------------------------------------------------------------

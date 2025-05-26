@@ -1,40 +1,65 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * Class Lead
+ * 
+ * @property string $id
+ * @property string $name
+ * @property string|null $phone
+ * @property string|null $email
+ * @property string|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * 
+ * @property Collection|Company[] $companies
+ * @property Collection|LeadAddress[] $lead_addresses
+ *
+ * @package App\Models
+ */
 class Lead extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes;
+	use SoftDeletes;
+	use HasFactory;
+	use HasUuids;
+	protected $table = 'leads';
+	public $incrementing = false;
 
-    protected $keyType = 'string';
+	protected $fillable = [
+		'name',
+		'phone',
+		'email'
+	];
 
-    protected $guarded = ['id'];
+	public function companies()
+	{
+		return $this->belongsToMany(Company::class, 'company_leads')
+					->withPivot('id', 'status')
+					->withTimestamps();
+	}
 
-    protected static function booted()
-    {
-        static::deleting(function ($lead) {
-            // Soft delete address saat lead di-soft delete
-            if (!$lead->isForceDeleting()) {
-                $lead->address?->delete();
-            }
-        });
-
-        static::forceDeleted(function ($lead) {
-            // Hard delete address saat lead di-force delete
-            $lead->address?->forceDelete();
-        });
-    }
+	public function lead_addresses()
+	{
+		return $this->hasMany(LeadAddress::class);
+	}
 
 
-    /**
+
+	  /**
      * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
      */
     public function scopeFilter(Builder $query, array $filters): Builder
@@ -99,16 +124,4 @@ class Lead extends Model
         return $query;
     }
 
-    public function address()
-    {
-        return $this->hasOne(LeadAddress::class, 'lead_id', 'id');
-    }
-
-    public function companies(): BelongsToMany
-    {
-        return $this->belongsToMany(Company::class, 'company_leads')
-            ->using(CompanyLead::class)
-            ->withPivot('status')
-            ->withTimestamps();
-    }
 }

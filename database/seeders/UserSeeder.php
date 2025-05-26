@@ -93,6 +93,7 @@ class UserSeeder extends Seeder
         ]);
 
         $companyUser = CompanyUser::factory()->create([
+            'id' => fake()->uuid(),
             'company_id' => $company->id,
             'user_id' => $user->id,
             'is_owner' => true,
@@ -116,10 +117,11 @@ class UserSeeder extends Seeder
         $leads = Lead::factory()->count(2)->create();
         foreach ($leads as $lead) {
             $company->leads()->attach($lead->id, [
+                'id' => fake()->uuid(),
                 'status' => fake()->randomElement(LeadStatusEnum::values()),
             ]);
 
-            $lead->address()->create([
+            $lead->lead_addresses()->create([
                 'street' => fake()->streetName(),
                 'postal_code' => fake()->postcode(),
                 'house_number' => fake()->buildingNumber(),

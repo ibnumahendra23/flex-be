@@ -1,30 +1,51 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\Pivot;
 
-class CompanyLead extends Pivot
+/**
+ * Class CompanyLead
+ * 
+ * @property string $id
+ * @property string $company_id
+ * @property string $lead_id
+ * @property string $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * 
+ * @property Company $company
+ * @property Lead $lead
+ *
+ * @package App\Models
+ */
+class CompanyLead extends Model
 {
-    protected $table = 'company_leads';
+	use HasFactory;
+	use HasUuids;
+	protected $table = 'company_leads';
+	public $incrementing = false;
 
-    use HasFactory, HasUuids;
+	protected $fillable = [
+		'company_id',
+		'lead_id',
+		'status'
+	];
 
-    protected $guarded = ['id'];
+	public function company()
+	{
+		return $this->belongsTo(Company::class);
+	}
 
-    protected $keyType = 'string';
-
-    public function company(): BelongsTo
-    {
-        return $this->belongsTo(Company::class);
-    }
-
-    public function lead(): BelongsTo
-    {
-        return $this->belongsTo(Lead::class);
-    }
+	public function lead()
+	{
+		return $this->belongsTo(Lead::class);
+	}
 }

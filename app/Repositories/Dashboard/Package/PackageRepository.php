@@ -14,7 +14,7 @@ class PackageRepository implements PackageRepositoryInterface
         $searchDecimal = str_replace(',', '.', $search);
 
         return Package::query()
-            ->with('items')
+            ->with('package_items')
             ->when($search, function ($query) use ($search, $searchDecimal) {
                 $query->where(function ($q) use ($search, $searchDecimal) {
                     $q->where('name', 'like', "%{$search}%")
@@ -38,6 +38,6 @@ class PackageRepository implements PackageRepositoryInterface
 
     public function show($id): Package
     {
-        return Package::with('items')->findOrFail($id);
+        return Package::with('package_items')->findOrFail($id);
     }
 }
