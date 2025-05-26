@@ -9,6 +9,7 @@ Accept: application/json
 {
     "name": "John Doe",
     "email": "john.doe@example.com",
+    "phone": "+1234567890",
     "password": "password",
     "password_confirmation": "password"
 }
@@ -20,7 +21,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-    "email": "frenzo@example.com",
+    "email": "frenzo@gmail.com",
     "password": "Password123_"
 }
 

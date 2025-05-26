@@ -2,32 +2,138 @@
 
 namespace Database\Seeders;
 
+use App\Enums\LeadStatusEnum;
+use App\Enums\ProjectStatusEnum;
+use App\Enums\RoleEnum;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\App;
+use App\Models\Company;
+use App\Models\CompanyAddress;
+use App\Models\CompanyLead;
+use App\Models\CompanyTeam;
+use App\Models\CompanyTeamUser;
+use App\Models\CompanyUser;
+use App\Models\Lead;
+use App\Models\Project;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
+    protected int $companyCounter = 1;
+    protected int $employeeCounter = 1;
+    protected int $customerCounter = 1;
+    protected int $adminCounter = 1;
+
     public function run(): void
     {
-        // Hanya jalankan ini di local/dev
+        // Super admin
         if (!App::environment('production')) {
             User::factory()->verified()->create([
-                'name'  => 'Ibnu Mahendra',
+                'name' => 'Ibnu Mahendra',
                 'email' => 'ibnumahendra23@gmail.com',
                 'language' => 'en',
+                'global_role_id' => Role::where('name', RoleEnum::Admin->value)->first()->id,
             ]);
         }
 
+        $roles = Role::all();
+        $companyCount = 0;
+
+        for ($i = 0; $i < 10; $i++) {
+            $role = $roles->random();
+
+            $email = match ($role->name) {
+                RoleEnum::Company->value => 'company' . $this->companyCounter++ . '@gmail.com',
+                RoleEnum::Employee->value => 'employee' . $this->employeeCounter++ . '@gmail.com',
+                RoleEnum::Customer->value => 'customer' . $this->customerCounter++ . '@gmail.com',
+                RoleEnum::Admin->value => 'admin' . $this->adminCounter++ . '@gmail.com',
+                default => fake()->unique()->safeEmail(),
+            };
+
+            $user = User::factory()->create(['email' => $email]);
+            $user->role()->associate($role);
+            $user->save();
+
+            if ($role->name === RoleEnum::Company->value) {
+                $this->createCompanyRelatedData($user);
+                $companyCount++;
+            }
+        }
+
+        while ($companyCount < 5) {
+            $email = 'company' . $this->companyCounter++ . '@gmail.com';
+
+            $user = User::factory()->create(['email' => $email]);
+            $companyRole = $roles->firstWhere('name', RoleEnum::Company->value);
+            $user->role()->associate($companyRole);
+            $user->save();
+
+            $this->createCompanyRelatedData($user);
+            $companyCount++;
+        }
+
+        // Admin tambahan
         User::factory()->verified()->create([
-            'name'  => 'Frenzo',
-            'email' => 'frenzo@example.com',
+            'name' => 'Frenzo',
+            'email' => 'frenzo@gmail.com',
             'language' => 'nl',
+            'global_role_id' => Role::where('name', RoleEnum::Admin->value)->first()->id,
+        ]);
+    }
+
+    protected function createCompanyRelatedData(User $user): void
+    {
+        $company = Company::factory()->create();
+
+        $company->stripeCreateCustomer();
+
+        CompanyAddress::factory()->create([
+            'company_id' => $company->id,
+        ]);
+
+        $companyUser = CompanyUser::factory()->create([
+            'id' => fake()->uuid(),
+            'company_id' => $company->id,
+            'user_id' => $user->id,
+            'is_owner' => true,
+            'is_main' => true,
+            'joined_at' => now(),
+        ]);
+
+        $teams = CompanyTeam::where('company_id', $company->id)->get();
+        if ($teams->count() === 0) {
+            $teams = CompanyTeam::factory()->count(2)->create([
+                'company_id' => $company->id,
+            ]);
+        }
+
+        CompanyTeamUser::factory()->create([
+            'company_team_id' => $teams->random()->id,
+            'company_user_id' => $companyUser->id,
+        ]);
+
+        // Leads
+        $leads = Lead::factory()->count(2)->create();
+        foreach ($leads as $lead) {
+            $company->leads()->attach($lead->id, [
+                'id' => fake()->uuid(),
+                'status' => fake()->randomElement(LeadStatusEnum::values()),
+            ]);
+
+            $lead->lead_addresses()->create([
+                'street' => fake()->streetName(),
+                'postal_code' => fake()->postcode(),
+                'house_number' => fake()->buildingNumber(),
+                'house_number_addition' => fake()->randomElement([null, 'A', 'B']),
+                'city' => fake()->city(),
+                'province' => fake()->state(),
+            ]);
+        }
+
+        Project::factory()->count(2)->create([
+            'company_id' => $company->id,
+            'status' => fake()->randomElement(ProjectStatusEnum::values()),
         ]);
     }
 }

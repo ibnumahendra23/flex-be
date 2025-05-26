@@ -1,84 +1,112 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-
-use Illuminate\Contracts\Translation\HasLocalePreference;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+
+use App\Enums\RoleEnum;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class User extends Authenticatable implements HasLocalePreference
+/**
+ * Class User
+ * 
+ * @property string $id
+ * @property string $name
+ * @property string $email
+ * @property string $phone
+ * @property string $password
+ * @property string $language
+ * @property string|null $avatar_url
+ * @property string|null $avatar_public_id
+ * @property Carbon|null $email_verified_at
+ * @property int|null $email_verification_code
+ * @property Carbon|null $email_verification_code_expires_at
+ * @property string|null $remember_token
+ * @property string|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property string|null $global_role_id
+ * 
+ * @property Role|null $role
+ * @property Collection|CompanyCustomer[] $company_customers
+ * @property Collection|CompanyInvitation[] $company_invitations
+ * @property Collection|Company[] $companies
+ *
+ * @package App\Models
+ */
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = [
-        'name',
-        'email',
-        'language',
-        'password',
-    ];
+	protected $table = 'users';
+	public $incrementing = false;
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+	protected $casts = [
+		'email_verified_at' => 'datetime',
+		'email_verification_code' => 'int',
+		'email_verification_code_expires_at' => 'datetime'
+	];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
+	protected $hidden = [
+		'password',
+		'remember_token'
+	];
 
+	protected $fillable = [
+		'name',
+		'email',
+		'phone',
+		'password',
+		'language',
+		'avatar_url',
+		'avatar_public_id',
+		'email_verified_at',
+		'email_verification_code',
+		'email_verification_code_expires_at',
+		'remember_token',
+		'global_role_id'
+	];
 
-    /**
-     * Interact with the user's email_verified.
-     *
-     * @return \Illuminate\Database\Eloquent\Casts\Attribute<bool, never>
-     */
-    protected function emailVerified(): Attribute
-    {
-        return Attribute::make(
-            get: fn() => $this->email_verified_at !== null,
-        );
-    }
+	public function role()
+	{
+		return $this->belongsTo(Role::class, 'global_role_id');
+	}
 
-    /**
-     * Interact with the user's email.
-     *
-     * @return \Illuminate\Database\Eloquent\Casts\Attribute<string, string>
-     */
-    protected function email(): Attribute
-    {
-        return Attribute::make(
-            set: fn($value) => strtolower(strval($value)),
-        );
-    }
+	public function company_customers()
+	{
+		return $this->hasMany(CompanyCustomer::class);
+	}
 
-    // ======================================================================
-    // METHODS
-    // ======================================================================
+	public function company_invitations()
+	{
+		return $this->hasMany(CompanyInvitation::class, 'invited_by');
+	}
+
+	public function companies()
+	{
+		return $this->belongsToMany(Company::class, 'company_users')
+					->withPivot('id', 'company_user_role_id', 'status', 'is_owner', 'is_main', 'joined_at')
+					->withTimestamps();
+	}
+	
 
     /**
      * Get the user's preferred locale.
@@ -88,5 +116,16 @@ class User extends Authenticatable implements HasLocalePreference
     public function preferredLocale(): string
     {
         return $this->language;
+    }
+
+
+	/**
+     * Generate user verification code.
+     * 
+     * @return string
+     */
+    public function generateEmailVerificationCode(): string
+    {
+        return $this->email_verification_code = rand(100000, 999999);
     }
 }

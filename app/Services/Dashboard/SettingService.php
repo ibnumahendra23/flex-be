@@ -1,0 +1,259 @@
+<?php
+
+namespace App\Services\Dashboard;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use App\Exceptions\TranslatableException;
+use Illuminate\Http\Request;
+use App\Repositories\Dashboard\CompanyPackageItem\CompanyPackageItemRepositoryInterface;
+use App\Services\StripeService;
+use App\Models\CompanyPackageItem;
+use App\Models\Company;
+use App\Models\CompanyTeam;
+use App\Repositories\Dashboard\PackageItem\PackageItemRepositoryInterface;
+use App\Repositories\Dashboard\Setting\SettingRepositoryInterface;
+use Laravel\Cashier\PaymentMethod;
+use Laravel\Cashier\Subscription;
+use Stripe\SetupIntent;
+use Cloudinary\Cloudinary;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
+use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
+
+class SettingService
+{
+    protected $repository;
+    protected $packageItemRepository;
+    protected $companyPackageItemRepository;
+    protected $stripeService;
+
+    public function __construct(
+        SettingRepositoryInterface $repository,
+        PackageItemRepositoryInterface $packageItemRepository,
+        CompanyPackageItemRepositoryInterface $companyPackageItemRepository,
+        StripeService $stripeService
+    ) {
+        $this->repository = $repository;
+        $this->packageItemRepository = $packageItemRepository;
+        $this->companyPackageItemRepository = $companyPackageItemRepository;
+        $this->stripeService = $stripeService;
+    }
+
+    public function createTrial(): Subscription
+    {
+        $user = Auth::user();
+
+        $activePackageItem = $this->companyPackageItemRepository->findActiveCompanyPackageItem($user->companies()->first())
+            ?? $this->assignDefaultPackageToUser($user);
+
+        return $this->stripeService->createTrialSubscription($user->companies()->first(), $activePackageItem->packageItem);
+    }
+
+    public function updatePackage(Request $request): CompanyPackageItem
+    {
+
+        $user = Auth::user();
+
+        if (!$user->companies()->first()) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        $stripe_price_id = $request->input('stripe_price_id');
+
+        return $this->companyPackageItemRepository->update(
+            $user->companies()->first(),
+            $stripe_price_id,
+        );
+    }
+
+    public function updatePayment(Request $request): ?PaymentMethod
+    {
+        $user = Auth::user();
+
+        if (!$user->companies()->first()) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        return $this->stripeService->updateDefaultPaymentMethod($user->companies()->first(), $request->input('setup_intent_id'));
+    }
+
+    public function createIntent(): SetupIntent
+    {
+        $user = Auth::user();
+
+        if (!$user->companies()->first()) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        return $this->stripeService->createIntent($user->companies()->first());
+    }
+
+    protected function assignDefaultPackageToUser(User $user): CompanyPackageItem
+    {
+        $firstPackageItem = $this->packageItemRepository->findFirstPackageItem();
+
+        if (!$firstPackageItem) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.NO_PACKAGE_AVAILABLE',
+                'api.ERROR.NO_PACKAGE_AVAILABLE'
+            );
+        }
+
+        return $this->companyPackageItemRepository->assignPackageItemToCompany($user->companies()->first(), $firstPackageItem->id);
+    }
+
+    // ----------------- Company ----------------- \\
+
+    public function showCompany(): Company
+    {
+        $user = Auth::user();
+
+        $company = $user->companies()->with('company_addresses')->first();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        return $company;
+    }
+
+    public function setupCompany(array $data): Company
+    {
+        $user = Auth::user();
+
+        if ($user->companies()->first()) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.COMPANY.ALREADY_EXISTS',
+                'api.ERROR.COMPANY.ALREADY_EXISTS'
+            );
+        }
+
+        $company = $this->repository->storeCompany($user, $data);
+
+        if (request()->hasFile('image') && $company) {
+            $cloudinary = new Cloudinary();
+            $file = request()->file('image');
+            $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
+                'folder' => 'company_logo',
+                'public_id' => $company->id,
+                'overwrite' => true,
+            ]);
+
+            $data['logo_url'] = $upload['secure_url'] ?? null;
+            $data['logo_public_id'] = $upload['public_id'] ?? null;
+        }
+
+        $company->stripeCreateCustomer();
+
+        return $company->fresh(['company_addresses']);
+    }
+
+    public function updateCompany(array $data): Company
+    {
+        $user = Auth::user();
+
+        if (!$user->companies()->first()) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        if (request()->hasFile('image')) {
+            $cloudinary = new Cloudinary();
+            $file = request()->file('image');
+            $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
+                'folder' => 'company_logo',
+                'public_id' => $user->companies()->first()->id,
+                'overwrite' => true,
+            ]);
+
+            $data['logo_url'] = $upload['secure_url'] ?? null;
+            $data['logo_public_id'] = $upload['public_id'] ?? null;
+        }
+
+        return $this->repository->updateCompany($user->companies()->first(), $data);
+    }
+
+    public function destroyCompany(): Company
+    {
+        $user = Auth::user();
+        return $this->repository->destroyCompany($user->companies()->first());
+    }
+
+    // ----------------- Team ----------------- \\
+    public function indexTeam(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        return $this->repository->indexTeam($request, $user);
+    }
+
+    public function showTeam(CompanyTeam $data): CompanyTeam
+    {
+        return $this->repository->showTeam($data);
+    }
+
+    public function storeTeam(array $input): CompanyTeam
+    {
+        $user = Auth::user();
+        $company = $user->companies()->first();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+        return $this->repository->storeTeam($company, $input);
+    }
+
+    public function updateTeam(CompanyTeam $data, array $input): CompanyTeam
+    {
+        return $this->repository->updateTeam($data, $input);
+    }
+
+    public function destroyTeam(CompanyTeam $data): CompanyTeam
+    {
+        return $this->repository->destroyTeam($data);
+    }
+
+
+    // ----------------- Invite User ----------------- \\
+    public function inviteUser(Request $request): array
+    {
+        $user = Auth::user();
+        $company = $user->companies()->first();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        return $this->repository->inviteUser($company, $request->input('email'));
+    }
+}

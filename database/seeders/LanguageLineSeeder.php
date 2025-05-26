@@ -66,9 +66,17 @@ class LanguageLineSeeder extends Seeder
                 'en'    => 'We couldn\'t the what you are looking for.',
                 'nl' => 'We konden niet vinden waar u naar op zoek was.',
             ],
+            'ERROR.VALIDATION ' => [
+                'en'    => 'The provided data is not valid.',
+                'nl' => 'De opgegeven gegevens zijn niet geldig.',
+            ],
+            'ERROR.STRIPE' => [
+                'en'    => 'Something went wrong with Stripe. Please try again later.',
+                'nl' => 'Er is iets mis gegaan met Stripe. Probeer het later opnieuw.',
+            ],
+
         ],
         'email' => [
-            // Global Email Phrases
             'GLOBAL.INTRO-WITH-NAME' => [
                 'en'    => 'Hi :name,',
                 'nl' => 'Hallo :name,',

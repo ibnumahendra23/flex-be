@@ -44,7 +44,7 @@ return [
     'enum'                   => 'The selected :attribute is invalid.',
     'exists'                 => 'The selected :attribute is invalid.',
     'extensions'             => 'The :attribute field must have one of the following extensions: :values.',
-    'failed' => 'De opgegeven gegevens zijn ongeldig.',
+    'failed' => 'The given data was invalid.',
     'file'                   => 'The :attribute field must be a file.',
     'filled'                 => 'The :attribute field must have a value.',
     'gt'                     => [

@@ -1,39 +1,27 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\EmailVerificationNotificationController;
-use App\Http\Controllers\Auth\NewPasswordController;
-use App\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PrivateController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('api')->group(function () {
-    Route::post('/register', [RegisteredUserController::class, 'store'])
-        ->middleware('guest')
-        ->name('register');
+    // Auth routes
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/register', [AuthController::class, 'register']);
 
-    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
-        ->middleware('guest')
-        ->name('login');
+    // Email Verification Routes
+    Route::middleware(['auth:sanctum'])->group(function () {
+        Route::delete('/logout', [AuthController::class, 'logout']);
+    });
 
-    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->middleware('guest')
-        ->name('password.email');
+    Route::middleware(['auth:sanctum', 'verified'])->group(function () {
+        // Maintenance routes
+        // Route::post('/maintenance/up', [MaintenanceController::class, 'postUp']);
+        // Route::post('/maintenance/down', [MaintenanceController::class, 'postDown']);
 
-    Route::post('/reset-password', [NewPasswordController::class, 'store'])
-        ->middleware('guest')
-        ->name('password.store');
-
-    Route::get('/verify-email/{id}/{hash}', VerifyEmailController::class)
-        ->middleware(['auth', 'signed', 'throttle:6,1'])
-        ->name('verification.verify');
-
-    Route::post('/email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-        ->middleware(['auth', 'throttle:6,1'])
-        ->name('verification.send');
-
-    Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
-        ->middleware('auth:sanctum')
-        ->name('logout');
+        Route::put('/user/devices/{uuid}', [PrivateController::class, 'putUserDevice']);
+        Route::post('/logout/all', [PrivateController::class, 'postLogoutAll']);
+        Route::post('/password/change', [PrivateController::class, 'postPasswordChange']);
+    });
 });

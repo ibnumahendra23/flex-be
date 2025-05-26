@@ -44,7 +44,7 @@ return [
     'enum'                   => 'Gekozen :attribute is ongeldig.',
     'exists'                 => ':Attribute bestaat niet.',
     'extensions'             => ':Attribute moet een van de volgende bestandsextensies hebben: :values.',
-    'failed' => 'The given data was invalid.',
+    'failed' => 'De opgegeven gegevens zijn ongeldig.',
     'file'                   => ':Attribute moet een bestand zijn.',
     'filled'                 => ':Attribute is verplicht.',
     'gt'                     => [

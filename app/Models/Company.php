@@ -1,0 +1,170 @@
+<?php
+
+/**
+ * Created by Reliese Model.
+ */
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Laravel\Cashier\Billable;
+
+/**
+ * Class Company
+ * 
+ * @property string $id
+ * @property string $name
+ * @property string|null $description
+ * @property string|null $vat_number
+ * @property string|null $kvk_number
+ * @property string|null $phone
+ * @property string|null $email
+ * @property string|null $website
+ * @property string|null $logo_url
+ * @property string|null $logo_public_id
+ * @property string $status
+ * @property string|null $stripe_id
+ * @property string|null $pm_type
+ * @property string|null $pm_last_four
+ * @property Carbon|null $trial_ends_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * 
+ * @property Collection|CompanyAddress[] $company_addresses
+ * @property Collection|CompanyBank[] $company_banks
+ * @property Collection|CompanyCustomer[] $company_customers
+ * @property Collection|CompanyDomain[] $company_domains
+ * @property Collection|CompanyInvitation[] $company_invitations
+ * @property Collection|Lead[] $leads
+ * @property Collection|PackageItem[] $package_items
+ * @property Collection|CompanyPosition[] $company_positions
+ * @property Collection|CompanyTeam[] $company_teams
+ * @property Collection|CompanyUserRole[] $company_user_roles
+ * @property Collection|User[] $users
+ * @property Collection|Project[] $projects
+ * @property Collection|Subscription[] $subscriptions
+ *
+ * @package App\Models
+ */
+class Company extends Model
+{
+	use HasFactory;
+	use HasUuids;
+	use Billable;
+
+	protected $table = 'companies';
+	public $incrementing = false;
+
+	protected $casts = [
+		'trial_ends_at' => 'datetime'
+	];
+
+	protected $fillable = [
+		'name',
+		'description',
+		'vat_number',
+		'kvk_number',
+		'phone',
+		'email',
+		'website',
+		'logo_url',
+		'logo_public_id',
+		'status',
+		'stripe_id',
+		'pm_type',
+		'pm_last_four',
+		'trial_ends_at'
+	];
+
+	public function company_addresses()
+	{
+		return $this->hasMany(CompanyAddress::class);
+	}
+
+	public function company_banks()
+	{
+		return $this->hasMany(CompanyBank::class);
+	}
+
+	public function company_customers()
+	{
+		return $this->hasMany(CompanyCustomer::class);
+	}
+
+	public function company_domains()
+	{
+		return $this->hasMany(CompanyDomain::class);
+	}
+
+	public function company_invitations()
+	{
+		return $this->hasMany(CompanyInvitation::class);
+	}
+
+	public function leads()
+	{
+		return $this->belongsToMany(Lead::class, 'company_leads')
+					->withPivot('id', 'status')
+					->withTimestamps();
+	}
+
+	public function package_items()
+	{
+		return $this->belongsToMany(PackageItem::class, 'company_package_items')
+					->withPivot('id', 'is_active')
+					->withTimestamps();
+	}
+
+	public function company_positions()
+	{
+		return $this->hasMany(CompanyPosition::class);
+	}
+
+	public function company_teams()
+	{
+		return $this->hasMany(CompanyTeam::class);
+	}
+
+	public function company_user_roles()
+	{
+		return $this->hasMany(CompanyUserRole::class);
+	}
+
+	public function users()
+	{
+		return $this->belongsToMany(User::class, 'company_users')
+					->withPivot('id', 'company_user_role_id', 'status', 'is_owner', 'is_main', 'joined_at')
+					->withTimestamps();
+	}
+
+	public function projects()
+	{
+		return $this->hasMany(Project::class);
+	}
+
+	public function subscriptions()
+	{
+		return $this->hasMany(Subscription::class);
+	}
+
+	/**
+     * Get the user's Stripe customer ID.
+     *
+     * @return string|null
+     */
+    public function stripeCreateCustomer(): void
+    {
+        $this->createOrGetStripeCustomer([
+            'address' => ['country' => 'NL'],
+            'metadata' => [
+                'company_id' => $this->id,
+                'created_by' => $this->created_by,
+            ],
+            'description' => 'Initial Stripe customer for company: ' . $this->name,
+        ]);
+    }
+}
