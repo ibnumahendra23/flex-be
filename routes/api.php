@@ -46,6 +46,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('/company', [SettingController::class, 'showCompany']);
         Route::put('/company', [SettingController::class, 'updateCompany']);
         Route::delete('/company', [SettingController::class, 'destroyCompany']);
+        Route::post('/company/invite', [SettingController::class, 'inviteUser']);
     });
 
 

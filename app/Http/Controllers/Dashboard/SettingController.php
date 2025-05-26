@@ -9,6 +9,7 @@ use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
+use App\Http\Requests\Dashboard\InviteUserRequest;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Models\CompanyTeam;
@@ -109,5 +110,14 @@ class SettingController extends Controller
         $res = $this->service->destroyTeam($ids, $force);
 
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'destroy_team'));
+    }
+
+
+
+    // ----------------- Invite User ----------------- \\
+    public function inviteUser(InviteUserRequest $request): JsonResponse
+    {
+        $res = $this->service->inviteUser($request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'invite_user'));
     }
 }

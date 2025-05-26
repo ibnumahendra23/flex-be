@@ -226,7 +226,6 @@ class SettingService
                 'api.ERROR.COMPANY.NOT_FOUND'
             );
         }
-
         return $this->repository->storeTeam($company, $input);
     }
 
@@ -238,5 +237,23 @@ class SettingService
     public function destroyTeam(CompanyTeam $data): CompanyTeam
     {
         return $this->repository->destroyTeam($data);
+    }
+
+
+    // ----------------- Invite User ----------------- \\
+    public function inviteUser(Request $request): array
+    {
+        $user = Auth::user();
+        $company = $user->companies()->first();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        return $this->repository->inviteUser($company, $request->input('email'));
     }
 }
