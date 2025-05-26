@@ -27,6 +27,7 @@ return [
         'verify_email_verification' => 'E-mailverificatie succesvol.',
         'destroy' => 'Profiel succesvol verwijderd.',
         'update_package' => 'Pakket succesvol bijgewerkt.',
+        'invite_user' => 'Gebruiker succesvol uitgenodigd.',
     ],
     'payment' => [
         'create_stripe_customer' => 'Stripe-klant succesvol aangemaakt.',

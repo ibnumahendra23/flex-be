@@ -27,6 +27,7 @@ return [
         'verify_email_verification' => 'Email verification successful.',
         'destroy' => 'Profile deleted successfully.',
         'update_package' => 'Package updated successfully.',
+        'invite_user' => 'User invited successfully.',
     ],
     'payment' => [
         'create_stripe_customer' => 'Stripe customer created successfully.',

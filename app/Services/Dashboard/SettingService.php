@@ -241,7 +241,7 @@ class SettingService
 
 
     // ----------------- Invite User ----------------- \\
-    public function inviteUser(Request $request): array
+    public function inviteUser(array $input)
     {
         $user = Auth::user();
         $company = $user->companies()->first();
@@ -254,6 +254,6 @@ class SettingService
             );
         }
 
-        return $this->repository->inviteUser($company, $request->input('email'));
+        return $this->repository->inviteUser($company, $input);
     }
 }
