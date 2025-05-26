@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use App\Exceptions\TranslatableException;
@@ -254,6 +255,26 @@ class SettingService
             );
         }
 
-        return $this->repository->inviteUser($company, $input);
+        // Check if the email has already been invited or exists in the company
+        $existingUser = $company->company_invitations->where('email', $input['email'])
+            ->orWhereHas('user', function ($query) use ($input) {
+                $query->where('email', $input['email']);
+            })->first();
+
+        if ($existingUser) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY',
+                'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY'
+            );
+        }
+
+        $reInput = [
+            ...$input,
+            'invited_by' => $user->id,
+            'role' => RoleEnum::Employee->value,
+        ];
+
+        return $this->repository->inviteUser($company, $reInput);
     }
 }

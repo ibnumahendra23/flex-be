@@ -9,7 +9,7 @@ use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
-use App\Http\Requests\Dashboard\InviteUserRequest;
+use App\Http\Requests\Dashboard\Company\InviteUserRequest;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Models\CompanyTeam;

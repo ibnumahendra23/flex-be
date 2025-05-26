@@ -7,7 +7,7 @@ use App\Models\Company;
 use App\Models\CompanyTeam;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
-
+use App\Models\CompanyInvitation;
 
 class SettingRepository implements SettingRepositoryInterface
 {
@@ -83,13 +83,8 @@ class SettingRepository implements SettingRepositoryInterface
         return $data;
     }
 
-    public function inviteUser(Company $company, array $input)
+    public function inviteUser(Company $company, array $input): CompanyInvitation
     {
-        return $company->company_invitations()->create([
-            'invited_by' => auth()->id(),
-            'team_id' => $input['team_id'] ?? null,
-            'email' => $input['email'],
-            'role' => $input['role'] ?? null,
-        ]);
+        return $company->company_invitations()->create($input);
     }
 }

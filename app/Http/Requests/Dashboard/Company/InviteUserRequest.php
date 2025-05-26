@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Requests\Dashboard;
+namespace App\Http\Requests\Dashboard\Company;
 
-use Illuminate\Validation\Rule;
 use App\Http\Requests\BaseRequest;
 
 
@@ -23,15 +22,16 @@ class InviteUserRequest extends BaseRequest
                 'lowercase',
                 'max:255',
             ],
-            'phone' => [
-                'required',
-                'string',
-                'max:255',
-            ],
+            // 'phone' => [
+            //     'required',
+            //     'string',
+            //     'max:255',
+            //     'unique:company_invitations,phone,NULL,id,company_id,' . $this->route('company_id'),
+            // ],
             'team_id' => [
                 'required',
                 'string',
-                
+                'exists:company_teams,id',
             ],
         ];
     }

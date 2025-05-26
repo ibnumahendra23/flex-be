@@ -59,7 +59,7 @@ class Lead extends Model
 
 
 
-	  /**
+	/**
      * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
      */
     public function scopeFilter(Builder $query, array $filters): Builder
