@@ -82,4 +82,14 @@ class SettingRepository implements SettingRepositoryInterface
         $data->delete();
         return $data;
     }
+
+    public function inviteUser(Company $company, array $input)
+    {
+        return $company->company_invitations()->create([
+            'invited_by' => auth()->id(),
+            'team_id' => $input['team_id'] ?? null,
+            'email' => $input['email'],
+            'role' => $input['role'] ?? null,
+        ]);
+    }
 }
