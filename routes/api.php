@@ -46,9 +46,16 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('/company', [SettingController::class, 'showCompany']);
         Route::put('/company', [SettingController::class, 'updateCompany']);
         Route::delete('/company', [SettingController::class, 'destroyCompany']);
-        Route::post('/company/invite', [SettingController::class, 'inviteUser']);
-    });
 
+        // Invite Employee
+        Route::prefix('/company/employee')->group(function () {
+            Route::post('/invite', [SettingController::class, 'inviteEmployee']);
+            Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
+            Route::post('/reject', [SettingController::class, 'rejectEmployeeInvitation']);
+            Route::post('/resend', [SettingController::class, 'resendEmployeeInvitation']);
+            Route::delete('/cancel', [SettingController::class, 'cancelEmployeeInvitation']);
+        });
+    });
 
     Route::apiResource('subscription', SubscriptionController::class)
         ->only(['index', 'show']);

@@ -20,5 +20,5 @@ interface SettingRepositoryInterface
     public function updateTeam(CompanyTeam $data, array $input): CompanyTeam;
     public function destroyTeam(CompanyTeam $data): CompanyTeam;
 
-    public function inviteUser(Company $company, array $input);
+    public function inviteEmployee(Company $company, array $input);
 }

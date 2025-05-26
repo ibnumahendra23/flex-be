@@ -83,7 +83,7 @@ class SettingRepository implements SettingRepositoryInterface
         return $data;
     }
 
-    public function inviteUser(Company $company, array $input): CompanyInvitation
+    public function inviteEmployee(Company $company, array $input): CompanyInvitation
     {
         return $company->company_invitations()->create($input);
     }

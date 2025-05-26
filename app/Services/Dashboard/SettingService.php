@@ -240,9 +240,8 @@ class SettingService
         return $this->repository->destroyTeam($data);
     }
 
-
-    // ----------------- Invite User ----------------- \\
-    public function inviteUser(array $input)
+    // ----------------- Invite Employee ----------------- \\
+    public function inviteEmployee(array $input)
     {
         $user = Auth::user();
         $company = $user->companies()->first();
@@ -256,10 +255,12 @@ class SettingService
         }
 
         // Check if the email has already been invited or exists in the company
-        $existingUser = $company->company_invitations->where('email', $input['email'])
-            ->orWhereHas('user', function ($query) use ($input) {
-                $query->where('email', $input['email']);
-            })->first();
+        $existingUser = $company->company_invitations()
+        ->where('email', $input['email'])
+        ->orWhereHas('user', function ($query) use ($input) {
+            $query->where('email', $input['email']);
+        })
+        ->first();
 
         if ($existingUser) {
             throw new TranslatableException(
@@ -269,12 +270,12 @@ class SettingService
             );
         }
 
-        $reInput = [
+        $validateInput = [
             ...$input,
             'invited_by' => $user->id,
             'role' => RoleEnum::Employee->value,
         ];
 
-        return $this->repository->inviteUser($company, $reInput);
+        return $this->repository->inviteEmployee($company, $validateInput);
     }
 }

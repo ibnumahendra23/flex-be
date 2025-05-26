@@ -5,7 +5,7 @@ namespace App\Http\Requests\Dashboard\Company;
 use App\Http\Requests\BaseRequest;
 
 
-class InviteUserRequest extends BaseRequest
+class InviteEmployee extends BaseRequest
 {
     public function authorize(): bool
     {

@@ -9,7 +9,7 @@ use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
-use App\Http\Requests\Dashboard\Company\InviteUserRequest;
+use App\Http\Requests\Dashboard\Company\InviteEmployee;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Models\CompanyTeam;
@@ -113,11 +113,10 @@ class SettingController extends Controller
     }
 
 
-
     // ----------------- Invite User ----------------- \\
-    public function inviteUser(InviteUserRequest $request): JsonResponse
+    public function inviteEmployee(InviteEmployee $request): JsonResponse
     {
-        $res = $this->service->inviteUser($request->validated());
-        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'invite_user'));
+        $res = $this->service->inviteEmployee($request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'invite_employee'));
     }
 }
