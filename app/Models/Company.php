@@ -85,6 +85,11 @@ class Company extends Model
 		return $this->hasMany(CompanyAddress::class);
 	}
 
+	public function latest_address()
+	{
+		return $this->hasOne(CompanyAddress::class)->latest();
+	}
+
 	public function company_banks()
 	{
 		return $this->hasMany(CompanyBank::class);

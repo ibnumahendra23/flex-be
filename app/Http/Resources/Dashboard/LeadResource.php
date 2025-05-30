@@ -24,7 +24,7 @@ class LeadResource extends BaseResource
             'phone' => $this->phone ?? '-',
             'status' => $statusEnum->value,
             'status_label' => $statusEnum->label(),
-            'lead_addresses' => $this->whenLoaded('lead_addresses'),
+            'address' => $this->whenLoaded('address'),
             'created_at' => $this->created_at?->toDateTimeString(),
             'updated_at' => $this->updated_at?->toDateTimeString(),
         ];

@@ -40,7 +40,18 @@ class AuthService
         }
 
         $user = Auth::user();
-        return $user->createToken('api');
+
+        $expiresAt = now()->addDay();
+
+        $isRemembered = filter_var($request->input('remember_me'), FILTER_VALIDATE_BOOLEAN);
+
+        if ($isRemembered) {
+            $expiresAt = now()->addDays(30);
+        }
+
+        $token = $user->createToken('api', [], $expiresAt);
+
+        return $token;
     }
 
     /**

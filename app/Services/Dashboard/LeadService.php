@@ -34,8 +34,8 @@ class LeadService
     public function store(array $input): Lead
     {
         $user = Auth::user();
-        $address = $input['lead_addresses'] ?? [];
-        unset($input['lead_addresses']);
+        $address = $input['address'] ?? [];
+        unset($input['address']);
 
         $lead = $this->leadRepository->store($input);
 
@@ -45,7 +45,6 @@ class LeadService
 
         if ($user->companies()->exists()) {
             $companyIds = $user->companies()->pluck('companies.id')->toArray();
-            // $lead->companies()->sync($companyIds);
             foreach ($companyIds as $companyId) {
                 $lead->companies()->attach($companyId, [
                     'id' => Str::uuid(), 
@@ -56,13 +55,13 @@ class LeadService
             }
         }
 
-        return $lead->fresh('lead_addresses');
+        return $lead->fresh('address');
     }
 
     public function update(Lead $lead, array $input): Lead
     {
-        $address = $input['lead_addresses'] ?? [];
-        unset($input['lead_addresses']);
+        $address = $input['address'] ?? [];
+        unset($input['address']);
 
         $this->leadRepository->update($lead, $input);
 
@@ -70,7 +69,7 @@ class LeadService
             $this->addressRepository->updateOrCreate($lead, $address);
         }
 
-        return $lead->fresh('lead_addresses');
+        return $lead->fresh('address');
     }
 
     public function destroy(array $ids, bool $force = false): Collection

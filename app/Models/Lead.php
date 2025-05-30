@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
  * @property Carbon|null $updated_at
  * 
  * @property Collection|Company[] $companies
- * @property Collection|LeadAddress[] $lead_addresses
+ * @property LeadAddress|null $address
  *
  * @package App\Models
  */
@@ -52,9 +52,9 @@ class Lead extends Model
 					->withTimestamps();
 	}
 
-	public function lead_addresses()
+	public function address()
 	{
-		return $this->hasMany(LeadAddress::class);
+		return $this->hasOne(LeadAddress::class);
 	}
 
 

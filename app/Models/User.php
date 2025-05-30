@@ -106,6 +106,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 					->withPivot('id', 'company_user_role_id', 'status', 'is_owner', 'is_main', 'joined_at')
 					->withTimestamps();
 	}
+
+
+	public function hasMainCompany(): bool
+	{
+		return $this->companies()->wherePivot('is_main', true)->exists();
+	}
 	
 
     /**

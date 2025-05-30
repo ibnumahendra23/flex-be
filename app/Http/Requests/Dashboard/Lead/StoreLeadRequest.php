@@ -31,12 +31,12 @@ class StoreLeadRequest extends BaseRequest
                 Rule::unique('leads')->whereNull('deleted_at'),
             ],
 
-            'lead_addresses.street' => ['required', 'string', 'max:255'],
-            'lead_addresses.postal_code' => ['required', 'string', 'max:10'],
-            'lead_addresses.house_number' => ['required', 'string', 'max:10'],
-            'lead_addresses.house_number_addition' => ['nullable', 'string', 'max:10'],
-            'lead_addresses.city' => ['required', 'string', 'max:255'],
-            'lead_addresses.province' => ['required', 'string', 'max:255'],
+            'address.street' => ['required', 'string', 'max:255'],
+            'address.postal_code' => ['required', 'string', 'max:10'],
+            'address.house_number' => ['required', 'string', 'max:10'],
+            'address.house_number_addition' => ['nullable', 'string', 'max:10'],
+            'address.city' => ['required', 'string', 'max:255'],
+            'address.province' => ['required', 'string', 'max:255'],
 
             'status' => ['nullable', Rule::enum(LeadStatusEnum::class)],
         ];

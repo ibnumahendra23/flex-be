@@ -9,11 +9,11 @@ class LeadAddressRepository implements LeadAddressRepositoryInterface
 {
     public function create(Lead $lead, array $data): LeadAddress
     {
-        return $lead->lead_addresses()->create($data);
+        return $lead->address()->create($data);
     }
 
     public function updateOrCreate(Lead $lead, array $data): LeadAddress
     {
-        return $lead->lead_addresses()->updateOrCreate([], $data);
+        return $lead->address()->updateOrCreate([], $data);
     }
 }

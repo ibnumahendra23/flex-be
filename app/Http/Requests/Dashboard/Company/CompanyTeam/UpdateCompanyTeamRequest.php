@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests\Dashboard\Company\CompanyTeam;
 
-use App\Enums\LeadStatusEnum;
-use Illuminate\Validation\Rule;
+
 use App\Http\Requests\BaseRequest;
 
 class UpdateCompanyTeamRequest extends BaseRequest

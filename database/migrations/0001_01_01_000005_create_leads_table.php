@@ -23,7 +23,7 @@ return new class extends Migration
 
         Schema::create('lead_addresses', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
+            $table->foreignUuid('lead_id')->unique()->constrained('leads')->cascadeOnDelete();
             $table->string('street');
             $table->string('postal_code');
             $table->string('house_number');
@@ -40,6 +40,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('lead_addresses');
         Schema::dropIfExists('leads');
     }
 };

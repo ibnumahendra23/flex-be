@@ -36,9 +36,9 @@ class UserResource extends BaseResource
             'language'       => $this->language,
 
             'has_verified_email' => $this->hasVerifiedEmail(),
-
             'has_payment_method' => $company?->hasPaymentMethod() ?? false,
             'payment_method' => $company?->paymentMethods() ?? [],
+            'has_main_company' => $this->hasMainCompany(),
 
             'has_subscription' => $company?->hasActiveSubscription() ?? false,
             'is_on_trial' => $company?->onTrial() ?? false,

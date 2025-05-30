@@ -124,7 +124,7 @@ class SettingService
     {
         $user = Auth::user();
 
-        $company = $user->companies()->with('company_addresses')->first();
+        $company = $user->companies()->with('company_addresses')->get();
 
         if (!$company) {
             throw new TranslatableException(

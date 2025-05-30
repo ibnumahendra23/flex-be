@@ -16,7 +16,7 @@ class LeadRepository implements LeadRepositoryInterface
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
-        $query = Lead::with('lead_addresses')
+        $query = Lead::with('address')
             ->filter($filters)
             ->search($search);
 
@@ -47,19 +47,19 @@ class LeadRepository implements LeadRepositoryInterface
     public function getByIds(array $ids): Collection
     {
         return Lead::withTrashed()
-        ->with(['lead_addresses' => fn ($q) => $q->withTrashed()])
+        ->with(['address' => fn ($q) => $q->withTrashed()])
         ->whereIn('id', $ids)
         ->get();
     }
 
     public function show(Lead $lead): Lead
     {
-        return $lead->load('lead_addresses');
+        return $lead->load('address');
     }
 
     public function destroy(Lead $lead, bool $force = false): Lead
     {
-        $lead->loadMissing(['lead_addresses' => fn ($q) => $q->withTrashed()]);
+        $lead->loadMissing(['address' => fn ($q) => $q->withTrashed()]);
 
         if ($force && $lead->trashed()) {
             $lead->forceDelete();
