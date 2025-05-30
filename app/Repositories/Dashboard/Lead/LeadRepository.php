@@ -16,7 +16,12 @@ class LeadRepository implements LeadRepositoryInterface
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
-        $query = Lead::with('address')
+        $query = Lead::with(['address', 'companies' => function ($q) use ($filters) {
+            // Jika filter status, filter juga di relasi companies agar pivot status ikut terisi
+            if (isset($filters['status']) && $filters['status'] !== 'all' && $filters['status'] !== '' && $filters['status'] !== null) {
+                $q->where('company_leads.status', $filters['status']);
+            }
+        }])
             ->filter($filters)
             ->search($search);
 
@@ -26,9 +31,11 @@ class LeadRepository implements LeadRepositoryInterface
             );
         }
 
-        !empty($sorts)
-            ? $query->sorts($sorts)
-            : $query->orderBy('created_at', 'desc');
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
 
         return $query->paginate($perPage);
     }

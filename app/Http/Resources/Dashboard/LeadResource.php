@@ -15,15 +15,19 @@ class LeadResource extends BaseResource
      */
     public function toArray(Request $request): array
     {
-        $statusEnum = LeadStatusEnum::tryFrom($this->status) ?? LeadStatusEnum::NEW;
+            $status = null;
+                if ($this->relationLoaded('companies') && $this->companies->isNotEmpty()) {
+                    $status = $this->companies[0]->pivot->status ?? null;
+                }
+            $status = $status ?? $this->status ?? null;
 
         return [
             'id' => $this->id,
             'name' => $this->name ?? '-',
             'email' => $this->email ?? '-',
             'phone' => $this->phone ?? '-',
-            'status' => $statusEnum->value,
-            'status_label' => $statusEnum->label(),
+            'status' => $status,
+            'status_label' => $status ? LeadStatusEnum::from($status)->label() : null,
             'address' => $this->whenLoaded('address'),
             'created_at' => $this->created_at?->toDateTimeString(),
             'updated_at' => $this->updated_at?->toDateTimeString(),

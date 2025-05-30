@@ -71,7 +71,10 @@ class Lead extends Model
 
             switch ($field) {
                 case 'status':
-                    $query->where('status', $value);
+                    // Filter status di pivot company_leads (pakai where pada tabel pivot)
+                    $query->whereHas('companies', function ($q) use ($value) {
+                        $q->where('company_leads.status', $value);
+                    });
                     break;
 
                 // if you later need a date-range filter:
@@ -103,9 +106,17 @@ class Lead extends Model
         $search  = str_replace(',', '.', $search);
 
         return $query->where(function (Builder $q) use ($search) {
-            $q->where('name',         'like', "%{$search}%")
-                ->orWhere('email',       'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%");
+            $q->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhereHas('address', function ($qa) use ($search) {
+                    $qa->where('street', 'like', "%{$search}%")
+                        ->orWhere('city', 'like', "%{$search}%")
+                        ->orWhere('province', 'like', "%{$search}%")
+                        ->orWhere('postal_code', 'like', "%{$search}%")
+                        ->orWhere('house_number', 'like', "%{$search}%")
+                        ->orWhere('house_number_addition', 'like', "%{$search}%");
+                });
         });
     }
 
