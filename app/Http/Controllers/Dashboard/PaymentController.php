@@ -9,6 +9,14 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Controller for handling payment-related endpoints for companies.
+ * All payment actions are performed on the company entity (not user).
+ *
+ * - setupStripeIntent: Creates a Stripe SetupIntent for collecting payment method.
+ * - addPaymentMethod: Attaches a new payment method to the company.
+ * - handleWebhook: Handles Stripe webhook events (e.g., payment, trial, subscription updates).
+ */
 class PaymentController extends Controller
 {
     protected $service;

@@ -10,16 +10,31 @@ use Laravel\Cashier\Subscription;
 use Stripe\SetupIntent;
 use App\Exceptions\TranslatableException;
 
+/**
+ * Service for handling Stripe payment and subscription logic for companies.
+ * All billing is attached to the Company, not the User.
+ *
+ * - createIntent: Creates a Stripe SetupIntent for collecting payment method.
+ * - updateDefaultPaymentMethod: Attaches and sets a new default payment method for the company.
+ * - createTrialSubscription: Starts a subscription with a trial for the company using the selected package item.
+ */
 class StripeService
 {
+    /**
+     * Create a Stripe SetupIntent for the given company.
+     * Used to collect a payment method from the user.
+     */
     public function createIntent(Company $company): SetupIntent
     {
         return $company->createSetupIntent();
     }
 
+    /**
+     * Attach and set a new default payment method for the company using a Stripe SetupIntent ID.
+     * Throws an exception if the setup intent is invalid.
+     */
     public function updateDefaultPaymentMethod(Company $company, string $setupIntentId): ?PaymentMethod
     {
-
         if (empty($setupIntentId)) {
             throw new TranslatableException(
                 422,
@@ -27,17 +42,18 @@ class StripeService
                 'api.ERROR.STRIPE.INVALID_SETUP_INTENT_ID'
             );
         }
-
         $stripe = new StripeClient(config('cashier.secret'));
         $intent = $stripe->setupIntents->retrieve($setupIntentId);
         $paymentMethod = $stripe->paymentMethods->retrieve($intent->payment_method);
-
         $res = $company->addPaymentMethod($paymentMethod);
         $company->updateDefaultPaymentMethod($paymentMethod);
-
         return $res;
     }
 
+    /**
+     * Create a new subscription for the company with a trial period, using the given package item.
+     * The payment method must already be attached to the company.
+     */
     public function createTrialSubscription(Company $company, PackageItem $packageItem): Subscription
     {
         return $company->newSubscription('default', $packageItem->stripe_price_id)

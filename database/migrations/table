@@ -1,4 +1,4 @@
-Aku kan mau membuat SAAS dengan nama Flexavi, aku mengugnakan Backend Laravel 12 dan Frontend React Typescript, payment gateway STRIPE
+<!-- Aku kan mau membuat SAAS dengan nama Flexavi, aku mengugnakan Backend Laravel 12 dan Frontend React Typescript, payment gateway STRIPE
 
 User itu memiliki global role id
 
@@ -67,7 +67,7 @@ Karena ini saas aku sebisa mungkin membuat table seefisien dan sefleksibel mungk
 
 
 Dari kesimpulan diatas, Apakah ada table yang kurang? atau ada yang perlu diubah? atau ada yang perlu ditambahkan?
-
+ -->
 
 <?php
         Schema::create('permissions', function (Blueprint $table) {

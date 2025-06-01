@@ -1,5 +1,23 @@
 <?php
 
+/**
+ * API routes for Flexavi SAAS
+ *
+ * Onboarding & Billing Flow:
+ * 1. User registers and logs in.
+ * 2. If user has no company, redirect to company setup.
+ * 3. After company setup, user is redirected to dashboard (email verification required for management actions).
+ * 4. User is prompted to add a payment method (Stripe via Laravel Cashier).
+ * 5. Once a payment method is added, user can activate a trial (trial is only available ONCE per company).
+ * 6. After trial, Stripe will auto-bill the company based on the selected/default package.
+ * 7. All billing, payment, and subscription logic is company-based (not user-based).
+ *
+ * Notes:
+ * - Trial activation endpoint is POST /setting/trial. Backend enforces one trial per company. Frontend should provide user feedback if trial is unavailable.
+ * - Stripe webhook endpoint should be enabled and robust for production (see PaymentController).
+ * - See backend services/controllers for detailed logic and docblocks.
+ */
+
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Dashboard\CompanyController;
 use App\Http\Controllers\Dashboard\PackageController;
@@ -10,13 +28,23 @@ use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\SubscriptionController;
 use App\Http\Controllers\LeadController;
 
+// ----------------------
+// Public endpoints
+// ----------------------
+// Packages: List and show available subscription packages
 Route::apiResource('package', PackageController::class)->only(['index', 'show']);
 
+// ----------------------
+// Protected endpoints (require authentication, localization)
+// ----------------------
 Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
+    // Onboarding: Only allow company/project/team management after email verification
     Route::middleware(['verified'])->group(function () {
+        // Company management (CRUD)
         Route::apiResource('company', CompanyController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
+        // Project management (CRUD)
         Route::apiResource('projects', ProjectController::class);
-
+        // Team management (CRUD, under settings)
         Route::prefix('setting')->group(function () {
             Route::post('/team', [SettingController::class, 'storeTeam']);
             Route::get('/team', [SettingController::class, 'indexTeam']);
@@ -26,28 +54,34 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         });
     });
 
-    // All Routes
+    // ----------------------
+    // Profile management (view/update/delete, email verification)
+    // ----------------------
     Route::prefix('profile')->group(function () {
         Route::get('/', [ProfileController::class, 'show']);
         Route::put('/', [ProfileController::class, 'update']);
         Route::delete('/', [ProfileController::class, 'destroy']);
-
-        Route::post('/email', [ProfileController::class, 'requestEmail']);
-        Route::put('/email', [ProfileController::class, 'verifyEmail']);
+        Route::post('/email', [ProfileController::class, 'requestEmail']); // Request email verification
+        Route::put('/email', [ProfileController::class, 'verifyEmail']);   // Verify email
     });
 
+    // ----------------------
+    // Company settings, payment, and subscription endpoints
+    // ----------------------
     Route::prefix('setting')->group(function () {
-        Route::post('/intent', [SettingController::class, 'createIntent']);
-        Route::put('/package', [SettingController::class, 'updatePackage']);
-        Route::put('/payment', [SettingController::class, 'updatePayment']);
-        Route::post('/trial', [SettingController::class, 'createTrial']);
+        // Stripe payment method setup and trial activation
+        Route::post('/intent', [SettingController::class, 'createIntent']); // Create Stripe SetupIntent for payment method
+        Route::put('/package', [SettingController::class, 'updatePackage']); // Update company subscription package
+        Route::put('/payment', [SettingController::class, 'updatePayment']); // Add or update payment method (Stripe)
+        Route::post('/trial', [SettingController::class, 'createTrial']); // Activate free trial (only once per company, enforced in backend)
 
-        Route::post('/company', [SettingController::class, 'setupCompany']);
-        Route::get('/company', [SettingController::class, 'showCompany']);
-        Route::put('/company', [SettingController::class, 'updateCompany']);
-        Route::delete('/company', [SettingController::class, 'destroyCompany']);
+        // Company setup and management (for onboarding and settings)
+        Route::post('/company', [SettingController::class, 'setupCompany']); // Initial company setup after registration
+        Route::get('/company', [SettingController::class, 'showCompany']);   // Get current company info
+        Route::put('/company', [SettingController::class, 'updateCompany']); // Update company info
+        Route::delete('/company', [SettingController::class, 'destroyCompany']); // Delete company
 
-        // Invite Employee
+        // Employee invitation management (invite, accept, reject, resend, cancel)
         Route::prefix('/company/employee')->group(function () {
             Route::post('/invite', [SettingController::class, 'inviteEmployee']);
             Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
@@ -57,15 +91,20 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         });
     });
 
+    // ----------------------
+    // Subscription and lead management
+    // ----------------------
+    // Subscription: View current and available subscriptions (company-based)
     Route::apiResource('subscription', SubscriptionController::class)
         ->only(['index', 'show']);
-
+    // Lead management (for marketing/sales, company-based)
     Route::apiResource('lead', LeadController::class)
         ->only(['index', 'show', 'store', 'update'])
         ->parameters(['lead' => 'data']);
     Route::delete('/lead', [LeadController::class, 'destroy']);
 });
 
-
-// Include auth routes
+// ----------------------
+// Authentication routes (register, login, etc.)
+// ----------------------
 require __DIR__ . '/auth.php';

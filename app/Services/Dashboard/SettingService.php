@@ -23,6 +23,15 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 
+/**
+ * Service for handling company settings, package, payment, and trial logic.
+ * All payment and subscription actions are performed on the company entity (not user).
+ *
+ * - createTrial: Activates a trial subscription for the company using the active or default package.
+ * - updatePackage: Updates the company's subscription package.
+ * - updatePayment: Attaches and sets a new default payment method for the company.
+ * - createIntent: Creates a Stripe SetupIntent for collecting a payment method.
+ */
 class SettingService
 {
     protected $repository;
@@ -42,16 +51,32 @@ class SettingService
         $this->stripeService = $stripeService;
     }
 
+    /**
+     * Activate a trial subscription for the company.
+     * If no active package is found, assign the default package.
+     * Throws error if company already has an active or past subscription (trial only once per company).
+     * Returns the created Subscription instance.
+     */
     public function createTrial(): Subscription
     {
         $user = Auth::user();
-
-        $activePackageItem = $this->companyPackageItemRepository->findActiveCompanyPackageItem($user->companies()->first())
+        $company = $user->companies()->first();
+        if (!$company) {
+            throw new TranslatableException(404, 'api.ERROR.COMPANY.NOT_FOUND', 'api.ERROR.COMPANY.NOT_FOUND');
+        }
+        // Cek jika sudah pernah trial atau sudah pernah subscribe
+        if ($company->subscriptions()->count() > 0) {
+            throw new TranslatableException(422, 'api.ERROR.TRIAL_ALREADY_USED', 'Trial sudah pernah diaktifkan untuk company ini.');
+        }
+        $activePackageItem = $this->companyPackageItemRepository->findActiveCompanyPackageItem($company)
             ?? $this->assignDefaultPackageToUser($user);
-
-        return $this->stripeService->createTrialSubscription($user->companies()->first(), $activePackageItem->packageItem);
+        return $this->stripeService->createTrialSubscription($company, $activePackageItem->packageItem);
     }
 
+    /**
+     * Update the company's subscription package to a new Stripe price ID.
+     * Throws if the company does not exist.
+     */
     public function updatePackage(Request $request): CompanyPackageItem
     {
 
@@ -73,6 +98,10 @@ class SettingService
         );
     }
 
+    /**
+     * Attach and set a new default payment method for the company using a Stripe SetupIntent ID.
+     * Throws if the company does not exist.
+     */
     public function updatePayment(Request $request): ?PaymentMethod
     {
         $user = Auth::user();
@@ -88,6 +117,10 @@ class SettingService
         return $this->stripeService->updateDefaultPaymentMethod($user->companies()->first(), $request->input('setup_intent_id'));
     }
 
+    /**
+     * Create a Stripe SetupIntent for the company to collect a payment method.
+     * Throws if the company does not exist.
+     */
     public function createIntent(): SetupIntent
     {
         $user = Auth::user();

@@ -10,6 +10,16 @@ use Stripe\Webhook;
 use Stripe\Stripe;
 use App\Models\User;
 
+/**
+ * Service for handling payment logic for companies, including Stripe webhook events.
+ * All payment actions are performed on the company entity (not user).
+ *
+ * - setupStripeIntent: (commented) Would create a SetupIntent for payment method collection.
+ * - addPaymentMethod: (commented) Would attach a payment method to the user (should be company for SAAS).
+ * - subscribe: (commented) Would subscribe the user to a plan (should be company for SAAS).
+ * - handleWebhook: (commented) Handles Stripe webhook events for payment and trial activation.
+ * - handleSetupIntentSucceeded: (commented) Handles trial activation after payment method is added.
+ */
 class PaymentService
 {
     protected $repository;
@@ -42,71 +52,81 @@ class PaymentService
     //     return $user->newSubscription('default', $plan)->create();
     // }
 
-    // public function handleWebhook(Request $request)
-    // {
-    //     $payload = $request->getContent();
-    //     $sigHeader = $request->server('HTTP_STRIPE_SIGNATURE');
-    //     $secret = config('cashier.webhook.secret'); // Atur di .env
+    /**
+     * Handle Stripe webhook events for payment and trial activation (company-based).
+     * Handles setup_intent.succeeded and payment_intent.succeeded.
+     */
+    public function handleWebhook(Request $request)
+    {
+        $payload = $request->getContent();
+        $sigHeader = $request->server('HTTP_STRIPE_SIGNATURE');
+        $secret = config('cashier.webhook.secret');
 
-    //     try {
-    //         $event = Webhook::constructEvent($payload, $sigHeader, $secret);
-    //     } catch (\UnexpectedValueException $e) {
-    //         return response('Invalid payload', 400);
-    //     } catch (\Stripe\Exception\SignatureVerificationException $e) {
-    //         return response('Invalid signature', 400);
-    //     }
+        try {
+            $event = Webhook::constructEvent($payload, $sigHeader, $secret);
+        } catch (\UnexpectedValueException $e) {
+            Log::error('Stripe webhook: Invalid payload');
+            return response('Invalid payload', 400);
+        } catch (\Stripe\Exception\SignatureVerificationException $e) {
+            Log::error('Stripe webhook: Invalid signature');
+            return response('Invalid signature', 400);
+        }
 
-    //     switch ($event->type) {
-    //         case 'setup_intent.succeeded': // Trigger trial activation here
-    //             return $this->handleSetupIntentSucceeded($event->data->object);
-    //         case 'payment_intent.succeeded': // Handle successful payment if needed
-    //             return $this->handlePaymentIntentSucceeded($event->data->object);
-    //         default:
-    //             Log::info('Unhandled event type: ' . $event->type);
-    //             return response('Event type not handled', 200);
-    //     }
-    // }
+        switch ($event->type) {
+            case 'setup_intent.succeeded':
+                return $this->handleSetupIntentSucceeded($event->data->object);
+            case 'payment_intent.succeeded':
+                return $this->handlePaymentIntentSucceeded($event->data->object);
+            default:
+                Log::info('Unhandled Stripe event type: ' . $event->type);
+                return response('Event type not handled', 200);
+        }
+    }
 
+    /**
+     * Handle setup_intent.succeeded event from Stripe (company-based).
+     * Attach payment method to company and activate trial if eligible.
+     */
+    protected function handleSetupIntentSucceeded($intent)
+    {
+        $customerId = $intent->customer;
+        $paymentMethod = $intent->payment_method;
 
-    // protected function handleSetupIntentSucceeded($intent)
-    // {
-    //     // Ambil customer ID dan payment method dari setup intent
-    //     $customerId = $intent->customer;
-    //     $paymentMethod = $intent->payment_method;
+        $company = \App\Models\Company::where('stripe_id', $customerId)->first();
+        if (!$company) {
+            Log::error('Stripe webhook: Company not found for customer ' . $customerId);
+            return response('Company not found', 404);
+        }
 
-    //     $user = User::where('stripe_id', $customerId)->first();
-    //     if (!$user) {
-    //         return response('User not found', 404);
-    //     }
+        try {
+            if (!$company->hasPaymentMethod($paymentMethod)) {
+                $company->addPaymentMethod($paymentMethod);
+                $company->updateDefaultPaymentMethod($paymentMethod);
+            }
+            // Aktifkan trial jika belum pernah trial dan belum ada subscription aktif
+            if (!$company->subscribed('default') && config('cashier.trial.active')) {
+                $packageItem = $company->company_package_items()->where('is_active', true)->first();
+                if ($packageItem) {
+                    $company->newSubscription('default', $packageItem->stripe_price_id)
+                        ->trialDays($packageItem->trial_period)
+                        ->create($paymentMethod);
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Stripe webhook: Error during setup intent handling: ' . $e->getMessage());
+            return response('Error during webhook handling', 500);
+        }
 
-    //     try {
-    //         // Periksa apakah user sudah memiliki payment method sebelumnya
-    //         if (!$user->hasPaymentMethod($paymentMethod)) {
-    //             // Jika belum ada, tambahkan payment method baru dan aktifkan trial
-    //             $user->addPaymentMethod($paymentMethod);
-    //             $user->updateDefaultPaymentMethod($paymentMethod);
+        return response('Webhook handled', 200);
+    }
 
-    //             // Aktifkan subscription dengan trial hanya jika ini kartu pertama
-    //             if (!$user->subscribed('default') && config('cashier.trial.active')) {
-    //                 $subscriptionPackage = $this->repository->getMonthlySubscriptionPackagePrice();
-    //                 return $user->newSubscription('default', $subscriptionPackage->stripe_price_id)
-    //                     ->trialDays(config('cashier.trial.days'))
-    //                     ->create($paymentMethod);
-    //             }
-    //         } else {
-    //             // Jika sudah ada payment method, hanya update kartu yang ada tanpa aktifkan trial
-    //             $user->updateDefaultPaymentMethod($paymentMethod);
-    //         }
-    //     } catch (\Exception $e) {
-    //         Log::error('Error during setup intent handling: ' . $e->getMessage());
-    //         return response('Error during webhook handling', 500);
-    //     }
-
-    //     return response('Webhook handled', 200);
-    // }
-
-    // protected function handlePaymentIntentSucceeded($intent)
-    // {
-    //     return response('Webhook handled', 200);
-    // }
+    /**
+     * Handle payment_intent.succeeded event from Stripe (company-based).
+     * (Extend as needed for invoice/payment logic)
+     */
+    protected function handlePaymentIntentSucceeded($intent)
+    {
+        // You can implement invoice/receipt logic here if needed
+        return response('Webhook handled', 200);
+    }
 }
