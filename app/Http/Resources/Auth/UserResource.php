@@ -9,6 +9,25 @@ use App\Http\Resources\Dashboard\RoleResource;
 use App\Http\Resources\Dashboard\CompanyPackageItemResource;
 use App\Models\User;
 
+/**
+ * @OA\Schema(
+ *     schema="UserResource",
+ *     type="object",
+ *     @OA\Property(property="user_id", type="integer", example=1),
+ *     @OA\Property(property="name", type="string", example="John Doe"),
+ *     @OA\Property(property="email", type="string", example="john@example.com"),
+ *     @OA\Property(property="language", type="string", example="en"),
+ *     @OA\Property(property="has_verified_email", type="boolean", example=true),
+ *     @OA\Property(property="has_main_company", type="boolean", example=true),
+ *     @OA\Property(property="has_payment_method", type="boolean", example=true),
+ *     @OA\Property(property="payment_method", type="array", @OA\Items(type="object")),
+ *     @OA\Property(property="trial_ends_at", type="string", format="date-time", example="2024-06-01T00:00:00Z"),
+ *     @OA\Property(property="company", type="object"),
+ *     @OA\Property(property="role", type="object"),
+ *     @OA\Property(property="created_at", type="string", format="date-time"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time")
+ * )
+ */
 class UserResource extends BaseResource
 {
     /**
@@ -36,12 +55,12 @@ class UserResource extends BaseResource
             'language'       => $this->language,
 
             'has_verified_email' => $this->hasVerifiedEmail(),
+            'has_main_company' => $this->hasMainCompany(),
             'has_payment_method' => $mainCompany?->hasPaymentMethod() ?? false,
             'payment_method' => $mainCompany?->paymentMethods() ?? [],
-            'has_main_company' => $this->hasMainCompany(),
 
             // 'has_subscription' => $mainCompany?->hasActiveSubscription() ?? false,
-            'is_on_trial' => $mainCompany?->onTrial() ?? false,
+            // 'is_on_trial' => $mainCompany?->onTrial() ?? false,
             'trial_ends_at' => $mainCompany?->trial_ends_at,
 
             // 'has_subscription' => $mainCompany?->subscribed('default') ?? false,
@@ -61,3 +80,23 @@ class UserResource extends BaseResource
         ];
     }
 }
+
+/**
+ * @OA\Schema(
+ *     schema="UserResource",
+ *     type="object",
+ *     @OA\Property(property="user_id", type="integer", example=1),
+ *     @OA\Property(property="name", type="string", example="John Doe"),
+ *     @OA\Property(property="email", type="string", example="john@example.com"),
+ *     @OA\Property(property="language", type="string", example="en"),
+ *     @OA\Property(property="has_verified_email", type="boolean", example=true),
+ *     @OA\Property(property="has_main_company", type="boolean", example=true),
+ *     @OA\Property(property="has_payment_method", type="boolean", example=true),
+ *     @OA\Property(property="payment_method", type="array", @OA\Items(type="object")),
+ *     @OA\Property(property="trial_ends_at", type="string", format="date-time", example="2024-06-01T00:00:00Z"),
+ *     @OA\Property(property="company", type="object"),
+ *     @OA\Property(property="role", type="object"),
+ *     @OA\Property(property="created_at", type="string", format="date-time"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time")
+ * )
+ */

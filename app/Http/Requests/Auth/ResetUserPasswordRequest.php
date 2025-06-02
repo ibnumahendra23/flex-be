@@ -7,6 +7,16 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rules;
 
+/**
+ * @OA\Schema(
+ *     schema="ResetUserPasswordRequest",
+ *     type="object",
+ *     required={"token", "email", "password"},
+ *     @OA\Property(property="token", type="string", example="reset_token_example"),
+ *     @OA\Property(property="email", type="string", format="email", example="john.doe@example.com"),
+ *     @OA\Property(property="password", type="string", example="new_password")
+ * )
+ */
 class ResetUserPasswordRequest extends BaseRequest
 {
     /**

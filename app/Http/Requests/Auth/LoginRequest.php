@@ -4,6 +4,15 @@ namespace App\Http\Requests\Auth;
 
 use App\Http\Requests\BaseRequest;
 
+/**
+ * @OA\Schema(
+ *     schema="LoginRequest",
+ *     type="object",
+ *     required={"email", "password"},
+ *     @OA\Property(property="email", type="string", format="email", example="john.doe@example.com"),
+ *     @OA\Property(property="password", type="string", example="password123")
+ * )
+ */
 class LoginRequest extends BaseRequest
 {
     /**

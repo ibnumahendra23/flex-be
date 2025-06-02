@@ -6,16 +6,15 @@ use App\Services\Dashboard\PaymentService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Payment\UpdatePaymentRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Controller for handling payment-related endpoints for companies.
- * All payment actions are performed on the company entity (not user).
- *
- * - setupStripeIntent: Creates a Stripe SetupIntent for collecting payment method.
- * - addPaymentMethod: Attaches a new payment method to the company.
- * - handleWebhook: Handles Stripe webhook events (e.g., payment, trial, subscription updates).
+ * @OA\Tag(
+ *     name="Payment",
+ *     description="Payment endpoints"
+ * )
  */
 class PaymentController extends Controller
 {
@@ -27,6 +26,29 @@ class PaymentController extends Controller
         $this->service = $service;
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/payment/intent",
+     *     tags={"Payment"},
+     *     summary="Create Stripe SetupIntent",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Created",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="SetupIntent created."),
+     *             @OA\Property(property="result", type="object"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
     public function setupStripeIntent(): JsonResponse
     {
         $res = $this->service->setupStripeIntent();
@@ -37,9 +59,52 @@ class PaymentController extends Controller
         );
     }
 
-    public function addPaymentMethod(Request $request): JsonResponse
+    /**
+     * @OA\Put(
+     *     path="/api/payment",
+     *     tags={"Payment"},
+     *     summary="Add or update payment method",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(ref="#/components/schemas/UpdatePaymentRequest")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Updated",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Payment method updated."),
+     *             @OA\Property(property="result", type="object"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=false),
+     *             @OA\Property(property="code", type="integer", example=422),
+     *             @OA\Property(property="message", type="string", example="Validation error."),
+     *             @OA\Property(property="result", type="null", example=null),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example={"payment_method_id": "The payment_method_id field is required."})
+     *         )
+     *     )
+     * )
+     */
+    public function addPaymentMethod(UpdatePaymentRequest $request): JsonResponse
     {
-        $res = $this->service->addPaymentMethod($request);
+        $res = $this->service->addPaymentMethod($request->validated());
 
         return ResponseHelper::success(
             $res,
@@ -58,6 +123,25 @@ class PaymentController extends Controller
     //     );
     // }
 
+    /**
+     * @OA\Post(
+     *     path="/api/payment/webhook",
+     *     tags={"Payment"},
+     *     summary="Handle Stripe webhook events",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(type="object")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Webhook handled",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="message", type="string", example="Webhook handled.")
+     *         )
+     *     )
+     * )
+     */
     public function handleWebhook(Request $request): JsonResponse
     {
         $res = $this->service->handleWebhook($request);

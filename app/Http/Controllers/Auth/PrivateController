@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Helpers\ResponseHelper;
+use App\Http\Controllers\AuthenticatedController;
+use App\Http\Resources\Auth\DeviceResource;
+use App\Http\Resources\Auth\UserResource;
+use App\Services\UserService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * @OA\Tag(
+ *     name="Private",
+ *     description="Private user endpoints"
+ * )
+ */
+class PrivateController extends AuthenticatedController
+{
+    /**
+     * @OA\Get(
+     *     path="/api/private/user",
+     *     tags={"Private"},
+     *     summary="Get authenticated user",
+     *     @OA\Response(response=200, description="Success")
+     * )
+     */
+    public function patchUser(Request $request, UserService $userService): UserResource
+    {
+        $user = $userService->patchUser($this->user, $request->all());
+
+        return new UserResource($user);
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/private/devices",
+     *     tags={"Private"},
+     *     summary="List user devices",
+     *     @OA\Response(response=200, description="Success")
+     * )
+     */
+    public function postLogout(Request $request, UserService $userService): JsonResponse
+    {
+        $userService->revokeCurrentAccessToken($this->user);
+
+        return ResponseHelper::success(
+            null,
+            __('auth.logout')
+        );
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/private/logout-all",
+     *     tags={"Private"},
+     *     summary="Logout from all devices",
+     *     @OA\Response(response=200, description="Success")
+     * )
+     */
+    public function postLogoutAll(Request $request, UserService $userService): array
+    {
+        $userService->revokeAllAccessTokens($this->user);
+
+        return [];
+    }
+    
+    /**
+     * @OA\Get(
+     *     path="/api/private/devices",
+     *     tags={"Private"},
+     *     summary="List user devices",
+     *     @OA\Response(response=200, description="Success")
+     * )
+     */
+    public function postPasswordChange(Request $request, UserService $userService): array
+    {
+        $userService->changePassword($this->user, $request->all());
+
+        return [];
+    }
+}

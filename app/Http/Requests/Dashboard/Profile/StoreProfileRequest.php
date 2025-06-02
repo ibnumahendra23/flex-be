@@ -5,6 +5,14 @@ namespace App\Http\Requests\Dashboard\Profile;
 
 use App\Http\Requests\BaseRequest;
 
+/**
+ * @OA\Schema(
+ *     schema="StoreProfileRequest",
+ *     type="object",
+ *     required={"name"},
+ *     @OA\Property(property="name", type="string", example="John Doe")
+ * )
+ */
 class StoreProfileRequest extends BaseRequest
 {
     public function authorize(): bool

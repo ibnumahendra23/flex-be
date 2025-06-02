@@ -13,6 +13,12 @@ use App\Http\Requests\Dashboard\Project\UpdateProjectRequest;
 use App\Http\Resources\Dashboard\ProjectResource;
 use App\Services\Dashboard\ProjectService;
 
+/**
+ * @OA\Tag(
+ *     name="Project",
+ *     description="Project management endpoints"
+ * )
+ */
 class ProjectController extends Controller
 {
     protected $service;
@@ -23,6 +29,34 @@ class ProjectController extends Controller
         $this->service = $service;
     }
 
+    /**
+     * @OA\Get(
+     *     path="/api/project",
+     *     tags={"Project"},
+     *     summary="List all projects",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean"),
+     *             @OA\Property(property="code", type="integer"),
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="result", type="object",
+     *                 @OA\Property(property="data", type="array", @OA\Items(
+     *                     @OA\Property(property="id", type="string"),
+     *                     @OA\Property(property="name", type="string"),
+     *                     @OA\Property(property="description", type="string"),
+     *                     @OA\Property(property="status", type="string"),
+     *                     @OA\Property(property="status_label", type="string"),
+     *                     @OA\Property(property="created_at", type="string"),
+     *                     @OA\Property(property="updated_at", type="string")
+     *                 ))
+     *             ),
+     *             @OA\Property(property="errors", type="object", nullable=true)
+     *         )
+     *     )
+     * )
+     */
     public function index(Request $request): JsonResponse
     {
         $res = $this->service->index($request);
@@ -32,24 +66,125 @@ class ProjectController extends Controller
         );
     }
 
+    /**
+     * @OA\Get(
+     *     path="/api/project/{id}",
+     *     tags={"Project"},
+     *     summary="Show a project",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean"),
+     *             @OA\Property(property="code", type="integer"),
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="result", type="object",
+     *                 @OA\Property(property="id", type="string"),
+     *                 @OA\Property(property="name", type="string"),
+     *                 @OA\Property(property="description", type="string"),
+     *                 @OA\Property(property="status", type="string"),
+     *                 @OA\Property(property="status_label", type="string"),
+     *                 @OA\Property(property="created_at", type="string"),
+     *                 @OA\Property(property="updated_at", type="string")
+     *             ),
+     *             @OA\Property(property="errors", type="object", nullable=true)
+     *         )
+     *     )
+     * )
+     */
     public function show($id): JsonResponse
     {
         $res = $this->service->show($id);
         return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/project",
+     *     tags={"Project"},
+     *     summary="Create a new project",
+     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json")),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Created",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean"),
+     *             @OA\Property(property="code", type="integer"),
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="result", type="object",
+     *                 @OA\Property(property="id", type="string"),
+     *                 @OA\Property(property="name", type="string"),
+     *                 @OA\Property(property="description", type="string"),
+     *                 @OA\Property(property="status", type="string"),
+     *                 @OA\Property(property="status_label", type="string"),
+     *                 @OA\Property(property="created_at", type="string"),
+     *                 @OA\Property(property="updated_at", type="string")
+     *             ),
+     *             @OA\Property(property="errors", type="object", nullable=true)
+     *         )
+     *     )
+     * )
+     */
     public function store(StoreProjectRequest $request): JsonResponse
     {
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
+    /**
+     * @OA\Put(
+     *     path="/api/project/{id}",
+     *     tags={"Project"},
+     *     summary="Update a project",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json")),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Updated",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean"),
+     *             @OA\Property(property="code", type="integer"),
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="result", type="object",
+     *                 @OA\Property(property="id", type="string"),
+     *                 @OA\Property(property="name", type="string"),
+     *                 @OA\Property(property="description", type="string"),
+     *                 @OA\Property(property="status", type="string"),
+     *                 @OA\Property(property="status_label", type="string"),
+     *                 @OA\Property(property="created_at", type="string"),
+     *                 @OA\Property(property="updated_at", type="string")
+     *             ),
+     *             @OA\Property(property="errors", type="object", nullable=true)
+     *         )
+     *     )
+     * )
+     */
     public function update(UpdateProjectRequest $request, $id): JsonResponse
     {
         $res = $this->service->update($id, $request->validated());
         return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 
+    /**
+     * @OA\Delete(
+     *     path="/api/project/{id}",
+     *     tags={"Project"},
+     *     summary="Delete a project",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Deleted",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean"),
+     *             @OA\Property(property="code", type="integer"),
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="result", type="object", nullable=true),
+     *             @OA\Property(property="errors", type="object", nullable=true)
+     *         )
+     *     )
+     * )
+     */
     public function destroy($id): JsonResponse
     {
         $res = $this->service->destroy($id);

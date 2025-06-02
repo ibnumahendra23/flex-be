@@ -36,7 +36,7 @@ class CompanyPackageItemRepository implements CompanyPackageItemRepositoryInterf
 
     public function findActiveCompanyPackageItem(Company $company): ?CompanyPackageItem
     {
-        return CompanyPackageItem::with('packageItem')
+        return CompanyPackageItem::with('package_item')
             ->where('company_id', $company->id)
             ->where('is_active', true)
             ->first();

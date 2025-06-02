@@ -6,6 +6,23 @@ use Illuminate\Http\Request;
 use App\Http\Resources\Auth\UserResource;
 use App\Http\Resources\BaseResource;
 
+/**
+ * @OA\Schema(
+ *     schema="SubscriptionResource",
+ *     type="object",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="type", type="string", example="default"),
+ *     @OA\Property(property="stripe_id", type="string", example="sub_123"),
+ *     @OA\Property(property="stripe_status", type="string", example="active"),
+ *     @OA\Property(property="stripe_price", type="string", example="price_123"),
+ *     @OA\Property(property="quantity", type="integer", example=1),
+ *     @OA\Property(property="trial_ends_at", type="string", format="date-time", example="2024-06-01T00:00:00Z"),
+ *     @OA\Property(property="ends_at", type="string", format="date-time", example="2024-12-01T00:00:00Z"),
+ *     @OA\Property(property="user", ref="#/components/schemas/UserResource"),
+ *     @OA\Property(property="created_at", type="string", format="date-time"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time")
+ * )
+ */
 class SubscriptionResource extends BaseResource
 {
     /**
@@ -31,3 +48,21 @@ class SubscriptionResource extends BaseResource
         ];
     }
 }
+
+/**
+ * @OA\Schema(
+ *     schema="SubscriptionResource",
+ *     type="object",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="type", type="string", example="default"),
+ *     @OA\Property(property="stripe_id", type="string", example="sub_123"),
+ *     @OA\Property(property="stripe_status", type="string", example="active"),
+ *     @OA\Property(property="stripe_price", type="string", example="price_123"),
+ *     @OA\Property(property="quantity", type="integer", example=1),
+ *     @OA\Property(property="trial_ends_at", type="string", format="date-time", example="2024-06-01T00:00:00Z"),
+ *     @OA\Property(property="ends_at", type="string", format="date-time", example="2024-12-01T00:00:00Z"),
+ *     @OA\Property(property="user", ref="#/components/schemas/UserResource"),
+ *     @OA\Property(property="created_at", type="string", format="date-time"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time")
+ * )
+ */

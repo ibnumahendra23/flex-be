@@ -6,6 +6,27 @@ use Illuminate\Http\Request;
 use App\Http\Resources\Auth\UserResource;
 use App\Http\Resources\BaseResource;
 
+
+/**
+ * @OA\Schema(
+ *     schema="CompanyResource",
+ *     type="object",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="name", type="string", example="Acme Inc."),
+ *     @OA\Property(property="phone", type="string", example="+1234567890"),
+ *     @OA\Property(property="email", type="string", example="info@acme.com"),
+ *     @OA\Property(property="description", type="string", example="A company description."),
+ *     @OA\Property(property="vat_number", type="string", example="NL123456789B01"),
+ *     @OA\Property(property="kvk_number", type="string", example="12345678"),
+ *     @OA\Property(property="website", type="string", example="https://acme.com"),
+ *     @OA\Property(property="logo_url", type="string", example="https://acme.com/logo.png"),
+ *     @OA\Property(property="status", type="string", example="active"),
+ *     @OA\Property(property="address", type="object"),
+ *     @OA\Property(property="users", type="array", @OA\Items(type="object")),
+ *     @OA\Property(property="created_at", type="string", format="date-time"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time")
+ * )
+ */
 class CompanyResource extends BaseResource
 {
     /**

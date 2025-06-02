@@ -1,0 +1,208 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Http\Resources\Dashboard\LeadResource;
+use App\Models\Lead;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use App\Helpers\ModuleLangHelper;
+use App\Helpers\ResponseHelper;
+use App\Http\Requests\Dashboard\Lead\StoreLeadRequest;
+use App\Http\Requests\Dashboard\Lead\UpdateLeadRequest;
+use App\Http\Requests\DeleteMultipleRequest;
+use App\Services\Dashboard\LeadService;
+use App\Http\Controllers\Controller;
+
+/**
+ * @OA\Tag(
+ *     name="Lead",
+ *     description="Lead management endpoints"
+ * )
+ */
+class LeadController extends Controller
+{
+    protected $service;
+    protected string $moduleName = 'lead';
+
+    public function __construct(LeadService $service)
+    {
+        $this->service = $service;
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/lead",
+     *     tags={"Lead"},
+     *     summary="List all leads",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Leads fetched successfully."),
+     *             @OA\Property(property="result", type="object",
+     *                 @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/LeadResource")),
+     *                 @OA\Property(property="links", type="object"),
+     *                 @OA\Property(property="meta", type="object")
+     *             ),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', Lead::class);
+        $res = $this->service->index($request);
+        return ResponseHelper::success(
+            paginate_with_resource(LeadResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/lead",
+     *     tags={"Lead"},
+     *     summary="Create a new lead",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(ref="#/components/schemas/StoreLeadRequest")
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Created",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=201),
+     *             @OA\Property(property="message", type="string", example="Lead created."),
+     *             @OA\Property(property="result", ref="#/components/schemas/LeadResource"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function store(StoreLeadRequest $request): JsonResponse
+    {
+        $this->authorize('create', Lead::class);
+        $res = $this->service->store($request->validated());
+        return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/lead/{id}",
+     *     tags={"Lead"},
+     *     summary="Show a lead",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Lead fetched successfully."),
+     *             @OA\Property(property="result", ref="#/components/schemas/LeadResource"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function show(Lead $data): JsonResponse
+    {
+        $this->authorize('view', $data);
+        $res = $this->service->show($data);
+        return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
+    }
+
+    /**
+     * @OA\Put(
+     *     path="/api/lead/{id}",
+     *     tags={"Lead"},
+     *     summary="Update a lead",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(ref="#/components/schemas/UpdateLeadRequest")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Updated",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Lead updated."),
+     *             @OA\Property(property="result", ref="#/components/schemas/LeadResource"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function update(UpdateLeadRequest $request, Lead $data): JsonResponse
+    {
+        $this->authorize('update', $data);
+
+        $res = $this->service->update($data, $request->validated());
+        return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
+    }
+
+    /**
+     * @OA\Delete(
+     *     path="/api/lead/{id}",
+     *     tags={"Lead"},
+     *     summary="Delete a lead",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(
+     *         response=204,
+     *         description="Deleted",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=204),
+     *             @OA\Property(property="message", type="string", example="Lead deleted."),
+     *             @OA\Property(property="result", type="null", example=null),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function destroy(DeleteMultipleRequest $request): JsonResponse
+    {
+        $this->authorize('destroy', Lead::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroy($ids, $force);
+
+        return ResponseHelper::success(
+            LeadResource::collection($res),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+}

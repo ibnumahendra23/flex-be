@@ -10,6 +10,7 @@ use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Http\Requests\Dashboard\Company\InviteEmployee;
+use App\Http\Requests\Dashboard\Package\UpdatePackageRequest;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Models\CompanyTeam;
@@ -17,6 +18,12 @@ use App\Services\Dashboard\SettingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * @OA\Tag(
+ *     name="Setting",
+ *     description="Company and subscription settings endpoints"
+ * )
+ */
 class SettingController extends Controller
 {
     protected $service;
@@ -27,50 +34,214 @@ class SettingController extends Controller
         $this->service = $service;
     }
 
-    // ----------------- Subscription ----------------- \\
-    public function updatePackage(Request $request): JsonResponse
+    /**
+     * @OA\Put(
+     *     path="/api/setting/package",
+     *     tags={"Setting"},
+     *     summary="Update company subscription package",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(ref="#/components/schemas/UpdatePackageRequest")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Updated",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Package updated."),
+     *             @OA\Property(property="result", type="object"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=false),
+     *             @OA\Property(property="code", type="integer", example=422),
+     *             @OA\Property(property="message", type="string", example="Validation error."),
+     *             @OA\Property(property="result", type="null", example=null),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example={"package_id": "The package_id field is required."})
+     *         )
+     *     )
+     * )
+     */
+    public function updatePackage(UpdatePackageRequest $request): JsonResponse
     {
         $res = $this->service->updatePackage($request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update_package'));
     }
 
+    /**
+     * @OA\Put(
+     *     path="/api/setting/payment",
+     *     tags={"Setting"},
+     *     summary="Update company payment method",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(ref="#/components/schemas/UpdatePaymentRequest")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Updated",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Payment method updated."),
+     *             @OA\Property(property="result", type="object"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=false),
+     *             @OA\Property(property="code", type="integer", example=422),
+     *             @OA\Property(property="message", type="string", example="Validation error."),
+     *             @OA\Property(property="result", type="null", example=null),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example={"payment_method_id": "The payment_method_id field is required."})
+     *         )
+     *     )
+     * )
+     */
     public function updatePayment(Request $request): JsonResponse
     {
         $res = $this->service->updatePayment($request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update_payment'));
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/setting/intent",
+     *     tags={"Setting"},
+     *     summary="Create Stripe SetupIntent",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Created",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="SetupIntent created."),
+     *             @OA\Property(property="result", type="object"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
     public function createIntent(Request $request): JsonResponse
     {
         $res = $this->service->createIntent($request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'create_intent'));
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/setting/trial",
+     *     tags={"Setting"},
+     *     summary="Activate free trial",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Activated",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Trial activated."),
+     *             @OA\Property(property="result", type="object"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
     public function createTrial(): JsonResponse
     {
         $res = $this->service->createTrial();
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'create_trial'));
     }
 
-    // ----------------- Company ----------------- \\
+    /**
+     * @OA\Post(
+     *     path="/api/setting/company",
+     *     tags={"Setting"},
+     *     summary="Setup company",
+     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json")),
+     *     @OA\Response(response=200, description="Created")
+     * )
+     */
     public function setupCompany(StoreCompanyRequest $request): JsonResponse
     {
         $res = $this->service->setupCompany($request->validated());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'create_company'));
     }
 
+    /**
+     * @OA\Get(
+     *     path="/api/setting/company",
+     *     tags={"Setting"},
+     *     summary="Show company info",
+     *     @OA\Response(response=200, description="Success")
+     * )
+     */
     public function showCompany(): JsonResponse
     {
         $res = $this->service->showCompany();
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'show_company'));
     }
 
+    /**
+     * @OA\Put(
+     *     path="/api/setting/company",
+     *     tags={"Setting"},
+     *     summary="Update company info",
+     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json")),
+     *     @OA\Response(response=200, description="Updated")
+     * )
+     */
     public function updateCompany(UpdateCompanyRequest $request): JsonResponse
     {
         $res = $this->service->updateCompany($request->validated());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'update_company'));
     }
 
+    /**
+     * @OA\Delete(
+     *     path="/api/setting/company",
+     *     tags={"Setting"},
+     *     summary="Delete company",
+     *     @OA\Response(response=200, description="Deleted")
+     * )
+     */
     public function destroyCompany(): JsonResponse
     {
         $res = $this->service->destroyCompany();
@@ -78,25 +249,60 @@ class SettingController extends Controller
     }
 
 
-    // ----------------- Team ----------------- \\
+    /**
+     * @OA\Get(
+     *     path="/api/setting/team",
+     *     tags={"Setting"},
+     *     summary="List company teams",
+     *     @OA\Response(response=200, description="Success")
+     * )
+     */
     public function indexTeam(Request $request): JsonResponse
     {
         $res = $this->service->indexTeam($request);
         return ResponseHelper::success(CompanyTeamResource::collection($res), ModuleLangHelper::get($this->moduleName, 'index_team'));
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/setting/team",
+     *     tags={"Setting"},
+     *     summary="Create company team",
+     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json")),
+     *     @OA\Response(response=200, description="Created")
+     * )
+     */
     public function storeTeam(StoreCompanyTeamRequest $request): JsonResponse
     {
         $res = $this->service->storeTeam($request->validated());
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'create_team'));
     }
 
+    /**
+     * @OA\Get(
+     *     path="/api/setting/team/{id}",
+     *     tags={"Setting"},
+     *     summary="Show company team",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(response=200, description="Success")
+     * )
+     */
     public function showTeam(CompanyTeam $data): JsonResponse
     {
         $res = $this->service->showTeam($data);
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'show_team'));
     }
 
+    /**
+     * @OA\Put(
+     *     path="/api/setting/team/{id}",
+     *     tags={"Setting"},
+     *     summary="Update company team",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json")),
+     *     @OA\Response(response=200, description="Updated")
+     * )
+     */
     public function updateTeam(UpdateCompanyTeamRequest $request, CompanyTeam $data): JsonResponse
     {
         $res = $this->service->updateTeam($data, $request->validated());
@@ -112,8 +318,15 @@ class SettingController extends Controller
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'destroy_team'));
     }
 
-
-    // ----------------- Invite User ----------------- \\
+    /**
+     * @OA\Post(
+     *     path="/api/setting/invite",
+     *     tags={"Setting"},
+     *     summary="Invite employee to company",
+     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="application/json")),
+     *     @OA\Response(response=200, description="Invited")
+     * )
+     */
     public function inviteEmployee(InviteEmployee $request): JsonResponse
     {
         $res = $this->service->inviteEmployee($request->validated());

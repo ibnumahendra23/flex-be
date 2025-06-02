@@ -5,6 +5,19 @@ namespace App\Http\Resources\Dashboard;
 use Illuminate\Http\Request;
 use App\Http\Resources\BaseResource;
 
+/**
+ * @OA\Schema(
+ *     schema="PackageResource",
+ *     type="object",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="name", type="string", example="Basic"),
+ *     @OA\Property(property="description", type="string", example="Basic package description."),
+ *     @OA\Property(property="package_items", type="array", @OA\Items(ref="#/components/schemas/PackageItemResource")),
+ *     @OA\Property(property="features", type="string", example="Feature list"),
+ *     @OA\Property(property="created_at", type="string", format="date-time"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time")
+ * )
+ */
 class PackageResource extends BaseResource
 {
     /**

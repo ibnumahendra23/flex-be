@@ -26,7 +26,7 @@ use App\Http\Controllers\Dashboard\ProjectController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\SubscriptionController;
-use App\Http\Controllers\LeadController;
+use App\Http\Controllers\Dashboard\LeadController;
 
 // ----------------------
 // Public endpoints

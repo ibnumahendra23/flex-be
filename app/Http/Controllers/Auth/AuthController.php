@@ -14,6 +14,12 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * @OA\Tag(
+ *     name="Auth",
+ *     description="Authentication endpoints"
+ * )
+ */
 class AuthController extends UnauthenticatedController
 {
     protected AuthService $service;
@@ -24,13 +30,39 @@ class AuthController extends UnauthenticatedController
     }
 
     /**
-     * Authenticate a user.
+     * @OA\Post(
+     *     path="/api/login",
+     *     tags={"Auth"},
+     *     summary="Login a user",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"email","password"},
+     *             @OA\Property(property="email", type="string", format="email"),
+     *             @OA\Property(property="password", type="string", format="password")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Logged in",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean"),
+     *             @OA\Property(property="code", type="integer"),
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="result", type="object", ref="#/components/schemas/NewAccessTokenResource"),
+     *             @OA\Property(
+     *                 property="errors",
+     *                 oneOf={
+     *                     @OA\Schema(type="array", @OA\Items(type="string")),
+     *                     @OA\Schema(type="object"),
+     *                     @OA\Schema(type="null")
+     *                 },
+     *                 nullable=true
+     *             )
+     *         )
+     *     )
+     * )
      *
-     * @param PostLoginRequest $request
-     *
-     * @return NewAccessTokenResource
-     *
-     * @throws AuthenticationException
      */
     public function login(LoginRequest $request): JsonResponse
     {
@@ -42,12 +74,29 @@ class AuthController extends UnauthenticatedController
     }
 
     /**
-     * Create a new user.
-     *
-     * @param Request     $request
-     * @param UserService $userService
-     *
-     * @return UserResource
+     * @OA\Post(
+     *     path="/api/register",
+     *     tags={"Auth"},
+     *     summary="Register a new user",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"email","password","name"},
+     *             @OA\Property(property="email", type="string", format="email"),
+     *             @OA\Property(property="password", type="string", format="password"),
+     *             @OA\Property(property="name", type="string")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Registered",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean"),
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="result", type="object")
+     *         )
+     *     )
+     * )
      */
     public function register(RegisterRequest $request): JsonResponse
     {
@@ -60,9 +109,19 @@ class AuthController extends UnauthenticatedController
 
 
     /**
-     * Logout the user.
-     *
-     * @return JsonResponse
+     * @OA\Delete(
+     *     path="/api/logout",
+     *     tags={"Auth"},
+     *     summary="Logout the authenticated user",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Logged out",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean"),
+     *             @OA\Property(property="message", type="string")
+     *         )
+     *     )
+     * )
      */
     public function logout(): JsonResponse
     {

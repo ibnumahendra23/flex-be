@@ -5,6 +5,24 @@ namespace App\Http\Resources\Dashboard;
 use App\Http\Resources\BaseResource;
 use Illuminate\Http\Request;
 
+/**
+ * @OA\Schema(
+ *     schema="PackageItemResource",
+ *     type="object",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="stripe_price_id", type="string", example="price_1"),
+ *     @OA\Property(property="stripe_product_id", type="string", example="prod_1"),
+ *     @OA\Property(property="unit_amount", type="number", format="float", example=9.99),
+ *     @OA\Property(property="trial_period", type="integer", example=14),
+ *     @OA\Property(property="currency", type="string", example="EUR"),
+ *     @OA\Property(property="interval", type="string", example="month"),
+ *     @OA\Property(property="discount_amount", type="number", format="float", example=2.00),
+ *     @OA\Property(property="discount_valid_at", type="string", format="date-time", example="2025-06-03T12:00:00Z"),
+ *     @OA\Property(property="package", ref="#/components/schemas/PackageResource"),
+ *     @OA\Property(property="created_at", type="string", format="date-time"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time")
+ * )
+ */
 class PackageItemResource extends BaseResource
 {
     /**
@@ -32,3 +50,22 @@ class PackageItemResource extends BaseResource
         ];
     }
 }
+
+/**
+ * @OA\Schema(
+ *     schema="PackageItemResource",
+ *     type="object",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="stripe_price_id", type="string", example="price_1"),
+ *     @OA\Property(property="stripe_product_id", type="string", example="prod_1"),
+ *     @OA\Property(property="unit_amount", type="number", format="float", example=9.99),
+ *     @OA\Property(property="trial_period", type="integer", example=14),
+ *     @OA\Property(property="currency", type="string", example="EUR"),
+ *     @OA\Property(property="interval", type="string", example="month"),
+ *     @OA\Property(property="discount_amount", type="number", format="float", example=2.00),
+ *     @OA\Property(property="discount_valid_at", type="string", format="date-time", example="2025-06-03T12:00:00Z"),
+ *     @OA\Property(property="package", ref="#/components/schemas/PackageResource"),
+ *     @OA\Property(property="created_at", type="string", format="date-time"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time")
+ * )
+ */

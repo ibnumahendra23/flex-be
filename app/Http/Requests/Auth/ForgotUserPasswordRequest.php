@@ -6,6 +6,14 @@ use App\Http\Requests\BaseRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * @OA\Schema(
+ *     schema="ForgotUserPasswordRequest",
+ *     type="object",
+ *     required={"email"},
+ *     @OA\Property(property="email", type="string", format="email", example="john.doe@example.com")
+ * )
+ */
 class ForgotUserPasswordRequest extends BaseRequest
 {
     /**

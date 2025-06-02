@@ -60,17 +60,24 @@ class SettingService
     public function createTrial(): Subscription
     {
         $user = Auth::user();
-        $company = $user->companies()->first();
+        $company = $user->mainCompany();
         if (!$company) {
             throw new TranslatableException(404, 'api.ERROR.COMPANY.NOT_FOUND', 'api.ERROR.COMPANY.NOT_FOUND');
         }
-        // Cek jika sudah pernah trial atau sudah pernah subscribe
+        
         if ($company->subscriptions()->count() > 0) {
-            throw new TranslatableException(422, 'api.ERROR.TRIAL_ALREADY_USED', 'Trial sudah pernah diaktifkan untuk company ini.');
+            throw new TranslatableException(422, 'api.ERROR.TRIAL_ALREADY_USED', 'api.ERROR.TRIAL_ALREADY_USED');
         }
+
         $activePackageItem = $this->companyPackageItemRepository->findActiveCompanyPackageItem($company)
             ?? $this->assignDefaultPackageToUser($user);
-        return $this->stripeService->createTrialSubscription($company, $activePackageItem->packageItem);
+
+        $packageItem = $activePackageItem->package_item;
+        if (!$packageItem) {
+            throw new TranslatableException(422, 'api.ERROR.PACKAGE_ITEM.NOT_FOUND', 'api.ERROR.PACKAGE_ITEM.NOT_FOUND');
+        }
+
+        return $this->stripeService->createTrialSubscription($company, $packageItem);
     }
 
     /**
@@ -82,7 +89,7 @@ class SettingService
 
         $user = Auth::user();
 
-        if (!$user->companies()->first()) {
+        if (!$user->mainCompany()) {
             throw new TranslatableException(
                 404,
                 'api.ERROR.COMPANY.NOT_FOUND',
@@ -93,7 +100,7 @@ class SettingService
         $stripe_price_id = $request->input('stripe_price_id');
 
         return $this->companyPackageItemRepository->update(
-            $user->companies()->first(),
+            $user->mainCompany(),
             $stripe_price_id,
         );
     }
@@ -106,7 +113,7 @@ class SettingService
     {
         $user = Auth::user();
 
-        if (!$user->companies()->first()) {
+        if (!$user->mainCompany()) {
             throw new TranslatableException(
                 404,
                 'api.ERROR.COMPANY.NOT_FOUND',
@@ -114,7 +121,7 @@ class SettingService
             );
         }
 
-        return $this->stripeService->updateDefaultPaymentMethod($user->companies()->first(), $request->input('setup_intent_id'));
+        return $this->stripeService->updateDefaultPaymentMethod($user->mainCompany(), $request->input('setup_intent_id'));
     }
 
     /**
@@ -125,7 +132,7 @@ class SettingService
     {
         $user = Auth::user();
 
-        if (!$user->companies()->first()) {
+        if (!$user->mainCompany()) {
             throw new TranslatableException(
                 404,
                 'api.ERROR.COMPANY.NOT_FOUND',
@@ -133,7 +140,7 @@ class SettingService
             );
         }
 
-        return $this->stripeService->createIntent($user->companies()->first());
+        return $this->stripeService->createIntent($user->mainCompany());
     }
 
     protected function assignDefaultPackageToUser(User $user): CompanyPackageItem
@@ -148,7 +155,7 @@ class SettingService
             );
         }
 
-        return $this->companyPackageItemRepository->assignPackageItemToCompany($user->companies()->first(), $firstPackageItem->id);
+        return $this->companyPackageItemRepository->assignPackageItemToCompany($user->mainCompany(), $firstPackageItem->id);
     }
 
     // ----------------- Company ----------------- \\
@@ -173,7 +180,7 @@ class SettingService
     {
         $user = Auth::user();
 
-        if ($user->companies()->first()) {
+        if ($user->mainCompany()) {
             throw new TranslatableException(
                 422,
                 'api.ERROR.COMPANY.ALREADY_EXISTS',
@@ -205,7 +212,7 @@ class SettingService
     {
         $user = Auth::user();
 
-        if (!$user->companies()->first()) {
+        if (!$user->mainCompany()) {
             throw new TranslatableException(
                 404,
                 'api.ERROR.COMPANY.NOT_FOUND',
@@ -218,7 +225,7 @@ class SettingService
             $file = request()->file('image');
             $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
                 'folder' => 'company_logo',
-                'public_id' => $user->companies()->first()->id,
+                'public_id' => $user->mainCompany()->id,
                 'overwrite' => true,
             ]);
 
@@ -226,13 +233,13 @@ class SettingService
             $data['logo_public_id'] = $upload['public_id'] ?? null;
         }
 
-        return $this->repository->updateCompany($user->companies()->first(), $data);
+        return $this->repository->updateCompany($user->mainCompany(), $data);
     }
 
     public function destroyCompany(): Company
     {
         $user = Auth::user();
-        return $this->repository->destroyCompany($user->companies()->first());
+        return $this->repository->destroyCompany($user->mainCompany());
     }
 
     // ----------------- Team ----------------- \\
@@ -250,7 +257,7 @@ class SettingService
     public function storeTeam(array $input): CompanyTeam
     {
         $user = Auth::user();
-        $company = $user->companies()->first();
+        $company = $user->mainCompany();
 
         if (!$company) {
             throw new TranslatableException(
@@ -276,7 +283,7 @@ class SettingService
     public function inviteEmployee(array $input)
     {
         $user = Auth::user();
-        $company = $user->companies()->first();
+        $company = $user->mainCompany();
 
         if (!$company) {
             throw new TranslatableException(
