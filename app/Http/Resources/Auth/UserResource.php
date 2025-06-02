@@ -27,7 +27,7 @@ class UserResource extends BaseResource
      */
     public function toArray($request): array
     {
-        $company = optional($this->whenLoaded('company'))->company;
+        $mainCompany = $this->mainCompany();
 
         return [
             'user_id'        => $this->id,
@@ -36,13 +36,13 @@ class UserResource extends BaseResource
             'language'       => $this->language,
 
             'has_verified_email' => $this->hasVerifiedEmail(),
-            'has_payment_method' => $company?->hasPaymentMethod() ?? false,
-            'payment_method' => $company?->paymentMethods() ?? [],
+            'has_payment_method' => $mainCompany?->hasPaymentMethod() ?? false,
+            'payment_method' => $mainCompany?->paymentMethods() ?? [],
             'has_main_company' => $this->hasMainCompany(),
 
-            'has_subscription' => $company?->hasActiveSubscription() ?? false,
-            'is_on_trial' => $company?->onTrial() ?? false,
-            'trial_ends_at' => $company?->trial_ends_at,
+            // 'has_subscription' => $mainCompany?->hasActiveSubscription() ?? false,
+            'is_on_trial' => $mainCompany?->onTrial() ?? false,
+            'trial_ends_at' => $mainCompany?->trial_ends_at,
 
             // 'has_subscription' => $mainCompany?->subscribed('default') ?? false,
             // 'subscription' => $mainCompany?->whenLoaded('packageItems'),

@@ -152,13 +152,12 @@ class SettingService
     }
 
     // ----------------- Company ----------------- \\
-
     public function showCompany(): Company
     {
         $user = Auth::user();
 
-        $company = $user->companies()->with('company_addresses')->get();
-
+        $company = $user->mainCompany();
+        
         if (!$company) {
             throw new TranslatableException(
                 404,
@@ -167,7 +166,7 @@ class SettingService
             );
         }
 
-        return $company;
+        return $company->load(['company_addresses']);
     }
 
     public function setupCompany(array $data): Company

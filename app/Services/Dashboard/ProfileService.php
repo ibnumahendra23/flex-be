@@ -19,12 +19,11 @@ class ProfileService
         $this->repository = $repository;
     }
 
-
     public function show(): User
     {
         $user = Auth::user();
         return $user->load([
-            'role'
+            'role',
         ]);
     }
 
