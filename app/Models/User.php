@@ -116,6 +116,33 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 	{
 		return $this->companies()->wherePivot('is_main', true)->exists();
 	}
+
+	public function isCompanyOwner(): bool
+	{
+		return $this->companies()->wherePivot('is_owner', true)->exists();
+	}
+
+	public function assignedAppointments()
+	{
+		return $this->hasMany(Appointment::class, 'assigned_user_id');
+	}
+
+	public function confirmedAppointments()
+	{
+		return $this->hasMany(Appointment::class, 'confirmed_by');
+	}
+
+	public function teams()
+	{
+		return $this->belongsToMany(CompanyTeam::class, 'company_team_users')
+					->withPivot('role', 'permissions', 'is_active', 'joined_at')
+					->withTimestamps();
+	}
+
+	public function company()
+	{
+		return $this->mainCompany();
+	}
 	
 
     /**

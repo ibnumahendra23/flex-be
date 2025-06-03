@@ -5,6 +5,8 @@ namespace App\Console\Commands\Subscription;
 use App\Models\Package;
 use App\Models\PackageItem;
 use App\Models\SaasSetting;
+use App\Models\Feature;
+use App\Models\FeaturePackage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Stripe\Stripe;
@@ -27,6 +29,9 @@ class InitialPackage extends Command
         DB::beginTransaction();
 
         try {
+            // Create features first if they don't exist
+            $this->createFeatures();
+
             $this->createSubscriptionPackage(
                 'Basic',
                 'Basis subscription for small businesses',
@@ -40,7 +45,8 @@ class InitialPackage extends Command
                 ],
                 29.99,
                 $yearlyDiscount,
-                'basic'
+                'basic',
+                ['general', 'lead', 'company']
             );
 
             $this->createSubscriptionPackage(
@@ -56,7 +62,8 @@ class InitialPackage extends Command
                 ],
                 49.99,
                 $yearlyDiscount,
-                'pro'
+                'pro',
+                ['general', 'lead', 'company', 'invoice', 'project', 'team']
             );
 
             $this->createSubscriptionPackage(
@@ -72,7 +79,8 @@ class InitialPackage extends Command
                 ],
                 99.99,
                 $yearlyDiscount,
-                'enterprise'
+                'enterprise',
+                ['general', 'lead', 'company', 'invoice', 'project', 'team', 'community', 'support']
             );
 
             // Create a tax rate for the Netherlands
@@ -100,14 +108,37 @@ class InitialPackage extends Command
             }
 
             DB::commit();
-            $this->info('All subscription products, prices and tax have been created successfully.');
+            $this->info('All subscription products, prices, tax, and feature associations have been created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
             $this->error('An error occurred: ' . $e->getMessage());
         }
     }
 
-    private function createSubscriptionPackage($name, $description, $features, $monthlyPrice, $yearlyDiscount, $category)
+    private function createFeatures()
+    {
+        $features = [
+            ['key' => 'general', 'name' => 'General'],
+            ['key' => 'lead', 'name' => 'Lead'],
+            ['key' => 'invoice', 'name' => 'Invoice'],
+            ['key' => 'company', 'name' => 'Company'],
+            ['key' => 'project', 'name' => 'Project'],
+            ['key' => 'team', 'name' => 'Team'],
+            ['key' => 'community', 'name' => 'Community'],
+            ['key' => 'support', 'name' => 'Support'],
+        ];
+
+        foreach ($features as $feature) {
+            Feature::firstOrCreate(
+                ['key' => $feature['key']],
+                ['name' => $feature['name']]
+            );
+        }
+
+        $this->info('Features created successfully.');
+    }
+
+    private function createSubscriptionPackage($name, $description, $features, $monthlyPrice, $yearlyDiscount, $category, $featureKeys)
     {
         $product = Package::where('name', $name)->first();
 
@@ -172,6 +203,22 @@ class InitialPackage extends Command
             'discount_amount' => $yearlyDiscount,
         ]);
 
-        $this->info("$name plan created.");
+        // Associate features with this package
+        $this->associateFeatures($package->id, $featureKeys);
+
+        $this->info("$name plan created with associated features.");
+    }
+
+    private function associateFeatures($packageId, $featureKeys)
+    {
+        $features = Feature::whereIn('key', $featureKeys)->get();
+        
+        foreach ($features as $feature) {
+            // Create association
+            FeaturePackage::firstOrCreate([
+                'feature_id' => $feature->id,
+                'package_id' => $packageId,
+            ]);
+        }
     }
 }

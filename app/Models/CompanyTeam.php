@@ -69,4 +69,16 @@ class CompanyTeam extends Model
 	{
 		return $this->hasMany(CompanyTeamUser::class);
 	}
+
+	public function appointments()
+	{
+		return $this->hasMany(Appointment::class, 'team_id');
+	}
+
+	public function users()
+	{
+		return $this->belongsToMany(User::class, 'company_team_users')
+					->withPivot('role', 'permissions', 'is_active', 'joined_at')
+					->withTimestamps();
+	}
 }

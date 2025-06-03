@@ -77,7 +77,7 @@ class AuthService
             'email_verification_code'            => rand(100000, 999999),
             'email_verification_code_expires_at' => now()->addHour(),
             'remember_token'                     => Str::random(10),
-            'global_role_id' => Role::where('name', RoleEnum::Admin->value)->first()->id,
+            'global_role_id' => Role::where('name', RoleEnum::Company->value)->first()->id,
         ];
 
         $res = $this->repository->store($data);

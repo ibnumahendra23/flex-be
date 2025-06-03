@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Services\Dashboard;
+
+use App\Models\Quote;
+use App\Models\Invoice;
+use App\Enums\QuoteStatusEnum;
+use App\Repositories\Dashboard\Quote\QuoteRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class QuoteService
+{
+    protected $repository;
+
+    public function __construct(QuoteRepositoryInterface $repository)
+    {
+        $this->repository = $repository;
+    }
+
+    /**
+     * Get paginated quotes
+     */
+    public function index(Request $request): LengthAwarePaginator
+    {
+        $filters = $request->all();
+        $perPage = $request->input('per_page', 15);
+        return $this->repository->index($filters, $perPage);
+    }
+
+    /**
+     * Get quote by ID
+     */
+    public function show($id): Quote
+    {
+        return $this->repository->show($id);
+    }
+
+    /**
+     * Create new quote
+     */
+    public function store(array $data): Quote
+    {
+        return $this->repository->store($data);
+    }
+
+    /**
+     * Update quote
+     */
+    public function update($id, array $data): Quote
+    {
+        return $this->repository->update($id, $data);
+    }
+
+    /**
+     * Delete quote
+     */
+    public function destroy($id): bool
+    {
+        return $this->repository->destroy($id);
+    }
+
+    /**
+     * Send quote
+     */
+    public function send($id): Quote
+    {
+        return $this->repository->send($id);
+    }
+
+    /**
+     * Update quote status
+     */
+    public function updateStatus($id, QuoteStatusEnum $status): Quote
+    {
+        return $this->repository->updateStatus($id, $status);
+    }
+
+    /**
+     * Convert quote to invoice
+     */
+    public function convertToInvoice($id): Invoice
+    {
+        return $this->repository->convertToInvoice($id);
+    }
+
+    /**
+     * Get quotes by status
+     */
+    public function byStatus(QuoteStatusEnum $status): Collection
+    {
+        return $this->repository->byStatus($status);
+    }
+
+    /**
+     * Get expired quotes
+     */
+    public function expired(): Collection
+    {
+        return $this->repository->expired();
+    }
+
+    /**
+     * Search quotes
+     */
+    public function search(string $query): Collection
+    {
+        return $this->repository->search($query);
+    }
+
+    /**
+     * Get quote statistics
+     */
+    public function statistics(): array
+    {
+        return $this->repository->statistics();
+    }
+
+    /**
+     * Mark expired quotes
+     */
+    public function markExpired(): int
+    {
+        return $this->repository->markExpired();
+    }
+}

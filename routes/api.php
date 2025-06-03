@@ -27,6 +27,9 @@ use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\SubscriptionController;
 use App\Http\Controllers\Dashboard\LeadController;
+use App\Http\Controllers\Dashboard\InvoiceController;
+use App\Http\Controllers\Dashboard\QuoteController;
+use App\Http\Controllers\Dashboard\AppointmentController;
 
 // ----------------------
 // Public endpoints
@@ -44,6 +47,31 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::apiResource('company', CompanyController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
         // Project management (CRUD)
         Route::apiResource('projects', ProjectController::class);
+        // Invoice management (CRUD)
+        Route::apiResource('invoices', InvoiceController::class);
+        Route::post('invoices/{id}/send', [InvoiceController::class, 'sendInvoice']);
+        Route::put('invoices/{id}/status', [InvoiceController::class, 'updateStatus']);
+        
+        // Quote management (CRUD)
+        Route::get('quotes/statistics', [QuoteController::class, 'statistics']);
+        Route::get('quotes/by-status', [QuoteController::class, 'byStatus']);
+        Route::get('quotes/expired', [QuoteController::class, 'expired']);
+        Route::get('quotes/search', [QuoteController::class, 'search']);
+        Route::apiResource('quotes', QuoteController::class);
+        Route::post('quotes/{id}/send', [QuoteController::class, 'send']);
+        Route::put('quotes/{id}/status', [QuoteController::class, 'updateStatus']);
+        Route::post('quotes/{id}/convert', [QuoteController::class, 'convertToInvoice']);
+        
+        // Appointment management (CRUD)
+        Route::get('appointments/calendar', [AppointmentController::class, 'calendar']);
+        Route::get('appointments/dashboard', [AppointmentController::class, 'dashboard']);
+        Route::get('appointments/team-availability', [AppointmentController::class, 'teamAvailability']);
+        Route::post('appointments/optimize-route', [AppointmentController::class, 'optimizeRoute']);
+        Route::post('appointments/bulk-update', [AppointmentController::class, 'bulkUpdate']);
+        Route::apiResource('appointments', AppointmentController::class);
+        Route::post('appointments/{appointment}/confirm', [AppointmentController::class, 'confirm']);
+        Route::post('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule']);
+        
         // Team management (CRUD, under settings)
         Route::prefix('setting')->group(function () {
             Route::post('/team', [SettingController::class, 'storeTeam']);

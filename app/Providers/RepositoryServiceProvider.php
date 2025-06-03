@@ -27,6 +27,12 @@ use App\Repositories\Dashboard\Setting\SettingRepository;
 use App\Repositories\Dashboard\Setting\SettingRepositoryInterface;
 use App\Repositories\Dashboard\LeadAddress\LeadAddressRepository;
 use App\Repositories\Dashboard\LeadAddress\LeadAddressRepositoryInterface;
+use App\Repositories\Dashboard\Invoice\InvoiceRepository;
+use App\Repositories\Dashboard\Invoice\InvoiceRepositoryInterface;
+use App\Repositories\Dashboard\Quote\QuoteRepository;
+use App\Repositories\Dashboard\Quote\QuoteRepositoryInterface;
+use App\Repositories\Dashboard\Appointment\AppointmentRepository;
+use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
 
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -46,6 +52,9 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(LeadRepositoryInterface::class, LeadRepository::class);
         $this->app->bind(SettingRepositoryInterface::class, SettingRepository::class);
         $this->app->bind(LeadAddressRepositoryInterface::class, LeadAddressRepository::class);
+        $this->app->bind(InvoiceRepositoryInterface::class, InvoiceRepository::class);
+        $this->app->bind(QuoteRepositoryInterface::class, QuoteRepository::class);
+        $this->app->bind(AppointmentRepositoryInterface::class, AppointmentRepository::class);
     }
 
     public function boot()

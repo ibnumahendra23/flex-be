@@ -17,7 +17,6 @@ class LeadRepository implements LeadRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query = Lead::with(['address', 'companies' => function ($q) use ($filters) {
-            // Jika filter status, filter juga di relasi companies agar pivot status ikut terisi
             if (isset($filters['status']) && $filters['status'] !== 'all' && $filters['status'] !== '' && $filters['status'] !== null) {
                 $q->where('company_leads.status', $filters['status']);
             }

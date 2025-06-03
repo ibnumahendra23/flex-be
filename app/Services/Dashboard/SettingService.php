@@ -86,7 +86,6 @@ class SettingService
      */
     public function updatePackage(Request $request): CompanyPackageItem
     {
-
         $user = Auth::user();
 
         if (!$user->mainCompany()) {
@@ -188,21 +187,20 @@ class SettingService
             );
         }
 
-        $company = $this->repository->storeCompany($user, $data);
-
-        if (request()->hasFile('image') && $company) {
+        if (request()->hasFile('image')) {
             $cloudinary = new Cloudinary();
             $file = request()->file('image');
             $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
-                'folder' => 'company_logo',
-                'public_id' => $company->id,
-                'overwrite' => true,
+            'folder' => 'company/logo',
+            'public_id' => $data['kvk'],
+            'overwrite' => true,
             ]);
-
+            
             $data['logo_url'] = $upload['secure_url'] ?? null;
             $data['logo_public_id'] = $upload['public_id'] ?? null;
         }
-
+        
+        $company = $this->repository->storeCompany($user, $data);
         $company->stripeCreateCustomer();
 
         return $company->fresh(['company_addresses']);
@@ -224,8 +222,8 @@ class SettingService
             $cloudinary = new Cloudinary();
             $file = request()->file('image');
             $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
-                'folder' => 'company_logo',
-                'public_id' => $user->mainCompany()->id,
+                'folder' => 'company/logo',
+                'public_id' => $user->mainCompany()->kvk,
                 'overwrite' => true,
             ]);
 

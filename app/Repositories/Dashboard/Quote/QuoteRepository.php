@@ -1,0 +1,311 @@
+<?php
+
+namespace App\Repositories\Dashboard\Quote;
+
+use App\Models\Quote;
+use App\Models\Invoice;
+use App\Enums\QuoteStatusEnum;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
+
+class QuoteRepository implements QuoteRepositoryInterface
+{
+    public function index(array $filters = [], int $perPage = 15): LengthAwarePaginator
+    {
+        $query = Quote::with(['lead', 'quoteItems'])
+            ->where('company_id', auth()->user()->company_id);
+
+        // Apply filters
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (!empty($filters['lead_id'])) {
+            $query->where('lead_id', $filters['lead_id']);
+        }
+
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('quote_number', 'like', "%{$search}%")
+                  ->orWhere('title', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('lead', function ($leadQuery) use ($search) {
+                      $leadQuery->where('name', 'like', "%{$search}%")
+                               ->orWhere('email', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if (!empty($filters['date_from'])) {
+            $query->where('issue_date', '>=', $filters['date_from']);
+        }
+
+        if (!empty($filters['date_to'])) {
+            $query->where('issue_date', '<=', $filters['date_to']);
+        }
+
+        if (!empty($filters['amount_min'])) {
+            $query->where('total_amount', '>=', $filters['amount_min']);
+        }
+
+        if (!empty($filters['amount_max'])) {
+            $query->where('total_amount', '<=', $filters['amount_max']);
+        }
+
+        return $query->orderBy('created_at', 'desc')->paginate($perPage);
+    }
+
+    public function show(string $id): Quote
+    {
+        return Quote::with(['lead', 'quoteItems'])
+            ->where('company_id', auth()->user()->company_id)
+            ->findOrFail($id);
+    }
+
+    public function store(array $data): Quote
+    {
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+        
+        if (!$mainCompany) {
+            throw new \Exception('User does not have a main company.');
+        }
+        
+        $data['company_id'] = $mainCompany->id;
+        
+        $quote = Quote::create($data);
+        
+        if (!empty($data['items'])) {
+            foreach ($data['items'] as $item) {
+                $quote->quoteItems()->create($item);
+            }
+        }
+
+        return $quote->load(['lead', 'quoteItems']);
+    }
+
+    public function update(string $id, array $data): Quote
+    {
+        $quote = $this->show($id);
+        $quote->update($data);
+
+        if (isset($data['items'])) {
+            // Get existing item IDs
+            $existingItemIds = $quote->quoteItems->pluck('id')->toArray();
+            $updatedItemIds = [];
+
+            foreach ($data['items'] as $itemData) {
+                if (!empty($itemData['id'])) {
+                    // Update existing item
+                    $item = $quote->quoteItems()->find($itemData['id']);
+                    if ($item) {
+                        $item->update($itemData);
+                        $updatedItemIds[] = $item->id;
+                    }
+                } else {
+                    // Create new item
+                    $newItem = $quote->quoteItems()->create($itemData);
+                    $updatedItemIds[] = $newItem->id;
+                }
+            }
+
+            // Delete items not in the update request
+            $itemsToDelete = array_diff($existingItemIds, $updatedItemIds);
+            if (!empty($itemsToDelete)) {
+                $quote->quoteItems()->whereIn('id', $itemsToDelete)->delete();
+            }
+        }
+
+        // Recalculate quote totals
+        $quote->calculateTotals();
+
+        return $quote->fresh(['lead', 'quoteItems']);
+    }
+
+    public function destroy(string $id): bool
+    {
+        $quote = $this->show($id);
+        return $quote->delete();
+    }
+
+    public function send(string $id): Quote
+    {
+        $quote = $this->show($id);
+        $quote->send();
+        return $quote->fresh(['lead', 'quoteItems']);
+    }
+
+    public function updateStatus(string $id, QuoteStatusEnum $status): Quote
+    {
+        $quote = $this->show($id);
+        
+        switch ($status) {
+            case QuoteStatusEnum::ACCEPTED:
+                $quote->accept();
+                break;
+            case QuoteStatusEnum::REJECTED:
+                $quote->reject();
+                break;
+            case QuoteStatusEnum::REVISED:
+                $quote->markAsRevised();
+                break;
+            case QuoteStatusEnum::EXPIRED:
+                $quote->markAsExpired();
+                break;
+            default:
+                $quote->update(['status' => $status]);
+        }
+
+        return $quote->fresh(['lead', 'quoteItems']);
+    }
+
+    public function convertToInvoice(string $id): Invoice
+    {
+        $quote = $this->show($id);
+        return $quote->convertToInvoice();
+    }
+
+    public function byStatus(QuoteStatusEnum $status): Collection
+    {
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+        
+        if (!$mainCompany) {
+            return collect();
+        }
+        
+        return Quote::with(['lead', 'quoteItems'])
+            ->where('company_id', $mainCompany->id)
+            ->where('status', $status->value)
+            ->get();
+    }
+
+    public function expired(): Collection
+    {
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+        
+        if (!$mainCompany) {
+            return collect();
+        }
+        
+        return Quote::with(['lead', 'quoteItems'])
+            ->where('company_id', $mainCompany->id)
+            ->expired()
+            ->get();
+    }
+
+    public function search(string $query): Collection
+    {
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+        
+        if (!$mainCompany) {
+            return collect();
+        }
+        
+        return Quote::with(['lead', 'quoteItems'])
+            ->where('company_id', $mainCompany->id)
+            ->where(function ($q) use ($query) {
+                $q->where('quote_number', 'like', "%{$query}%")
+                  ->orWhere('title', 'like', "%{$query}%")
+                  ->orWhere('description', 'like', "%{$query}%")
+                  ->orWhereHas('lead', function ($leadQuery) use ($query) {
+                      $leadQuery->where('name', 'like', "%{$query}%")
+                               ->orWhere('email', 'like', "%{$query}%");
+                  });
+            })
+            ->get();
+    }
+
+    public function statistics(): array
+    {
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+        
+        if (!$mainCompany) {
+            return [
+                'counts' => [
+                    'total' => 0,
+                    'draft' => 0,
+                    'sent' => 0,
+                    'accepted' => 0,
+                    'rejected' => 0,
+                    'expired' => 0,
+                    'converted' => 0,
+                ],
+                'values' => [
+                    'total' => 0,
+                    'accepted' => 0,
+                ],
+                'conversion_rate' => 0,
+            ];
+        }
+        
+        $companyId = $mainCompany->id;
+        
+        $total = Quote::where('company_id', $companyId)->count();
+        $draft = Quote::where('company_id', $companyId)->byStatus(QuoteStatusEnum::DRAFT)->count();
+        $sent = Quote::where('company_id', $companyId)->byStatus(QuoteStatusEnum::SENT)->count();
+        $accepted = Quote::where('company_id', $companyId)->byStatus(QuoteStatusEnum::ACCEPTED)->count();
+        $rejected = Quote::where('company_id', $companyId)->byStatus(QuoteStatusEnum::REJECTED)->count();
+        $expired = Quote::where('company_id', $companyId)->expired()->count();
+        $converted = Quote::where('company_id', $companyId)->byStatus(QuoteStatusEnum::CONVERTED)->count();
+
+        $totalValue = Quote::where('company_id', $companyId)->sum('total_amount');
+        $acceptedValue = Quote::where('company_id', $companyId)
+            ->byStatus(QuoteStatusEnum::ACCEPTED)
+            ->sum('total_amount');
+
+        $conversionRate = $sent > 0 ? round(($accepted / $sent) * 100, 2) : 0;
+
+        return [
+            'counts' => [
+                'total' => $total,
+                'draft' => $draft,
+                'sent' => $sent,
+                'accepted' => $accepted,
+                'rejected' => $rejected,
+                'expired' => $expired,
+                'converted' => $converted,
+            ],
+            'values' => [
+                'total' => $totalValue,
+                'accepted' => $acceptedValue,
+            ],
+            'conversion_rate' => $conversionRate,
+        ];
+    }
+
+    public function markExpired(): int
+    {
+        $expiredQuotes = Quote::where('valid_until', '<', now()->format('Y-m-d'))
+            ->whereNotIn('status', [
+                QuoteStatusEnum::ACCEPTED->value, 
+                QuoteStatusEnum::CONVERTED->value, 
+                QuoteStatusEnum::EXPIRED->value
+            ])
+            ->get();
+
+        foreach ($expiredQuotes as $quote) {
+            $quote->markAsExpired();
+        }
+
+        return $expiredQuotes->count();
+    }
+
+    /**
+     * Check if a quote belongs to the current user's company
+     */
+    private function validateQuoteAccess(Quote $quote): void
+    {
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+        
+        if (!$mainCompany || $quote->company_id !== $mainCompany->id) {
+            throw new \Exception('Unauthorized access to quote.');
+        }
+    }
+}

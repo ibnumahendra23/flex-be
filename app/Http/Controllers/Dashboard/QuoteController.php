@@ -1,0 +1,460 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Quote\StoreQuoteRequest;
+use App\Http\Requests\Dashboard\Quote\UpdateQuoteRequest;
+use App\Http\Resources\Dashboard\QuoteResource;
+use App\Http\Resources\Dashboard\InvoiceResource;
+use App\Services\Dashboard\QuoteService;
+use App\Models\Quote;
+use App\Enums\QuoteStatusEnum;
+use App\Helpers\ModuleLangHelper;
+use App\Helpers\ResponseHelper;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * @OA\Tag(
+ *     name="Quote",
+ *     description="Quote management endpoints"
+ * )
+ */
+class QuoteController extends Controller
+{
+    protected $service;
+    protected string $moduleName = 'quote';
+
+    public function __construct(QuoteService $quoteService)
+    {
+        $this->service = $quoteService;
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/quotes",
+     *     tags={"Quote"},
+     *     summary="List all quotes",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Quotes fetched successfully."),
+     *             @OA\Property(property="result", type="object",
+     *                 @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/QuoteResource")),
+     *                 @OA\Property(property="links", type="object"),
+     *                 @OA\Property(property="meta", type="object")
+     *             ),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', Quote::class);
+        
+        $filters = $request->only([
+            'status', 'lead_id', 'search', 'date_from', 'date_to', 
+            'amount_min', 'amount_max'
+        ]);
+        
+        $res = $this->service->index($request);
+        
+        return ResponseHelper::success(
+            paginate_with_resource(QuoteResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/quotes",
+     *     tags={"Quote"},
+     *     summary="Create a new quote",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(ref="#/components/schemas/StoreQuoteRequest")
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Created",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=201),
+     *             @OA\Property(property="message", type="string", example="Quote created."),
+     *             @OA\Property(property="result", ref="#/components/schemas/QuoteResource"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function store(StoreQuoteRequest $request): JsonResponse
+    {
+        $this->authorize('create', Quote::class);
+        $res = $this->service->store($request->validated());
+        return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/quotes/{id}",
+     *     tags={"Quote"},
+     *     summary="Show a quote",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Quote fetched successfully."),
+     *             @OA\Property(property="result", ref="#/components/schemas/QuoteResource"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function show(Quote $quote): JsonResponse
+    {
+        $this->authorize('view', $quote);
+        $res = $this->service->show($quote);
+        return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
+    }
+
+    /**
+     * @OA\Put(
+     *     path="/api/quotes/{id}",
+     *     tags={"Quote"},
+     *     summary="Update a quote",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(ref="#/components/schemas/UpdateQuoteRequest")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Updated",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Quote updated."),
+     *             @OA\Property(property="result", ref="#/components/schemas/QuoteResource"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function update(UpdateQuoteRequest $request, Quote $quote): JsonResponse
+    {
+        $this->authorize('update', $quote);
+        $res = $this->service->update($quote, $request->validated());
+        return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
+    }
+
+    /**
+     * @OA\Delete(
+     *     path="/api/quotes/{id}",
+     *     tags={"Quote"},
+     *     summary="Delete a quote",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(
+     *         response=204,
+     *         description="Deleted",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=204),
+     *             @OA\Property(property="message", type="string", example="Quote deleted."),
+     *             @OA\Property(property="result", type="null", example=null),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function destroy(Quote $quote): JsonResponse
+    {
+        $this->authorize('delete', $quote);
+        $res = $this->service->destroy($quote);
+        return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'destroy'));
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/quotes/{id}/send",
+     *     tags={"Quote"},
+     *     summary="Send quote to client",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Sent",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Quote sent successfully."),
+     *             @OA\Property(property="result", ref="#/components/schemas/QuoteResource"),
+     *             @OA\Property(property="errors", oneOf={
+     *                 @OA\Schema(type="array", @OA\Items(type="string")),
+     *                 @OA\Schema(type="object"),
+     *                 @OA\Schema(type="null")
+     *             }, example=null)
+     *         )
+     *     )
+     * )
+     */
+    public function send(Quote $quote): JsonResponse
+    {
+        $this->authorize('update', $quote);
+        $res = $this->service->send($quote);
+        return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'send'));
+    }
+
+    /**
+     * @OA\Put(
+     *     path="/api/quotes/{id}/status",
+     *     tags={"Quote"},
+     *     summary="Update quote status",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", enum={"draft", "sent", "viewed", "accepted", "rejected", "expired", "revised"})
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Status updated",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Quote status updated."),
+     *             @OA\Property(property="result", ref="#/components/schemas/QuoteResource")
+     *         )
+     *     )
+     * )
+     */
+    public function updateStatus(Request $request, Quote $quote): JsonResponse
+    {
+        $request->validate([
+            'status' => ['required', 'string', 'in:' . implode(',', array_map(fn($case) => $case->value, QuoteStatusEnum::cases()))],
+        ]);
+
+        $this->authorize('update', $quote);
+        
+        $status = QuoteStatusEnum::from($request->status);
+        $res = $this->service->updateStatus($quote, $status);
+        
+        return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'update_status'));
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/quotes/{id}/convert-to-invoice",
+     *     tags={"Quote"},
+     *     summary="Convert quote to invoice",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Converted successfully",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Quote converted to invoice successfully."),
+     *             @OA\Property(property="result", type="object",
+     *                 @OA\Property(property="quote", ref="#/components/schemas/QuoteResource"),
+     *                 @OA\Property(property="invoice", ref="#/components/schemas/InvoiceResource")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Quote not found"
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Quote cannot be converted"
+     *     )
+     * )
+     */
+    public function convertToInvoice(Quote $quote): JsonResponse
+    {
+        $this->authorize('convertToInvoice', $quote);
+
+        if ($quote->status !== QuoteStatusEnum::ACCEPTED) {
+            return ResponseHelper::error(
+                ModuleLangHelper::get($this->moduleName, 'cannot_convert_not_accepted'),
+                422
+            );
+        }
+
+        $invoice = $this->service->convertToInvoice($quote);
+
+        return ResponseHelper::success([
+            'quote' => new QuoteResource($quote->fresh(['lead', 'quoteItems'])),
+            'invoice' => new InvoiceResource($invoice),
+        ], ModuleLangHelper::get($this->moduleName, 'converted_to_invoice_successfully'));
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/quotes/statistics",
+     *     tags={"Quote"},
+     *     summary="Get quote statistics",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Quote statistics fetched successfully."),
+     *             @OA\Property(property="result", type="object")
+     *         )
+     *     )
+     * )
+     */
+    public function statistics(): JsonResponse
+    {
+        $this->authorize('viewAny', Quote::class);
+        $statistics = $this->service->statistics();
+        return ResponseHelper::success($statistics, ModuleLangHelper::get($this->moduleName, 'statistics'));
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/quotes/by-status",
+     *     tags={"Quote"},
+     *     summary="Get quotes by status",
+     *     @OA\Parameter(
+     *         name="status",
+     *         in="query",
+     *         required=true,
+     *         @OA\Schema(type="string", enum={"draft", "sent", "viewed", "accepted", "rejected", "expired", "revised"})
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Quotes fetched successfully."),
+     *             @OA\Property(property="result", type="array", @OA\Items(ref="#/components/schemas/QuoteResource"))
+     *         )
+     *     )
+     * )
+     */
+    public function byStatus(Request $request): JsonResponse
+    {
+        $request->validate([
+            'status' => ['required', 'string', 'in:' . implode(',', array_map(fn($case) => $case->value, QuoteStatusEnum::cases()))],
+        ]);
+
+        $this->authorize('viewAny', Quote::class);
+        $status = QuoteStatusEnum::from($request->status);
+        $quotes = $this->service->byStatus($status);
+
+        return ResponseHelper::success(
+            QuoteResource::collection($quotes),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/quotes/expired",
+     *     tags={"Quote"},
+     *     summary="Get expired quotes",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Expired quotes fetched successfully."),
+     *             @OA\Property(property="result", type="array", @OA\Items(ref="#/components/schemas/QuoteResource"))
+     *         )
+     *     )
+     * )
+     */
+    public function expired(): JsonResponse
+    {
+        $this->authorize('viewAny', Quote::class);
+        $quotes = $this->service->expired();
+
+        return ResponseHelper::success(
+            QuoteResource::collection($quotes),
+            ModuleLangHelper::get($this->moduleName, 'expired')
+        );
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/quotes/search",
+     *     tags={"Quote"},
+     *     summary="Search quotes",
+     *     @OA\Parameter(
+     *         name="q",
+     *         in="query",
+     *         required=true,
+     *         @OA\Schema(type="string", minLength=2)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Success",
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="code", type="integer", example=200),
+     *             @OA\Property(property="message", type="string", example="Search results fetched successfully."),
+     *             @OA\Property(property="result", type="array", @OA\Items(ref="#/components/schemas/QuoteResource"))
+     *         )
+     *     )
+     * )
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $request->validate([
+            'q' => ['required', 'string', 'min:2'],
+        ]);
+
+        $this->authorize('viewAny', Quote::class);
+        $quotes = $this->service->search($request->q);
+
+        return ResponseHelper::success(
+            QuoteResource::collection($quotes),
+            ModuleLangHelper::get($this->moduleName, 'search')
+        );
+    }
+}

@@ -15,7 +15,6 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('feature_id')->constrained('features')->cascadeOnDelete();
             $table->foreignUuid('package_id')->constrained('packages')->cascadeOnDelete();
-            $table->enum('type', ['monthly', 'yearly'])->default('monthly');
             $table->timestamps();
         });
     }

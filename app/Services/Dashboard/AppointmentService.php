@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Services\Dashboard;
+
+use App\Models\Appointment;
+use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class AppointmentService
+{
+    protected $repository;
+
+    public function __construct(AppointmentRepositoryInterface $repository)
+    {
+        $this->repository = $repository;
+    }
+
+    /**
+     * Get paginated appointments
+     */
+    public function index(Request $request): LengthAwarePaginator
+    {
+        return $this->repository->index($request);
+    }
+
+    /**
+     * Get appointment by ID
+     */
+    public function show($id): Appointment
+    {
+        return $this->repository->show($id);
+    }
+
+    /**
+     * Create new appointment
+     */
+    public function store(array $data): Appointment
+    {
+        return $this->repository->store($data);
+    }
+
+    /**
+     * Update appointment
+     */
+    public function update($id, array $data): Appointment
+    {
+        return $this->repository->update($id, $data);
+    }
+
+    /**
+     * Delete appointment
+     */
+    public function destroy($id): bool
+    {
+        return $this->repository->destroy($id);
+    }
+
+    /**
+     * Confirm an appointment
+     */
+    public function confirm($id): Appointment
+    {
+        $user = Auth::user();
+        return $this->repository->confirm($id, $user->id);
+    }
+
+    /**
+     * Reschedule an appointment
+     */
+    public function reschedule($id, array $data): Appointment
+    {
+        return $this->repository->reschedule($id, $data);
+    }
+
+    /**
+     * Get appointments for calendar view
+     */
+    public function calendar(Request $request): Collection
+    {
+        return $this->repository->calendar($request);
+    }
+
+    /**
+     * Get team availability
+     */
+    public function teamAvailability(Request $request): array
+    {
+        return $this->repository->teamAvailability($request);
+    }
+
+    /**
+     * Get optimized route for appointments
+     */
+    public function optimizeRoute(Request $request): array
+    {
+        return $this->repository->optimizeRoute($request);
+    }
+
+    /**
+     * Get dashboard appointment statistics
+     */
+    public function dashboard(Request $request): array
+    {
+        return $this->repository->dashboard($request);
+    }
+
+    /**
+     * Bulk update appointments
+     */
+    public function bulkUpdate(array $appointments): Collection
+    {
+        return $this->repository->bulkUpdate($appointments);
+    }
+}

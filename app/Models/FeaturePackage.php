@@ -36,7 +36,6 @@ class FeaturePackage extends Model
 	protected $fillable = [
 		'feature_id',
 		'package_id',
-		'type'
 	];
 
 	public function feature()

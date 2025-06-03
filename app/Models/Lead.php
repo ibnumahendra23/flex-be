@@ -57,6 +57,16 @@ class Lead extends Model
 		return $this->hasOne(LeadAddress::class);
 	}
 
+	public function appointments()
+	{
+		return $this->hasMany(Appointment::class);
+	}
+
+	public function quotes()
+	{
+		return $this->hasMany(Quote::class);
+	}
+
 
 
 	/**

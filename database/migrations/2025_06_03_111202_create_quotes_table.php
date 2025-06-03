@@ -1,0 +1,51 @@
+<?php
+
+use App\Enums\QuoteStatusEnum;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('quotes', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('quote_number')->unique();
+            $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->decimal('subtotal', 15, 2)->default(0);
+            $table->decimal('tax_rate', 5, 2)->default(0);
+            $table->decimal('tax_amount', 15, 2)->default(0);
+            $table->decimal('discount_amount', 15, 2)->default(0);
+            $table->decimal('total_amount', 15, 2);
+            $table->enum('status', QuoteStatusEnum::values())->default(QuoteStatusEnum::DRAFT->value);
+            $table->date('valid_until')->nullable();
+            $table->date('issue_date');
+            $table->text('terms_conditions')->nullable();
+            $table->text('notes')->nullable();
+            $table->string('location')->nullable();
+            $table->timestamp('planned_start_date')->nullable();
+            $table->timestamp('sent_at')->nullable();
+            $table->timestamp('accepted_at')->nullable();
+            $table->timestamp('rejected_at')->nullable();
+            $table->timestamp('revised_at')->nullable();
+            
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('quotes');
+    }
+};

@@ -47,29 +47,28 @@ class UserResource extends BaseResource
     public function toArray($request): array
     {
         $mainCompany = $this->mainCompany();
+        $isCompanyOwner = $this->isCompanyOwner();
 
         return [
             'user_id'        => $this->id,
             'name'           => $this->name,
             'email'          => $this->email,
             'language'       => $this->language,
-
             'has_verified_email' => $this->hasVerifiedEmail(),
-            'has_main_company' => $this->hasMainCompany(),
-            'has_payment_method' => $mainCompany?->hasPaymentMethod() ?? false,
-            'payment_method' => $mainCompany?->paymentMethods() ?? [],
+            'company' =>  $isCompanyOwner ? new CompanyResource(
+                $this->whenLoaded('mainCompany')
+            ) : null,
 
-            // 'has_subscription' => $mainCompany?->hasActiveSubscription() ?? false,
-            // 'is_on_trial' => $mainCompany?->onTrial() ?? false,
-            'trial_ends_at' => $mainCompany?->trial_ends_at,
+            // 'has_main_company' => $this->hasMainCompany(),
+            // 'has_payment_method' => $mainCompany?->hasPaymentMethod() ?? false,
+            
+            // 'package_items' => $mainCompany?->package_items->first(),
 
-            // 'has_subscription' => $mainCompany?->subscribed('default') ?? false,
-            // 'subscription' => $mainCompany?->whenLoaded('packageItems'),
-            // 'subscription_ends_at' => $mainCompany?->subscription('default')?->ends_at,
-            // 'packages' => $mainCompany?->package(),
-
-            // 'has_company' => $this->hasCompany(),
-            'company' =>  $this->whenLoaded('company'),
+            // 'payment_method' => $mainCompany?->paymentMethods() ?? [],
+            
+            // // 'has_subscription' => $mainCompany?->hasActiveSubscription() ?? false,
+            // // 'is_on_trial' => $mainCompany?->onTrial() ?? false,
+            // 'trial_ends_at' => $mainCompany?->trial_ends_at,
 
             'role' => new RoleResource(
                 $this->whenLoaded('role')

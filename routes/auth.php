@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\Auth\PrivateController;
+// use App\Http\Controllers\Auth\PrivateController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
 
@@ -20,8 +20,8 @@ Route::middleware('api')->group(function () {
         // Route::post('/maintenance/up', [MaintenanceController::class, 'postUp']);
         // Route::post('/maintenance/down', [MaintenanceController::class, 'postDown']);
 
-        Route::put('/user/devices/{uuid}', [PrivateController::class, 'putUserDevice']);
-        Route::post('/logout/all', [PrivateController::class, 'postLogoutAll']);
-        Route::post('/password/change', [PrivateController::class, 'postPasswordChange']);
+        // Route::put('/user/devices/{uuid}', [PrivateController::class, 'putUserDevice']);
+        // Route::post('/logout/all', [PrivateController::class, 'postLogoutAll']);
+        // Route::post('/password/change', [PrivateController::class, 'postPasswordChange']);
     });
 });

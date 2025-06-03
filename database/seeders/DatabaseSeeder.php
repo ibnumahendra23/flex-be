@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             PermissionSeeder::class,
             FeatureSeeder::class,
-            FeaturePackageSeeder::class,
+            // FeaturePackageSeeder::class,
             UserSeeder::class,
             LanguageLineSeeder::class,
             // ProjectSeeder::class,
