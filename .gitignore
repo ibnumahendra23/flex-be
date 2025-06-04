@@ -1,23 +1,37 @@
-/.phpunit.cache
-/node_modules
-/public/build
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
+# Laravel core
 /vendor
-.env
-.env.backup
-.env.production
-.phpactor.json
-.phpunit.result.cache
+/node_modules
+/.env*
+/.env.*
+/.phpunit.result.cache
+/storage/*.key
+/storage/*.log
+/storage/pail
+/storage/debugbar
+/public/storage
+/public/hot
+/public/build
+/.phpunit.cache
+
+# Editor-specific
+/.idea
+/.vscode
+/.fleet
+/.zed
+/.phpactor.json
 Homestead.json
 Homestead.yaml
-npm-debug.log
-yarn-error.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log & debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 /auth.json
-/.fleet
-/.idea
+
+# Laravel Nova (if used)
 /.nova
-/.vscode
-/.zed
