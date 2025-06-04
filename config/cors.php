@@ -15,13 +15,23 @@ return [
     |
     */
 
-    'paths' => ['*'],
+    'paths' => ['api/*', 'sanctum/csrf-cookie'],
 
     'allowed_methods' => ['*'],
 
-    // 'allowed_origins' => [env('FRONTEND_URL', 'http://localhost:3000', )],
-    // 'allowed_origins' => ['*'],
-    'allowed_origins' => [env('FRONTEND_URL', 'http://127.0.0.1:8000', 'http://localhost:3000')],
+    'allowed_origins' => (function () {
+        $origins = [];
+
+        if (env('ALLOW_LOCAL_FRONTEND', false)) {
+            $origins[] = 'http://localhost:3000';
+        }
+
+        if ($frontend = env('FRONTEND_URL')) {
+            $origins[] = rtrim($frontend, '/');
+        }
+
+        return $origins;
+    })(),
 
     'allowed_origins_patterns' => [],
 

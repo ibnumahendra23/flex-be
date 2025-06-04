@@ -15,12 +15,26 @@ return [
     |
     */
 
-    'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:3000,127.0.0.1:8000,::1',
-        Sanctum::currentApplicationUrlWithPort(),
-        env('FRONTEND_URL') ? ',' . parse_url(env('FRONTEND_URL'), PHP_URL_HOST) : ''
-    ))),
+    'stateful' => explode(',', (function () {
+        $domains = [];
+
+        if (env('ALLOW_LOCAL_FRONTEND', false)) {
+            $domains[] = 'localhost:3000';
+        }
+
+        if ($frontendUrl = env('FRONTEND_URL')) {
+            $host = parse_url($frontendUrl, PHP_URL_HOST);
+            if ($host) {
+                $domains[] = $host;
+            }
+        }
+
+        if ($extra = env('SANCTUM_STATEFUL_DOMAIN')) {
+            $domains = array_merge($domains, explode(',', $extra));
+        }
+
+        return implode(',', array_unique($domains));
+    })()),
 
     /*
     |--------------------------------------------------------------------------
