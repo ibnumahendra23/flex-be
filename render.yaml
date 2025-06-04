@@ -1,24 +1,25 @@
 services:
   - type: web
-    name: flexavi-be
+    name: flexavi-backend
     env: docker
     plan: free
     autoDeploy: true
+    region: oregon
+    dockerfilePath: ./Dockerfile
     envVars:
       - key: APP_ENV
         value: production
       - key: APP_KEY
         generateValue: true
       - key: DB_CONNECTION
-        value: mysql
+        value: pgsql
       - key: DB_HOST
-        value: flexavi-db.internal
+        value: your-db-host
       - key: DB_PORT
-        value: '3306'
+        value: 3306
       - key: DB_DATABASE
-        value: flexavi
+        value: your-db-name
       - key: DB_USERNAME
-        value: flexavi
+        value: your-db-user
       - key: DB_PASSWORD
-        generateValue: true
-        
+        value: your-db-password

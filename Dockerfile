@@ -1,27 +1,29 @@
-# Gunakan image PHP resmi + ekstensi Laravel
-FROM php:8.2-apache
+# Base image
+FROM php:8.3-fpm
 
-# Install dependencies
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
-    git unzip curl libzip-dev zip libpng-dev libonig-dev libxml2-dev \
-    && docker-php-ext-install pdo_mysql zip
+    git curl zip unzip libpng-dev libonig-dev libxml2-dev libzip-dev \
+    && docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd zip
 
 # Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Copy project files
-COPY . /var/www/html
+# Set working directory
+WORKDIR /var/www
 
-# Set working dir
-WORKDIR /var/www/html
+# Copy Laravel project files
+COPY . .
 
-# Set permission
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# Install PHP dependencies
+RUN composer install --optimize-autoloader --no-dev
 
-# Laravel artisan setup
-RUN composer install --optimize-autoloader --no-dev && \
-    php artisan config:cache && \
-    php artisan route:cache && \
-    php artisan view:cache
+# Set permissions
+RUN chown -R www-data:www-data /var/www \
+    && chmod -R 755 /var/www/storage
 
-EXPOSE 80
+# Expose port
+EXPOSE 8000
+
+# Laravel artisan & serve
+CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000
