@@ -96,11 +96,11 @@ class SettingService
             );
         }
 
-        $stripe_price_id = $request->input('stripe_price_id');
+        $package_item_id = $request->input('package_item_id');
 
         return $this->companyPackageItemRepository->update(
             $user->mainCompany(),
-            $stripe_price_id,
+            $package_item_id,
         );
     }
 
@@ -201,7 +201,7 @@ class SettingService
         }
         
         $company = $this->repository->storeCompany($user, $data);
-        $company->stripeCreateCustomer();
+        $company->createAsStripeCustomer();
 
         return $company->fresh(['company_addresses']);
     }

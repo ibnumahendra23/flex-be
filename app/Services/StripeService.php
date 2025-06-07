@@ -44,16 +44,16 @@ class StripeService
         }
         $stripe = new StripeClient(config('cashier.secret'));
         $intent = $stripe->setupIntents->retrieve($setupIntentId);
-        if ($intent->status !== 'succeeded') {
-            throw new TranslatableException(
-                422,
-                '',
-                'api.ERROR.STRIPE.SETUP_INTENT_NOT_SUCCEEDED'
-            );
-        }
+        // if ($intent->status !== 'succeeded') {
+        //     throw new TranslatableException(
+        //         422,
+        //         '',
+        //         'api.ERROR.STRIPE.SETUP_INTENT_NOT_SUCCEEDED'
+        //     );
+        // }
         $paymentMethod = $stripe->paymentMethods->retrieve($intent->payment_method);
-        $res = $company->addPaymentMethod($paymentMethod->id);
         $company->updateDefaultPaymentMethod($paymentMethod->id);
+        $res = $company->addPaymentMethod($paymentMethod->id);
         return $res;
     }
 
@@ -63,8 +63,10 @@ class StripeService
      */
     public function createTrialSubscription(Company $company, PackageItem $packageItem): Subscription
     {
-        return $company->newSubscription('default', $packageItem->stripe_price_id)
+        // dd($company->defaultPaymentMethod()->id);
+        $x = $company->newSubscription('default', $packageItem->stripe_price_id)
             ->trialDays($packageItem->trial_period)
             ->create($company->defaultPaymentMethod()->id);
+        return $x;
     }
 }
