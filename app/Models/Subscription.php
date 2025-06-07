@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Laravel\Cashier\Subscription as CashierSubscription;
 
 /**
  * Class Subscription
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @package App\Models
  */
-class Subscription extends Model
+class Subscription extends CashierSubscription
 {
 	use HasFactory;
 	use HasUuids;
@@ -61,7 +62,7 @@ class Subscription extends Model
 		return $this->belongsTo(Company::class);
 	}
 
-	public function subscription_items()
+	public function items()
 	{
 		return $this->hasMany(SubscriptionItem::class);
 	}

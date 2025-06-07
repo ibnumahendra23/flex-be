@@ -63,10 +63,8 @@ class StripeService
      */
     public function createTrialSubscription(Company $company, PackageItem $packageItem): Subscription
     {
-        // dd($company->defaultPaymentMethod()->id);
-        $x = $company->newSubscription('default', $packageItem->stripe_price_id)
+        return $company->newSubscription('default', $packageItem->stripe_price_id)
             ->trialDays($packageItem->trial_period)
             ->create($company->defaultPaymentMethod()->id);
-        return $x;
     }
 }
