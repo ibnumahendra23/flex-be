@@ -2,12 +2,15 @@
 
 namespace App\Repositories\Dashboard\Setting;
 
+use App\Enums\CompanyStatusEnum;
 use App\Models\User;
 use App\Models\Company;
 use App\Models\CompanyTeam;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use App\Models\CompanyInvitation;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class SettingRepository implements SettingRepositoryInterface
 {
@@ -18,7 +21,17 @@ class SettingRepository implements SettingRepositoryInterface
 
         $company = Company::create($input);
 
-        $company->users()->attach($data->id, ['is_main' => true]);
+        DB::table('company_users')->insert([
+            'id' => (string) Str::uuid(),
+            'company_id' => $company->id,
+            'user_id' => $data->id,
+            'is_main' => true,
+            'is_owner' => true,
+            'status' => CompanyStatusEnum::ACTIVE->value,
+            'joined_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         if ($addressData) {
             $company->company_addresses()->create($addressData);
