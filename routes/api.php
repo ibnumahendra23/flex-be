@@ -30,6 +30,8 @@ use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use App\Http\Controllers\Dashboard\AppointmentController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 // ----------------------
 // Public endpoints
@@ -37,10 +39,13 @@ use App\Http\Controllers\Dashboard\AppointmentController;
 // Packages: List and show available subscription packages
 Route::apiResource('package', PackageController::class)->only(['index', 'show']);
 
+//webhook untuk stripe
+Route::post('stripe/webhooks', [PaymentController::class, 'handleWebhook']);
 // ----------------------
 // Protected endpoints (require authentication, localization)
 // ----------------------
 Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
+
     // Onboarding: Only allow company/project/team management after email verification
     Route::middleware(['verified'])->group(function () {
         // Company management (CRUD)

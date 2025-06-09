@@ -23,7 +23,8 @@ class UpdatePackageRequest extends BaseRequest
     public function rules(): array
     {
         return [
-            'stripe_price_id' => 'required|string|exists:package_items,id',
+            'package_item_id' => 'required|string|exists:package_items,id',
+            'notes' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
