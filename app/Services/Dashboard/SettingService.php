@@ -22,6 +22,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
+use Illuminate\Support\Collection;
 
 /**
  * Service for handling company settings, package, payment, and trial logic.
@@ -274,6 +275,7 @@ class SettingService
 
     public function destroyTeam(CompanyTeam $data): CompanyTeam
     {
+        // dd($data);
         return $this->repository->destroyTeam($data);
     }
 

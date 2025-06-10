@@ -11,6 +11,7 @@ use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Http\Requests\Dashboard\Company\InviteEmployee;
 use App\Http\Requests\Dashboard\Package\UpdatePackageRequest;
+use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Models\CompanyTeam;
@@ -309,11 +310,11 @@ class SettingController extends Controller
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'update_team'));
     }
 
-    public function destroyTeam(Request $request): JsonResponse
+    public function destroyTeam(CompanyTeam $data): JsonResponse
     {
-        $ids = $request->input('ids');
-        $force = $request->input('force', false);
-        $res = $this->service->destroyTeam($ids, $force);
+        // $ids = $request->input('ids');
+        // $force = $request->input('force', false);
+        $res = $this->service->destroyTeam($data);
 
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'destroy_team'));
     }
