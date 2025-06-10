@@ -193,7 +193,7 @@ class SettingService
             $file = request()->file('image');
             $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
             'folder' => 'company/logo',
-            'public_id' => $data['kvk'],
+            'public_id' => $data['kvk_number'],
             'overwrite' => true,
             ]);
             
