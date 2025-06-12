@@ -203,6 +203,7 @@ class SettingService
         
         $company = $this->repository->storeCompany($user, $data);
         $company->createAsStripeCustomer();
+        $this->repository->assignDefaultRoleToCompanyUser($company);
 
         return $company->fresh(['company_addresses']);
     }

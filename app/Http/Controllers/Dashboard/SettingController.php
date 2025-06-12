@@ -312,8 +312,6 @@ class SettingController extends Controller
 
     public function destroyTeam(CompanyTeam $data): JsonResponse
     {
-        // $ids = $request->input('ids');
-        // $force = $request->input('force', false);
         $res = $this->service->destroyTeam($data);
 
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'destroy_team'));

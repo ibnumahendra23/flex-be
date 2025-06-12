@@ -9,6 +9,7 @@ use App\Models\CompanyTeam;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use App\Models\CompanyInvitation;
+use App\Models\CompanyUserRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -99,5 +100,28 @@ class SettingRepository implements SettingRepositoryInterface
     public function inviteEmployee(Company $company, array $input): CompanyInvitation
     {
         return $company->company_invitations()->create($input);
+    }
+
+    public function assignDefaultRoleToCompanyUser(Company $company): Company
+    {
+        $defaultCompany = [
+            [
+                'id' => (string) Str::uuid(),
+                'name' => 'Verkoop',
+                'description' => 'Verkoopteam met beperkte rechten',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'id' => (string) Str::uuid(),
+                'name' => 'Uitvoering', 
+                'description' => 'Uitvoeringsteam met beperkte rechten',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+            ];
+        $company->company_user_roles()->createMany($defaultCompany);
+        
+        return $company;
     }
 }

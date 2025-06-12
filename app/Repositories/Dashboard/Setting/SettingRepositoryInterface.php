@@ -6,6 +6,9 @@ use App\Models\User;
 use App\Models\Company;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\CompanyTeam;
+use App\Models\CompanyTeamUser;
+use App\Models\CompanyUserRole;
+use App\Models\Role;
 use Illuminate\Http\Request;
 
 interface SettingRepositoryInterface
@@ -21,4 +24,6 @@ interface SettingRepositoryInterface
     public function destroyTeam(CompanyTeam $data): CompanyTeam;
 
     public function inviteEmployee(Company $company, array $input);
+
+    public function assignDefaultRoleToCompanyUser(Company $data): Company;
 }
