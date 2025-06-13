@@ -114,6 +114,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::put('/company', [SettingController::class, 'updateCompany']); // Update company info
         Route::delete('/company', [SettingController::class, 'destroyCompany']); // Delete company
         Route::post('/company/exist-email', [SettingController::class, 'existEmail']);   // check email is exist on company
+        Route::post('/company/exist-phone', [SettingController::class, 'existPhone']);   // check phone is exist on company
 
         // Employee invitation management (invite, accept, reject, resend, cancel)
         Route::prefix('/company/employee')->group(function () {

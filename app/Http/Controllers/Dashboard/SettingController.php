@@ -262,7 +262,10 @@ class SettingController extends Controller
     public function indexTeam(Request $request): JsonResponse
     {
         $res = $this->service->indexTeam($request);
-        return ResponseHelper::success(CompanyTeamResource::collection($res), ModuleLangHelper::get($this->moduleName, 'index_team'));
+        return ResponseHelper::success(
+            paginate_with_resource(CompanyTeamResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_team')
+        );
     }
 
     /**
