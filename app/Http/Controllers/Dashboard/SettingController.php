@@ -11,6 +11,7 @@ use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Http\Requests\Dashboard\Company\InviteEmployee;
 use App\Http\Requests\Dashboard\Package\UpdatePackageRequest;
+use App\Http\Requests\Dashboard\Profile\ExistEmailRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
@@ -330,5 +331,13 @@ class SettingController extends Controller
     {
         $res = $this->service->inviteEmployee($request->validated());
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'invite_employee'));
+    }
+
+    /**
+     * exit email on company
+     */
+    public function existEmail(ExistEmailRequest $request): bool
+    {
+        return (bool)$this->service->existEmail($request->validated());
     }
 }

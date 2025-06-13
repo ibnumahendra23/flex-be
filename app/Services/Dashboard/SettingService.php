@@ -202,7 +202,7 @@ class SettingService
         }
         
         $company = $this->repository->storeCompany($user, $data);
-        $company->createAsStripeCustomer();
+        $company->stripeCreateCustomer();
         $this->repository->assignDefaultRoleToCompanyUser($company);
 
         return $company->fresh(['company_addresses']);
@@ -317,5 +317,15 @@ class SettingService
         ];
 
         return $this->repository->inviteEmployee($company, $validateInput);
+    }
+
+    public function existEmail(array $input): bool
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        return $company->users()
+        ->where('email', $input['email'])
+        ->exists();
     }
 }
