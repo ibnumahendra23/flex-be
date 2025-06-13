@@ -67,4 +67,10 @@ class StripeService
             ->trialDays($packageItem->trial_period)
             ->create($company->defaultPaymentMethod()->id);
     }
+
+    public function getStatusSubscription(Company $company): Subscription
+    {
+        $subscription = $company->subscription('default');
+        return $subscription->status;
+    }
 }

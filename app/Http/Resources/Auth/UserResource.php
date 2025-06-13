@@ -43,11 +43,20 @@ class UserResource extends BaseResource
      * @param \Illuminate\Http\Request $request
      *
      * @return array<string, bool|string>
+     * 
+     * stripe status
+     * trialing //Sedang dalam masa trial.
+     * active //Langganan aktif dan berbayar.
+     * canceled //Telah dibatalkan.
+     * incomplete //Belum selesai proses pembayaran.
+     * PAST_DUE 'past_due'; //Gagal bayar, menunggu pembayaran.
+     * UNPAID 'unpaid'; //Tidak aktif karena gagal bayar.
      */
     public function toArray($request): array
     {
         $mainCompany = $this->mainCompany();
         $isCompanyOwner = $this->isCompanyOwner();
+        $subscription = $mainCompany->subscription('default');
 
         return [
             'user_id'        => $this->id,
@@ -69,7 +78,7 @@ class UserResource extends BaseResource
             // // 'has_subscription' => $mainCompany?->hasActiveSubscription() ?? false,
             // // 'is_on_trial' => $mainCompany?->onTrial() ?? false,
             // 'trial_ends_at' => $mainCompany?->trial_ends_at,
-
+            'status_subscription' => $subscription->stripe_status ?? null,
             'role' => new RoleResource(
                 $this->whenLoaded('role')
             ),
