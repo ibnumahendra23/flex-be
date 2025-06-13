@@ -56,7 +56,11 @@ class UserResource extends BaseResource
     {
         $mainCompany = $this->mainCompany();
         $isCompanyOwner = $this->isCompanyOwner();
-        $subscription = $mainCompany->subscription('default');
+
+        $subscription = null;
+        if ($mainCompany) {
+            $subscription = $mainCompany->subscription('default')->stripe_status;
+        }
 
         return [
             'user_id'        => $this->id,
@@ -78,7 +82,7 @@ class UserResource extends BaseResource
             // // 'has_subscription' => $mainCompany?->hasActiveSubscription() ?? false,
             // // 'is_on_trial' => $mainCompany?->onTrial() ?? false,
             // 'trial_ends_at' => $mainCompany?->trial_ends_at,
-            'status_subscription' => $subscription->stripe_status ?? null,
+            'status_subscription' => $subscription,
             'role' => new RoleResource(
                 $this->whenLoaded('role')
             ),
