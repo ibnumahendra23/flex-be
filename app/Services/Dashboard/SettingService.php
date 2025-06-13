@@ -266,6 +266,16 @@ class SettingService
                 'api.ERROR.COMPANY.NOT_FOUND'
             );
         }
+        $existCompanyName = $company->company_teams()->where('name', $input['name'])->first();
+
+        if ($existCompanyName) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.TEAM.NAME_ALREADY_EXISTS',
+                'api.ERROR.TEAM.NAME_ALREADY_EXISTS'
+            );
+        }
+
         return $this->repository->storeTeam($company, $input);
     }
 
@@ -315,7 +325,7 @@ class SettingService
             'invited_by' => $user->id,
             'role' => RoleEnum::Employee->value,
         ];
-
+        // Mail::to($validateInput['email'])->queue(new EmployeeInvitation($user));
         return $this->repository->inviteEmployee($company, $validateInput);
     }
 
