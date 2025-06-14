@@ -47,7 +47,10 @@ class CompanyInvitation extends Model
 		'company_id',
 		'email',
 		'role',
-		'accepted_at'
+		'accepted_at',
+		'name',
+		'status',
+		'token'
 	];
 
 	public function company()

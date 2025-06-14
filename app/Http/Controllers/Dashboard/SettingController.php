@@ -337,7 +337,7 @@ class SettingController extends Controller
     }
 
     /**
-     * exit email on company
+     * exist email on company
      */
     public function existEmail(ExistEmailRequest $request): bool
     {

@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use App\Enums\CompanyStatusEnum;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,13 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
+use App\Mail\Auth\EmployeeInvitation;
+use App\Models\Role;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 /**
  * Service for handling company settings, package, payment, and trial logic.
@@ -304,29 +311,87 @@ class SettingService
             );
         }
 
-        // Check if the email has already been invited or exists in the company
-        $existingUser = $company->company_invitations()
-        ->where('email', $input['email'])
-        ->orWhereHas('user', function ($query) use ($input) {
-            $query->where('email', $input['email']);
-        })
-        ->first();
-
+        $email = $input['email'];
+        $existingUser = User::where('email', $email)->first(); // Check if user already exists (registered)
+        
         if ($existingUser) {
-            throw new TranslatableException(
-                422,
-                'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY',
-                'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY'
-            );
+            // Case 1: User sudah register - add to company_user - add company_team_users
+            $isUserAlreadyInCompany = $company->users()->where('user_id', $existingUser->id)->exists();
+            
+            if ($isUserAlreadyInCompany) {
+                throw new TranslatableException(
+                    422,
+                    'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY',
+                    'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY'
+                );
+            }
+
+            return DB::transaction(function () use ($company, $existingUser, $input) {
+                // Add user to company_users
+                $companyUserId = (string) Str::uuid();
+                $companyUserData = [
+                    'id' => $companyUserId,
+                    'company_id' => $company->id,
+                    'user_id' => $existingUser->id,
+                    'is_main' => true,
+                    'is_owner' => false,
+                    'status' => CompanyStatusEnum::INVITED->value,
+                    'joined_at' => now(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+
+                DB::table('company_users')->insert($companyUserData);
+                $companyUser = (object) $companyUserData;
+
+                // Add user to company_team_users
+                DB::table('company_team_users')->insert([
+                    'id' => (string) Str::uuid(),
+                    'company_team_id' => $input['team_id'],
+                    'company_user_id' => $companyUser->id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                // Update user role to employee
+                User::where('id', $existingUser->id)->update([
+                    'global_role_id' => Role::where('name', RoleEnum::Employee->value)->first()->id
+                ]);
+                return $existingUser;
+            });
         }
 
+        // Check if there's already an invitation for this email
+        $existingInvitation = $company->company_invitations()
+            ->where('email', $email)
+            ->first();
+        if ($existingInvitation) {
+            // Case 2: User sudah di-invite tapi belum register - kirim ulang email
+            if ($existingInvitation->status === CompanyStatusEnum::INVITED->value) {
+                Mail::to($existingInvitation->email)->queue(new EmployeeInvitation($existingInvitation));
+                return $existingInvitation;
+            } else {
+                throw new TranslatableException(
+                    422,
+                    'api.ERROR.USER.INVITATION_ALREADY_PROCESSED',
+                    'api.ERROR.USER.INVITATION_ALREADY_PROCESSED'
+                );
+            }
+        }
+
+        // Case 3: User belum pernah register dan belum di-invite - create invitation dan kirim email
         $validateInput = [
             ...$input,
             'invited_by' => $user->id,
+            'status' => CompanyStatusEnum::INVITED->value,
+            'token' => Str::random(40),
             'role' => RoleEnum::Employee->value,
         ];
-        // Mail::to($validateInput['email'])->queue(new EmployeeInvitation($user));
-        return $this->repository->inviteEmployee($company, $validateInput);
+        
+        $invitedUser = $this->repository->inviteEmployee($company, $validateInput);
+        Mail::to($invitedUser->email)->queue(new EmployeeInvitation($invitedUser));
+        
+        return $invitedUser;
     }
 
     public function existEmail(array $input): bool

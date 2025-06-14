@@ -106,7 +106,10 @@ return new class extends Migration
             $table->foreignUuid('invited_by')->constrained('users')->cascadeOnDelete();
             $table->foreignUuid('team_id')->nullable()->constrained('company_teams')->nullOnDelete();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->string('name');
             $table->string('email');
+            $table->string('status');
+            $table->string('token')->unique();
             $table->string('role')->nullable();
             $table->timestamp('accepted_at')->nullable();
             $table->timestamps();

@@ -22,5 +22,8 @@ return [
     ],
     'failed' => [
         'already_verified' => 'Your email address is already verified.',
-    ]
+    ],
+    'invitation' => [
+        'subject' => 'Employee Invitation',
+    ],
 ];

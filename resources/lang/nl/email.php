@@ -20,4 +20,7 @@ return [
         'action' => 'E-mailadres verifiëren',
         'thanks' => 'Bedankt voor het gebruiken van onze applicatie!',
     ],
+    'invitation' => [
+        'subject' => 'Uitnodiging voor medewerkers',
+    ],
 ];

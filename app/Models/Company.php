@@ -164,6 +164,7 @@ class Company extends Model
     public function stripeCreateCustomer(): void
     {
         $this->createOrGetStripeCustomer([
+						'tax_exempt' => 'exempt',
             'address' => ['country' => 'NL'],
             'metadata' => [
                 'company_id' => $this->id,
