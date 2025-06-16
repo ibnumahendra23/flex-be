@@ -59,7 +59,8 @@ class UserResource extends BaseResource
 
         $subscription = null;
         if ($mainCompany) {
-            $subscription = $mainCompany->subscription('default')->stripe_status;
+            $companySubscription = $mainCompany->subscription('default');
+            $subscription = $companySubscription ? $companySubscription->stripe_status : null;
         }
 
         return [
