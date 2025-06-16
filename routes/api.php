@@ -122,7 +122,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
             Route::post('/reject', [SettingController::class, 'rejectEmployeeInvitation']);
             Route::post('/resend', [SettingController::class, 'resendEmployeeInvitation']);
-            Route::delete('/cancel', [SettingController::class, 'cancelEmployeeInvitation']);
+            Route::post('/cancel', [SettingController::class, 'cancelEmployeeInvitation']);
         });
     });
 

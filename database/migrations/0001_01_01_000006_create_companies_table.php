@@ -108,6 +108,7 @@ return new class extends Migration
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->string('name');
             $table->string('email');
+            $table->string('phone')->nullable();
             $table->string('status');
             $table->string('token')->unique();
             $table->string('role')->nullable();

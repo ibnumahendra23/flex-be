@@ -50,7 +50,8 @@ class CompanyInvitation extends Model
 		'accepted_at',
 		'name',
 		'status',
-		'token'
+		'token',
+		'phone'
 	];
 
 	public function company()

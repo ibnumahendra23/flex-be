@@ -4,6 +4,7 @@ namespace App\Repositories\Dashboard\Setting;
 
 use App\Models\User;
 use App\Models\Company;
+use App\Models\CompanyInvitation;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
@@ -24,6 +25,11 @@ interface SettingRepositoryInterface
     public function destroyTeam(CompanyTeam $data): CompanyTeam;
 
     public function inviteEmployee(Company $company, array $input);
+    public function acceptEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
+    public function rejectEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
+    public function cancelEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
+    public function resendEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
+    
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;
 }

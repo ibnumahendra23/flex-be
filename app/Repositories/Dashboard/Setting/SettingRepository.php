@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Setting;
 
+use App\Enums\CompanyInvitationEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\User;
 use App\Models\Company;
@@ -123,5 +124,39 @@ class SettingRepository implements SettingRepositoryInterface
         $company->company_user_roles()->createMany($defaultCompany);
         
         return $company;
+    }
+
+    public function acceptEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
+    {
+        $userInvited->status = CompanyInvitationEnum::ACCEPTED->value;
+        $userInvited->accepted_at = now();
+        $userInvited->save();
+
+        return $userInvited;
+    }
+
+    public function rejectEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
+    {
+        $userInvited->status = CompanyInvitationEnum::REJECTED->value;
+        $userInvited->save();
+
+        return $userInvited;
+    }
+
+    public function cancelEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
+    {
+        $userInvited->status = CompanyInvitationEnum::CANCELLED->value;
+        $userInvited->save();
+
+        return $userInvited;
+    }
+
+    public function resendEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
+    {
+        $userInvited->status = CompanyInvitationEnum::RESENDED->value;
+        $userInvited->token = Str::random(40);
+        $userInvited->save();
+
+        return $userInvited;
     }
 }

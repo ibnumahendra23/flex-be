@@ -5,18 +5,24 @@ namespace App\Http\Controllers\Dashboard;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Company\AcceptEmployee;
+use App\Http\Requests\Dashboard\Company\CancelEmployee;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Http\Requests\Dashboard\Company\InviteEmployee;
+use App\Http\Requests\Dashboard\Company\RejectEmployee;
+use App\Http\Requests\Dashboard\Company\ResendEmployee;
 use App\Http\Requests\Dashboard\Package\UpdatePackageRequest;
 use App\Http\Requests\Dashboard\Profile\ExistEmailRequest;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Models\CompanyTeam;
 use App\Services\Dashboard\SettingService;
+use Illuminate\Auth\Events\Validated;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -342,5 +348,29 @@ class SettingController extends Controller
     public function existEmail(ExistEmailRequest $request): bool
     {
         return (bool)$this->service->existEmail($request->validated());
+    }
+
+    public function acceptEmployeeInvitation(AcceptEmployee $request): JsonResponse
+    {
+        $res = $this->service->acceptEmployeeInvitation($request->Validated());
+        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'accept_employee'));   
+    }
+
+    public function rejectEmployeeInvitation(RejectEmployee $request): JsonResponse
+    {
+        $res = $this->service->rejectEmployeeInvitation($request->Validated());
+        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'reject_employee'));   
+    }
+
+    public function resendEmployeeInvitation(ResendEmployee $request): JsonResponse
+    {
+        $res = $this->service->resendEmployeeInvitation($request->Validated());
+        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'resend_employee'));   
+    }
+
+    public function cancelEmployeeInvitation(CancelEmployee $request): JsonResponse
+    {
+        $res = $this->service->cancelEmployeeInvitation($request->Validated());
+        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'resend_employee'));   
     }
 }

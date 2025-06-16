@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use App\Enums\CompanyInvitationEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Enums\RoleEnum;
 use App\Models\User;
@@ -24,6 +25,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Mail\Auth\EmployeeInvitation;
+use App\Models\CompanyInvitation;
 use App\Models\Role;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -321,8 +323,8 @@ class SettingService
             if ($isUserAlreadyInCompany) {
                 throw new TranslatableException(
                     422,
-                    'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY',
-                    'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY'
+                    'api.ERROR.USER.ALREADY_USED_ON_COMPANY',
+                    'api.ERROR.USER.ALREADY_USED_ON_COMPANY'
                 );
             }
 
@@ -361,29 +363,13 @@ class SettingService
             });
         }
 
-        // Check if there's already an invitation for this email
-        $existingInvitation = $company->company_invitations()
-            ->where('email', $email)
-            ->first();
-        if ($existingInvitation) {
-            // Case 2: User sudah di-invite tapi belum register - kirim ulang email
-            if ($existingInvitation->status === CompanyStatusEnum::INVITED->value) {
-                Mail::to($existingInvitation->email)->queue(new EmployeeInvitation($existingInvitation));
-                return $existingInvitation;
-            } else {
-                throw new TranslatableException(
-                    422,
-                    'api.ERROR.USER.INVITATION_ALREADY_PROCESSED',
-                    'api.ERROR.USER.INVITATION_ALREADY_PROCESSED'
-                );
-            }
-        }
-
-        // Case 3: User belum pernah register dan belum di-invite - create invitation dan kirim email
+        // Case 2: User belum pernah register dan belum di-invite - create invitation dan kirim email
         $validateInput = [
             ...$input,
             'invited_by' => $user->id,
-            'status' => CompanyStatusEnum::INVITED->value,
+            'name' => $input['name'],
+            'phone' => $input['phone'],
+            'status' => CompanyInvitationEnum::INVITED->value,
             'token' => Str::random(40),
             'role' => RoleEnum::Employee->value,
         ];
@@ -402,5 +388,79 @@ class SettingService
         return $company->users()
         ->where('email', $input['email'])
         ->exists();
+    }
+
+    public function acceptEmployeeInvitation(array $input): CompanyInvitation
+    {
+        $data = CompanyInvitation::where('token', $input['token'])
+            ->where('status', CompanyInvitationEnum::INVITED->value)
+            ->first();
+        
+        if (!$data) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+            );
+        }
+        $acceptedUser = $this->repository->acceptEmployeeInvitation($data);
+
+        return $acceptedUser;
+    }
+    
+
+    public function rejectEmployeeInvitation(array $input): CompanyInvitation
+    {
+        $data = CompanyInvitation::where('token', $input['token'])
+            ->where('status', CompanyInvitationEnum::INVITED->value)
+            ->first();
+        
+        if (!$data) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+            );
+        }
+        $rejectedUser = $this->repository->rejectEmployeeInvitation($data);
+
+        return $rejectedUser;
+    }
+
+    public function cancelEmployeeInvitation(array $input): CompanyInvitation
+    {
+        $data = CompanyInvitation::where('token', $input['token'])
+            ->where('status', CompanyInvitationEnum::INVITED->value)
+            ->first();
+        
+        if (!$data) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+            );
+        }
+        $rejectedUser = $this->repository->cancelEmployeeInvitation($data);
+
+        return $rejectedUser;
+    }
+
+    public function resendEmployeeInvitation(array $input): CompanyInvitation
+    {
+        $data = CompanyInvitation::where('email', $input['email'])
+            ->where('status', CompanyInvitationEnum::INVITED->value)
+            ->orWhere('status', CompanyInvitationEnum::RESENDED->value)
+            ->first();
+        
+        if (!$data) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+            );
+        }
+        $resendUser = $this->repository->resendEmployeeInvitation($data);
+        Mail::to($resendUser->email)->queue(new EmployeeInvitation($resendUser));
+        return $resendUser;
     }
 }

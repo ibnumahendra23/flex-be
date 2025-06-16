@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Dashboard\Company;
 
 use App\Http\Requests\BaseRequest;
-
+use Illuminate\Validation\Rule;
 
 /**
  * @OA\Schema(
@@ -25,19 +25,17 @@ class InviteEmployee extends BaseRequest
     public function rules(): array
     {
         return [
-            // 'name' => ['string', 'max:255'],
+            'name' => ['string', 'max:255'],
             'email' => [
                 'required',
                 'string',
                 'lowercase',
                 'max:255',
             ],
-            // 'phone' => [
-            //     'required',
-            //     'string',
-            //     'max:255',
-            //     'unique:company_invitations,phone,NULL,id,company_id,' . $this->route('company_id'),
-            // ],
+            'phone' => [
+                'string',
+                'max:255',
+            ],
             'team_id' => [
                 'required',
                 'string',
