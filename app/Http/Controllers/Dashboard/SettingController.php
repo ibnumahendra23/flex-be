@@ -373,4 +373,11 @@ class SettingController extends Controller
         $res = $this->service->cancelEmployeeInvitation($request->Validated());
         return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'resend_employee'));   
     }
+
+    public function listEmployeeInvitation(Request $request): JsonResponse
+    {
+        $res = $this->service->listEmployeeInvitation($request);
+        return ResponseHelper::success(paginate_with_resource(CompanyInvitationResource::class, $res), 
+        ModuleLangHelper::get($this->moduleName, 'list_invitation_employee'));
+    }
 }

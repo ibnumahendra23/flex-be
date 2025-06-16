@@ -118,6 +118,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
         // Employee invitation management (invite, accept, reject, resend, cancel)
         Route::prefix('/company/employee')->group(function () {
+            Route::get('/list', [SettingController::class, 'listEmployeeInvitation']);
             Route::post('/invite', [SettingController::class, 'inviteEmployee']);
             Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
             Route::post('/reject', [SettingController::class, 'rejectEmployeeInvitation']);

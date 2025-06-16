@@ -29,6 +29,7 @@ interface SettingRepositoryInterface
     public function rejectEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     public function cancelEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     public function resendEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
+    public function listEmployeeInvitation(Request $request, Company $data):LengthAwarePaginator;
     
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;

@@ -159,4 +159,9 @@ class SettingRepository implements SettingRepositoryInterface
 
         return $userInvited;
     }
+
+    public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator
+    {
+        return $company->company_invitations()->paginate($request->input('per_page', 10));
+    }
 }

@@ -463,4 +463,11 @@ class SettingService
         Mail::to($resendUser->email)->queue(new EmployeeInvitation($resendUser));
         return $resendUser;
     }
+
+    public function listEmployeeInvitation(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+        return $this->repository->listEmployeeInvitation($request, $company);
+    }
 }
