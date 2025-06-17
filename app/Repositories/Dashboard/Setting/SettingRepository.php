@@ -204,4 +204,20 @@ class SettingRepository implements SettingRepositoryInterface
         ];
         return CompanyTeamUser::create($data);
     }
+
+    public function updateEmployeeUser(array $input): User
+    {
+        $user = User::findOrFail($input['user_id']);
+        $user->name = $input['name'];
+        $user->save();
+
+        return $user;
+    }
+
+    public function deleteEmployeeUser(User $user): User
+    {
+        $user->delete();
+
+        return $user;
+    }
 }

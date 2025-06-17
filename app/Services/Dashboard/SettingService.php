@@ -489,4 +489,14 @@ class SettingService
     {
         return $this->repository->addTeamEmployee($input);
     }
+
+    public function updateEmployeeUser(array $input): User
+    {
+        return $this->repository->updateEmployeeUser($input);
+    }
+
+    public function deleteEmployeeUser(User $user): User
+    {
+        return $this->repository->deleteEmployeeUser($user);
+    }
 }

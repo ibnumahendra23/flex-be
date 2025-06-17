@@ -10,6 +10,7 @@ use App\Http\Requests\Dashboard\Company\CancelEmployee;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamUserRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateCompanyTeamRequest;
+use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateEmployeeUserRequest;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Http\Requests\Dashboard\Company\InviteEmployee;
@@ -22,6 +23,7 @@ use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Models\CompanyTeam;
+use App\Models\User;
 use App\Services\Dashboard\SettingService;
 use Illuminate\Auth\Events\Validated;
 use Illuminate\Http\JsonResponse;
@@ -395,5 +397,12 @@ class SettingController extends Controller
         $res = $this->service->addTeamEmployee($request->validated());
         return ResponseHelper::success($res, 
         ModuleLangHelper::get($this->moduleName, 'add_team_employee'));
+    }
+
+    public function deleteEmployeeUser(User $data): JsonResponse
+    {
+        $res = $this->service->deleteEmployeeUser($data);
+        return ResponseHelper::success($res,
+        ModuleLangHelper::get($this->moduleName, 'delete_employee_user'));
     }
 }
