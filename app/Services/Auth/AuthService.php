@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Enums\CompanyStatusEnum;
 use App\Enums\RoleEnum;
 use App\Exceptions\TranslatableException;
 use App\Helpers\ResponseHelper;
@@ -41,6 +42,14 @@ class AuthService
         }
 
         $user = Auth::user();
+
+        if ($user->company_user->status === CompanyStatusEnum::SUSPENDED->value) {
+            throw new TranslatableException(
+                403,
+                'api.ERROR.AUTH.SUSPENDED_COMPANY_USER',
+                'api.ERROR.AUTH.SUSPENDED_COMPANY_USER'
+            );
+        }
 
         $expiresAt = now()->addDay();
 

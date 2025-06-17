@@ -11,6 +11,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeamUser;
+use App\Models\CompanyUser;
 use App\Models\CompanyUserRole;
 use App\Models\WorkDay;
 use Illuminate\Support\Facades\DB;
@@ -142,6 +143,12 @@ class SettingRepository implements SettingRepositoryInterface
         $userInvited->status = CompanyInvitationEnum::CANCELLED->value;
         $userInvited->save();
 
+        $user = User::where('email', $userInvited->email)->first();
+        if ($user) {
+            CompanyUser::where('user_id', $user->id)->update(['status' => CompanyStatusEnum::CANCELLED->value]);
+        }
+
+
         return $userInvited;
     }
 
@@ -162,6 +169,9 @@ class SettingRepository implements SettingRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query =  $company->company_invitations()
+        ->where('status',CompanyInvitationEnum::ACCEPTED->value)
+        ->orWhere('status',CompanyInvitationEnum::INVITED->value)
+        ->with(['roles'])
         ->when($request->input('search'), function ($query) use ($request, $search) {
                 $query->where('name', 'like', '%' . $search . '%');
             })

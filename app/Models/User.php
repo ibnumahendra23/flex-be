@@ -107,6 +107,10 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 					->withTimestamps();
 	}
 
+	 public function company_user(){
+		return $this->belongsTo(CompanyUser::class, 'id', 'user_id');
+	 }
+
 	public function mainCompany()
 	{
 		return $this->companies()->wherePivot('is_main', true)->first();

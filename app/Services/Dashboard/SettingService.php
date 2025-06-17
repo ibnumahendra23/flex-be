@@ -27,6 +27,7 @@ use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Mail\Auth\EmployeeInvitation;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeamUser;
+use App\Models\CompanyUser;
 use App\Models\Role;
 use App\Models\WorkDay;
 use Illuminate\Support\Collection;
@@ -337,7 +338,7 @@ class SettingService
             'phone' => $input['phone'],
             'status' => CompanyInvitationEnum::INVITED->value,
             'token' => Str::random(40),
-            'role' => RoleEnum::Employee->value,
+            'role' => $input['company_user_role_id'],
         ];
         
         $invitedUser = $this->repository->inviteEmployee($company, $validateInput);

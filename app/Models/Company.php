@@ -160,6 +160,10 @@ class Company extends Model
 		return $this->hasMany(WorkDay::class);
 	}
 
+	public function company_user(){
+				return $this->belongsTo(CompanyUser::class);
+	}
+
 	/**
      * Get the user's Stripe customer ID.
      *

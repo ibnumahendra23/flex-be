@@ -8,6 +8,7 @@ enum CompanyStatusEnum: string
     case INACTIVE = 'inactive';
     case SUSPENDED = 'suspended';
     case INVITED = 'invited';
+    case CANCELLED = 'cancelled';
 
     public static function values(): array
     {

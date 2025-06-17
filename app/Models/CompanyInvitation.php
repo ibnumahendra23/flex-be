@@ -71,6 +71,11 @@ class CompanyInvitation extends Model
 		return $this->belongsTo(CompanyTeam::class, 'team_id');
 	}
 
+    public function roles()
+	{
+		return $this->belongsTo(CompanyUserRole::class,  'role', 'id');
+	}
+
 	/**
      * Apply multiple sort instructions as ['col1'=>'asc','col2'=>'desc']
      */

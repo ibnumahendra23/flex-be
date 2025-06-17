@@ -37,6 +37,7 @@ class InviteEmployee extends BaseRequest
                 'string',
                 'lowercase',
                 'max:255',
+                'unique:company_invitations,phone',
             ],
             'company_user_role_id' => [
                 'string',
