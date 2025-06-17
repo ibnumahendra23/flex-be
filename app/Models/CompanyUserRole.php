@@ -7,6 +7,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -49,4 +50,20 @@ class CompanyUserRole extends Model
 	{
 		return $this->hasMany(CompanyUser::class);
 	}
+
+	/**
+     * Apply a free-text search across name/email/phone.
+     */
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if (strlen(trim($search)) === 0) {
+            return $query;
+        }
+
+        $search  = str_replace(',', '.', $search);
+
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where('name', 'like', "%{$search}%");
+        });
+    }
 }

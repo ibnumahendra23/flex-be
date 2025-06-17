@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Company\AcceptEmployee;
 use App\Http\Requests\Dashboard\Company\CancelEmployee;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamRequest;
+use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamUserRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
@@ -356,12 +357,6 @@ class SettingController extends Controller
         return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'accept_employee'));   
     }
 
-    public function rejectEmployeeInvitation(RejectEmployee $request): JsonResponse
-    {
-        $res = $this->service->rejectEmployeeInvitation($request->Validated());
-        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'reject_employee'));   
-    }
-
     public function resendEmployeeInvitation(ResendEmployee $request): JsonResponse
     {
         $res = $this->service->resendEmployeeInvitation($request->Validated());
@@ -379,5 +374,26 @@ class SettingController extends Controller
         $res = $this->service->listEmployeeInvitation($request);
         return ResponseHelper::success(paginate_with_resource(CompanyInvitationResource::class, $res), 
         ModuleLangHelper::get($this->moduleName, 'list_invitation_employee'));
+    }
+
+    public function listWorkDayEmployee(Request $request): JsonResponse
+    {
+        $res = $this->service->listWorkDayEmployee($request);
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'list_work_days_employee'));
+    }
+
+    public function listRoleEmployee(Request $request): JsonResponse
+    {
+        $res = $this->service->listRoleEmployee($request);
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'list_role_employee'));
+    }
+
+    public function addTeamEmployee(StoreCompanyTeamUserRequest $request): JsonResponse
+    {
+        $res = $this->service->addTeamEmployee($request->validated());
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'add_team_employee'));
     }
 }

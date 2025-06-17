@@ -54,7 +54,9 @@ class CompanyUser extends Model
 		'status',
 		'is_owner',
 		'is_main',
-		'joined_at'
+		'joined_at',
+		'start_time',
+		'end_time'
 	];
 
 	public function company()
@@ -82,5 +84,10 @@ class CompanyUser extends Model
 		return $this->belongsToMany(Permission::class, 'company_user_permissions')
 					->withPivot('id')
 					->withTimestamps();
+	}
+
+	public function work_days()
+	{
+		return $this->hasMany(WorkDay::class);
 	}
 }

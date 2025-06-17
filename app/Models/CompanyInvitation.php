@@ -8,8 +8,10 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Class CompanyInvitation
@@ -68,4 +70,44 @@ class CompanyInvitation extends Model
 	{
 		return $this->belongsTo(CompanyTeam::class, 'team_id');
 	}
+
+	/**
+     * Apply multiple sort instructions as ['col1'=>'asc','col2'=>'desc']
+     */
+    public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
+    }
+
+		/**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+
+            switch ($field) {
+                case 'status':
+                    $query->where('status', $value);
+                    break;
+                default:
+                    // only apply if the column actually exists
+                    if (Schema::hasColumn($this->getTable(), $field)) {
+                        $query->where($field, $value);
+                    }
+            }
+        }
+
+        return $query;
+    }
 }

@@ -77,13 +77,14 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('appointments/{appointment}/confirm', [AppointmentController::class, 'confirm']);
         Route::post('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule']);
         
-        // Team management (CRUD, under settings)
+        // Team management (CRUD, under settings, add team)
         Route::prefix('setting')->group(function () {
             Route::post('/team', [SettingController::class, 'storeTeam']);
             Route::get('/team', [SettingController::class, 'indexTeam']);
             Route::get('/team/{data}', [SettingController::class, 'showTeam']);
             Route::put('/team/{data}', [SettingController::class, 'updateTeam']);
             Route::delete('/team/{data}', [SettingController::class, 'destroyTeam']);
+            Route::post('/team/employee', [SettingController::class, 'addTeamEmployee']);
         });
     });
 
@@ -115,13 +116,14 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::delete('/company', [SettingController::class, 'destroyCompany']); // Delete company
         Route::post('/company/exist-email', [SettingController::class, 'existEmail']);   // check email is exist on company
         Route::post('/company/exist-phone', [SettingController::class, 'existPhone']);   // check phone is exist on company
+        Route::get('/company/work-days', [SettingController::class, 'listWorkDayEmployee']);   // list work days
+        Route::get('/company/roles', [SettingController::class, 'listRoleEmployee']);   // list roles employee
 
         // Employee invitation management (invite, accept, reject, resend, cancel)
         Route::prefix('/company/employee')->group(function () {
             Route::get('/list', [SettingController::class, 'listEmployeeInvitation']);
             Route::post('/invite', [SettingController::class, 'inviteEmployee']);
             Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
-            Route::post('/reject', [SettingController::class, 'rejectEmployeeInvitation']);
             Route::post('/resend', [SettingController::class, 'resendEmployeeInvitation']);
             Route::post('/cancel', [SettingController::class, 'cancelEmployeeInvitation']);
         });

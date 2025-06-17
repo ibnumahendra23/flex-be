@@ -10,7 +10,9 @@ use App\Models\CompanyTeam;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use App\Models\CompanyInvitation;
+use App\Models\CompanyTeamUser;
 use App\Models\CompanyUserRole;
+use App\Models\WorkDay;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -135,14 +137,6 @@ class SettingRepository implements SettingRepositoryInterface
         return $userInvited;
     }
 
-    public function rejectEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
-    {
-        $userInvited->status = CompanyInvitationEnum::REJECTED->value;
-        $userInvited->save();
-
-        return $userInvited;
-    }
-
     public function cancelEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
     {
         $userInvited->status = CompanyInvitationEnum::CANCELLED->value;
@@ -162,6 +156,52 @@ class SettingRepository implements SettingRepositoryInterface
 
     public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator
     {
-        return $company->company_invitations()->paginate($request->input('per_page', 10));
+        $search  = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
+
+        $query =  $company->company_invitations()
+        ->when($request->input('search'), function ($query) use ($request, $search) {
+                $query->where('name', 'like', '%' . $search . '%');
+            })
+            ->filter($filters);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function listWorkDayEmployee(Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        return WorkDay::paginate($perPage);
+    }
+
+    public function listRoleEmployee(Request $request, Company $company): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+        $search  = $request->input('search');
+
+        $query = $company->company_user_roles()
+        ->search($search);
+
+        return $query->paginate($perPage);
+    }
+
+    public function addTeamEmployee(array $input): CompanyTeamUser
+    {
+        $data = [
+            'id' => (string) Str::uuid(),
+            'company_team_id' => $input['company_team_id'],
+            'company_user_id' => $input['company_user_id'],
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+        return CompanyTeamUser::create($data);
     }
 }

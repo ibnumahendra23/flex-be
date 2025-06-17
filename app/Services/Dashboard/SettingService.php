@@ -26,7 +26,9 @@ use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Mail\Auth\EmployeeInvitation;
 use App\Models\CompanyInvitation;
+use App\Models\CompanyTeamUser;
 use App\Models\Role;
+use App\Models\WorkDay;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -313,57 +315,21 @@ class SettingService
             );
         }
 
-        $email = $input['email'];
-        $existingUser = User::where('email', $email)->first(); // Check if user already exists (registered)
-        
+        $existingUser = $company->company_invitations()
+        ->where('email', $input['email'])
+        ->orWhereHas('user', function ($query) use ($input) {
+            $query->where('email', $input['email']);
+        })
+        ->first();
+
         if ($existingUser) {
-            // Case 1: User sudah register - add to company_user - add company_team_users
-            $isUserAlreadyInCompany = $company->users()->where('user_id', $existingUser->id)->exists();
-            
-            if ($isUserAlreadyInCompany) {
-                throw new TranslatableException(
-                    422,
-                    'api.ERROR.USER.ALREADY_USED_ON_COMPANY',
-                    'api.ERROR.USER.ALREADY_USED_ON_COMPANY'
-                );
-            }
-
-            return DB::transaction(function () use ($company, $existingUser, $input) {
-                // Add user to company_users
-                $companyUserId = (string) Str::uuid();
-                $companyUserData = [
-                    'id' => $companyUserId,
-                    'company_id' => $company->id,
-                    'user_id' => $existingUser->id,
-                    'is_main' => true,
-                    'is_owner' => false,
-                    'status' => CompanyStatusEnum::INVITED->value,
-                    'joined_at' => now(),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-
-                DB::table('company_users')->insert($companyUserData);
-                $companyUser = (object) $companyUserData;
-
-                // Add user to company_team_users
-                DB::table('company_team_users')->insert([
-                    'id' => (string) Str::uuid(),
-                    'company_team_id' => $input['team_id'],
-                    'company_user_id' => $companyUser->id,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-
-                // Update user role to employee
-                User::where('id', $existingUser->id)->update([
-                    'global_role_id' => Role::where('name', RoleEnum::Employee->value)->first()->id
-                ]);
-                return $existingUser;
-            });
+            throw new TranslatableException(
+                422,
+                'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY',
+                'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY'
+            );
         }
 
-        // Case 2: User belum pernah register dan belum di-invite - create invitation dan kirim email
         $validateInput = [
             ...$input,
             'invited_by' => $user->id,
@@ -375,6 +341,52 @@ class SettingService
         ];
         
         $invitedUser = $this->repository->inviteEmployee($company, $validateInput);
+        DB::transaction(function () use ($company, $invitedUser, $input) {
+            // create user with role employee
+            $newUserData = [
+                'id'=> (string) Str::uuid(),
+                'name' => $invitedUser->name,
+                'email' => $invitedUser->email,
+                'phone' => $invitedUser->phone,
+                'password' => Hash::make('password'),
+                'language' => 'nl',
+                'global_role_id' => Role::where('name', RoleEnum::Employee->value)->first()->id,
+            ];
+            DB::table('users')->insert($newUserData);
+            $newUser = (object) $newUserData;
+
+            // Add user to company_users
+            $companyUserId = (string) Str::uuid();
+            $companyUserData = [
+                'id' => $companyUserId,
+                'company_id' => $company->id,
+                'user_id' => $newUser->id,
+                'is_main' => true,
+                'is_owner' => false,
+                'status' => CompanyStatusEnum::INVITED->value,
+                'start_time' => $input['start_time'],
+                'end_time' => $input['end_time'],
+                'joined_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            DB::table('company_users')->insert($companyUserData);
+            $companyUser = (object) $companyUserData;
+
+            // Add user work days
+            foreach ($input['work_days'] as $key => $value) {
+                DB::table('company_user_work_days')->insert([
+                    'id' => (string) Str::uuid(),
+                    'company_user_id' => $companyUser->id,
+                    'work_day_id' => $value,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            
+        });
         Mail::to($invitedUser->email)->queue(new EmployeeInvitation($invitedUser));
         
         return $invitedUser;
@@ -406,25 +418,6 @@ class SettingService
         $acceptedUser = $this->repository->acceptEmployeeInvitation($data);
 
         return $acceptedUser;
-    }
-    
-
-    public function rejectEmployeeInvitation(array $input): CompanyInvitation
-    {
-        $data = CompanyInvitation::where('token', $input['token'])
-            ->where('status', CompanyInvitationEnum::INVITED->value)
-            ->first();
-        
-        if (!$data) {
-            throw new TranslatableException(
-                404,
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-            );
-        }
-        $rejectedUser = $this->repository->rejectEmployeeInvitation($data);
-
-        return $rejectedUser;
     }
 
     public function cancelEmployeeInvitation(array $input): CompanyInvitation
@@ -469,5 +462,31 @@ class SettingService
         $user = Auth::user();
         $company = $user->mainCompany();
         return $this->repository->listEmployeeInvitation($request, $company);
+    }
+
+    public function listWorkDayEmployee(Request $request): LengthAwarePaginator
+    {
+        return $this->repository->listWorkDayEmployee($request);
+    }
+
+    public function listRoleEmployee(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+
+        return $this->repository->listRoleEmployee($request, $company);
+    }
+
+    public function addTeamEmployee(array $input): CompanyTeamUser
+    {
+        return $this->repository->addTeamEmployee($input);
     }
 }

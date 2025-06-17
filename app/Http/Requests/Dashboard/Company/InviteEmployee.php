@@ -33,13 +33,27 @@ class InviteEmployee extends BaseRequest
                 'max:255',
             ],
             'phone' => [
-                'string',
-                'max:255',
-            ],
-            'team_id' => [
                 'required',
                 'string',
-                'exists:company_teams,id',
+                'lowercase',
+                'max:255',
+            ],
+            'company_user_role_id' => [
+                'string',
+                'max:255',
+                'exists:company_user_roles,id',
+            ],
+            'work_days' => [
+                'required',
+                'array',
+            ],
+            'start_time' => [
+                'required',
+                'string',
+            ],
+            'end_time' => [
+                'required',
+                'string',
             ],
         ];
     }

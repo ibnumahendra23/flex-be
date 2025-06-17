@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             LanguageLineSeeder::class,
             // ProjectSeeder::class,
+            WorkDaySeeder::class,
 
         ]);
     }

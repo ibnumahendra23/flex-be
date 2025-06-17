@@ -10,6 +10,7 @@ use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUserRole;
 use App\Models\Role;
+use App\Models\WorkDay;
 use Illuminate\Http\Request;
 
 interface SettingRepositoryInterface
@@ -23,13 +24,15 @@ interface SettingRepositoryInterface
     public function storeTeam(Company $data, array $input): CompanyTeam;
     public function updateTeam(CompanyTeam $data, array $input): CompanyTeam;
     public function destroyTeam(CompanyTeam $data): CompanyTeam;
+    public function addTeamEmployee(array $input): CompanyTeamUser;
 
     public function inviteEmployee(Company $company, array $input);
     public function acceptEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
-    public function rejectEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     public function cancelEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     public function resendEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     public function listEmployeeInvitation(Request $request, Company $data):LengthAwarePaginator;
+    public function listWorkDayEmployee(Request $request):LengthAwarePaginator;
+    public function listRoleEmployee(Request $request, Company $data):LengthAwarePaginator;
     
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;

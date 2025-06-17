@@ -155,6 +155,10 @@ class Company extends Model
 	{
 		return $this->hasMany(Subscription::class);
 	}
+	public function company_user_work_days()
+	{
+		return $this->hasMany(WorkDay::class);
+	}
 
 	/**
      * Get the user's Stripe customer ID.
