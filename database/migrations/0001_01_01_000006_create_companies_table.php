@@ -83,8 +83,8 @@ return new class extends Migration
             $table->enum('status', ['invited', 'active', 'suspended', 'inactive'])->nullable();
             $table->boolean('is_owner')->default(false);
             $table->boolean('is_main')->default(false);
-            $table->time('start_time');
-            $table->time('end_time');
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
             $table->timestamp('joined_at')->nullable();
             $table->timestamps();
         });

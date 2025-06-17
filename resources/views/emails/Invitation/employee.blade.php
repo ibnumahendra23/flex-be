@@ -9,5 +9,5 @@
 </x-mail::panel>
 
 {!! __('email.GLOBAL.OUTRO-WITH-NAME', ['name' => config('app.name')]) !!}
-
+ssdserwr
 </x-mail::message>
