@@ -110,6 +110,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('/trial', [SettingController::class, 'createTrial']); // Activate free trial (only once per company, enforced in backend)
 
         // Company setup and management (for onboarding and settings)
+        // Route::get('/', [SettingController::class, 'listUserCompany']);   // list roles employee
         Route::post('/company', [SettingController::class, 'setupCompany']); // Initial company setup after registration
         Route::get('/company', [SettingController::class, 'showCompany']);   // Get current company info
         Route::put('/company', [SettingController::class, 'updateCompany']); // Update company info
@@ -120,7 +121,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('/company/roles', [SettingController::class, 'listRoleEmployee']);   // list roles employee
 
         // Employee invitation management (invite, accept, reject, resend, cancel)
-        Route::prefix('/company/employee')->group(function () {
+        Route::prefix('/company/invitation/employee')->group(function () {
             Route::get('/list', [SettingController::class, 'listEmployeeInvitation']);
             Route::post('/invite', [SettingController::class, 'inviteEmployee']);
             Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
