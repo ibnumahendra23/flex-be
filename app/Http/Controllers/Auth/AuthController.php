@@ -6,6 +6,7 @@ use App\Helpers\ResponseHelper;
 use App\Http\Controllers\UnauthenticatedController;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\PostLoginRequest;
+use App\Http\Requests\Auth\RegisterEmployeeRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\Auth\NewAccessTokenResource;
 use App\Http\Resources\Auth\UserResource;
@@ -104,6 +105,15 @@ class AuthController extends UnauthenticatedController
         return ResponseHelper::success(
             new UserResource($res),
             __('auth.register_success')
+        );
+    }
+
+    public function registerEmployee(RegisterEmployeeRequest $request): JsonResponse
+    {
+        $res = $this->service->registerEmployee($request);
+        return ResponseHelper::success(
+            new UserResource($res),
+            __('auth.register_employee_success')
         );
     }
 

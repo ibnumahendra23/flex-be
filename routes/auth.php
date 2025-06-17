@@ -9,6 +9,7 @@ Route::middleware('api')->group(function () {
     // Auth routes
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register/employee', [AuthController::class, 'registerEmployee']);
 
     // Email Verification Routes
     Route::middleware(['auth:sanctum'])->group(function () {

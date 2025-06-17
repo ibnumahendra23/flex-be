@@ -6,6 +6,7 @@ use App\Enums\RoleEnum;
 use App\Exceptions\TranslatableException;
 use App\Helpers\ResponseHelper;
 use App\Mail\Auth\EmailVerification;
+use App\Models\CompanyInvitation;
 use App\Models\Role;
 use App\Models\User;
 use App\Repositories\Auth\AuthRepositoryInterface;
@@ -85,6 +86,17 @@ class AuthService
         Mail::to($res)->queue(new EmailVerification($res));
 
         return $res;
+    }
+
+    public function registerEmployee($request)
+    {
+        $invitedUser = CompanyInvitation::where('token', $request->token)->firstOrFail();
+        $data = [
+            'language'                           => $request->language,
+            'password'                           => Hash::make($request->password),
+        ];
+
+        return $this->repository->registerEmployee($invitedUser, $data);
     }
 
     /**
