@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\CompanyUser;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
+use App\Enums\CompanyUserStatusEnum;
 
 class CompanyUserFactory extends Factory
 {
@@ -12,7 +12,7 @@ class CompanyUserFactory extends Factory
     {
         return [
             'id' => STR::uuid(),
-            'status' => $this->faker->randomElement(['invited', 'active', 'suspended', 'inactive']),
+            'status' => $this->faker->randomElement(CompanyUserStatusEnum::values()),
             'is_owner' => false,
             'is_main' => false,
             'joined_at' => now(),

@@ -88,6 +88,6 @@ class CompanyUser extends Model
 
 	public function work_days()
 	{
-		return $this->hasMany(WorkDay::class);
+		return $this->hasMany(CompanyUserWorkday::class);
 	}
 }

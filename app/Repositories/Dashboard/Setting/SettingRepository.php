@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Dashboard\Setting;
 
-use App\Enums\CompanyInvitationEnum;
+use App\Enums\CompanyInvitationStatusEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\User;
 use App\Models\Company;
@@ -16,6 +16,12 @@ use App\Models\CompanyUserRole;
 use App\Models\WorkDay;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Helpers\CompanyRoleHelper;
+use App\Enums\CompanyUserStatusEnum;
+use App\Enums\RoleEnum;
+use App\Models\Role;
+use Illuminate\Support\Facades\Hash;
+
 
 class SettingRepository implements SettingRepositoryInterface
 {
@@ -101,65 +107,111 @@ class SettingRepository implements SettingRepositoryInterface
         return $data;
     }
 
-    public function inviteEmployee(Company $company, array $input): CompanyInvitation
+    public function inviteEmployee(Company $company, User $invitedBy, array $input, array $validWorkDays): CompanyInvitation
     {
-        return $company->company_invitations()->create($input);
+        return DB::transaction(function () use ($company, $invitedBy, $input, $validWorkDays) {
+
+            $invitation = $company->company_invitations()->create([
+                'invited_by' => $invitedBy->id,
+                'name' => $input['name'],
+                'email' => $input['email'],
+                'phone' => $input['phone'],
+                'status' => CompanyInvitationStatusEnum::INVITED->value,
+                'token' => Str::random(40),
+                'role' => $input['company_user_role_id'],
+            ]);
+
+            $user = User::firstOrCreate(
+                ['email' => $input['email']],
+                [
+                    'id' => (string) Str::uuid(),
+                    'name' => $input['name'],
+                    'phone' => $input['phone'],
+                    'password' => Hash::make(Str::random(16)),
+                    'language' => 'nl',
+                    'global_role_id' => Role::where('name', RoleEnum::Employee->value)->first()->id,
+                ]
+            );
+
+            $companyUser = $company->company_users()->create([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'is_main' => false,
+                'is_owner' => false,
+                'status' => CompanyUserStatusEnum::PENDING->value,
+                'start_time' => $input['start_time'],
+                'end_time' => $input['end_time'],
+                'joined_at' => now(),
+            ]);
+
+            foreach ($validWorkDays as $workDayId) {
+                $companyUser->work_days()->create([
+                    'id' => (string) Str::uuid(),
+                    'company_user_id' => $companyUser->id,
+                    'work_day_id' => $workDayId,
+                ]);
+            }
+
+            return $invitation;
+        });
     }
+
+    public function resendEmployeeInvitation(CompanyInvitation $invitation): CompanyInvitation
+    {
+        $invitation->update([
+            'status' => CompanyInvitationStatusEnum::RESENT->value,
+            'token' => Str::random(40),
+        ]);
+
+        return $invitation;
+    }
+
+
+    public function cancelEmployeeInvitation(CompanyInvitation $invitation): CompanyInvitation
+    {
+        DB::transaction(function () use ($invitation) {
+            $invitation->update([
+                'status' => CompanyInvitationStatusEnum::CANCELLED->value
+            ]);
+
+            $user = User::where('email', $invitation->email)->first();
+
+            if ($user) {
+                $companyUser = CompanyUser::where('user_id', $user->id)
+                    ->where('company_id', $invitation->company_id)
+                    ->first();
+
+                if ($companyUser) {
+                    $companyUser->work_days()->delete();
+                    $companyUser->delete();
+                }
+
+                if (CompanyUser::where('user_id', $user->id)->count() === 0) {
+                    $user->delete();
+                }
+            }
+        });
+
+        return $invitation;
+    }
+
 
     public function assignDefaultRoleToCompanyUser(Company $company): Company
     {
-        $defaultCompany = [
-            [
-                'id' => (string) Str::uuid(),
-                'name' => 'Verkoop',
-                'description' => 'Verkoopteam met beperkte rechten',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'id' => (string) Str::uuid(),
-                'name' => 'Uitvoering', 
-                'description' => 'Uitvoeringsteam met beperkte rechten',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]
-            ];
-        $company->company_user_roles()->createMany($defaultCompany);
-        
+        $company->company_user_roles()->createMany(
+            CompanyRoleHelper::defaultRoles()
+        );
         return $company;
     }
 
-    public function acceptEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
-    {
-        $userInvited->status = CompanyInvitationEnum::ACCEPTED->value;
-        $userInvited->accepted_at = now();
-        $userInvited->save();
+    // public function acceptEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
+    // {
+    //     $userInvited->status = CompanyInvitationStatusEnum::ACCEPTED->value;
+    //     $userInvited->accepted_at = now();
+    //     $userInvited->save();
 
-        return $userInvited;
-    }
-
-    public function cancelEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
-    {
-        $userInvited->status = CompanyInvitationEnum::CANCELLED->value;
-        $userInvited->save();
-
-        $user = User::where('email', $userInvited->email)->first();
-        if ($user) {
-            CompanyUser::where('user_id', $user->id)->update(['status' => CompanyStatusEnum::CANCELLED->value]);
-        }
-
-
-        return $userInvited;
-    }
-
-    public function resendEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
-    {
-        $userInvited->status = CompanyInvitationEnum::RESENT->value;
-        $userInvited->token = Str::random(40);
-        $userInvited->save();
-
-        return $userInvited;
-    }
+    //     return $userInvited;
+    // }
 
     public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator
     {
@@ -169,8 +221,6 @@ class SettingRepository implements SettingRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query =  $company->company_invitations()
-        ->where('status',CompanyInvitationEnum::ACCEPTED->value)
-        ->orWhere('status',CompanyInvitationEnum::INVITED->value)
         ->with(['roles'])
         ->when($request->input('search'), function ($query) use ($request, $search) {
                 $query->where('name', 'like', '%' . $search . '%');

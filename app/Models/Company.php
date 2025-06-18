@@ -155,14 +155,25 @@ class Company extends Model
 	{
 		return $this->hasMany(Subscription::class);
 	}
-	public function company_user_work_days()
-	{
-		return $this->hasMany(WorkDay::class);
-	}
+	// public function company_user_work_days()
+	// {
+	// 	return $this->hasMany(WorkDay::class);
+	// }
 
 	public function company_user(){
-				return $this->belongsTo(CompanyUser::class);
+		return $this->belongsTo(CompanyUser::class);
 	}
+
+	public function company_users()
+	{
+		return $this->hasMany(CompanyUser::class);
+	}
+
+	// public function work_days()
+	// {
+	// 	return $this->belongsToMany(WorkDay::class, 'company_user_work_days', 'company_user_id', 'work_day_id')
+	// 			->withTimestamps();
+	// }
 
 	/**
      * Get the user's Stripe customer ID.

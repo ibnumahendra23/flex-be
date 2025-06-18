@@ -2,9 +2,11 @@
 
 namespace App\Repositories\Auth;
 
-use App\Enums\CompanyInvitationEnum;
+use App\Enums\CompanyUserStatusEnum;
+use App\Enums\CompanyInvitationStatusEnum;
 use App\Models\CompanyInvitation;
 use App\Models\User;
+use App\Models\CompanyUser;
 use Illuminate\Support\Facades\DB;
 
 class AuthRepository implements AuthRepositoryInterface
@@ -19,23 +21,26 @@ class AuthRepository implements AuthRepositoryInterface
         return User::findOrFail($id);
     }
 
-    public function registerEmployee(CompanyInvitation $user, array $data): User
+    public function registerEmployee(CompanyInvitation $invitation, array $data): User
     {
-        return DB::transaction(function () use ($user, $data) {
-            // Update status on company_invitation to accepted
-            $user->update([
-                'status' => CompanyInvitationEnum::ACCEPTED->value,
+        return DB::transaction(function () use ($invitation, $data) {
+
+            $invitation->update([
+                'status' => CompanyInvitationStatusEnum::ACCEPTED->value,
                 'accepted_at' => now(),
             ]);
 
-            // Update user data
-            $userModel = User::where('email', $user->email)->firstOrFail();
-            $userModel->update([
-                'password' => $data['password'],
-                'language' => $data['language'],
-            ]);
+            $user = User::where('email', $invitation->email)->firstOrFail();
+            $user->update($data);
 
-            return $userModel;
+            CompanyUser::where('company_id', $invitation->company_id)
+                ->where('user_id', $user->id)
+                ->update([
+                    'status' => CompanyUserStatusEnum::ACTIVE->value,
+                    'joined_at' => now(),
+                ]);
+
+            return $user;
         });
     }
 }

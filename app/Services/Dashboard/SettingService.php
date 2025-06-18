@@ -2,8 +2,9 @@
 
 namespace App\Services\Dashboard;
 
-use App\Enums\CompanyInvitationEnum;
+use App\Enums\CompanyInvitationStatusEnum;
 use App\Enums\CompanyStatusEnum;
+use App\Enums\CompanyUserStatusEnum;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -21,7 +22,6 @@ use Laravel\Cashier\Subscription;
 use Stripe\SetupIntent;
 use Cloudinary\Cloudinary;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Mail\Auth\EmployeeInvitation;
@@ -298,12 +298,11 @@ class SettingService
 
     public function destroyTeam(CompanyTeam $data): CompanyTeam
     {
-        // dd($data);
         return $this->repository->destroyTeam($data);
     }
 
     // ----------------- Invite Employee ----------------- \\
-    public function inviteEmployee(array $input)
+    public function inviteEmployee(array $input): CompanyInvitation
     {
         $user = Auth::user();
         $company = $user->mainCompany();
@@ -316,138 +315,73 @@ class SettingService
             );
         }
 
-        $existingUser = $company->company_invitations()
-        ->where('email', $input['email'])
-        ->orWhereHas('user', function ($query) use ($input) {
-            $query->where('email', $input['email']);
-        })
-        ->first();
+        $existingInvitation = $company->company_invitations()->where('email', $input['email'])->first();
 
-        if ($existingUser) {
+        if ($existingInvitation) {
+            throw new TranslatableException(422, 'api.ERROR.USER.ALREADY_INVITED', 'api.ERROR.USER.ALREADY_INVITED');
+        }
+
+        $existingCompanyUser = $company->company_users()->whereHas('user', function ($query) use ($input) {
+            $query->where('email', $input['email']);
+        })->first();
+
+        if ($existingCompanyUser) {
+            throw new TranslatableException(422, 'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY', 'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY');
+        }
+
+        $validWorkDays = WorkDay::whereIn('id', $input['work_days'])->pluck('id')->toArray();
+        if (count($validWorkDays) !== count($input['work_days'])) {
+            throw new TranslatableException(422, 'api.ERROR.WORKDAY.INVALID', 'api.ERROR.WORKDAY.INVALID');
+        }
+
+        $invitation = $this->repository->inviteEmployee($company, $user, $input, $validWorkDays);
+
+        Mail::to($invitation->email)->queue(new EmployeeInvitation($invitation->id));
+
+        return $invitation;
+    }
+
+    public function cancelEmployeeInvitation(CompanyInvitation $invitation): CompanyInvitation
+    {
+        if (!$invitation) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+            );
+        }
+
+        $this->repository->cancelEmployeeInvitation($invitation);
+
+        return $invitation;
+    }
+
+    public function resendEmployeeInvitation(CompanyInvitation $invitation): CompanyInvitation
+    {
+        if (!$invitation) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+                'api.ERROR.USER.INVITATION_NOT_FOUND',
+            );
+        }
+
+        if (!in_array($invitation->status, [
+            CompanyInvitationStatusEnum::INVITED->value,
+            CompanyInvitationStatusEnum::RESENT->value,
+        ])) {
             throw new TranslatableException(
                 422,
-                'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY',
-                'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY'
+                'api.ERROR.USER.INVITATION_EXPIRED',
+                'api.ERROR.USER.INVITATION_EXPIRED',
             );
         }
 
-        $validateInput = [
-            ...$input,
-            'invited_by' => $user->id,
-            'name' => $input['name'],
-            'phone' => $input['phone'],
-            'status' => CompanyInvitationEnum::INVITED->value,
-            'token' => Str::random(40),
-            'role' => $input['company_user_role_id'],
-        ];
-        
-        $invitedUser = $this->repository->inviteEmployee($company, $validateInput);
-        DB::transaction(function () use ($company, $invitedUser, $input) {
-            // create user with role employee
-            $newUserData = [
-                'id'=> (string) Str::uuid(),
-                'name' => $invitedUser->name,
-                'email' => $invitedUser->email,
-                'phone' => $invitedUser->phone,
-                'password' => Hash::make('password'),
-                'language' => 'nl',
-                'global_role_id' => Role::where('name', RoleEnum::Employee->value)->first()->id,
-            ];
-            DB::table('users')->insert($newUserData);
-            $newUser = (object) $newUserData;
+        $invitation = $this->repository->resendEmployeeInvitation($invitation);
 
-            // Add user to company_users
-            $companyUserId = (string) Str::uuid();
-            $companyUserData = [
-                'id' => $companyUserId,
-                'company_id' => $company->id,
-                'user_id' => $newUser->id,
-                'is_main' => true,
-                'is_owner' => false,
-                'status' => CompanyStatusEnum::INVITED->value,
-                'start_time' => $input['start_time'],
-                'end_time' => $input['end_time'],
-                'joined_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+        Mail::to($invitation->email)->queue(new EmployeeInvitation($invitation->id));
 
-            DB::table('company_users')->insert($companyUserData);
-            $companyUser = (object) $companyUserData;
-
-            // Add user work days
-            foreach ($input['work_days'] as $key => $value) {
-                DB::table('company_user_work_days')->insert([
-                    'id' => (string) Str::uuid(),
-                    'company_user_id' => $companyUser->id,
-                    'work_day_id' => $value,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-
-            
-        });
-        Mail::to($invitedUser->email)->queue(new EmployeeInvitation($invitedUser));
-        
-        return $invitedUser;
-    }
-
-    public function existEmail(array $input): bool
-    {
-        $user = Auth::user();
-        $company = $user->mainCompany();
-
-        return $company->users()
-        ->where('email', $input['email'])
-        ->exists();
-    }
-
-    public function acceptEmployeeInvitation(array $input): CompanyInvitation
-    {
-        $data = CompanyInvitation::where('token', $input['token'])
-            ->where('status', CompanyInvitationEnum::INVITED->value)
-            ->first();
-        
-        if (!$data) {
-            throw new TranslatableException(
-                404,
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-            );
-        }
-        $acceptedUser = $this->repository->acceptEmployeeInvitation($data);
-
-        return $acceptedUser;
-    }
-
-    public function cancelEmployeeInvitation(CompanyInvitation $data, array $input): CompanyInvitation
-    {    
-        if (!$data) {
-            throw new TranslatableException(
-                404,
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-            );
-        }
-        $rejectedUser = $this->repository->cancelEmployeeInvitation($data);
-
-        return $rejectedUser;
-    }
-
-    public function resendEmployeeInvitation(CompanyInvitation $data, array $input): CompanyInvitation
-    {
-        if (!$data) {
-            throw new TranslatableException(
-                404,
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-            );
-        }
-        $resendUser = $this->repository->resendEmployeeInvitation($data);
-        Mail::to($resendUser->email)->queue(new EmployeeInvitation($resendUser));
-
-        return $resendUser;
+        return $invitation;
     }
 
     public function listEmployeeInvitation(Request $request): LengthAwarePaginator

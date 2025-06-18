@@ -21,7 +21,7 @@ class EmployeeInvitation extends Mailable
      *
      * @param User $user
      */
-    public function __construct(private CompanyInvitation $user) {}
+    public function __construct(private string $invitationId) {}
 
     /**
      * Get the message envelope.
@@ -40,21 +40,15 @@ class EmployeeInvitation extends Mailable
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
-    public function content(): Content
+    public function build()
     {
-        // if ($this->user->email_verified) {
-        //     throw new Exception("User {$this->user->id} already verified the email address.");
-        // }
+        $invitation = CompanyInvitation::findOrFail($this->invitationId);
 
-        return new Content(
-            markdown: 'emails.Invitation.employee',
-            with: [
-                'user' => $this->user,
-            ]
-        );
+        return $this->subject(__('email.invitation.subject'))
+                    ->view('emails.Invitation.employee')
+                    ->with([
+                        'user' => $invitation,
+                    ]);
     }
 
     /**

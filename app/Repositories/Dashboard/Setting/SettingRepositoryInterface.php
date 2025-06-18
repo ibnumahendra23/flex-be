@@ -11,6 +11,9 @@ use App\Models\CompanyTeamUser;
 use App\Models\CompanyUserRole;
 use App\Models\Role;
 use App\Models\WorkDay;
+use App\Models\CompanyUser;
+use App\Enums\CompanyInvitationStatusEnum;
+use App\Enums\CompanyStatusEnum;
 use Illuminate\Http\Request;
 
 interface SettingRepositoryInterface
@@ -28,8 +31,8 @@ interface SettingRepositoryInterface
     public function updateEmployeeUser(array $input): User;
     public function deleteEmployeeUser(User $user): User;
 
-    public function inviteEmployee(Company $company, array $input);
-    public function acceptEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
+    public function inviteEmployee(Company $company, User $user, array $input, array $validWorkDays): CompanyInvitation;
+    // public function acceptEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     public function cancelEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     public function resendEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     public function listEmployeeInvitation(Request $request, Company $data):LengthAwarePaginator;

@@ -7,20 +7,31 @@ return [
     'welcome' => 'Welkom bij onze applicatie!',
     'password_reset' => [
         'subject' => 'Wachtwoord reset aanvraag',
-        'greeting' => 'Hallo, :name!',
+        'hello' => 'Hallo, :name!',
         'line1' => 'We hebben een verzoek ontvangen om uw wachtwoord te resetten.',
         'line2' => 'Als u dit verzoek niet heeft gedaan, negeer dan deze e-mail.',
         'action' => 'Wachtwoord resetten',
         'thanks' => 'Bedankt voor het gebruiken van onze applicatie!',
+        'ignore_if_not_you' => 'Als u dit verzoek niet heeft gedaan, kunt u deze e-mail veilig negeren.',
     ],
     'verification' => [
         'subject' => 'E-mail verificatie',
-        'greeting' => 'Hallo, :name!',
+        'hello' => 'Hallo, :name!',
         'line1' => 'Verifieer alstublieft uw e-mailadres door op de onderstaande knop te klikken.',
         'action' => 'E-mailadres verifiëren',
         'thanks' => 'Bedankt voor het gebruiken van onze applicatie!',
+        'ignore_if_not_you' => 'Als u deze verificatie niet verwachtte, kunt u deze e-mail veilig negeren.',
+    ],
+    'failed' => [
+        'already_verified' => 'Uw e-mailadres is al geverifieerd.',
     ],
     'invitation' => [
         'subject' => 'Uitnodiging voor medewerkers',
+        'hello' => 'Hallo :name,',
+        'intro' => 'Je bent uitgenodigd om lid te worden van ons team. Klik op onderstaande knop om je account te activeren.',
+        'button' => 'Uitnodiging accepteren',
+        'outro' => 'Met vriendelijke groeten, :app',
+        'ignore_if_not_you' => 'Als je deze uitnodiging niet verwachtte, kun je deze e-mail veilig negeren.',
     ],
+    'reserved' => 'Alle rechten voorbehouden.',
 ];

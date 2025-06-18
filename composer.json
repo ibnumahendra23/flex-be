@@ -41,7 +41,8 @@
         "files": [
             "app/Helpers/ResponseHelper.php",
             "app/Helpers/ModuleLangHelper.php",
-            "app/Helpers/PaginationHelper.php"
+            "app/Helpers/PaginationHelper.php",
+            "app/Helpers/CompanyRoleHelper.php"
         ]
     },
     "autoload-dev": {

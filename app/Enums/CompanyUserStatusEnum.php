@@ -2,13 +2,11 @@
 
 namespace App\Enums;
 
-enum CompanyInvitationEnum: string
+enum CompanyUserStatusEnum: string
 {
-    case INVITED = 'invited';
-    case ACCEPTED = 'accepted';
-    case REJECTED = 'rejected';
-    case CANCELLED = 'cancelled';
-    case RESENT = 'resent';
+    case ACTIVE = 'active';
+    case INACTIVE = 'inactive';
+    case PENDING = 'pending';
 
     public static function values(): array
     {
@@ -22,6 +20,6 @@ enum CompanyInvitationEnum: string
      */
     public function label(): string
     {
-        return __('module.company.team.type.' . $this->value);
+        return __('module.company.user.status.' . $this->value);
     }
 }

@@ -1,6 +1,8 @@
 <?php
 
 use App\Enums\CompanyTeamTypeEnum;
+use App\Enums\CompanyInvitationStatusEnum;
+use App\Enums\CompanyUserStatusEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +15,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-         Schema::create('companies', function (Blueprint $table) {
+        Schema::create('companies', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
             $table->text('description')->nullable();
@@ -80,7 +82,7 @@ return new class extends Migration
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignUuid('company_user_role_id')->nullable()->constrained('company_user_roles')->nullOnDelete();
-            $table->enum('status', ['invited', 'active', 'suspended', 'inactive'])->nullable();
+            $table->enum('status', CompanyUserStatusEnum::values())->default(CompanyUserStatusEnum::ACTIVE->value);
             $table->boolean('is_owner')->default(false);
             $table->boolean('is_main')->default(false);
             $table->time('start_time')->nullable();
@@ -111,7 +113,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email');
             $table->string('phone')->nullable();
-            $table->string('status');
+            $table->enum('status', CompanyInvitationStatusEnum::values())->default(CompanyInvitationStatusEnum::INVITED->value);
             $table->string('token')->unique();
             $table->string('role')->nullable();
             $table->timestamp('accepted_at')->nullable();

@@ -42,21 +42,17 @@ class EmailVerification extends Mailable
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
-    public function content(): Content
+    public function build()
     {
         if ($this->user->email_verified) {
             throw new Exception("User {$this->user->id} already verified the email address.");
         }
 
-        return new Content(
-            markdown: 'emails.Auth.email-verification',
-            with: [
-                'user' => $this->user,
-            ]
-        );
+        return $this->subject(__('email.verification.subject'))
+                    ->view('emails.Auth.email-verification')
+                    ->with([
+                        'user' => $this->user,
+                    ]);
     }
 
     /**

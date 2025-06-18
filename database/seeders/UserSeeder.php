@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\LeadStatusEnum;
 use App\Enums\ProjectStatusEnum;
 use App\Enums\RoleEnum;
+use App\Helpers\CompanyRoleHelper;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -73,7 +74,6 @@ class UserSeeder extends Seeder
             $companyCount++;
         }
 
-        // Admin tambahan
         User::factory()->verified()->create([
             'name' => 'Frenzo',
             'email' => 'frenzo@gmail.com',
@@ -87,6 +87,10 @@ class UserSeeder extends Seeder
         $company = Company::factory()->create();
 
         $company->stripeCreateCustomer();
+
+        $company->company_user_roles()->createMany(
+            CompanyRoleHelper::defaultRoles()
+        );
 
         CompanyAddress::factory()->create([
             'company_id' => $company->id,

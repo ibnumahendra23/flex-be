@@ -30,8 +30,6 @@ use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use App\Http\Controllers\Dashboard\AppointmentController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 // ----------------------
 // Public endpoints
@@ -122,7 +120,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Employee invitation management (invite, accept, reject, resend, cancel)
         Route::prefix('/company')->group(function () {
             Route::get('/roles', [SettingController::class, 'listRoleEmployee']);   // list roles employee
-            
+
             Route::get('/employee', [SettingController::class, 'listEmployee']); // List employees in the company
             Route::get('/employee/{data}', [SettingController::class, 'showEmployee']);
             Route::put('/employee/{data}', [SettingController::class, 'updateEmployee']);

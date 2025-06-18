@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Laravel\Sanctum\NewAccessToken;
+use Illuminate\Http\Request;
+use App\Enums\CompanyInvitationStatusEnum;
 
 class AuthService
 {
@@ -43,12 +45,14 @@ class AuthService
 
         $user = Auth::user();
 
-        if ($user->company_user->status === CompanyStatusEnum::SUSPENDED->value) {
-            throw new TranslatableException(
-                403,
-                'api.ERROR.AUTH.SUSPENDED_COMPANY_USER',
-                'api.ERROR.AUTH.SUSPENDED_COMPANY_USER'
-            );
+        if ($user->mainCompany()) {
+            if ($user->company_user->status === CompanyStatusEnum::SUSPENDED->value) {
+                throw new TranslatableException(
+                    403,
+                    'api.ERROR.AUTH.SUSPENDED_COMPANY_USER',
+                    'api.ERROR.AUTH.SUSPENDED_COMPANY_USER'
+                );
+            }
         }
 
         $expiresAt = now()->addDay();
@@ -77,35 +81,94 @@ class AuthService
     {
         $normalizedEmail = strtolower($request->email);
 
-        $data = [
-            'name'                               => $request->name,
-            'email'                              => $normalizedEmail,
-            'phone'                              => $request->phone,
-            'language'                           => $request->language,
-            'password'                           => Hash::make($request->password),
-            'email_verified_at'                  => null,
-            'email_verification_code'            => rand(100000, 999999),
+        $verificationData = [
+            'email_verified_at' => null,
+            'email_verification_code' => rand(100000, 999999),
             'email_verification_code_expires_at' => now()->addHour(),
-            'remember_token'                     => Str::random(10),
-            'global_role_id' => Role::where('name', RoleEnum::Company->value)->first()->id,
+            'remember_token' => Str::random(10),
         ];
 
-        $res = $this->repository->store($data);
+        $data = [
+            'name' => $request->name,
+            'email' => $normalizedEmail,
+            'phone' => $request->phone,
+            'language' => $request->language,
+            'password' => Hash::make($request->password),
+            'global_role_id' => Role::where('name', RoleEnum::Company->value)->first()->id,
+            ...$verificationData
+        ];
 
-        Mail::to($res)->queue(new EmailVerification($res));
-
-        return $res;
+        $user = $this->repository->store($data);
+        Mail::to($user)->queue(new EmailVerification($user));
+        return $user;
     }
 
-    public function registerEmployee($request)
+    public function registerEmployee($request): User
     {
-        $invitedUser = CompanyInvitation::where('token', $request->token)->firstOrFail();
-        $data = [
-            'language'                           => $request->language,
-            'password'                           => Hash::make($request->password),
+        $invitation = CompanyInvitation::where('token', $request->token)->firstOrFail();
+
+        $allowedStatuses = [
+            CompanyInvitationStatusEnum::INVITED->value,
+            CompanyInvitationStatusEnum::RESENT->value,
         ];
 
-        return $this->repository->registerEmployee($invitedUser, $data);
+        if (!in_array($invitation->status, $allowedStatuses, true)) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.INVITATION.ALREADY_ACCEPTED',
+                'api.ERROR.INVITATION.ALREADY_ACCEPTED'
+            );
+        }
+
+        $verificationData = [
+            'email_verified_at' => null,
+            'email_verification_code' => rand(100000, 999999),
+            'email_verification_code_expires_at' => now()->addHour(),
+        ];
+
+        $data = [
+            'language' => $request->language,
+            'password' => Hash::make($request->password),
+            ...$verificationData
+        ];
+
+        return $this->repository->registerEmployee($invitation, $data);
+    }
+
+    /**
+     * Check if the invitation token for employee registration is valid.
+     * 
+     */
+    public function checkInvitationToken(Request $request): CompanyInvitation
+    {
+        $token = $request->query('token');
+
+        $invitation = CompanyInvitation::where('token', $token)
+            ->with('company')
+            ->first();
+
+        if (!$invitation) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.INVITATION.NOT_FOUND',
+                'api.ERROR.INVITATION.NOT_FOUND'
+            );
+        }
+
+        $allowedStatuses = [
+            CompanyInvitationStatusEnum::INVITED->value,
+            CompanyInvitationStatusEnum::RESENT->value,
+        ];
+
+        if (!in_array($invitation->status, $allowedStatuses, true)) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.INVITATION.ALREADY_ACCEPTED',
+                'api.ERROR.INVITATION.ALREADY_ACCEPTED'
+            );
+        }
+
+        return $invitation;
     }
 
     /**

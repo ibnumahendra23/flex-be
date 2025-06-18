@@ -10,6 +10,7 @@ use App\Http\Requests\Auth\RegisterEmployeeRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\Auth\NewAccessTokenResource;
 use App\Http\Resources\Auth\UserResource;
+use App\Http\Resources\Auth\InvitationTokenResource;
 use App\Services\Auth\AuthService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
@@ -108,6 +109,15 @@ class AuthController extends UnauthenticatedController
         );
     }
 
+    public function checkInvitationToken(Request $request): JsonResponse
+    {
+        $res = $this->service->checkInvitationToken($request);
+        return ResponseHelper::success(
+            new InvitationTokenResource($res),
+            __('auth.invitation_token_validated')
+        );
+    }
+
     public function registerEmployee(RegisterEmployeeRequest $request): JsonResponse
     {
         $res = $this->service->registerEmployee($request);
@@ -116,8 +126,7 @@ class AuthController extends UnauthenticatedController
             __('auth.register_employee_success')
         );
     }
-
-
+    
     /**
      * @OA\Delete(
      *     path="/api/logout",

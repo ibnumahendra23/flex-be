@@ -29,7 +29,7 @@ class PasswordReset extends Mailable
      */
     public function envelope(): Envelope
     {
-        $subject = __('email.USER.PASSWORD-RESET.SUBJECT');
+        $subject = __('email.password_reset.subject');
 
         assert(is_string($subject));
 
@@ -38,18 +38,14 @@ class PasswordReset extends Mailable
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
-    public function content(): Content
+    public function build()
     {
-        return new Content(
-            markdown: 'emails.user.password-reset',
-            with: [
-                'user'  => $this->user,
-                'token' => $this->token,
-            ]
-        );
+        return $this->subject(__('email.password_reset.subject'))
+                    ->view('emails.Auth.password-reset')
+                    ->with([
+                        'user'  => $this->user,
+                        'token' => $this->token,
+                    ]);
     }
 
     /**
