@@ -421,12 +421,8 @@ class SettingService
         return $acceptedUser;
     }
 
-    public function cancelEmployeeInvitation(array $input): CompanyInvitation
-    {
-        $data = CompanyInvitation::where('token', $input['token'])
-            ->where('status', CompanyInvitationEnum::INVITED->value)
-            ->first();
-        
+    public function cancelEmployeeInvitation(CompanyInvitation $data, array $input): CompanyInvitation
+    {    
         if (!$data) {
             throw new TranslatableException(
                 404,
@@ -439,13 +435,8 @@ class SettingService
         return $rejectedUser;
     }
 
-    public function resendEmployeeInvitation(array $input): CompanyInvitation
+    public function resendEmployeeInvitation(CompanyInvitation $data, array $input): CompanyInvitation
     {
-        $data = CompanyInvitation::where('email', $input['email'])
-            ->where('status', CompanyInvitationEnum::INVITED->value)
-            ->orWhere('status', CompanyInvitationEnum::RESENDED->value)
-            ->first();
-        
         if (!$data) {
             throw new TranslatableException(
                 404,
@@ -455,6 +446,7 @@ class SettingService
         }
         $resendUser = $this->repository->resendEmployeeInvitation($data);
         Mail::to($resendUser->email)->queue(new EmployeeInvitation($resendUser));
+
         return $resendUser;
     }
 

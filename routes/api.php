@@ -118,20 +118,33 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('/company/exist-email', [SettingController::class, 'existEmail']);   // check email is exist on company
         Route::post('/company/exist-phone', [SettingController::class, 'existPhone']);   // check phone is exist on company
         Route::get('/company/work-days', [SettingController::class, 'listWorkDayEmployee']);   // list work days
-        Route::get('/company/roles', [SettingController::class, 'listRoleEmployee']);   // list roles employee
-
+        
         // Employee invitation management (invite, accept, reject, resend, cancel)
-        Route::prefix('/company/invitation/employee')->group(function () {
-            Route::get('/list', [SettingController::class, 'listEmployeeInvitation']);
-            Route::post('/invite', [SettingController::class, 'inviteEmployee']);
-            Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
-            Route::post('/resend', [SettingController::class, 'resendEmployeeInvitation']);
-            Route::post('/cancel', [SettingController::class, 'cancelEmployeeInvitation']);
-            Route::put('/update', [SettingController::class, 'updateEmployeeUser']);
-            Route::delete('/delete/{data}', [SettingController::class, 'deleteEmployeeUser']);
+        Route::prefix('/company')->group(function () {
+            Route::get('/roles', [SettingController::class, 'listRoleEmployee']);   // list roles employee
+            
+            Route::get('/employee', [SettingController::class, 'listEmployee']); // List employees in the company
+            Route::get('/employee/{data}', [SettingController::class, 'showEmployee']);
+            Route::put('/employee/{data}', [SettingController::class, 'updateEmployee']);
+            Route::delete('/employee/{data}', [SettingController::class, 'destroyEmployee']);
+
+            Route::prefix('/invitation')->group(function () {
+                Route::prefix('/employee')->group(function () {
+                    Route::get('/', [SettingController::class, 'listEmployeeInvitation']);
+                    Route::post('/', [SettingController::class, 'inviteEmployee']);
+                    Route::put('/{data}', [SettingController::class, 'resendEmployeeInvitation']);
+                    Route::delete('/{data}', [SettingController::class, 'cancelEmployeeInvitation']);
+                });
+
+                // Customer invitation management
+            });
         });
     });
 
+// Employee List
+// Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
+// Route::put('/update', [SettingController::class, 'updateEmployeeUser']);
+// Route::delete('/delete/{data}', [SettingController::class, 'deleteEmployeeUser']);
     // ----------------------
     // Subscription and lead management
     // ----------------------

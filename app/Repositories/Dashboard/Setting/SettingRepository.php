@@ -154,7 +154,7 @@ class SettingRepository implements SettingRepositoryInterface
 
     public function resendEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
     {
-        $userInvited->status = CompanyInvitationEnum::RESENDED->value;
+        $userInvited->status = CompanyInvitationEnum::RESENT->value;
         $userInvited->token = Str::random(40);
         $userInvited->save();
 

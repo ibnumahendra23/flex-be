@@ -22,6 +22,7 @@ use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
+use App\Models\CompanyInvitation;
 use App\Models\CompanyTeam;
 use App\Models\User;
 use App\Services\Dashboard\SettingService;
@@ -345,37 +346,37 @@ class SettingController extends Controller
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'invite_employee'));
     }
 
+    public function listEmployeeInvitation(Request $request): JsonResponse
+    {
+        $res = $this->service->listEmployeeInvitation($request);
+        return ResponseHelper::success(paginate_with_resource(CompanyInvitationResource::class, $res), 
+        ModuleLangHelper::get($this->moduleName, 'list_invitation_employee'));
+    }
+
+    // public function acceptEmployeeInvitation(AcceptEmployee $request): JsonResponse
+    // {
+    //     $res = $this->service->acceptEmployeeInvitation($request->Validated());
+    //     return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'accept_employee'));   
+    // }
+
+    public function resendEmployeeInvitation(ResendEmployee $request, CompanyInvitation $data): JsonResponse
+    {
+        $res = $this->service->resendEmployeeInvitation($data, $request->Validated());
+        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'resend_employee'));   
+    }
+
+    public function cancelEmployeeInvitation(CancelEmployee $request, CompanyInvitation $data): JsonResponse
+    {
+        $res = $this->service->cancelEmployeeInvitation($data, $request->Validated());
+        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'cancel_employee'));   
+    }
+
     /**
      * exist email on company
      */
     public function existEmail(ExistEmailRequest $request): bool
     {
         return (bool)$this->service->existEmail($request->validated());
-    }
-
-    public function acceptEmployeeInvitation(AcceptEmployee $request): JsonResponse
-    {
-        $res = $this->service->acceptEmployeeInvitation($request->Validated());
-        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'accept_employee'));   
-    }
-
-    public function resendEmployeeInvitation(ResendEmployee $request): JsonResponse
-    {
-        $res = $this->service->resendEmployeeInvitation($request->Validated());
-        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'resend_employee'));   
-    }
-
-    public function cancelEmployeeInvitation(CancelEmployee $request): JsonResponse
-    {
-        $res = $this->service->cancelEmployeeInvitation($request->Validated());
-        return ResponseHelper::success(New CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'resend_employee'));   
-    }
-
-    public function listEmployeeInvitation(Request $request): JsonResponse
-    {
-        $res = $this->service->listEmployeeInvitation($request);
-        return ResponseHelper::success(paginate_with_resource(CompanyInvitationResource::class, $res), 
-        ModuleLangHelper::get($this->moduleName, 'list_invitation_employee'));
     }
 
     public function listWorkDayEmployee(Request $request): JsonResponse
