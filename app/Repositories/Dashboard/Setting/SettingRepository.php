@@ -6,6 +6,7 @@ use App\Enums\CompanyInvitationEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\User;
 use App\Models\Company;
+use App\Models\CompanyAgenda;
 use App\Models\CompanyTeam;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -14,6 +15,7 @@ use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
 use App\Models\CompanyUserRole;
 use App\Models\WorkDay;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -229,5 +231,51 @@ class SettingRepository implements SettingRepositoryInterface
         $user->delete();
 
         return $user;
+    }
+
+    public function listCompanyAgenda(Request $request, Company $company): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = $company->company_agendas();
+
+        return $query->paginate($perPage);
+    }
+
+    public function storeCompanyAgenda(Company $company, array $input): Collection
+    {
+        DB::transaction(function () use ($company, $input) {
+            $companyAgendaIds = collect($input)
+                ->filter(fn($value) => !empty($value['id']))
+                ->pluck('id')
+                ->toArray();
+
+            $company->company_agendas()->whereNotIn('id', $companyAgendaIds)->delete();
+
+            foreach ($input as $value) {
+                if (!empty($value['id'])) {
+                    $companyAgenda = $company->company_agendas()->find($value['id']);
+                    
+                    // Update existing agenda
+                    $companyAgenda->title = $value['title'];
+                    $companyAgenda->start_time = $value['start_time'];
+                    $companyAgenda->end_time = $value['end_time'];
+                    $companyAgenda->sales_appointment = $value['sales_appointment'];
+                    $companyAgenda->executor_appointment = $value['executor_appointment'];
+                    $companyAgenda->save();
+                } else {
+                    $company->company_agendas()->create([
+                        'company_id' => $company->id,
+                        'title' => $value['title'],
+                        'start_time' => $value['start_time'],
+                        'end_time' => $value['end_time'],
+                        'sales_appointment' => $value['sales_appointment'],
+                        'executor_appointment' => $value['executor_appointment'],
+                    ]);
+                }
+            }
+        });
+
+        return $company->company_agendas()->get();
     }
 }

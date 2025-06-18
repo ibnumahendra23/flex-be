@@ -130,6 +130,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::put('/update', [SettingController::class, 'updateEmployeeUser']);
             Route::delete('/delete/{data}', [SettingController::class, 'deleteEmployeeUser']);
         });
+
+        Route::prefix('/agenda')->group(function () {
+            Route::get('/list', [SettingController::class, 'listCompanyAgenda']);
+            Route::post('/create', [SettingController::class, 'createCompanyAgenda']);
+        });
     });
 
     // ----------------------

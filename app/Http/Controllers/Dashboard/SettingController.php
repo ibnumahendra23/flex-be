@@ -7,6 +7,7 @@ use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Company\AcceptEmployee;
 use App\Http\Requests\Dashboard\Company\CancelEmployee;
+use App\Http\Requests\Dashboard\Company\CompanyAgenda\StoreCompanyAgendaRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamUserRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateCompanyTeamRequest;
@@ -19,6 +20,7 @@ use App\Http\Requests\Dashboard\Company\ResendEmployee;
 use App\Http\Requests\Dashboard\Package\UpdatePackageRequest;
 use App\Http\Requests\Dashboard\Profile\ExistEmailRequest;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\CompanyAgendaResource;
 use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
@@ -404,5 +406,19 @@ class SettingController extends Controller
         $res = $this->service->deleteEmployeeUser($data);
         return ResponseHelper::success($res,
         ModuleLangHelper::get($this->moduleName, 'delete_employee_user'));
+    }
+
+    public function listCompanyAgenda(Request $request): JsonResponse
+    {
+        $res = $this->service->listCompanyAgenda($request);
+        return ResponseHelper::success(paginate_with_resource(CompanyAgendaResource::class, $res), 
+        ModuleLangHelper::get($this->moduleName, 'list_company_agenda'));
+    }
+
+    public function createCompanyAgenda(StoreCompanyAgendaRequest $request): JsonResponse
+    {
+        $res = $this->service->storeCompanyAgenda($request->validated());
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'create_company_agenda'));
     }
 }

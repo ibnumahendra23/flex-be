@@ -4,6 +4,7 @@ namespace App\Repositories\Dashboard\Setting;
 
 use App\Models\User;
 use App\Models\Company;
+use App\Models\CompanyAgenda;
 use App\Models\CompanyInvitation;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\CompanyTeam;
@@ -12,6 +13,7 @@ use App\Models\CompanyUserRole;
 use App\Models\Role;
 use App\Models\WorkDay;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 interface SettingRepositoryInterface
 {
@@ -35,6 +37,9 @@ interface SettingRepositoryInterface
     public function listEmployeeInvitation(Request $request, Company $data):LengthAwarePaginator;
     public function listWorkDayEmployee(Request $request):LengthAwarePaginator;
     public function listRoleEmployee(Request $request, Company $data):LengthAwarePaginator;
+
+    public function listCompanyAgenda(Request $request, Company $data): LengthAwarePaginator;
+    public function storeCompanyAgenda(Company $data, array $input): Collection;
     
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;

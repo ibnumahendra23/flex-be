@@ -164,6 +164,10 @@ class Company extends Model
 				return $this->belongsTo(CompanyUser::class);
 	}
 
+	public function company_agendas(){
+		return $this->hasMany(CompanyAgenda::class);
+	}
+
 	/**
      * Get the user's Stripe customer ID.
      *
