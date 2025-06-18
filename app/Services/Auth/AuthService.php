@@ -43,7 +43,7 @@ class AuthService
 
         $user = Auth::user();
 
-        if ($user->company_user->status === CompanyStatusEnum::SUSPENDED->value) {
+        if ($user->company_user && $user->company_user->status === CompanyStatusEnum::SUSPENDED->value) {
             throw new TranslatableException(
                 403,
                 'api.ERROR.AUTH.SUSPENDED_COMPANY_USER',

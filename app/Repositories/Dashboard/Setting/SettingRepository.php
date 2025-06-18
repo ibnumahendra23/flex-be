@@ -278,4 +278,36 @@ class SettingRepository implements SettingRepositoryInterface
 
         return $company->company_agendas()->get();
     }
+
+    public function createDefaultAgenda(Company $company): Collection
+    {
+        $defaultAgendas = [
+            [
+                'id' => (string) Str::uuid(),
+                'title' => 'Ochtend',
+                'start_time' => "09:00:00",
+                'end_time' => "12:00:00",
+                'sales_appointment' => 3,
+                'executor_appointment' => 2,
+            ],
+            [
+                'id' => (string) Str::uuid(),
+                'title' => 'Middag',
+                'start_time' => "13:00:00",
+                'end_time' => "17:00:00",
+                'sales_appointment' => 3,
+                'executor_appointment' => 2,
+            ],
+            [
+                'id' => (string) Str::uuid(),
+                'title' => 'Avond',
+                'start_time' => "18:00:00",
+                'end_time' => "21:00:00",
+                'sales_appointment' => 3,
+                'executor_appointment' => 2,
+            ],
+        ];
+
+        return $company->company_agendas()->createMany($defaultAgendas);
+    }
 }

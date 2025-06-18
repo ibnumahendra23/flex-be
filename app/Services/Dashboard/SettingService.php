@@ -215,6 +215,7 @@ class SettingService
         }
         
         $company = $this->repository->storeCompany($user, $data);
+        $this->repository->createDefaultAgenda($company);
         $company->stripeCreateCustomer();
         $this->repository->assignDefaultRoleToCompanyUser($company);
 
