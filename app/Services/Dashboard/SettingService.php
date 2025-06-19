@@ -25,6 +25,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Mail\Auth\EmployeeInvitation;
+use App\Models\CompanyAgenda;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
@@ -214,6 +215,7 @@ class SettingService
         }
         
         $company = $this->repository->storeCompany($user, $data);
+        $this->repository->createDefaultAgenda($company);
         $company->stripeCreateCustomer();
         $this->repository->assignDefaultRoleToCompanyUser($company);
 
@@ -428,5 +430,35 @@ class SettingService
     public function deleteEmployeeUser(User $user): User
     {
         return $this->repository->deleteEmployeeUser($user);
+    }
+
+    public function listCompanyAgenda(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->listCompanyAgenda($request, $company);
+    }
+
+    public function storeCompanyAgenda(array $input): Collection
+    {
+         $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->storeCompanyAgenda($company, $input);
     }
 }

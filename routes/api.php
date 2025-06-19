@@ -30,6 +30,9 @@ use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use App\Http\Controllers\Dashboard\AppointmentController;
+use App\Http\Controllers\Dashboard\ProductController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 // ----------------------
 // Public endpoints
@@ -137,6 +140,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
                 // Customer invitation management
             });
         });
+
+        Route::prefix('/agenda')->group(function () {
+            Route::get('/list', [SettingController::class, 'listCompanyAgenda']);
+            Route::post('/create', [SettingController::class, 'createCompanyAgenda']);
+        });
     });
 
 // Employee List
@@ -154,6 +162,25 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         ->only(['index', 'show', 'store', 'update'])
         ->parameters(['lead' => 'data']);
     Route::delete('/lead', [LeadController::class, 'destroy']);
+
+    // ----------------------
+    // Product endpoints
+    // ----------------------
+    Route::prefix('/products')->group(function () {
+
+        // Product Management (CRUD)
+        Route::get('/list', [ProductController::class, 'listProduct']);
+        Route::post('/create', [ProductController::class, 'storeProduct']);
+        Route::patch('/update/{data}', [ProductController::class, 'updateProduct']);
+        Route::delete('/delete', [ProductController::class, 'destroyProduct']);
+
+        // Category Management (CRUD)
+        Route::prefix('/category')->group(function () {
+        Route::get('/list', [ProductController::class, 'listCategoryProduct']);
+        Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
+        Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
+        });
+    });
 });
 
 // ----------------------

@@ -160,7 +160,8 @@ class Company extends Model
 	// 	return $this->hasMany(WorkDay::class);
 	// }
 
-	public function company_user(){
+	public function company_user()
+	{
 		return $this->belongsTo(CompanyUser::class);
 	}
 
@@ -174,6 +175,10 @@ class Company extends Model
 	// 	return $this->belongsToMany(WorkDay::class, 'company_user_work_days', 'company_user_id', 'work_day_id')
 	// 			->withTimestamps();
 	// }
+
+	public function company_agendas(){
+		return $this->hasMany(CompanyAgenda::class);
+	}
 
 	/**
      * Get the user's Stripe customer ID.
