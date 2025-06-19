@@ -154,14 +154,18 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     // Product endpoints
     // ----------------------
     Route::prefix('/products')->group(function () {
-        // Route::get('/list', [SettingController::class, 'listCompanyAgenda']);
 
+        // Product Management (CRUD)
+        Route::get('/list', [ProductController::class, 'listProduct']);
+        Route::post('/create', [ProductController::class, 'storeProduct']);
+        Route::patch('/update/{data}', [ProductController::class, 'updateProduct']);
+        Route::delete('/delete', [ProductController::class, 'destroyProduct']);
 
         // Category Management (CRUD)
         Route::prefix('/category')->group(function () {
         Route::get('/list', [ProductController::class, 'listCategoryProduct']);
         Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
-        Route::put('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
+        Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
         });
     });
 });

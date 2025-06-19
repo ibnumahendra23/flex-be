@@ -23,8 +23,12 @@ class StoreProductRequest extends BaseRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
             'description' => ['string', 'max:255'],
+            'unit' => ['required', 'string', 'max:50'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'btw_percentage' => ['required', 'numeric', 'min:0', 'max:100'],
+            'category_id' => ['required', 'exists:company_product_categories,id'],
         ];
     }
 }
