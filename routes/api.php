@@ -30,6 +30,7 @@ use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use App\Http\Controllers\Dashboard\AppointmentController;
+use App\Http\Controllers\Dashboard\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -148,6 +149,21 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         ->only(['index', 'show', 'store', 'update'])
         ->parameters(['lead' => 'data']);
     Route::delete('/lead', [LeadController::class, 'destroy']);
+
+    // ----------------------
+    // Product endpoints
+    // ----------------------
+    Route::prefix('/products')->group(function () {
+        // Route::get('/list', [SettingController::class, 'listCompanyAgenda']);
+
+
+        // Category Management (CRUD)
+        Route::prefix('/category')->group(function () {
+        Route::get('/list', [ProductController::class, 'listCategoryProduct']);
+        Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
+        Route::put('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
+        });
+    });
 });
 
 // ----------------------

@@ -33,7 +33,8 @@ use App\Repositories\Dashboard\Quote\QuoteRepository;
 use App\Repositories\Dashboard\Quote\QuoteRepositoryInterface;
 use App\Repositories\Dashboard\Appointment\AppointmentRepository;
 use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
-
+use App\Repositories\Dashboard\Product\ProductRepository;
+use App\Repositories\Dashboard\Product\ProductRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -55,6 +56,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(InvoiceRepositoryInterface::class, InvoiceRepository::class);
         $this->app->bind(QuoteRepositoryInterface::class, QuoteRepository::class);
         $this->app->bind(AppointmentRepositoryInterface::class, AppointmentRepository::class);
+        $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
     }
 
     public function boot()
