@@ -43,18 +43,7 @@ class CompanyInvitation extends Model
 		'accepted_at' => 'datetime'
 	];
 
-	protected $fillable = [
-		'invited_by',
-		'team_id',
-		'company_id',
-		'email',
-		'role',
-		'accepted_at',
-		'name',
-		'status',
-		'token',
-		'phone'
-	];
+	protected $guarded = ['id'];
 
 	public function company()
 	{

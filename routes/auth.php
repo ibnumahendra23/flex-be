@@ -9,8 +9,12 @@ Route::middleware('api')->group(function () {
     // Auth routes
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
-    Route::get('/register/employee', [AuthController::class, 'checkInvitationToken']);
+    Route::get('/register/employee', [AuthController::class, 'registerEmployeeVerify']);
     Route::post('/register/employee', [AuthController::class, 'registerEmployee']);
+
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::get('/reset-password', [AuthController::class, 'resetPasswordVerify']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     
     // Email Verification Routes
     Route::middleware(['auth:sanctum'])->group(function () {

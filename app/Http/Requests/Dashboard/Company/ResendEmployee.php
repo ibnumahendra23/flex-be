@@ -24,13 +24,6 @@ class ResendEmployee extends BaseRequest
 
     public function rules(): array
     {
-        return [
-            // 'email' => [
-            //     'required',
-            //     'string',
-            //     'lowercase',
-            //     'max:255',
-            // ],
-        ];
+        return [];
     }
 }

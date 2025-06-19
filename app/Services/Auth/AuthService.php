@@ -21,6 +21,7 @@ use Illuminate\Validation\Rules;
 use Laravel\Sanctum\NewAccessToken;
 use Illuminate\Http\Request;
 use App\Enums\CompanyInvitationStatusEnum;
+use App\Mail\Auth\PasswordReset;
 
 class AuthService
 {
@@ -29,16 +30,20 @@ class AuthService
     public function __construct(AuthRepositoryInterface $repository)
     {
         $this->repository = $repository;
+        $tokenRepo = app('auth.password.broker')->getRepository();
     }
 
-    public function login($request): NewAccessToken
+    public function login(array $input): NewAccessToken
     {
-        $credentials = $request->only(['email', 'password']);
+        $credentials = [
+            'email' => $input['email'],
+            'password' => $input['password'],
+        ];
 
         if (!Auth::attempt($credentials)) {
             throw new TranslatableException(
                 401,
-                '',
+                'api.ERROR.AUTH.INVALID_CREDENTIALS',
                 'api.ERROR.AUTH.INVALID_CREDENTIALS'
             );
         }
@@ -57,7 +62,7 @@ class AuthService
 
         $expiresAt = now()->addDay();
 
-        $isRemembered = filter_var($request->input('remember_me'), FILTER_VALIDATE_BOOLEAN);
+        $isRemembered = filter_var($input['remember_me'], FILTER_VALIDATE_BOOLEAN);
 
         if ($isRemembered) {
             $expiresAt = now()->addDays(30);
@@ -77,9 +82,9 @@ class AuthService
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function register($request): User
+    public function register(array $input): User
     {
-        $normalizedEmail = strtolower($request->email);
+        $normalizedEmail = strtolower($input['email']);
 
         $verificationData = [
             'email_verified_at' => null,
@@ -88,87 +93,160 @@ class AuthService
             'remember_token' => Str::random(10),
         ];
 
-        $data = [
-            'name' => $request->name,
+        $userData = [
+            'id' => (string) Str::uuid(),
+            'name' => $input['name'],
             'email' => $normalizedEmail,
-            'phone' => $request->phone,
-            'language' => $request->language,
-            'password' => Hash::make($request->password),
+            'phone' => $input['phone'],
+            'language' => $input['language'],
+            'password' => Hash::make($input['password']),
             'global_role_id' => Role::where('name', RoleEnum::Company->value)->first()->id,
             ...$verificationData
         ];
 
-        $user = $this->repository->store($data);
+        $user = $this->repository->store($userData);
         Mail::to($user)->queue(new EmailVerification($user));
+
         return $user;
     }
 
-    public function registerEmployee($request): User
+    public function registerEmployee(array $input): User
     {
-        $invitation = CompanyInvitation::where('token', $request->token)->firstOrFail();
+        $invitation = CompanyInvitation::where('token', $input['token'])->firstOrFail();
 
-        $allowedStatuses = [
+        if (!in_array($invitation->status, [
             CompanyInvitationStatusEnum::INVITED->value,
-            CompanyInvitationStatusEnum::RESENT->value,
-        ];
-
-        if (!in_array($invitation->status, $allowedStatuses, true)) {
+            CompanyInvitationStatusEnum::RESENT->value
+        ])) {
             throw new TranslatableException(
                 422,
-                'api.ERROR.INVITATION.ALREADY_ACCEPTED',
+                'Invitation already accepted or cancelled',
                 'api.ERROR.INVITATION.ALREADY_ACCEPTED'
             );
         }
 
-        $verificationData = [
-            'email_verified_at' => null,
-            'email_verification_code' => rand(100000, 999999),
-            'email_verification_code_expires_at' => now()->addHour(),
-        ];
+        if (now()->gt($invitation->expired_at)) {
+            throw new TranslatableException(
+                422,
+                'Invitation expired',
+                'api.ERROR.INVITATION.EXPIRED'
+            );
+        }
 
-        $data = [
-            'language' => $request->language,
-            'password' => Hash::make($request->password),
-            ...$verificationData
-        ];
-
-        return $this->repository->registerEmployee($invitation, $data);
+        return $this->repository->registerEmployee($invitation, $input);
     }
 
-    /**
-     * Check if the invitation token for employee registration is valid.
-     * 
-     */
-    public function checkInvitationToken(Request $request): CompanyInvitation
+    public function registerEmployeeVerify(string $token): CompanyInvitation
     {
-        $token = $request->query('token');
-
-        $invitation = CompanyInvitation::where('token', $token)
-            ->with('company')
-            ->first();
+        $invitation = CompanyInvitation::where('token', $token)->with('company')->first();
 
         if (!$invitation) {
             throw new TranslatableException(
                 404,
-                'api.ERROR.INVITATION.NOT_FOUND',
+                'Invitation not found',
                 'api.ERROR.INVITATION.NOT_FOUND'
             );
         }
 
-        $allowedStatuses = [
+        if (!in_array($invitation->status, [
             CompanyInvitationStatusEnum::INVITED->value,
-            CompanyInvitationStatusEnum::RESENT->value,
-        ];
-
-        if (!in_array($invitation->status, $allowedStatuses, true)) {
+            CompanyInvitationStatusEnum::RESENT->value
+        ])) {
             throw new TranslatableException(
                 422,
-                'api.ERROR.INVITATION.ALREADY_ACCEPTED',
+                'Invitation already accepted or cancelled',
                 'api.ERROR.INVITATION.ALREADY_ACCEPTED'
             );
         }
 
+        if (now()->gt($invitation->expired_at)) {
+            throw new TranslatableException(
+                422,
+                'Invitation expired',
+                'api.ERROR.INVITATION.EXPIRED'
+            );
+        }
+
         return $invitation;
+    }
+
+    public function forgotPassword(array $input): User
+    {
+        $user = User::where('email', $input['email'])->first();
+
+        if ($user === null) {
+            throw new TranslatableException(
+                404,
+                'User not found',
+                'api.ERROR.USER.NOT_FOUND'
+            );
+        }
+
+        $token = Password::broker()->createToken($user);
+
+        Mail::to($user->email)->queue(new PasswordReset($user, $token));
+
+        return $user;
+    }
+
+    public function resetPassword(array $input): void
+    {
+        $user = User::where('email', $input['email'])->first();
+
+        if (!$user) {
+            throw new TranslatableException(
+                404,
+                'User not found',
+                'api.ERROR.USER.NOT_FOUND'
+            );
+        }
+
+        $status = Password::broker()->reset(
+            [
+                'email' => $input['email'],
+                'password' => $input['password'],
+                'password_confirmation' => $input['password_confirmation'],
+                'token' => $input['token'],
+            ],
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                ])->save();
+            }
+        );
+
+        if ($status != Password::PASSWORD_RESET) {
+            throw new TranslatableException(
+                422,
+                'Failed to reset password',
+                'api.ERROR.PASSWORD-RESET.FAILED'
+            );
+        }
+    }
+
+    public function resetPasswordVerify(string $token, string $email): User
+    {
+        $user = User::where('email', $email)->first();
+
+        if (!$user) {
+            throw new TranslatableException(
+                404,
+                'User not found',
+                'api.ERROR.USER.NOT_FOUND'
+            );
+        }
+
+        $tokenRepo = Password::broker()->getRepository();
+
+        if (!$tokenRepo->exists($user, $token)) {
+            throw new TranslatableException(
+                422,
+                'Invalid password reset token',
+                'api.ERROR.PASSWORD-RESET.INVALID_TOKEN'
+            );
+        }
+
+        return $user;
     }
 
     /**
@@ -181,7 +259,10 @@ class AuthService
     public function logout(): void
     {
         $user = Auth::user();
-        $user->currentAccessToken()->delete();
+        $token = $user->currentAccessToken();
+        if ($token) {
+            $token->delete();
+        }
     }
 
     // /**
@@ -432,37 +513,37 @@ class AuthService
      * @throws TranslatableException
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function resetPassword(array $input): void
-    {
-        // Validate input
-        $validated = Validator::make($input, [
-            'token'        => ['required'],
-            'email'        => ['required', 'email:filter'],
-            'new_password' => ['required', 'string', Rules\Password::defaults()],
-        ])->validate();
+    // public function resetPassword(array $input): void
+    // {
+    //     // Validate input
+    //     $validated = Validator::make($input, [
+    //         'token'        => ['required'],
+    //         'email'        => ['required', 'email:filter'],
+    //         'new_password' => ['required', 'string', Rules\Password::defaults()],
+    //     ])->validate();
 
-        $reset = Password::broker()->reset(
-            [
-                'token'                 => $validated['token'],
-                'email'                 => $validated['email'],
-                'password'              => $validated['new_password'],
-                'password_confirmation' => $validated['new_password'],
-            ],
-            function ($user, $password) {
-                $user->password = Hash::make($password);
-                $user->setRememberToken(Str::random(60));
-                $user->save();
+    //     $reset = Password::broker()->reset(
+    //         [
+    //             'token'                 => $validated['token'],
+    //             'email'                 => $validated['email'],
+    //             'password'              => $validated['new_password'],
+    //             'password_confirmation' => $validated['new_password'],
+    //         ],
+    //         function ($user, $password) {
+    //             $user->password = Hash::make($password);
+    //             $user->setRememberToken(Str::random(60));
+    //             $user->save();
 
-                $user->tokens()->delete();
-            }
-        );
+    //             $user->tokens()->delete();
+    //         }
+    //     );
 
-        if ($reset !== Password::PASSWORD_RESET) {
-            throw new TranslatableException(
-                422,
-                'Invalid input for resetting the password.',
-                'api.ERROR.PASSWORD-RESET.INVALID-INPUT'
-            );
-        }
-    }
+    //     if ($reset !== Password::PASSWORD_RESET) {
+    //         throw new TranslatableException(
+    //             422,
+    //             'Invalid input for resetting the password.',
+    //             'api.ERROR.PASSWORD-RESET.INVALID-INPUT'
+    //         );
+    //     }
+    // }
 }

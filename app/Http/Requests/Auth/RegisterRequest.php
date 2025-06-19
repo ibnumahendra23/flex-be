@@ -51,6 +51,7 @@ class RegisterRequest extends BaseRequest
                 Rule::unique('users')->whereNull('deleted_at'),
             ],
             'phone' => [
+                'required',
                 'string',
                 'max:255',
                 Rule::unique('users')->whereNull('deleted_at'),
@@ -59,6 +60,10 @@ class RegisterRequest extends BaseRequest
                 'required',
                 'string',
                 Password::defaults(),
+            ],
+            'password_confirmation' => [
+                'required',
+                'same:password',
             ],
             'language' => [
                 'required',

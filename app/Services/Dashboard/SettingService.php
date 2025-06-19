@@ -315,23 +315,35 @@ class SettingService
             );
         }
 
-        $existingInvitation = $company->company_invitations()->where('email', $input['email'])->first();
+        $email = strtolower($input['email']);
 
-        if ($existingInvitation) {
-            throw new TranslatableException(422, 'api.ERROR.USER.ALREADY_INVITED', 'api.ERROR.USER.ALREADY_INVITED');
+        if ($company->company_invitations()
+            ->where('email', $email)
+            ->whereIn('status', [CompanyInvitationStatusEnum::INVITED->value, CompanyInvitationStatusEnum::RESENT->value])
+            ->exists()) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.INVITATION.ALREADY_EXISTS',
+                'api.ERROR.INVITATION.ALREADY_EXISTS'
+            );
         }
 
-        $existingCompanyUser = $company->company_users()->whereHas('user', function ($query) use ($input) {
-            $query->where('email', $input['email']);
-        })->first();
-
-        if ($existingCompanyUser) {
-            throw new TranslatableException(422, 'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY', 'api.ERROR.USER.ALREADY_EXISTS_IN_COMPANY');
+        $existingGlobalUser = User::where('email', $email)->first();
+        if ($existingGlobalUser && CompanyUser::where('user_id', $existingGlobalUser->id)->exists()) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.USER.ALREADY_EXISTS_IN_ANOTHER_COMPANY',
+                'api.ERROR.USER.ALREADY_EXISTS_IN_ANOTHER_COMPANY'
+            );
         }
 
         $validWorkDays = WorkDay::whereIn('id', $input['work_days'])->pluck('id')->toArray();
         if (count($validWorkDays) !== count($input['work_days'])) {
-            throw new TranslatableException(422, 'api.ERROR.WORKDAY.INVALID', 'api.ERROR.WORKDAY.INVALID');
+            throw new TranslatableException(
+                422,
+                'api.ERROR.WORKDAY.INVALID',
+                'api.ERROR.WORKDAY.INVALID'
+            );
         }
 
         $invitation = $this->repository->inviteEmployee($company, $user, $input, $validWorkDays);
@@ -341,39 +353,24 @@ class SettingService
         return $invitation;
     }
 
-    public function cancelEmployeeInvitation(CompanyInvitation $invitation): CompanyInvitation
-    {
-        if (!$invitation) {
-            throw new TranslatableException(
-                404,
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-            );
-        }
-
-        $this->repository->cancelEmployeeInvitation($invitation);
-
-        return $invitation;
-    }
-
     public function resendEmployeeInvitation(CompanyInvitation $invitation): CompanyInvitation
     {
-        if (!$invitation) {
-            throw new TranslatableException(
-                404,
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-                'api.ERROR.USER.INVITATION_NOT_FOUND',
-            );
-        }
-
         if (!in_array($invitation->status, [
             CompanyInvitationStatusEnum::INVITED->value,
-            CompanyInvitationStatusEnum::RESENT->value,
+            CompanyInvitationStatusEnum::RESENT->value
         ])) {
             throw new TranslatableException(
                 422,
-                'api.ERROR.USER.INVITATION_EXPIRED',
-                'api.ERROR.USER.INVITATION_EXPIRED',
+                'api.ERROR.INVITATION.NOT_IN_VALID_STATE',
+                'api.ERROR.INVITATION.NOT_IN_VALID_STATE'
+            );
+        }
+
+        if ($invitation->updated_at->gt(now()->subSeconds(30))) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.INVITATION.RESEND_COOLDOWN',
+                'api.ERROR.INVITATION.RESEND_COOLDOWN'
             );
         }
 
@@ -381,6 +378,12 @@ class SettingService
 
         Mail::to($invitation->email)->queue(new EmployeeInvitation($invitation->id));
 
+        return $invitation;
+    }
+
+    public function cancelEmployeeInvitation(CompanyInvitation $invitation): CompanyInvitation
+    {
+        $this->repository->cancelEmployeeInvitation($invitation);
         return $invitation;
     }
 

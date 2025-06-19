@@ -41,6 +41,10 @@ class LoginRequest extends BaseRequest
             'password' => [
                 'required',
             ],
+            'remember_me' => [
+                'required',
+                'boolean',
+            ],
         ];
     }
 
@@ -53,15 +57,16 @@ class LoginRequest extends BaseRequest
      */
     public function all($keys = null)
     {
-        $email = $this->get('email');
+        $data = parent::all($keys);
 
-        if (is_string($email)) {
-            return array_merge(
-                parent::all($keys),
-                ['email' => strtolower($email)]
-            );
+        if (isset($data['email']) && is_string($data['email'])) {
+            $data['email'] = strtolower($data['email']);
         }
 
-        return parent::all($keys);
+        if (isset($data['remember_me'])) {
+            $data['remember_me'] = filter_var($data['remember_me'], FILTER_VALIDATE_BOOLEAN);
+        }
+
+        return $data;
     }
 }

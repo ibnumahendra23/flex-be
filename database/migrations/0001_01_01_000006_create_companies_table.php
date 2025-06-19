@@ -108,16 +108,21 @@ return new class extends Migration
         Schema::create('company_invitations', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('invited_by')->constrained('users')->cascadeOnDelete();
-            $table->foreignUuid('team_id')->nullable()->constrained('company_teams')->nullOnDelete();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->foreignUuid('company_user_role_id')->nullable()->constrained('company_user_roles')->nullOnDelete();
             $table->string('name');
             $table->string('email');
             $table->string('phone')->nullable();
             $table->enum('status', CompanyInvitationStatusEnum::values())->default(CompanyInvitationStatusEnum::INVITED->value);
             $table->string('token')->unique();
-            $table->string('role')->nullable();
+            $table->json('work_days')->nullable();
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
             $table->timestamp('accepted_at')->nullable();
+            $table->timestamp('expired_at')->nullable();
             $table->timestamps();
+            $table->softDeletes();
+            $table->unique(['company_id', 'email', 'status']); // ensure no duplicate active invitation
         });
 
         Schema::create('company_customers', function (Blueprint $table) {

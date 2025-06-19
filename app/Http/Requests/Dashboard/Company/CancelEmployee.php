@@ -24,12 +24,6 @@ class CancelEmployee extends BaseRequest
 
     public function rules(): array
     {
-        return [
-            // 'token' => [
-            //     'required',
-            //     'string',
-            //     'max:255',
-            // ]
-        ];
+        return [];
     }
 }

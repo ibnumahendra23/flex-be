@@ -110,47 +110,21 @@ class SettingRepository implements SettingRepositoryInterface
     public function inviteEmployee(Company $company, User $invitedBy, array $input, array $validWorkDays): CompanyInvitation
     {
         return DB::transaction(function () use ($company, $invitedBy, $input, $validWorkDays) {
+            $email = strtolower($input['email']);
 
             $invitation = $company->company_invitations()->create([
                 'invited_by' => $invitedBy->id,
                 'name' => $input['name'],
-                'email' => $input['email'],
+                'email' => $email,
                 'phone' => $input['phone'],
                 'status' => CompanyInvitationStatusEnum::INVITED->value,
-                'token' => Str::random(40),
-                'role' => $input['company_user_role_id'],
-            ]);
-
-            $user = User::firstOrCreate(
-                ['email' => $input['email']],
-                [
-                    'id' => (string) Str::uuid(),
-                    'name' => $input['name'],
-                    'phone' => $input['phone'],
-                    'password' => Hash::make(Str::random(16)),
-                    'language' => 'nl',
-                    'global_role_id' => Role::where('name', RoleEnum::Employee->value)->first()->id,
-                ]
-            );
-
-            $companyUser = $company->company_users()->create([
-                'id' => (string) Str::uuid(),
-                'user_id' => $user->id,
-                'is_main' => false,
-                'is_owner' => false,
-                'status' => CompanyUserStatusEnum::PENDING->value,
+                'token' => Str::random(64),
+                'company_user_role_id' => $input['company_user_role_id'],
+                'work_days' => json_encode($validWorkDays),
                 'start_time' => $input['start_time'],
                 'end_time' => $input['end_time'],
-                'joined_at' => now(),
+                'expired_at' => now()->addDays(14),
             ]);
-
-            foreach ($validWorkDays as $workDayId) {
-                $companyUser->work_days()->create([
-                    'id' => (string) Str::uuid(),
-                    'company_user_id' => $companyUser->id,
-                    'work_day_id' => $workDayId,
-                ]);
-            }
 
             return $invitation;
         });
@@ -160,33 +134,28 @@ class SettingRepository implements SettingRepositoryInterface
     {
         $invitation->update([
             'status' => CompanyInvitationStatusEnum::RESENT->value,
-            'token' => Str::random(40),
+            'token' => Str::random(64),
+            'expired_at' => now()->addDays(14),
         ]);
-
         return $invitation;
     }
-
 
     public function cancelEmployeeInvitation(CompanyInvitation $invitation): CompanyInvitation
     {
         DB::transaction(function () use ($invitation) {
-            $invitation->update([
-                'status' => CompanyInvitationStatusEnum::CANCELLED->value
-            ]);
+            $invitation->update(['status' => CompanyInvitationStatusEnum::CANCELLED->value]);
 
             $user = User::where('email', $invitation->email)->first();
-
             if ($user) {
                 $companyUser = CompanyUser::where('user_id', $user->id)
-                    ->where('company_id', $invitation->company_id)
-                    ->first();
+                    ->where('company_id', $invitation->company_id)->first();
 
                 if ($companyUser) {
                     $companyUser->work_days()->delete();
                     $companyUser->delete();
                 }
 
-                if (CompanyUser::where('user_id', $user->id)->count() === 0) {
+                if (!CompanyUser::where('user_id', $user->id)->exists()) {
                     $user->delete();
                 }
             }
@@ -195,7 +164,6 @@ class SettingRepository implements SettingRepositoryInterface
         return $invitation;
     }
 
-
     public function assignDefaultRoleToCompanyUser(Company $company): Company
     {
         $company->company_user_roles()->createMany(
@@ -203,15 +171,6 @@ class SettingRepository implements SettingRepositoryInterface
         );
         return $company;
     }
-
-    // public function acceptEmployeeInvitation(CompanyInvitation $userInvited): CompanyInvitation
-    // {
-    //     $userInvited->status = CompanyInvitationStatusEnum::ACCEPTED->value;
-    //     $userInvited->accepted_at = now();
-    //     $userInvited->save();
-
-    //     return $userInvited;
-    // }
 
     public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator
     {

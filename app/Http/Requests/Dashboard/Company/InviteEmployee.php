@@ -25,37 +25,13 @@ class InviteEmployee extends BaseRequest
     public function rules(): array
     {
         return [
-            'name' => ['string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'max:255',
-            ],
-            'phone' => [
-                'required',
-                'string',
-                'lowercase',
-                'max:255',
-                'unique:company_invitations,phone',
-            ],
-            'company_user_role_id' => [
-                'string',
-                'max:255',
-                'exists:company_user_roles,id',
-            ],
-            'work_days' => [
-                'required',
-                'array',
-            ],
-            'start_time' => [
-                'required',
-                'string',
-            ],
-            'end_time' => [
-                'required',
-                'string',
-            ],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'lowercase', 'max:255'],
+            'phone' => ['required', 'string', 'max:255'],
+            'company_user_role_id' => ['required', 'string', 'exists:company_user_roles,id'],
+            'work_days' => ['required', 'array', 'min:1'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i'],
         ];
     }
 }

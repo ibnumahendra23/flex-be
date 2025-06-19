@@ -5,7 +5,6 @@ namespace App\Http\Requests\Auth;
 use App\Http\Requests\BaseRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Validation\Rules;
 
 /**
  * @OA\Schema(
@@ -37,7 +36,11 @@ class ResetUserPasswordRequest extends BaseRequest
         return [
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', Password::defaults()],
+            'password_confirmation' => [
+                'required',
+                'same:password',
+            ],
         ];
     }
 }

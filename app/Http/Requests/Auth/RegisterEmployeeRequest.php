@@ -38,6 +38,7 @@ class RegisterEmployeeRequest extends BaseRequest
     {
         return [
             'token' => [
+                'required',
                 'string',
                 'max:255',
             ],
