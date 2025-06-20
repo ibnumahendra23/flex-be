@@ -27,15 +27,16 @@ class QuoteService
     {
         $filters = $request->all();
         $perPage = $request->input('per_page', 15);
-        return $this->repository->index($filters, $perPage);
+        $sorts = $request->input('sorts', 'desc');
+        return $this->repository->index($filters, $perPage, $sorts);
     }
 
     /**
      * Get quote by ID
      */
-    public function show($id): Quote
+    public function show(Quote $data): Quote
     {
-        return $this->repository->show($id);
+        return $this->repository->show($data);
     }
 
     /**
@@ -49,17 +50,17 @@ class QuoteService
     /**
      * Update quote
      */
-    public function update($id, array $data): Quote
+    public function update(Quote $quote, array $data): Quote
     {
-        return $this->repository->update($id, $data);
+        return $this->repository->update($quote, $data);
     }
 
     /**
      * Delete quote
      */
-    public function destroy($id): bool
+    public function destroy(Quote $data): bool
     {
-        return $this->repository->destroy($id);
+        return $this->repository->destroy($data);
     }
 
     /**

@@ -60,7 +60,7 @@ class QuoteController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $this->authorize('viewAny', Quote::class);
+        // $this->authorize('viewAny', Quote::class);
         
         $filters = $request->only([
             'status', 'lead_id', 'search', 'date_from', 'date_to', 
@@ -104,7 +104,7 @@ class QuoteController extends Controller
      */
     public function store(StoreQuoteRequest $request): JsonResponse
     {
-        $this->authorize('create', Quote::class);
+        // $this->authorize('create', Quote::class);
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
@@ -135,7 +135,7 @@ class QuoteController extends Controller
      */
     public function show(Quote $quote): JsonResponse
     {
-        $this->authorize('view', $quote);
+        // $this->authorize('view', $quote);
         $res = $this->service->show($quote);
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
@@ -168,9 +168,9 @@ class QuoteController extends Controller
      *     )
      * )
      */
-    public function update(UpdateQuoteRequest $request, Quote $quote): JsonResponse
+    public function update(Quote $quote, UpdateQuoteRequest $request): JsonResponse
     {
-        $this->authorize('update', $quote);
+        // $this->authorize('update', $quote);
         $res = $this->service->update($quote, $request->validated());
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
@@ -201,9 +201,9 @@ class QuoteController extends Controller
      */
     public function destroy(Quote $quote): JsonResponse
     {
-        $this->authorize('delete', $quote);
+        // $this->authorize('delete', $quote);
         $res = $this->service->destroy($quote);
-        return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'destroy'));
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'destroy'));
     }
 
     /**

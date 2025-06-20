@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\Auth;
 
 class QuoteRepository implements QuoteRepositoryInterface
 {
-    public function index(array $filters = [], int $perPage = 15): LengthAwarePaginator
+    public function index(array $filters = [], int $perPage = 15, string $sorts = 'desc'): LengthAwarePaginator
     {
-        $query = Quote::with(['lead', 'quoteItems'])
-            ->where('company_id', auth()->user()->company_id);
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+        $query = Quote::with(['lead', 'quoteItems', 'quoteMembers', 'quoteAddresses'])
+            ->where('company_id', $mainCompany->id);
 
         // Apply filters
         if (!empty($filters['status'])) {
@@ -54,14 +56,19 @@ class QuoteRepository implements QuoteRepositoryInterface
             $query->where('total_amount', '<=', $filters['amount_max']);
         }
 
-        return $query->orderBy('created_at', 'desc')->paginate($perPage);
+        if (!empty($sorts)) {
+            $query->orderBy('created_at', $sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        return $query->paginate($perPage);
     }
 
-    public function show(string $id): Quote
+    public function show(Quote $quote): Quote
     {
-        return Quote::with(['lead', 'quoteItems'])
-            ->where('company_id', auth()->user()->company_id)
-            ->findOrFail($id);
+        $result = $quote->load(['lead', 'quoteItems', 'quoteMembers', 'quoteAddresses']);
+        return $result;
     }
 
     public function store(array $data): Quote
@@ -76,20 +83,52 @@ class QuoteRepository implements QuoteRepositoryInterface
         $data['company_id'] = $mainCompany->id;
         
         $quote = Quote::create($data);
-        
+
+        // create quote members
+        if (!empty($data['members'])) {
+            foreach ($data['members'] as $value) {
+                $quote->quoteMembers()->create([
+                    'user_id' => $value
+                ]);
+            }
+        }
+
+        // create quote address
+        if (!empty($data['address'])) {
+            $quote->quoteAddresses()->create($data['address']);
+        }
+
         if (!empty($data['items'])) {
             foreach ($data['items'] as $item) {
                 $quote->quoteItems()->create($item);
             }
         }
 
-        return $quote->load(['lead', 'quoteItems']);
+        return $quote->load(['lead', 'quoteItems', 'quoteMembers', 'quoteAddresses']);
     }
 
-    public function update(string $id, array $data): Quote
+    public function update(Quote $quote, array $data): Quote
     {
-        $quote = $this->show($id);
         $quote->update($data);
+
+        // update members
+        if (!empty($data['members'])) {
+            $existingMemberIds = $quote->quoteMembers->pluck('id')->toArray();
+            $userTodelete = array_diff($existingMemberIds, $data['members']);
+            if (!empty($userTodelete)) {
+                $quote->quoteMembers()->whereIn('id', $userTodelete)->delete();
+            }
+            foreach ($data['members'] as $memberId) {
+                if (!in_array($memberId, $existingMemberIds)) {
+                    $quote->quoteMembers()->create(['user_id' => $memberId]);
+                }
+            }
+        }
+
+        // update quote address
+        if (!empty($data['address'])) {
+            $quote->quoteAddresses()->update($data['address']);
+        }
 
         if (isset($data['items'])) {
             // Get existing item IDs
@@ -121,12 +160,11 @@ class QuoteRepository implements QuoteRepositoryInterface
         // Recalculate quote totals
         $quote->calculateTotals();
 
-        return $quote->fresh(['lead', 'quoteItems']);
+        return $quote->fresh(['lead', 'quoteItems', 'quoteMembers', 'quoteAddresses']);
     }
 
-    public function destroy(string $id): bool
+    public function destroy(Quote $quote): bool
     {
-        $quote = $this->show($id);
         return $quote->delete();
     }
 

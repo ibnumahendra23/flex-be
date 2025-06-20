@@ -13,12 +13,12 @@ interface QuoteRepositoryInterface
     /**
      * Get paginated quotes with optional filters
      */
-    public function index(array $filters = [], int $perPage = 15): LengthAwarePaginator;
+    public function index(array $filters = [], int $perPage = 15, string $sorts = 'desc'): LengthAwarePaginator;
 
     /**
      * Get quote by ID
      */
-    public function show(string $id): Quote;
+    public function show(Quote $quote): Quote;
 
     /**
      * Create new quote
@@ -28,12 +28,12 @@ interface QuoteRepositoryInterface
     /**
      * Update quote
      */
-    public function update(string $id, array $data): Quote;
+    public function update(Quote $quote, array $data): Quote;
 
     /**
      * Delete quote
      */
-    public function destroy(string $id): bool;
+    public function destroy(Quote $data): bool;
     
     /**
      * Send quote

@@ -12,6 +12,7 @@ enum QuoteStatusEnum: string
     case REVISED = 'revised';
     case EXPIRED = 'expired';
     case CONVERTED = 'converted';
+    case CONCEPT = 'concept';
 
     public static function values(): array
     {

@@ -16,12 +16,13 @@ class QuoteResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'number' => $this->quote_number,
             'company_id' => $this->company_id,
             'lead_id' => $this->lead_id,
             'quote_number' => $this->quote_number,
             'title' => $this->title,
-            'description' => $this->description,
-            'location' => $this->location,
+            'description' => $this->description ? $this->description : '',
+            'address' => $this->quoteAddresses,
             'planned_start_date' => $this->planned_start_date?->format('Y-m-d'),
             'subtotal' => $this->subtotal,
             'tax_rate' => $this->tax_rate,
