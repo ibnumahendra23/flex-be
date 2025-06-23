@@ -304,6 +304,14 @@ class SettingService
     }
 
     // ----------------- Invite Employee ----------------- \\
+    public function listEmployeeInvitation(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+        return $this->repository->listEmployeeInvitation($request, $company);
+    }
+
+
     public function inviteEmployee(array $input): CompanyInvitation
     {
         $user = Auth::user();
@@ -389,11 +397,25 @@ class SettingService
         return $invitation;
     }
 
-    public function listEmployeeInvitation(Request $request): LengthAwarePaginator
+
+    // ----------------- Employee ----------------- \\
+    public function listEmployee(Request $request): LengthAwarePaginator
     {
         $user = Auth::user();
-        $company = $user->mainCompany();
-        return $this->repository->listEmployeeInvitation($request, $company);
+        $company = $user->mainCompany();    
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+        return $this->repository->listEmployee($request, $company);
+    }
+
+    public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser
+    {
+        return $this->repository->updateEmployeeStatus($data, $input);
     }
 
     public function listWorkDayEmployee(Request $request): LengthAwarePaginator
@@ -449,7 +471,7 @@ class SettingService
 
     public function storeCompanyAgenda(array $input): Collection
     {
-         $user = Auth::user();
+        $user = Auth::user();
         $company = $user->mainCompany();
 
         if (!$company) {

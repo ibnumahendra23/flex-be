@@ -53,7 +53,7 @@ class AuthRepository implements AuthRepositoryInterface
                 'user_id' => $user->id,
                 'company_user_role_id' => $invitation->company_user_role_id,
                 'is_owner' => false,
-                'is_main' => false,
+                'is_main' => true,
                 'status' => CompanyUserStatusEnum::ACTIVE->value,
                 'start_time' => $invitation->start_time,
                 'end_time' => $invitation->end_time,

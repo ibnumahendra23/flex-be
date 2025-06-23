@@ -109,6 +109,28 @@ class SettingRepository implements SettingRepositoryInterface
         return $data;
     }
 
+    public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator
+    {
+        $search  = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
+
+        $query =  $company->company_invitations()
+        ->with(['roles'])
+        ->when($request->input('search'), function ($query) use ($request, $search) {
+                $query->where('name', 'like', '%' . $search . '%');
+            })
+            ->filter($filters);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
     public function inviteEmployee(Company $company, User $invitedBy, array $input, array $validWorkDays): CompanyInvitation
     {
         return DB::transaction(function () use ($company, $invitedBy, $input, $validWorkDays) {
@@ -174,17 +196,21 @@ class SettingRepository implements SettingRepositoryInterface
         return $company;
     }
 
-    public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator
+
+    public function listEmployee(Request $request, Company $company): LengthAwarePaginator
     {
         $search  = $request->input('search');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
-        $query =  $company->company_invitations()
-        ->with(['roles'])
-        ->when($request->input('search'), function ($query) use ($request, $search) {
-                $query->where('name', 'like', '%' . $search . '%');
+        $query =  $company->company_users()
+            ->with(['user', 'role'])
+            ->when($search, function ($query) use ($search) {
+                $query->whereHas('user', function ($q) use ($search) {
+                    $q->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
+                });
             })
             ->filter($filters);
 
@@ -193,8 +219,19 @@ class SettingRepository implements SettingRepositoryInterface
         } else {
             $query->orderBy('created_at', 'desc');
         }
+
         return $query->paginate($perPage);
     }
+
+    public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser
+    {
+        $data->update([
+            'status' => $input['status'],
+        ]);
+        
+        return $data;
+    }
+    
 
     public function listWorkDayEmployee(Request $request): LengthAwarePaginator
     {

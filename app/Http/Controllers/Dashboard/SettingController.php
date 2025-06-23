@@ -2,11 +2,6 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Http\Requests\Dashboard\Company\AcceptEmployee;
-use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateEmployeeUserRequest;
-use App\Http\Requests\Dashboard\Company\RejectEmployee;
-use App\Http\Requests\Dashboard\Profile\ExistEmailRequest;
-use Illuminate\Auth\Events\Validated;
 use App\Services\Dashboard\SettingService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
@@ -21,6 +16,7 @@ use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Http\Requests\Dashboard\Company\InviteEmployee;
 use App\Http\Requests\Dashboard\Company\ResendEmployee;
+use App\Http\Requests\Dashboard\Company\UpdateEmployeeStatusRequest;
 use App\Http\Requests\Dashboard\Package\UpdatePackageRequest;
 use App\Http\Resources\Dashboard\CompanyAgendaResource;
 use App\Http\Resources\Dashboard\CompanyInvitationResource;
@@ -28,6 +24,7 @@ use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeam;
+use App\Models\CompanyUser;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -342,6 +339,8 @@ class SettingController extends Controller
         );
     }
 
+
+    // ----- Employee Invitation ----- \\
     public function listEmployeeInvitation(Request $request): JsonResponse
     {
         $res = $this->service->listEmployeeInvitation($request);
@@ -351,16 +350,33 @@ class SettingController extends Controller
         );
     }
     
-    public function resendEmployeeInvitation(ResendEmployee $request, CompanyInvitation $data): JsonResponse
+    public function resendEmployeeInvitation(CompanyInvitation $data): JsonResponse
     {
         $res = $this->service->resendEmployeeInvitation($data);
         return ResponseHelper::success(new CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'resend_employee'));
     }
 
-    public function cancelEmployeeInvitation(CancelEmployee $request, CompanyInvitation $data): JsonResponse
+    public function cancelEmployeeInvitation(CompanyInvitation $data): JsonResponse
     {
         $res = $this->service->cancelEmployeeInvitation($data);
         return ResponseHelper::success(new CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'cancel_employee'));
+    }
+
+
+    // ----- Employee ----- \\
+    public function listEmployee(Request $request): JsonResponse
+    {
+        $res = $this->service->listEmployee($request);
+        return ResponseHelper::success(
+            paginate_with_resource(CompanyInvitationResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'list_employee')
+        );
+    }
+
+    public function updateEmployeeStatus(UpdateEmployeeStatusRequest $request, CompanyUser $data): JsonResponse
+    {
+        $res = $this->service->updateEmployeeStatus($data, $request->validated());
+        return ResponseHelper::success(new CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'update_employee_status'));
     }
 
     // /**

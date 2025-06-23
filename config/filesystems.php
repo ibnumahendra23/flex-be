@@ -68,9 +68,7 @@ return [
             'secure' => (bool) env('CLOUDINARY_SECURE', true),
             'prefix' => env('CLOUDINARY_PREFIX'),
         ],
-
     ],
-
     /*
     |--------------------------------------------------------------------------
     | Symbolic Links

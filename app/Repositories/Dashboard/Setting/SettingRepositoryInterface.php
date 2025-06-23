@@ -34,10 +34,14 @@ interface SettingRepositoryInterface
     public function deleteEmployeeUser(User $user): User;
 
     public function inviteEmployee(Company $company, User $user, array $input, array $validWorkDays): CompanyInvitation;
-    // public function acceptEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
+    public function listEmployeeInvitation(Request $request, Company $data):LengthAwarePaginator;
     public function cancelEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     public function resendEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
-    public function listEmployeeInvitation(Request $request, Company $data):LengthAwarePaginator;
+    
+    public function listEmployee(Request $request, Company $data): LengthAwarePaginator;
+    public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser;
+    
+    
     public function listWorkDayEmployee(Request $request):LengthAwarePaginator;
     public function listRoleEmployee(Request $request, Company $data):LengthAwarePaginator;
 

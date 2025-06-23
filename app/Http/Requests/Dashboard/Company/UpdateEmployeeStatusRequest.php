@@ -4,6 +4,7 @@ namespace App\Http\Requests\Dashboard\Company;
 
 use App\Http\Requests\BaseRequest;
 use Illuminate\Validation\Rule;
+use App\Enums\CompanyUserStatusEnum;
 
 /**
  * @OA\Schema(
@@ -15,7 +16,7 @@ use Illuminate\Validation\Rule;
  *     @OA\Property(property="team_id", type="string", example="team_1")
  * )
  */
-class AcceptEmployee extends BaseRequest
+class UpdateEmployeeStatusRequest extends BaseRequest
 {
     public function authorize(): bool
     {
@@ -25,11 +26,10 @@ class AcceptEmployee extends BaseRequest
     public function rules(): array
     {
         return [
-            'token' => [
+            'status' => [
                 'required',
-                'string',
-                'max:255',
-            ]
+                Rule::in(array_column(CompanyUserStatusEnum::cases(), 'value')),
+            ],
         ];
     }
 }
