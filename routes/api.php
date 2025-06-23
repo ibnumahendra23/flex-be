@@ -87,6 +87,22 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::delete('/team/{data}', [SettingController::class, 'destroyTeam']);
             Route::post('/team/employee', [SettingController::class, 'addTeamEmployee']);
         });
+
+        // Product management (CRUD)
+        Route::prefix('/products')->group(function () {
+            // Product Management (CRUD)
+            Route::get('/list', [ProductController::class, 'listProduct']);
+            Route::post('/create', [ProductController::class, 'storeProduct']);
+            Route::patch('/update/{data}', [ProductController::class, 'updateProduct']);
+            Route::delete('/delete', [ProductController::class, 'destroyProduct']);
+
+            // Category Management (CRUD)
+            Route::prefix('/category')->group(function () {
+            Route::get('/list', [ProductController::class, 'listCategoryProduct']);
+            Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
+            Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
+            });
+        });
     });
 
     // ----------------------
@@ -163,24 +179,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         ->parameters(['lead' => 'data']);
     Route::delete('/lead', [LeadController::class, 'destroy']);
 
-    // ----------------------
-    // Product endpoints
-    // ----------------------
-    Route::prefix('/products')->group(function () {
 
-        // Product Management (CRUD)
-        Route::get('/list', [ProductController::class, 'listProduct']);
-        Route::post('/create', [ProductController::class, 'storeProduct']);
-        Route::patch('/update/{data}', [ProductController::class, 'updateProduct']);
-        Route::delete('/delete', [ProductController::class, 'destroyProduct']);
-
-        // Category Management (CRUD)
-        Route::prefix('/category')->group(function () {
-        Route::get('/list', [ProductController::class, 'listCategoryProduct']);
-        Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
-        Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
-        });
-    });
 });
 
 // ----------------------

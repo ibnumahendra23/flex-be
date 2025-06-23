@@ -24,7 +24,9 @@ class Quote extends Model
         'tax_rate',
         'tax_amount',
         'discount_amount',
+        'discount_type',
         'total_amount',
+        'total_inc_vat',
         'status',
         'valid_until',
         'issue_date',
@@ -32,6 +34,7 @@ class Quote extends Model
         'notes',
         'location',
         'planned_start_date',
+        'concept_at',
         'sent_at',
         'accepted_at',
         'rejected_at',
@@ -53,6 +56,21 @@ class Quote extends Model
         'rejected_at' => 'datetime',
         'revised_at' => 'datetime',
     ];
+
+    public function quoteMembers()
+    {
+        return $this->hasMany(QuoteMember::class);
+    }
+
+    public function members()
+    {
+        return $this->belongsToMany(User::class)->using(QuoteMember::class);
+    }
+
+    public function quoteAddresses()
+    {
+        return $this->hasOne(QuoteAddress::class);
+    }
 
     protected static function boot()
     {

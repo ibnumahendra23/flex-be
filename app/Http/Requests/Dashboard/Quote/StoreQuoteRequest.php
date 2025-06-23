@@ -24,13 +24,17 @@ class StoreQuoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'lead_id' => ['required', 'uuid', 'exists:leads,id'],
+            'members' => ['required', 'array', 'min:1'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'location' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string'],
+            'address.*' => ['nullable', 'string', 'max:255'],
             'planned_start_date' => ['nullable', 'date'],
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'sub_total' => ['required', 'numeric', 'min:0'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'total_amount' => ['required', 'numeric', 'min:0'],
+            'discount_type' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::enum(QuoteStatusEnum::class)],
             'valid_until' => ['nullable', 'date', 'after:today'],
             'issue_date' => ['nullable', 'date'],
@@ -38,11 +42,12 @@ class StoreQuoteRequest extends FormRequest
             'notes' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.description' => ['required', 'string', 'max:255'],
-            'items.*.detailed_description' => ['nullable', 'string'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
             'items.*.unit' => ['nullable', 'string', 'max:50'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
-            'items.*.vat_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'items.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'items.*.total' => ['required', 'numeric'],
+            'items.*.total' => ['required', 'numeric'],
         ];
     }
 
