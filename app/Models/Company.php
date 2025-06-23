@@ -180,6 +180,10 @@ class Company extends Model
 		return $this->hasMany(CompanyAgenda::class);
 	}
 
+	public function agenda_colors(){
+		return $this->hasMany(CompanyAgendaColor::class);
+	}
+
 	/**
      * Get the user's Stripe customer ID.
      *

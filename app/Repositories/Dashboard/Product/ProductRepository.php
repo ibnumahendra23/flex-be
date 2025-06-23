@@ -19,6 +19,7 @@ class ProductRepository implements ProductRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $query = CompanyProductCategory::where('company_id', $mainCompany->id);
+        $query->withCount('products');
 
         return $query->paginate($perPage);
     }

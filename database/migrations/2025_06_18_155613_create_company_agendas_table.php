@@ -21,6 +21,14 @@ return new class extends Migration
             $table->integer('executor_appointment')->default(0);
             $table->timestamps();
         });
+
+        Schema::create('company_agenda_colors', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
+            $table->string('title');
+            $table->string('color');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -29,5 +37,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('company_agendas');
+        Schema::dropIfExists('company_agenda_colors');
     }
 };

@@ -356,4 +356,33 @@ class SettingRepository implements SettingRepositoryInterface
 
         return $company->company_agendas()->createMany($defaultAgendas);
     }
+
+    public function createDefaultAgendaColor(Company $company): Collection
+    {
+        $defaultAgendas = [
+            [
+                'id' => (string) Str::uuid(),
+                'company_id' => $company->id,
+                'title' => 'Kleur voor lege agenda',
+                'color' => "#E5DEFF",
+            ],
+            [
+                'id' => (string) Str::uuid(),
+                'company_id' => $company->id,
+                'title' => 'Kleur voor volle agenda',
+                'color' => "#F97316",
+            ],
+        ];
+
+        return $company->agenda_colors()->createMany($defaultAgendas);
+    }
+
+    public function listCompanyAgendaColor(Request $request, Company $company): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = $company->agenda_colors();
+
+        return $query->paginate($perPage);
+    }
 }

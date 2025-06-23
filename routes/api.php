@@ -18,6 +18,7 @@
  * - See backend services/controllers for detailed logic and docblocks.
  */
 
+use App\Http\Controllers\Dashboard\AgreementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Dashboard\CompanyController;
 use App\Http\Controllers\Dashboard\PackageController;
@@ -103,6 +104,15 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
             });
         });
+
+        // Agreement management (CRUD)
+        Route::prefix('agreements')->group(function () {
+            Route::get('/', [AgreementController::class, 'listAgreements']);
+            // Route::post('/', [AgreementController::class, 'storeAgreement']);    
+            // Route::get('/{id}', [AgreementController::class, 'showAgreement']);
+            // Route::put('/{id}', [AgreementController::class, 'updateAgreement']);
+            // Route::delete('/{id}', [AgreementController::class, 'destroyAgreement']);
+        });
     });
 
     // ----------------------
@@ -160,6 +170,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::prefix('/agenda')->group(function () {
             Route::get('/list', [SettingController::class, 'listCompanyAgenda']);
             Route::post('/create', [SettingController::class, 'createCompanyAgenda']);
+
+            Route::prefix('/color')->group(function () {
+                Route::get('/list', [SettingController::class, 'listCompanyAgendaColor']);
+                // Route::put('/update', [SettingController::class, 'updateCompanyAgendaColor']);
+            });
         });
     });
 

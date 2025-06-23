@@ -26,6 +26,7 @@ use App\Http\Requests\Dashboard\Company\StoreCompanyRequest;
 use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Mail\Auth\EmployeeInvitation;
 use App\Models\CompanyAgenda;
+use App\Models\CompanyAgendaColor;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
@@ -216,6 +217,7 @@ class SettingService
         
         $company = $this->repository->storeCompany($user, $data);
         $this->repository->createDefaultAgenda($company);
+        $this->repository->createDefaultAgendaColor($company);
         $company->stripeCreateCustomer();
         $this->repository->assignDefaultRoleToCompanyUser($company);
 
@@ -483,4 +485,34 @@ class SettingService
         }
         return $this->repository->storeCompanyAgenda($company, $input);
     }
+
+    public function listCompanyAgendaColor(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->listCompanyAgendaColor($request, $company);
+    }
+
+    // public function updateCompanyAgendaColor(CompanyAgendaColor $agenda, array $input): CompanyAgenda
+    // {
+    //     $user = Auth::user();
+    //     $company = $user->mainCompany();
+
+    //     if (!$company) {
+    //         throw new TranslatableException(
+    //             404,
+    //             'api.ERROR.COMPANY.NOT_FOUND',
+    //             'api.ERROR.COMPANY.NOT_FOUND',
+    //         );
+    //     }
+    //     return $this->repository->updateCompanyAgendaColor($agenda, $input);
+    // }
 }

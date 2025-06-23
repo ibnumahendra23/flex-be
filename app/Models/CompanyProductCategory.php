@@ -17,4 +17,9 @@ class CompanyProductCategory extends Model
 		'name',
 		'description'
 	];
+
+		public function products()
+		{
+				return $this->hasMany(CompanyProduct::class, 'category_id');
+		}
 }

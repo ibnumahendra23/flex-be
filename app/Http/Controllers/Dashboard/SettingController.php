@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Requests\Dashboard\Company\CancelEmployee;
 use App\Http\Requests\Dashboard\Company\CompanyAgenda\StoreCompanyAgendaRequest;
+use App\Http\Requests\Dashboard\Company\CompanyAgenda\UpdateAgendaColorRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\StoreCompanyTeamUserRequest;
 use App\Http\Requests\Dashboard\Company\CompanyTeam\UpdateCompanyTeamRequest;
@@ -22,6 +23,7 @@ use App\Http\Resources\Dashboard\CompanyAgendaResource;
 use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
+use App\Models\CompanyAgendaColor;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeam;
 use App\Models\CompanyUser;
@@ -428,4 +430,18 @@ class SettingController extends Controller
         return ResponseHelper::success($res, 
         ModuleLangHelper::get($this->moduleName, 'create_company_agenda'));
     }
+
+    public function listCompanyAgendaColor(Request $request): JsonResponse
+    {
+        $res = $this->service->listCompanyAgendaColor($request);
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'list_company_agenda_color'));
+    }
+
+    // public function updateCompanyAgendaColor(UpdateAgendaColorRequest $request, CompanyAgendaColor $data): JsonResponse
+    // {
+    //     $res = $this->service->updateCompanyAgendaColor($data, $request->validated());
+    //     return ResponseHelper::success($res, 
+    //     ModuleLangHelper::get($this->moduleName, 'update_company_agenda_color'));
+    // }
 }

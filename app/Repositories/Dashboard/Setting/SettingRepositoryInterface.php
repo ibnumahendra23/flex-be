@@ -48,6 +48,8 @@ interface SettingRepositoryInterface
     public function listCompanyAgenda(Request $request, Company $data): LengthAwarePaginator;
     public function storeCompanyAgenda(Company $data, array $input): Collection;
     public function createDefaultAgenda(Company $data): Collection;
+    public function createDefaultAgendaColor(Company $company): Collection;
+     public function listCompanyAgendaColor(Request $request, Company $company): LengthAwarePaginator;
     
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;
