@@ -44,6 +44,25 @@ class ProductRepository implements ProductRepositoryInterface
         return $category;
     }
 
+    public function getCategoryByIds(array $ids): Collection
+    {
+        return CompanyProductCategory::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    
+
+    public function destroyCategoryProduct(CompanyProductCategory $category,  bool $force = false): CompanyProductCategory
+    {
+        if ($force && $category->trashed()) {
+            $category->forceDelete();
+        } else {
+            $category->delete();
+        }
+
+        return $category;
+    }
+
     public function listProduct(Request $request): LengthAwarePaginator
     {
         $search  = $request->input('search');

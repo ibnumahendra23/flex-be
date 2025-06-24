@@ -15,7 +15,7 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        $query = Quote::with(['lead', 'quoteItems', 'quoteMembers', 'quoteAddresses'])
+        $query = Quote::with(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses'])
             ->where('company_id', $mainCompany->id);
 
         // Apply filters
@@ -33,7 +33,7 @@ class QuoteRepository implements QuoteRepositoryInterface
                 $q->where('quote_number', 'like', "%{$search}%")
                   ->orWhere('title', 'like', "%{$search}%")
                   ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhereHas('lead', function ($leadQuery) use ($search) {
+                  ->orWhereHas('leads', function ($leadQuery) use ($search) {
                       $leadQuery->where('name', 'like', "%{$search}%")
                                ->orWhere('email', 'like', "%{$search}%");
                   });
@@ -67,7 +67,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
     public function show(Quote $quote): Quote
     {
-        $result = $quote->load(['lead', 'quoteItems', 'quoteMembers', 'quoteAddresses']);
+        $result = $quote->load(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses']);
         return $result;
     }
 
@@ -84,11 +84,11 @@ class QuoteRepository implements QuoteRepositoryInterface
         
         $quote = Quote::create($data);
 
-        // create quote members
-        if (!empty($data['members'])) {
-            foreach ($data['members'] as $value) {
-                $quote->quoteMembers()->create([
-                    'user_id' => $value
+        // create quote leads
+        if (!empty($data['leads'])) {
+            foreach ($data['leads'] as $value) {
+                $quote->quoteLeads()->create([
+                    'lead_id' => $value
                 ]);
             }
         }
@@ -104,7 +104,7 @@ class QuoteRepository implements QuoteRepositoryInterface
             }
         }
 
-        return $quote->load(['lead', 'quoteItems', 'quoteMembers', 'quoteAddresses']);
+        return $quote->load(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses']);
     }
 
     public function update(Quote $quote, array $data): Quote
@@ -113,14 +113,14 @@ class QuoteRepository implements QuoteRepositoryInterface
 
         // update members
         if (!empty($data['members'])) {
-            $existingMemberIds = $quote->quoteMembers->pluck('id')->toArray();
+            $existingMemberIds = $quote->quoteLeads->pluck('id')->toArray();
             $userTodelete = array_diff($existingMemberIds, $data['members']);
             if (!empty($userTodelete)) {
-                $quote->quoteMembers()->whereIn('id', $userTodelete)->delete();
+                $quote->quoteLeads()->whereIn('id', $userTodelete)->delete();
             }
             foreach ($data['members'] as $memberId) {
                 if (!in_array($memberId, $existingMemberIds)) {
-                    $quote->quoteMembers()->create(['user_id' => $memberId]);
+                    $quote->quoteLeads()->create(['user_id' => $memberId]);
                 }
             }
         }
@@ -160,7 +160,7 @@ class QuoteRepository implements QuoteRepositoryInterface
         // Recalculate quote totals
         $quote->calculateTotals();
 
-        return $quote->fresh(['lead', 'quoteItems', 'quoteMembers', 'quoteAddresses']);
+        return $quote->fresh(['lead', 'quoteItems', 'quoteLeads', 'quoteAddresses']);
     }
 
     public function destroy(Quote $quote): bool

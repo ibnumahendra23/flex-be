@@ -16,7 +16,6 @@ class Quote extends Model
 
     protected $fillable = [
         'company_id',
-        'lead_id',
         'quote_number',
         'title',
         'description',
@@ -57,14 +56,14 @@ class Quote extends Model
         'revised_at' => 'datetime',
     ];
 
-    public function quoteMembers()
+    public function quoteLeads()
     {
-        return $this->hasMany(QuoteMember::class);
+        return $this->hasMany(QuoteLead::class);
     }
 
-    public function members()
+    public function leads()
     {
-        return $this->belongsToMany(User::class)->using(QuoteMember::class);
+        return $this->belongsToMany(Lead::class, 'quote_leads', 'quote_id', 'lead_id');
     }
 
     public function quoteAddresses()

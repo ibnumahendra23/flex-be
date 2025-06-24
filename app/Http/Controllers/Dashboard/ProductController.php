@@ -54,6 +54,17 @@ class ProductController extends Controller
         );
     }
 
+    public function destroyCategoryProduct(DeleteMultipleRequest $request): JsonResponse
+    {
+        $id = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyCategoryProduct($id, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy')
+        );
+    }
+
     //----------------- Product Management -----------------//
     public function listProduct(Request $request)
     {

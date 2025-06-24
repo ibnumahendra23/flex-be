@@ -16,7 +16,6 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('quote_number')->unique();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
-            $table->string('lead_id')->nullable();
             $table->string('title');
             $table->text('description')->nullable();
             $table->decimal('subtotal', 15, 2)->default(0);

@@ -206,7 +206,7 @@ class SettingRepository implements SettingRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query =  $company->company_users()
-            ->with(['user', 'role'])
+            ->with(['user'])
             ->when($search, function ($query) use ($search) {
                 $query->whereHas('user', function ($q) use ($search) {
                     $q->where('name', 'like', '%' . $search . '%')

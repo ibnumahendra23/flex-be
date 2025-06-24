@@ -24,7 +24,7 @@ class StoreQuoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'members' => ['required', 'array', 'min:1'],
+            'leads' => ['required', 'array', 'min:1'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],

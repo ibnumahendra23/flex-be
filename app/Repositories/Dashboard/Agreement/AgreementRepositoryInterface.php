@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Repositories\Dashboard\Product;
+namespace App\Repositories\Dashboard\Agreement;
 
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;

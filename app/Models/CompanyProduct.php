@@ -24,6 +24,7 @@ class CompanyProduct extends Model
 		'unit',
 		'price',
 		'btw_percentage',
+        'color'
 	];
 
     protected $casts = [

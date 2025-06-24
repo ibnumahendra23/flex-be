@@ -35,10 +35,10 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        Schema::create('agreement_member', function (Blueprint $table) {
+        Schema::create('agreement_leads', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
-            $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignUuid('lead_id')->constrained('leads')->onDelete('cascade');
             $table->timestamps();
         });
         Schema::create('agreement_quote', function (Blueprint $table) {
@@ -95,7 +95,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('agreements');
-        Schema::dropIfExists('agreement_member');
+        Schema::dropIfExists('agreement_leads');
         Schema::dropIfExists('agreement_quote');
         Schema::dropIfExists('agreement_activity');
         Schema::dropIfExists('agreement_payment');

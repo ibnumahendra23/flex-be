@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('quote_members', function (Blueprint $table) {
+        Schema::create('quote_leads', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('quote_id')->constrained('quotes')->cascadeOnDelete();
-            $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
             $table->timestamps();
         });
     }

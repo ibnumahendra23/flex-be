@@ -24,7 +24,7 @@ class StoreCategoryProductRequest extends BaseRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['string', 'max:255'],
+            'description' => ['nullable', 'max:1000'],
         ];
     }
 }

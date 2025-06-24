@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use App\Repositories\Auth\AuthRepository;
 use App\Repositories\Auth\AuthRepositoryInterface;
+use App\Repositories\Dashboard\Agreement\AgreementRepository;
+use App\Repositories\Dashboard\Agreement\AgreementRepositoryInterface;
 use App\Repositories\Dashboard\Company\CompanyRepository;
 use App\Repositories\Dashboard\Company\CompanyRepositoryInterface;
 use App\Repositories\Dashboard\Project\ProjectRepository;
@@ -33,8 +35,6 @@ use App\Repositories\Dashboard\Quote\QuoteRepository;
 use App\Repositories\Dashboard\Quote\QuoteRepositoryInterface;
 use App\Repositories\Dashboard\Appointment\AppointmentRepository;
 use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
-use App\Repositories\Dashboard\Product\AgreementRepository;
-use App\Repositories\Dashboard\Product\AgreementRepositoryInterface;
 use App\Repositories\Dashboard\Product\ProductRepository;
 use App\Repositories\Dashboard\Product\ProductRepositoryInterface;
 

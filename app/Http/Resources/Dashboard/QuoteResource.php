@@ -18,7 +18,6 @@ class QuoteResource extends JsonResource
             'id' => $this->id,
             'number' => $this->quote_number,
             'company_id' => $this->company_id,
-            'lead_id' => $this->lead_id,
             'quote_number' => $this->quote_number,
             'title' => $this->title,
             'description' => $this->description ? $this->description : '',
@@ -53,13 +52,15 @@ class QuoteResource extends JsonResource
                 ];
             }),
             
-            'lead' => $this->whenLoaded('lead', function () {
-                return [
-                    'id' => $this->lead->id,
-                    'name' => $this->lead->name,
-                    'email' => $this->lead->email,
-                    'phone' => $this->lead->phone,
-                ];
+            'leads' => $this->whenLoaded('leads', function () {
+                return $this->leads->map(function ($lead) {
+                    return [
+                        'id' => $lead->id,
+                        'name' => $lead->name,
+                        'email' => $lead->email,
+                        'phone' => $lead->phone,
+                    ];
+                });
             }),
             
             'items' => QuoteItemResource::collection($this->whenLoaded('quoteItems')),

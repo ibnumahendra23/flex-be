@@ -102,6 +102,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/list', [ProductController::class, 'listCategoryProduct']);
             Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
             Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
+            Route::delete('/delete', [ProductController::class, 'destroyCategoryProduct']);
             });
         });
 
@@ -151,7 +152,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/roles', [SettingController::class, 'listRoleEmployee']);   // list roles employee
 
             Route::get('/employee', [SettingController::class, 'listEmployee']); // List employees in the company
-            Route::get('/employee/{data}', [SettingController::class, 'showEmployee']);
+            // Route::get('/employee/{data}', [SettingController::class, 'showEmployee']);
             Route::put('/employee/{data}', [SettingController::class, 'updateEmployee']);
             Route::delete('/employee/{data}', [SettingController::class, 'destroyEmployee']);
 

@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Class CompanyUser
@@ -89,5 +91,30 @@ class CompanyUser extends Model
 	public function work_days()
 	{
 		return $this->hasMany(CompanyUserWorkday::class);
+	}
+
+	/**
+	 * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+	 */
+	public function scopeFilter(Builder $query, array $filters): Builder
+	{
+			foreach ($filters as $field => $value) {
+					if ($value === null || $value === '' || $value === 'all') {
+							continue;
+					}
+
+					switch ($field) {
+							case 'status':
+									$query->where('status', $value);
+									break;
+							default:
+									// only apply if the column actually exists
+									if (Schema::hasColumn($this->getTable(), $field)) {
+											$query->where($field, $value);
+									}
+					}
+			}
+
+			return $query;
 	}
 }

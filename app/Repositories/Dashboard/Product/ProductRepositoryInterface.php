@@ -14,6 +14,8 @@ interface ProductRepositoryInterface
     public function listCategoryProduct(Request $request): LengthAwarePaginator;
     public function storeCategoryProduct(Company $company,array $input): CompanyProductCategory;
     public function updateCategoryProduct(CompanyProductCategory $category, array $input): CompanyProductCategory;
+    public function destroyCategoryProduct(CompanyProductCategory $category,  bool $force = false): CompanyProductCategory;
+    public function getCategoryByIds(array $ids): Collection;
 
     public function listProduct(Request $request): LengthAwarePaginator;
     public function storeProduct(array $input): CompanyProduct;

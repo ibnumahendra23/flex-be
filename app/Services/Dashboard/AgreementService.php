@@ -3,7 +3,7 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Project;
-use App\Repositories\Dashboard\Product\AgreementRepositoryInterface;
+use App\Repositories\Dashboard\Agreement\AgreementRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class AgreementService

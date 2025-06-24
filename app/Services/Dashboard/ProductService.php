@@ -12,7 +12,7 @@ use App\Exceptions\TranslatableException;
 use App\Models\CompanyProduct;
 use App\Models\CompanyProductCategory;
 use App\Repositories\Dashboard\Product\ProductRepositoryInterface;
-use Illuminate\Support\Str;
+use Faker\Factory as FakerFactory;
 
 class ProductService
 {
@@ -50,6 +50,17 @@ class ProductService
         return $this->productRepository->updateCategoryProduct($category, $input);
     }
 
+    public function destroyCategoryProduct(array $ids, bool $force = false): Collection
+    {
+        $products = $this->productRepository->getCategoryByIds($ids);
+        foreach ($products as $product) {
+            $this->productRepository->destroyCategoryProduct($product, $force);
+        }
+
+        return $products;
+    }
+    
+
 
     public function listProduct(Request $request): LengthAwarePaginator
     {
@@ -60,10 +71,12 @@ class ProductService
     {
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
+        $faker = FakerFactory::create('nl_NL');
 
         $data = [
             ...$input,
-            'company_id' => $mainCompany->id
+            'company_id' => $mainCompany->id,
+            'color' => $faker->hexColor(),
         ];
 
         return $this->productRepository->storeProduct($data);

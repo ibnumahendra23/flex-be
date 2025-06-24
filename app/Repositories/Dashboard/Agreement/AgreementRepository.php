@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Repositories\Dashboard\Product;
+namespace App\Repositories\Dashboard\Agreement;
 
 use App\Models\CompanyProductCategory;
 use Illuminate\Http\Request;
