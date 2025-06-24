@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
 use App\Helpers\CompanyRoleHelper;
 use App\Enums\CompanyUserStatusEnum;
 use App\Enums\RoleEnum;
+use App\Models\CompanyAgendaColor;
 use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 
@@ -384,5 +385,20 @@ class SettingRepository implements SettingRepositoryInterface
         $query = $company->agenda_colors();
 
         return $query->paginate($perPage);
+    }
+
+    public function updateCompanyAgendaColor(Company $company, array $input): LengthAwarePaginator
+    {
+
+        foreach ($input as $value) {
+            $agendaColor = CompanyAgendaColor::where('id', $value['id'])
+                ->where('company_id', $company->id)
+                ->first();
+
+            $agendaColor->color = $value['color'];
+            $agendaColor->save();
+        };
+
+        return $this->listCompanyAgendaColor(new Request(), $company);
     }
 }

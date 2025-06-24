@@ -438,10 +438,10 @@ class SettingController extends Controller
         ModuleLangHelper::get($this->moduleName, 'list_company_agenda_color'));
     }
 
-    // public function updateCompanyAgendaColor(UpdateAgendaColorRequest $request, CompanyAgendaColor $data): JsonResponse
-    // {
-    //     $res = $this->service->updateCompanyAgendaColor($data, $request->validated());
-    //     return ResponseHelper::success($res, 
-    //     ModuleLangHelper::get($this->moduleName, 'update_company_agenda_color'));
-    // }
+    public function updateCompanyAgendaColor(UpdateAgendaColorRequest $request): JsonResponse
+    {
+        $res = $this->service->updateCompanyAgendaColor($request->validated());
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'update_company_agenda_color'));
+    }
 }

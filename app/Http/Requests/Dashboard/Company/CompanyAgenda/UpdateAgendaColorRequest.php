@@ -26,7 +26,8 @@ class UpdateAgendaColorRequest extends BaseRequest
     public function rules(): array
     {
         return [
-            'color' => ['required','string', 'max:255'],
+            '*.id' => ['required','string', 'max:255'],
+            '*.color' => ['required','string', 'max:255'],
         ];
     }
 }

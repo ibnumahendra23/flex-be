@@ -15,6 +15,7 @@ use App\Models\WorkDay;
 use App\Models\CompanyUser;
 use App\Enums\CompanyInvitationStatusEnum;
 use App\Enums\CompanyStatusEnum;
+use App\Models\CompanyAgendaColor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -49,7 +50,8 @@ interface SettingRepositoryInterface
     public function storeCompanyAgenda(Company $data, array $input): Collection;
     public function createDefaultAgenda(Company $data): Collection;
     public function createDefaultAgendaColor(Company $company): Collection;
-     public function listCompanyAgendaColor(Request $request, Company $company): LengthAwarePaginator;
+    public function listCompanyAgendaColor(Request $request, Company $company): LengthAwarePaginator;
+    public function updateCompanyAgendaColor(Company $company, array $input): LengthAwarePaginator;
     
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;

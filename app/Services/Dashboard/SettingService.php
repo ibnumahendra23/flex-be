@@ -501,18 +501,18 @@ class SettingService
         return $this->repository->listCompanyAgendaColor($request, $company);
     }
 
-    // public function updateCompanyAgendaColor(CompanyAgendaColor $agenda, array $input): CompanyAgenda
-    // {
-    //     $user = Auth::user();
-    //     $company = $user->mainCompany();
+    public function updateCompanyAgendaColor(array $input): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
 
-    //     if (!$company) {
-    //         throw new TranslatableException(
-    //             404,
-    //             'api.ERROR.COMPANY.NOT_FOUND',
-    //             'api.ERROR.COMPANY.NOT_FOUND',
-    //         );
-    //     }
-    //     return $this->repository->updateCompanyAgendaColor($agenda, $input);
-    // }
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->updateCompanyAgendaColor($company, $input);
+    }
 }

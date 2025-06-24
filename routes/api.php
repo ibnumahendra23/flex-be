@@ -173,7 +173,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
             Route::prefix('/color')->group(function () {
                 Route::get('/list', [SettingController::class, 'listCompanyAgendaColor']);
-                // Route::put('/update', [SettingController::class, 'updateCompanyAgendaColor']);
+                Route::put('/update', [SettingController::class, 'updateCompanyAgendaColor']);
             });
         });
     });
