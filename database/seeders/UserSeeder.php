@@ -12,6 +12,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\App;
 use App\Models\Company;
 use App\Models\CompanyAddress;
+use App\Models\CompanyAgendaColor;
 use App\Models\CompanyLead;
 use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
@@ -130,5 +131,19 @@ class UserSeeder extends Seeder
             'company_id' => $company->id,
             'status' => fake()->randomElement(ProjectStatusEnum::values()),
         ]);
+
+        $agendaColors = [
+            [
+                'company_id' => $company->id,
+                'title' => 'Kleur voor lege agenda',
+                'color' => '#E5DEFF',
+            ],
+            [
+                'company_id' => $company->id,
+                'title' => 'Kleur voor volle agenda',
+                'color' => '#F97316',
+            ]
+        ];
+        $company->agenda_colors()->createMany($agendaColors);
     }
 }
