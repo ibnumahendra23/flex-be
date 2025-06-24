@@ -110,7 +110,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     // ----------------------
     Route::prefix('profile')->group(function () {
         Route::get('/', [ProfileController::class, 'show']);
-        Route::put('/', [ProfileController::class, 'update']);
+        Route::patch('/', [ProfileController::class, 'update']);
         Route::delete('/', [ProfileController::class, 'destroy']);
         Route::post('/email', [ProfileController::class, 'requestEmail']); // Request email verification
         Route::put('/email', [ProfileController::class, 'verifyEmail']);   // Verify email

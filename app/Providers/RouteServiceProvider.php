@@ -25,7 +25,6 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // Binding model 'lead' secara eksplisit
         Route::bind('lead', function ($value) {
             return Lead::where('id', $value)->firstOrFail();
         });
