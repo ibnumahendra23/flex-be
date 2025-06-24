@@ -15,10 +15,18 @@ class ProductRepository implements ProductRepositoryInterface
     public function listCategoryProduct(Request $request): LengthAwarePaginator
     {
         $perPage = $request->input('per_page', 10);
+        $search = $request->input('search');
 
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $query = CompanyProductCategory::where('company_id', $mainCompany->id);
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+            });
+        }
+
         $query->withCount('products');
 
         return $query->paginate($perPage);

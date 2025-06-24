@@ -26,6 +26,11 @@ class CompanyProduct extends Model
 		'btw_percentage',
 	];
 
+    protected $casts = [
+        'price' => 'decimal:2',
+        'btw_percentage' => 'decimal:2',
+    ];
+
     public function category() : BelongsTo
     {
        return $this->belongsTo(CompanyProductCategory::class);

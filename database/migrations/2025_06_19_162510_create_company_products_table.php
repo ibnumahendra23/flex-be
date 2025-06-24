@@ -17,9 +17,9 @@ return new class extends Migration
             $table->foreignUuid('category_id')->constrained('company_product_categories')->onDelete('cascade');
             $table->string('title');
             $table->string('description')->nullable();
-            $table->integer('unit')->nullable();
-            $table->integer('price')->nullable();
-            $table->integer('btw_percentage')->nullable();
+            $table->integer('unit')->default(0);
+            $table->decimal('price', 15, 2)->default(0);
+            $table->decimal('btw_percentage', 5, 2)->default(0);
             $table->timestamps();
             $table->softDeletes();
         });
