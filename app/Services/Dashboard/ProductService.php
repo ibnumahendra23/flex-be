@@ -98,4 +98,16 @@ class ProductService
         return $products;
     }
 
+    public function showProduct(CompanyProduct $product): CompanyProduct
+    {
+        if (!$product) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.PRODUCT.NOT_FOUND',
+                'api.ERROR.PRODUCT.NOT_FOUND'
+            );
+        }
+        return $this->productRepository->showProduct($product);
+    }
+
 }

@@ -100,4 +100,13 @@ class ProductController extends Controller
             ModuleLangHelper::get($this->moduleName, 'destroy')
         );
     }
+
+    public function showProduct(CompanyProduct $data): JsonResponse
+    {
+        // $this->authorize('view', $data);
+        $res = $this->service->showProduct($data);
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'show')
+        );
+    }
 }

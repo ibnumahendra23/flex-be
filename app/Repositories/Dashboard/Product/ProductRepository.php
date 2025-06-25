@@ -112,4 +112,9 @@ class ProductRepository implements ProductRepositoryInterface
 
         return $product;
     }
+
+    public function showProduct(CompanyProduct $product): CompanyProduct
+    {
+        return $product->load(['category']);
+    }
 }

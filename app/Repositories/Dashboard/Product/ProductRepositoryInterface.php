@@ -22,4 +22,5 @@ interface ProductRepositoryInterface
     public function updateProduct(CompanyProduct $product, array $input): CompanyProduct;
     public function getByIds(array $ids): Collection;
     public function destroyProduct(CompanyProduct $product,  bool $force = false): CompanyProduct;
+    public function showProduct(CompanyProduct $product): CompanyProduct;
 }

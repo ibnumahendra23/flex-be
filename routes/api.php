@@ -93,6 +93,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::prefix('/products')->group(function () {
             // Product Management (CRUD)
             Route::get('/list', [ProductController::class, 'listProduct']);
+            Route::get('/show/{data}', [ProductController::class, 'showProduct']);
             Route::post('/create', [ProductController::class, 'storeProduct']);
             Route::patch('/update/{data}', [ProductController::class, 'updateProduct']);
             Route::delete('/delete', [ProductController::class, 'destroyProduct']);
