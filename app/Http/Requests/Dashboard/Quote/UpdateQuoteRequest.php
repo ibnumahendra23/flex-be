@@ -24,8 +24,7 @@ class UpdateQuoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'lead_id' => ['sometimes', 'uuid', 'exists:leads,id'],
-            'members' => ['required', 'array', 'min:1'],
+            'leads' => ['required', 'array', 'min:1'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],
