@@ -15,4 +15,14 @@ class QuoteLead extends Model
         'quote_id',
         'lead_id',
     ];
+
+    public function quote()
+    {
+        return $this->belongsTo(Quote::class);
+    }
+
+    public function lead()
+    {
+        return $this->belongsTo(Lead::class);
+    }
 }

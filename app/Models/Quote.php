@@ -101,8 +101,7 @@ class Quote extends Model
     public static function generateQuoteNumber(): string
     {
         $year = now()->year;
-        $lastQuote = self::where('quote_number', 'like', "QT-{$year}-%")->latest('id')->first();
-        
+        $lastQuote = self::where('quote_number', 'like', "QT-{$year}-%")->withTrashed()->latest('id')->first();
         if ($lastQuote) {
             $lastNumber = (int) substr($lastQuote->quote_number, -4);
             $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);

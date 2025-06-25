@@ -110,17 +110,17 @@ class QuoteRepository implements QuoteRepositoryInterface
     public function update(Quote $quote, array $data): Quote
     {
         $quote->update($data);
-
-        // update members
-        if (!empty($data['members'])) {
-            $existingMemberIds = $quote->quoteLeads->pluck('id')->toArray();
-            $userTodelete = array_diff($existingMemberIds, $data['members']);
+        
+        // update leads
+        if (!empty($data['leads'])) {
+            $existingLeadIds = $quote->quoteLeads->pluck('lead_id')->toArray();
+            $userTodelete = array_diff($existingLeadIds, $data['leads']);
             if (!empty($userTodelete)) {
-                $quote->quoteLeads()->whereIn('id', $userTodelete)->delete();
+                $quote->quoteLeads()->whereIn('lead_id', $userTodelete)->delete();
             }
-            foreach ($data['members'] as $memberId) {
-                if (!in_array($memberId, $existingMemberIds)) {
-                    $quote->quoteLeads()->create(['user_id' => $memberId]);
+            foreach ($data['leads'] as $leadIds) {
+                if (!in_array($leadIds, $existingLeadIds)) {
+                    $quote->quoteLeads()->create(['lead_id' => $leadIds]);
                 }
             }
         }
@@ -160,7 +160,7 @@ class QuoteRepository implements QuoteRepositoryInterface
         // Recalculate quote totals
         $quote->calculateTotals();
 
-        return $quote->fresh(['lead', 'quoteItems', 'quoteLeads', 'quoteAddresses']);
+        return $quote->fresh(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses']);
     }
 
     public function destroy(Quote $quote): bool
