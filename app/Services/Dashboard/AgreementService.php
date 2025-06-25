@@ -2,40 +2,39 @@
 
 namespace App\Services\Dashboard;
 
+use App\Models\Agreement;
 use App\Models\Project;
 use App\Repositories\Dashboard\Agreement\AgreementRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class AgreementService
 {
-    protected $repository;
 
-    public function __construct(AgreementRepositoryInterface $repository)
+    public function __construct(
+        protected AgreementRepositoryInterface $agremeentRepository
+    ) {}
+
+    public function listAgreements($request): LengthAwarePaginator
     {
-        $this->repository = $repository;
+        return $this->agremeentRepository->listAgreements($request);
     }
 
-    public function index($request): LengthAwarePaginator
+    public function showAgreement($id): Agreement
     {
-        return $this->repository->index($request);
+        return $this->agremeentRepository->showAgreement($id);
     }
 
-    // public function show($id): Project
-    // {
-    //     return $this->repository->show($id);
-    // }
+    public function storeAgreement(array $data): Agreement
+    {
+        return $this->agremeentRepository->storeAgreement($data);
+    }
 
-    // public function store(array $data): Project
-    // {
-    //     return $this->repository->store($data);
-    // }
-
-    // public function update($id, array $data): Project
+    // public function update($id, array $data): Agreement
     // {
     //     return $this->repository->update($id, $data);
     // }
 
-    // public function destroy($id): Project
+    // public function destroy($id): Agreement
     // {
     //     return $this->repository->destroy($id);
     // }

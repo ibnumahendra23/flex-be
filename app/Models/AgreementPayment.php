@@ -15,4 +15,9 @@ class AgreementPayment extends Model
         'total_amount',
         'total_percentage'
     ];
+
+    public function terms()
+    {
+        return $this->hasMany(AgreementPaymentTerm::class);
+    }
 }

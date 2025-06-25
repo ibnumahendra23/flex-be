@@ -17,7 +17,6 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('agreement_number')->unique();
             $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
-            $table->string('lead_id')->nullable();
             $table->string('description');
             $table->string('description_work')->nullable();
             $table->integer('warranty')->default(0);
@@ -41,13 +40,13 @@ return new class extends Migration
             $table->foreignUuid('lead_id')->constrained('leads')->onDelete('cascade');
             $table->timestamps();
         });
-        Schema::create('agreement_quote', function (Blueprint $table) {
+        Schema::create('agreement_quotes', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
             $table->foreignUuid('quote_id')->constrained('quotes')->onDelete('cascade');
             $table->timestamps();
         });
-        Schema::create('agreement_activity', function (Blueprint $table) {
+        Schema::create('agreement_activities', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
             $table->decimal('quantity', 8, 2)->default(1);
@@ -58,7 +57,7 @@ return new class extends Migration
             $table->decimal('total', 15, 2);
             $table->timestamps();
         });
-        Schema::create('agreement_payment', function (Blueprint $table) {
+        Schema::create('agreement_payments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
             $table->string('payment_method');
@@ -66,7 +65,7 @@ return new class extends Migration
             $table->decimal('total_amount', 15, 2);
             $table->timestamps();
         });
-        Schema::create('agreement_payment_term', function (Blueprint $table) {
+        Schema::create('agreement_payment_terms', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('payment_id')->constrained('agreement_payment')->onDelete('cascade');
             $table->string('description');

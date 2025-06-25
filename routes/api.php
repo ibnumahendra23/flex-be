@@ -110,8 +110,8 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Agreement management (CRUD)
         Route::prefix('agreements')->group(function () {
             Route::get('/', [AgreementController::class, 'listAgreements']);
-            // Route::post('/', [AgreementController::class, 'storeAgreement']);    
-            // Route::get('/{id}', [AgreementController::class, 'showAgreement']);
+            Route::post('/', [AgreementController::class, 'storeAgreement']); 
+            Route::get('/{data}', [AgreementController::class, 'showAgreement']);
             // Route::put('/{id}', [AgreementController::class, 'updateAgreement']);
             // Route::delete('/{id}', [AgreementController::class, 'destroyAgreement']);
         });
