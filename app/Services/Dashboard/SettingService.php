@@ -9,6 +9,7 @@ use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use App\Exceptions\TranslatableException;
+use App\Helpers\FileHelper;
 use Illuminate\Http\Request;
 use App\Repositories\Dashboard\CompanyPackageItem\CompanyPackageItemRepositoryInterface;
 use App\Services\StripeService;
@@ -37,6 +38,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Service for handling company settings, package, payment, and trial logic.
@@ -202,20 +204,22 @@ class SettingService
             );
         }
 
+        $company = $this->repository->storeCompany($user, $data);
+        
         if (request()->hasFile('image')) {
-            $cloudinary = new Cloudinary();
-            $file = request()->file('image');
-            $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
-            'folder' => 'company/logo',
-            'public_id' => $data['kvk_number'],
-            'overwrite' => true,
-            ]);
+            $logoData = FileHelper::uploadFile(
+                request()->file('image'),
+                $company->id,
+                'logo',
+                'company',
+                null
+            );
             
-            $data['logo_url'] = $upload['secure_url'] ?? null;
-            $data['logo_public_id'] = $upload['public_id'] ?? null;
+            $company->logo_url = $logoData['url'];
+            $company->logo_public_id = $logoData['path'];
+            $company->save();
         }
         
-        $company = $this->repository->storeCompany($user, $data);
         $this->repository->createDefaultAgenda($company);
         $this->repository->createDefaultAgendaColor($company);
         $company->stripeCreateCustomer();
@@ -227,29 +231,30 @@ class SettingService
     public function updateCompany(array $data): Company
     {
         $user = Auth::user();
+        $company = $user->mainCompany();
 
-        if (!$user->mainCompany()) {
+        if (!$company) {
             throw new TranslatableException(
                 404,
                 'api.ERROR.COMPANY.NOT_FOUND',
                 'api.ERROR.COMPANY.NOT_FOUND'
             );
         }
-
+        
         if (request()->hasFile('image')) {
-            $cloudinary = new Cloudinary();
-            $file = request()->file('image');
-            $upload = $cloudinary->uploadApi()->upload($file->getRealPath(), [
-                'folder' => 'company/logo',
-                'public_id' => $user->mainCompany()->kvk,
-                'overwrite' => true,
-            ]);
-
-            $data['logo_url'] = $upload['secure_url'] ?? null;
-            $data['logo_public_id'] = $upload['public_id'] ?? null;
+            $logoData = FileHelper::uploadFile(
+                request()->file('image'),
+                $company->id,
+                'logo',
+                'company',
+                $company->logo_public_id
+            );
+            
+            $data['logo_url'] = $logoData['url'];
+            $data['logo_public_id'] = $logoData['path'];
         }
 
-        return $this->repository->updateCompany($user->mainCompany(), $data);
+        return $this->repository->updateCompany($company, $data);
     }
 
     public function destroyCompany(): Company

@@ -14,6 +14,7 @@ use Laravel\Sanctum\Sanctum;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Laravel\Cashier\Cashier;
+use Illuminate\Support\Facades\Storage;
 
 class AppServiceProvider extends ServiceProvider
 {
