@@ -74,9 +74,6 @@ class Quote extends Model
                 $quote->quote_number = self::generateQuoteNumber();
             }
 
-            if (empty($quote->issue_date)) {
-                $quote->issue_date = now()->format('Y-m-d');
-            }
 
             // Set valid_until to 30 days from issue_date if not provided
             if (empty($quote->valid_until)) {
@@ -178,11 +175,9 @@ class Quote extends Model
             'title' => $this->title,
             'description' => $this->description,
             'subtotal' => $this->subtotal,
-            'tax_rate' => $this->tax_rate,
             'tax_amount' => $this->tax_amount,
             'discount_amount' => $this->discount_amount,
             'total_amount' => $this->total_amount,
-            'issue_date' => now()->format('Y-m-d'),
             'due_date' => now()->addDays(30)->format('Y-m-d'),
             'terms_conditions' => $this->terms_conditions,
             'notes' => $this->notes,

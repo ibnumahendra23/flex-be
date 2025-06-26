@@ -23,6 +23,10 @@ class QuoteRepository implements QuoteRepositoryInterface
             $query->where('status', $filters['status']);
         }
 
+        if (!empty($filters['planned_start_date'])) {
+            $query->whereDate('planned_start_date', $filters['planned_start_date']);
+        }
+
         if (!empty($filters['lead_id'])) {
             $query->where('lead_id', $filters['lead_id']);
         }
@@ -40,13 +44,6 @@ class QuoteRepository implements QuoteRepositoryInterface
             });
         }
 
-        if (!empty($filters['date_from'])) {
-            $query->where('issue_date', '>=', $filters['date_from']);
-        }
-
-        if (!empty($filters['date_to'])) {
-            $query->where('issue_date', '<=', $filters['date_to']);
-        }
 
         if (!empty($filters['amount_min'])) {
             $query->where('total_amount', '>=', $filters['amount_min']);
