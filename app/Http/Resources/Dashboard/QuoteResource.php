@@ -32,7 +32,6 @@ class QuoteResource extends JsonResource
                 'label' => $this->status->label(),
             ],
             'valid_until' => $this->valid_until?->format('Y-m-d'),
-            'issue_date' => $this->issue_date?->format('Y-m-d'),
             'terms_conditions' => $this->terms_conditions,
             'notes' => $this->notes,
             'sent_at' => $this->sent_at?->toISOString(),

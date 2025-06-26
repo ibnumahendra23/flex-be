@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 class Quote extends Model
 {
@@ -249,5 +251,69 @@ class Quote extends Model
     public function scopeActive($query)
     {
         return $query->whereIn('status', [QuoteStatusEnum::DRAFT, QuoteStatusEnum::SENT, QuoteStatusEnum::VIEWED]);
+    }
+
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if (strlen(trim($search)) === 0) {
+            return $query;
+        }
+
+        $search  = str_replace(',', '.', $search);
+
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where(function ($q) use ($search) {
+                $q->where('quote_number', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('leads', function ($leadQuery) use ($search) {
+                      $leadQuery->where('name', 'like', "%{$search}%")
+                               ->orWhere('email', 'like', "%{$search}%");
+                  });
+            });
+        });
+    }
+
+    public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+
+            switch ($field) {
+                // case 'planned_start_date':
+                //     $query->whereDate('planned_start_date', $value);
+                //     break;
+
+                // if you later need a date-range filter:
+                // case 'start_date':
+                // case 'end_date':
+                //     // parse & apply date filters here
+                //     break;
+
+                default:
+                    // only apply if the column actually exists
+                    if (Schema::hasColumn($this->getTable(), $field)) {
+                        $query->where($field, $value);
+                    }
+            }
+        }
+
+        return $query;
     }
 }

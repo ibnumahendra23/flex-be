@@ -25,10 +25,10 @@ class QuoteService
      */
     public function index(Request $request): LengthAwarePaginator
     {
-        $filters = $request->all();
-        $perPage = $request->input('per_page', 15);
-        $sorts = $request->input('sorts', 'desc');
-        return $this->repository->index($filters, $perPage, $sorts);
+        // $filters = $request->all();
+        // $perPage = $request->input('per_page', 15);
+        // $sorts = $request->input('sorts', 'desc');
+        return $this->repository->index($request);
     }
 
     /**

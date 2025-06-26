@@ -7,13 +7,14 @@ use App\Models\Invoice;
 use App\Enums\QuoteStatusEnum;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
 
 interface QuoteRepositoryInterface
 {
     /**
      * Get paginated quotes with optional filters
      */
-    public function index(array $filters = [], int $perPage = 15, string $sorts = 'desc'): LengthAwarePaginator;
+    public function index(Request $request): LengthAwarePaginator;
 
     /**
      * Get quote by ID

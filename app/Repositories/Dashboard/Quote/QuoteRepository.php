@@ -7,54 +7,62 @@ use App\Models\Invoice;
 use App\Enums\QuoteStatusEnum;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class QuoteRepository implements QuoteRepositoryInterface
 {
-    public function index(array $filters = [], int $perPage = 15, string $sorts = 'desc'): LengthAwarePaginator
+    public function index(Request $request): LengthAwarePaginator
     {
+        $search  = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
+
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
         $query = Quote::with(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses'])
+            ->filter($filters)
+            ->search($search)
             ->where('company_id', $mainCompany->id);
 
         // Apply filters
-        if (!empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        // if (!empty($filters['filter']['status'])) {
+        //     $query->where('status', $filters['filter']['status']);
+        // }
 
-        if (!empty($filters['planned_start_date'])) {
-            $query->whereDate('planned_start_date', $filters['planned_start_date']);
-        }
+        // if (!empty($filters['planned_start_date'])) {
+        //     $query->whereDate('planned_start_date', $filters['planned_start_date']);
+        // }
 
-        if (!empty($filters['lead_id'])) {
-            $query->where('lead_id', $filters['lead_id']);
-        }
+        // if (!empty($filters['lead_id'])) {
+        //     $query->where('lead_id', $filters['lead_id']);
+        // }
 
-        if (!empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where('quote_number', 'like', "%{$search}%")
-                  ->orWhere('title', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhereHas('leads', function ($leadQuery) use ($search) {
-                      $leadQuery->where('name', 'like', "%{$search}%")
-                               ->orWhere('email', 'like', "%{$search}%");
-                  });
-            });
-        }
+        // if (!empty($filters['search'])) {
+        //     $search = $filters['search'];
+        //     $query->where(function ($q) use ($search) {
+        //         $q->where('quote_number', 'like', "%{$search}%")
+        //           ->orWhere('title', 'like', "%{$search}%")
+        //           ->orWhere('description', 'like', "%{$search}%")
+        //           ->orWhereHas('leads', function ($leadQuery) use ($search) {
+        //               $leadQuery->where('name', 'like', "%{$search}%")
+        //                        ->orWhere('email', 'like', "%{$search}%");
+        //           });
+        //     });
+        // }
 
 
-        if (!empty($filters['amount_min'])) {
-            $query->where('total_amount', '>=', $filters['amount_min']);
-        }
+        // if (!empty($filters['amount_min'])) {
+        //     $query->where('total_amount', '>=', $filters['amount_min']);
+        // }
 
-        if (!empty($filters['amount_max'])) {
-            $query->where('total_amount', '<=', $filters['amount_max']);
-        }
+        // if (!empty($filters['amount_max'])) {
+        //     $query->where('total_amount', '<=', $filters['amount_max']);
+        // }
 
         if (!empty($sorts)) {
-            $query->orderBy('created_at', $sorts);
+            $query->sorts($sorts);
         } else {
             $query->orderBy('created_at', 'desc');
         }
