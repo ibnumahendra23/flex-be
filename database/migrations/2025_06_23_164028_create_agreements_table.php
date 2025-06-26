@@ -67,7 +67,7 @@ return new class extends Migration
         });
         Schema::create('agreement_payment_terms', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('payment_id')->constrained('agreement_payment')->onDelete('cascade');
+            $table->foreignUuid('payment_id')->constrained('agreement_payments')->onDelete('cascade');
             $table->string('description');
             $table->enum('status', AgreementPaymentStatusEnum::values())->default(AgreementPaymentStatusEnum::BY_ORDER->value);
             $table->integer('quantity')->default(0);
