@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 class Agreement extends Model
 {
@@ -103,9 +105,9 @@ class Agreement extends Model
             }
         });
 
-        static::saved(function ($quote) {
-            $quote->calculateTotals();
-        });
+        // static::saved(function ($quote) {
+        //     $quote->calculateTotals();
+        // });
     }
 
     /**
@@ -141,5 +143,75 @@ class Agreement extends Model
             'tax_amount' => $taxAmount,
             'total_amount' => $totalAmount,
         ]);
+    }
+
+    /**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+
+            switch ($field) {
+                // case 'status':
+                //     // Filter status di pivot company_leads (pakai where pada tabel pivot)
+                //     $query->whereHas('companies', function ($q) use ($value) {
+                //         $q->where('company_leads.status', $value);
+                //     });
+                //     break;
+
+                // if you later need a date-range filter:
+                // case 'start_date':
+                // case 'end_date':
+                //     // parse & apply date filters here
+                //     break;
+
+                default:
+                    // only apply if the column actually exists
+                    if (Schema::hasColumn($this->getTable(), $field)) {
+                        $query->where($field, $value);
+                    }
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Apply a free-text search across name/email/phone.
+     */
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if (strlen(trim($search)) === 0) {
+            return $query;
+        }
+
+        $search  = str_replace(',', '.', $search);
+
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where('agreement_number', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%")
+                ->orWhereHas('lead', function ($qa) use ($search) {
+                    $qa->where('name', 'like', "%{$search}%");
+                });
+        });
+    }
+
+    /**
+     * Apply multiple sort instructions as ['col1'=>'asc','col2'=>'desc']
+     */
+    public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
     }
 }

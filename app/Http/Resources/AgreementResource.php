@@ -17,7 +17,7 @@ class AgreementResource extends JsonResource
         return [
             'id' => $this->id,
             'agreement_number' => $this->agreement_number,
-            'leads' => $this->agremeentLeads,
+            'leads' => $this->lead,
             'date' => $this->start_date,
             'amount' => $this->total_amount,
             'description' => $this->description,
