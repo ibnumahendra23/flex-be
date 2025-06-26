@@ -11,6 +11,8 @@ class AgreementActivity extends Model
 
     protected $fillable = [
         'agreement_id',
+        'product_id',
+        'title',
         'quantity',
         'unit',
         'description',

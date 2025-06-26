@@ -50,7 +50,9 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
             $table->decimal('quantity', 8, 2)->default(1);
+            $table->string('product_id')->nullable();
             $table->string('unit')->nullable();
+            $table->string('title');
             $table->text('description');
             $table->decimal('unit_price', 15, 2);
             $table->decimal('vat_amount', 15, 2)->default(0);

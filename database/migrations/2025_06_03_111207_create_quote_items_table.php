@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignUuid('quote_id')->constrained('quotes')->cascadeOnDelete();
             $table->string('product_id')->nullable();
             $table->string('title');
-            $table->string('description');
+            $table->string('description')->nullable();
             $table->text('detailed_description')->nullable();
             $table->integer('quantity');
             $table->string('unit')->nullable();

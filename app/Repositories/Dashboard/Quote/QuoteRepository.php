@@ -73,6 +73,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
     public function store(array $data): Quote
     {
+        dd($data['items']);
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
         

@@ -43,7 +43,7 @@ class UpdateQuoteRequest extends FormRequest
             'items' => ['required', 'array', 'min:1'],
             'items.*.title' => ['required', 'string', 'max:255'],
             'items.*.product_id' => ['nullable', 'string', 'max:255'],
-            'items.*.description' => ['required', 'string', 'max:255'],
+            'items.*.description' => ['nullable', 'string', 'max:255'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
             'items.*.unit' => ['nullable', 'string', 'max:50'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],

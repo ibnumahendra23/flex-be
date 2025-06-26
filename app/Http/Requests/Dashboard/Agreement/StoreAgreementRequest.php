@@ -41,7 +41,9 @@ class StoreAgreementRequest extends FormRequest
 
             'activities' => ['required', 'array', 'min:1'],
             'activities.*.quantity' => ['required', 'integer', 'min:1'],
+            'activities.*.product_id' => ['nullable', 'string', 'max:50'],
             'activities.*.unit' => ['nullable', 'string', 'max:50'],
+            'activities.*.title' => ['required', 'string', 'max:255'],
             'activities.*.description' => ['required', 'string', 'max:255'],
             'activities.*.unit_price' => ['required', 'numeric', 'min:0'],
             'activities.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
