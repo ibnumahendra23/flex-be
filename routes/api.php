@@ -64,7 +64,8 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('quotes/by-status', [QuoteController::class, 'byStatus']);
         Route::get('quotes/expired', [QuoteController::class, 'expired']);
         Route::get('quotes/search', [QuoteController::class, 'search']);
-        Route::apiResource('quotes', QuoteController::class);
+        Route::apiResource('quotes', QuoteController::class)->only(['index', 'show', 'store', 'update']);
+        Route::delete('quotes', [QuoteController::class, 'destroy']);
         Route::post('quotes/{id}/send', [QuoteController::class, 'send']);
         Route::put('quotes/{id}/status', [QuoteController::class, 'updateStatus']);
         Route::post('quotes/{id}/convert', [QuoteController::class, 'convertToInvoice']);

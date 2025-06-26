@@ -12,6 +12,7 @@ use App\Models\Quote;
 use App\Enums\QuoteStatusEnum;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
+use App\Http\Requests\DeleteMultipleRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -199,10 +200,12 @@ class QuoteController extends Controller
      *     )
      * )
      */
-    public function destroy(Quote $quote): JsonResponse
+    public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
         // $this->authorize('delete', $quote);
-        $res = $this->service->destroy($quote);
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroy($ids, $force);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'destroy'));
     }
 

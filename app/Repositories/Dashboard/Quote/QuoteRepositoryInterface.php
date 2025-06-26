@@ -20,6 +20,8 @@ interface QuoteRepositoryInterface
      */
     public function show(Quote $quote): Quote;
 
+    public function getByIds(array $ids): Collection;
+
     /**
      * Create new quote
      */
@@ -33,7 +35,7 @@ interface QuoteRepositoryInterface
     /**
      * Delete quote
      */
-    public function destroy(Quote $data): bool;
+    public function destroy(Quote $quote, bool $force = false): Quote;
     
     /**
      * Send quote

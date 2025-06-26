@@ -18,7 +18,6 @@ return new class extends Migration
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->text('description')->nullable();
             $table->decimal('subtotal', 15, 2)->default(0);
-            $table->decimal('vat_rate', 5, 2)->default(0);
             $table->decimal('vat_amount', 15, 2)->default(0);
             $table->decimal('discount_amount', 15, 2)->default(0);
             $table->enum('discount_type', ['percentage', 'fixed'])->default('percentage');
@@ -26,8 +25,6 @@ return new class extends Migration
             $table->decimal('total_amount', 15, 2);
             $table->enum('status', QuoteStatusEnum::values())->default(QuoteStatusEnum::DRAFT->value);
             $table->date('valid_until')->nullable();
-            $table->date('issue_date');
-            $table->text('terms_conditions')->nullable();
             $table->text('notes')->nullable();
             $table->timestamp('planned_start_date')->nullable();
             $table->timestamp('concept_at')->nullable();

@@ -58,9 +58,14 @@ class QuoteService
     /**
      * Delete quote
      */
-    public function destroy(Quote $data): bool
+    public function destroy(array $ids, bool $force = false): Collection
     {
-        return $this->repository->destroy($data);
+        $quotes = $this->repository->getByIds($ids);
+        foreach ($quotes as $quote) {
+            $this->repository->destroy($quote, $force);
+        }
+        
+        return $quotes;
     }
 
     /**

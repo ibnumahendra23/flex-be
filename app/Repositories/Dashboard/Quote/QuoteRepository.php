@@ -73,7 +73,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
     public function store(array $data): Quote
     {
-        dd($data['items']);
+        // dd($data['items']);
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
         
@@ -164,9 +164,16 @@ class QuoteRepository implements QuoteRepositoryInterface
         return $quote->fresh(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses']);
     }
 
-    public function destroy(Quote $quote): bool
+    public function destroy(Quote $quote, bool $force = false): Quote
     {
-        return $quote->delete();
+
+        if ($force && $quote->trashed()) {
+            $quote->forceDelete();
+        } else {
+            $quote->delete();
+        }
+
+        return $quote;
     }
 
     public function send(string $id): Quote
@@ -346,5 +353,12 @@ class QuoteRepository implements QuoteRepositoryInterface
         if (!$mainCompany || $quote->company_id !== $mainCompany->id) {
             throw new \Exception('Unauthorized access to quote.');
         }
+    }
+
+    public function getByIds(array $ids): Collection
+    {
+        return Quote::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
     }
 }

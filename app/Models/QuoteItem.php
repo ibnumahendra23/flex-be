@@ -33,30 +33,30 @@ class QuoteItem extends Model
         'vat_amount' => 'decimal:2',
     ];
 
-    protected static function boot()
-    {
-        parent::boot();
+    // protected static function boot()
+    // {
+    //     parent::boot();
 
-        static::saving(function ($item) {
-            // Calculate total without VAT
-            $subtotal = $item->quantity * $item->unit_price;
+    //     static::saving(function ($item) {
+    //         // Calculate total without VAT
+    //         $subtotal = $item->quantity * $item->unit_price;
             
-            // Calculate VAT amount
-            $vatRate = $item->vat_rate ?? 0;
-            $item->vat_amount = ($subtotal * $vatRate) / 100;
+    //         // Calculate VAT amount
+    //         $vatRate = $item->vat_rate ?? 0;
+    //         $item->vat_amount = ($subtotal * $vatRate) / 100;
             
-            // Calculate total including VAT
-            $item->total = $subtotal + $item->vat_amount;
-        });
+    //         // Calculate total including VAT
+    //         $item->total = $subtotal + $item->vat_amount;
+    //     });
 
-        static::saved(function ($item) {
-            $item->quote->calculateTotals();
-        });
+    //     static::saved(function ($item) {
+    //         $item->quote->calculateTotals();
+    //     });
 
-        static::deleted(function ($item) {
-            $item->quote->calculateTotals();
-        });
-    }
+    //     static::deleted(function ($item) {
+    //         $item->quote->calculateTotals();
+    //     });
+    // }
 
     // Relationships
     public function quote(): BelongsTo
