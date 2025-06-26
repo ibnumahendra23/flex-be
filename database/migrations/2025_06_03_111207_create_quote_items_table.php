@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('quote_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('quote_id')->constrained('quotes')->cascadeOnDelete();
+            $table->string('product_id')->nullable();
+            $table->string('title');
             $table->string('description');
             $table->text('detailed_description')->nullable();
             $table->integer('quantity');

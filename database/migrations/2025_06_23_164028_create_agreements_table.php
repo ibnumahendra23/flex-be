@@ -29,7 +29,7 @@ return new class extends Migration
             $table->enum('discount_type', ['percentage', 'fixed'])->default('percentage');
             $table->decimal('total_inc_vat', 15, 2)->default(0);
             $table->decimal('total_amount', 15, 2);
-            $table->string('general_term_conditions')->nullable();
+            $table->text('general_term_conditions');
             $table->timestamps();
             $table->softDeletes();
         });

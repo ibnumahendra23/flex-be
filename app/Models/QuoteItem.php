@@ -13,6 +13,8 @@ class QuoteItem extends Model
 
     protected $fillable = [
         'quote_id',
+        'title',
+        'product_id',
         'description',
         'detailed_description',
         'quantity',

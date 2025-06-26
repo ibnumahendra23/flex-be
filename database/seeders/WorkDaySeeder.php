@@ -11,13 +11,13 @@ class WorkDaySeeder extends Seeder
     public function run(): void
     {
         $days = [
-            'Maandag',
-            'Dinsdag',
-            'Woensdag',
-            'Donderdag',
-            'Vrijdag',
-            'Zaterdag',
-            'Zondag',
+            'Monday',
+            'Tuesday',
+            'Wednesday',
+            'Thursday',
+            'Friday',
+            'Saturday',
+            'Sunday',
         ];
 
         foreach ($days as $day) {

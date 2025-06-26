@@ -17,6 +17,8 @@ class QuoteItemResource extends JsonResource
         return [
             'id' => $this->id,
             'quote_id' => $this->quote_id,
+            'title' => $this->title,
+            'product_id' => $this->product_id,
             'description' => $this->description,
             'detailed_description' => $this->detailed_description,
             'quantity' => $this->quantity,

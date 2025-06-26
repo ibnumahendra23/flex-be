@@ -16,11 +16,10 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('quote_number')->unique();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
-            $table->string('title');
             $table->text('description')->nullable();
             $table->decimal('subtotal', 15, 2)->default(0);
-            $table->decimal('tax_rate', 5, 2)->default(0);
-            $table->decimal('tax_amount', 15, 2)->default(0);
+            $table->decimal('vat_rate', 5, 2)->default(0);
+            $table->decimal('vat_amount', 15, 2)->default(0);
             $table->decimal('discount_amount', 15, 2)->default(0);
             $table->enum('discount_type', ['percentage', 'fixed'])->default('percentage');
             $table->decimal('total_inc_vat', 15, 2)->default(0);
