@@ -14,6 +14,7 @@ use App\Models\Company;
 use App\Models\CompanyAddress;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyLead;
+use App\Models\CompanyProductCategory;
 use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
@@ -145,5 +146,77 @@ class UserSeeder extends Seeder
             ]
         ];
         $company->agenda_colors()->createMany($agendaColors);
+
+        $categoryProduct = [
+            [
+                'name' => 'Installation',
+                'description' => 'All installation services',
+                'company_id' => $company->id,
+            ],
+            [
+                'name' => 'Maintenance',
+                'description' => 'Maintenance services',
+                'company_id' => $company->id,
+            ]
+        ];
+        $categories = [];
+        foreach ($categoryProduct as $value){
+            $created = CompanyProductCategory::create($value);
+            $categories[$created->name] = $created->id;
+        }
+
+        $product = [
+            [
+                'company_id' => $company->id,
+                'category_id' => $categories['Installation'],
+                'title' => "Solar panel installation",
+                'description' => "Complete installation of solar panels including mounting",
+                'unit' => "piece",
+                'price' => "45000",
+                'btw_percentage' => "21",
+                'color' => "#FF0000",
+            ],
+            [
+                'company_id' => $company->id,
+                'category_id' => $categories['Maintenance'],
+                'title' => "Airconditioning",
+                'description' => "Split unit air conditioning including installation",
+                'unit' => "piece",
+                'price' => "120000",
+                'btw_percentage' => "21",
+                'color' => "#FF0000",
+            ],
+            [
+                'company_id' => $company->id,
+                'category_id' => $categories['Installation'],
+                'title' => "Maintenance of central heating boiler",
+                'description' => "Annual maintenance of central heating system",
+                'unit' => "piece",
+                'price' => "45000",
+                'btw_percentage' => "21",
+                'color' => "#FF0000",
+            ],
+            [
+                'company_id' => $company->id,
+                'category_id' => $categories['Maintenance'],
+                'title' => "Electrical installation",
+                'description' => "Installation of electricity per m²",
+                'unit' => "m²",
+                'price' => "4600",
+                'btw_percentage' => "21",
+                'color' => "#FF0000",
+            ],
+            [
+                'company_id' => $company->id,
+                'category_id' => $categories['Maintenance'],
+                'title' => "Heat pump installation",
+                'description' => "Complete installation of a heat pump",
+                'unit' => "piece",
+                'price' => "470000",
+                'btw_percentage' => "21",
+                'color' => "#FF0000",
+            ],
+        ];
+        $company->company_products()->createMany($product);
     }
 }

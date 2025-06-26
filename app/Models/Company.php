@@ -110,6 +110,11 @@ class Company extends Model
 		return $this->hasMany(CompanyInvitation::class);
 	}
 
+	public function company_products()
+	{
+		return $this->hasMany(CompanyProduct::class);
+	}
+
 	public function leads()
 	{
 		return $this->belongsToMany(Lead::class, 'company_leads')
