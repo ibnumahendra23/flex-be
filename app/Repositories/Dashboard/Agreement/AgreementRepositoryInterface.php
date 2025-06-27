@@ -3,6 +3,7 @@
 namespace App\Repositories\Dashboard\Agreement;
 
 use App\Models\Agreement;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 
@@ -11,4 +12,6 @@ interface AgreementRepositoryInterface
     public function listAgreements(Request $request): LengthAwarePaginator;
     public function storeAgreement(array $data): Agreement;
     public function showAgreement(Agreement $data): Agreement;
+    public function getByIds(array $ids): Collection;
+    public function destroyAgreement(Agreement $agreement, bool $force = false): Agreement;
 }

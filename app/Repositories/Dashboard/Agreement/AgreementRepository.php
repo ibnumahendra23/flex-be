@@ -7,6 +7,7 @@ use App\Models\AgreementLead;
 use App\Models\AgreementPaymentTerm;
 use App\Models\CompanyProductCategory;
 use DB;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Str;
@@ -118,6 +119,24 @@ class AgreementRepository implements AgreementRepositoryInterface
     {
         $result = $data->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
         return $result;
+    }
+
+    public function getByIds(array $ids): Collection
+    {
+        return Agreement::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+
+    public function destroyAgreement(Agreement $agreement, bool $force = false): Agreement
+    {
+        if ($force && $agreement->trashed()) {
+            $agreement->forceDelete();
+        } else {
+            $agreement->delete();
+        }
+
+        return $agreement;
     }
 
 }

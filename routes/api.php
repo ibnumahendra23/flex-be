@@ -113,8 +113,8 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/', [AgreementController::class, 'listAgreements']);
             Route::post('/', [AgreementController::class, 'storeAgreement']); 
             Route::get('/{data}', [AgreementController::class, 'showAgreement']);
-            // Route::put('/{id}', [AgreementController::class, 'updateAgreement']);
-            // Route::delete('/{id}', [AgreementController::class, 'destroyAgreement']);
+            // Route::patch('/{id}', [AgreementController::class, 'updateAgreement']);
+            Route::delete('/', [AgreementController::class, 'destroyAgreement']);
         });
     });
 

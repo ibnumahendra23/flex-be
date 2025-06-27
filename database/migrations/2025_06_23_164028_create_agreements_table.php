@@ -23,8 +23,7 @@ return new class extends Migration
             $table->date('start_date')->nullable();
             $table->enum('status', AgreementStatusEnum::values())->default(AgreementStatusEnum::CONCEPT->value);
             $table->decimal('subtotal', 15, 2)->default(0);
-            $table->decimal('tax_rate', 5, 2)->default(0);
-            $table->decimal('tax_amount', 15, 2)->default(0);
+            $table->decimal('vat_amount', 15, 2)->default(0);
             $table->decimal('discount_amount', 15, 2)->default(0);
             $table->enum('discount_type', ['percentage', 'fixed'])->default('percentage');
             $table->decimal('total_inc_vat', 15, 2)->default(0);

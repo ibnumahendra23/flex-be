@@ -25,8 +25,7 @@ class Agreement extends Model
         'start_date',
         'status',
         'subtotal',
-        'tax_rate',
-        'tax_amount',
+        'vat_amount',
         'discount_amount',
         'discount_type',
         'total_inc_vat',
@@ -37,7 +36,7 @@ class Agreement extends Model
     protected $casts = [
         'subtotal' => 'decimal:2',
         'tax_rate' => 'decimal:2',
-        'tax_amount' => 'decimal:2',
+        'vat_amount' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'status' => AgreementStatusEnum::class

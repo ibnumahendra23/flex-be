@@ -6,6 +6,7 @@ use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Agreement\StoreAgreementRequest;
+use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\AgreementDetailResource;
 use App\Http\Resources\AgreementResource;
 use App\Models\Agreement;
@@ -43,5 +44,19 @@ class AgreementController extends Controller
     {
         $res = $this->service->showAgreement($data);
         return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
+    }
+
+    public function destroyAgreement(DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Agreement::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyAgreement($ids, $force);
+
+        return ResponseHelper::success(
+            AgreementResource::collection($res),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
     }
 }

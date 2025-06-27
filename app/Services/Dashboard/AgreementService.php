@@ -6,6 +6,7 @@ use App\Models\Agreement;
 use App\Models\Project;
 use App\Repositories\Dashboard\Agreement\AgreementRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class AgreementService
 {
@@ -34,8 +35,13 @@ class AgreementService
     //     return $this->repository->update($id, $data);
     // }
 
-    // public function destroy($id): Agreement
-    // {
-    //     return $this->repository->destroy($id);
-    // }
+    public function destroyAgreement(array $ids, bool $force = false): Collection
+    {
+        $leads = $this->agremeentRepository->getByIds($ids);
+        foreach ($leads as $lead) {
+            $this->agremeentRepository->destroyAgreement($lead, $force);
+        }
+        
+        return $leads;
+    }
 }

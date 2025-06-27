@@ -32,9 +32,11 @@ class StoreAgreementRequest extends FormRequest
             'start_date' => ['nullable', 'date'],
             'status' => ['nullable', Rule::enum(AgreementStatusEnum::class)],
             'general_term_conditions' => ['required', 'string'],
-            'sub_total' => ['required', 'numeric', 'min:0'],
+            'subtotal' => ['required', 'numeric', 'min:0'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
             'discount_type' => ['nullable', 'string', 'max:255'],
+            'vat_amount' => ['nullable', 'numeric', 'max:100', 'min:0'],
+            
             'total_amount' => ['required', 'numeric', 'min:0'],
 
             'payment' => ['nullable', 'array', 'min:1'],
