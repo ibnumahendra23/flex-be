@@ -84,6 +84,7 @@ return new class extends Migration
         Schema::create('agreement_attachments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
+            $table->string('url');
             $table->string('path');
             $table->timestamps();
         });

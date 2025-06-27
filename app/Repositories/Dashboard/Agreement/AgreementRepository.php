@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Agreement;
 
+use App\Helpers\FileHelper;
 use App\Models\Agreement;
 use App\Models\AgreementLead;
 use App\Models\AgreementPaymentTerm;
@@ -41,7 +42,7 @@ class AgreementRepository implements AgreementRepositoryInterface
         $mainCompany = $user->mainCompany();
         $data['company_id'] = $mainCompany->id;
 
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $mainCompany) {
             $agreement = Agreement::create($data);
             
             // create agreement leads
@@ -105,9 +106,19 @@ class AgreementRepository implements AgreementRepositoryInterface
             // create agreement attachments
             if (!empty($data['attachments'])) {
                 foreach ($data['attachments'] as $value) {
+                    if (request()->hasFile('attachments')) {
+                        $attachmentData = FileHelper::uploadFile(
+                        request()->file('attachments'),
+                        $mainCompany->id,
+                        'contracts',
+                        'company',
+                        null
+                    );
                     $agreement->agremeentAttachments()->create([
-                        'path' => $value
+                        'url' => $attachmentData['url'],
+                        'path' => $attachmentData['path']
                     ]);
+                    }
                 };
             }
             return $agreement->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
