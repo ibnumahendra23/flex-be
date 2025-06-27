@@ -30,10 +30,11 @@ class AgreementService
         return $this->agremeentRepository->storeAgreement($data);
     }
 
-    // public function update($id, array $data): Agreement
-    // {
-    //     return $this->repository->update($id, $data);
-    // }
+    public function updateAgreement(Agreement $Agreement, array $input): Agreement
+    {
+
+        return $this->agremeentRepository->updateAgreement($Agreement, $input);
+    }
 
     public function destroyAgreement(array $ids, bool $force = false): Collection
     {

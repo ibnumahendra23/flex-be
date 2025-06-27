@@ -6,6 +6,7 @@ use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Agreement\StoreAgreementRequest;
+use App\Http\Requests\Dashboard\Agreement\UpdateAgreementRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\AgreementDetailResource;
 use App\Http\Resources\AgreementResource;
@@ -37,7 +38,7 @@ class AgreementController extends Controller
     public function storeAgreement(StoreAgreementRequest $request): JsonResponse
     {
         $res = $this->service->storeAgreement($request->validated());
-        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
+        return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
     public function showAgreement(Agreement $data): JsonResponse
@@ -58,5 +59,12 @@ class AgreementController extends Controller
             AgreementResource::collection($res),
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
+    }
+
+    public function updateAgreement(UpdateAgreementRequest $request, Agreement $data): JsonResponse
+    {
+        // $this->authorize('update', $data);
+        $res = $this->service->updateAgreement($data, $request->validated());
+        return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 }

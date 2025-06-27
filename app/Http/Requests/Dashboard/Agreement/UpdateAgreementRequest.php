@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests\Dashboard\Agreement;
 
-use App\Enums\QuoteStatusEnum;
+use App\Enums\AgreementStatusEnum;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateQuoteRequest extends FormRequest
+class UpdateAgreementRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,47 +24,41 @@ class UpdateQuoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'leads' => ['required', 'array', 'min:1'],
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'notes' => ['nullable', 'string'],
-            'address.*' => ['nullable', 'string', 'max:255'],
-            'planned_start_date' => ['nullable', 'date'],
-            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'sub_total' => ['required', 'numeric', 'min:0'],
+            'leads' => ['nullable', 'array', 'min:1'],
+            'quotes' => ['nullable', 'array', 'min:1'],
+            'description' => ['required', 'string', 'max:255'],
+            'description_work' => ['nullable', 'string'],
+            'warranty' => ['required', 'numeric'],
+            'start_date' => ['nullable', 'date'],
+            'status' => ['nullable', Rule::enum(AgreementStatusEnum::class)],
+            'general_term_conditions' => ['required', 'string'],
+            'subtotal' => ['required', 'numeric', 'min:0'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
-            'total_amount' => ['required', 'numeric', 'min:0'],
             'discount_type' => ['nullable', 'string', 'max:255'],
-            'status' => ['nullable', Rule::enum(QuoteStatusEnum::class)],
-            'valid_until' => ['nullable', 'date', 'after:today'],
-            'issue_date' => ['nullable', 'date'],
-            'terms_conditions' => ['nullable', 'string'],
-            'notes' => ['nullable', 'string'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.description' => ['required', 'string', 'max:255'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'items.*.unit' => ['nullable', 'string', 'max:50'],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
-            'items.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'items.*.total' => ['required', 'numeric'],
-            'items.*.total' => ['required', 'numeric'],
-        ];
-    }
+            'vat_amount' => ['nullable', 'numeric', 'max:100', 'min:0'],
+            
+            'total_amount' => ['required', 'numeric', 'min:0'],
 
-    /**
-     * Get custom messages for validator errors.
-     */
-    public function messages(): array
-    {
-        return [
-            'lead_id.exists' => 'The selected client does not exist.',
-            'items.min' => 'At least one item is required.',
-            'items.*.description.required_with' => 'Item description is required.',
-            'items.*.quantity.required_with' => 'Item quantity is required.',
-            'items.*.quantity.min' => 'Item quantity must be at least 1.',
-            'items.*.unit_price.required_with' => 'Item unit price is required.',
-            'items.*.unit_price.min' => 'Item unit price must be at least 0.',
-            'valid_until.after' => 'Valid until date must be in the future.',
+            'payment' => ['nullable', 'array', 'min:1'],
+
+            'activities' => ['required', 'array', 'min:1'],
+            'activities.*.id' => ['nullable', 'string', 'max:50'],
+            'activities.*.quantity' => ['required', 'integer', 'min:1'],
+            'activities.*.product_id' => ['nullable', 'string', 'max:50'],
+            'activities.*.unit' => ['nullable', 'string', 'max:50'],
+            'activities.*.title' => ['required', 'string', 'max:255'],
+            'activities.*.description' => ['required', 'string', 'max:255'],
+            'activities.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'activities.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'activities.*.total' => ['required', 'numeric'],
+
+            'exclusions' => ['nullable', 'array', 'min:1'],
+            'exclusions.*.id' => ['nullable', 'string', 'max:50'],
+            'activities.*.description' => ['nullable', 'string', 'max:255'],
+
+            'attachments' => ['nullable', 'array', 'min:1'],
+            'attachments.*.id' => ['nullable', 'string', 'max:50'],
+            'attachments.*.path' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
