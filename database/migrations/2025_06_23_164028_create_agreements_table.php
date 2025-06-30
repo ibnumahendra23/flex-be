@@ -45,7 +45,7 @@ return new class extends Migration
             $table->foreignUuid('quote_id')->constrained('quotes')->onDelete('cascade');
             $table->timestamps();
         });
-        Schema::create('agreement_activities', function (Blueprint $table) {
+        Schema::create('agreement_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
             $table->decimal('quantity', 8, 2)->default(1);
@@ -61,9 +61,8 @@ return new class extends Migration
         Schema::create('agreement_payments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
-            $table->string('payment_method');
-            $table->decimal('total_percentage', 15, 2);
-            $table->decimal('total_amount', 15, 2);
+            $table->enum('payment_method', AgreementPaymentStatusEnum::values());
+            $table->decimal('total_cash', 15, 2);
             $table->timestamps();
         });
         Schema::create('agreement_payment_terms', function (Blueprint $table) {

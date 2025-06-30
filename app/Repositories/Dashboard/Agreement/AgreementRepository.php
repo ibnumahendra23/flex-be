@@ -64,9 +64,9 @@ class AgreementRepository implements AgreementRepositoryInterface
             }
 
             // create agreement activity
-            if (!empty($data['activities'])) {
-                foreach ($data['activities'] as $value) {
-                    $agreement->agremeentActivities()->create($value);
+            if (!empty($data['items'])) {
+                foreach ($data['items'] as $value) {
+                    $agreement->agremeentItems()->create($value);
                 };
             }
 
@@ -74,8 +74,7 @@ class AgreementRepository implements AgreementRepositoryInterface
             if (!empty($data['payment'])) {
                 $payment = $agreement->agremeentPayment()->create([
                     'payment_method'    => $data['payment']['payment_method'],
-                    'total_percentage'  => $data['payment']['total_percentage'],
-                    'total_amount'      => $data['payment']['total_amount']
+                    'total_cash'      => $data['payment']['total_cash']
                 ]);
 
                 // create agreement payment terms
@@ -104,23 +103,23 @@ class AgreementRepository implements AgreementRepositoryInterface
             }
 
             // create agreement attachments
-            if (!empty($data['attachments'])) {
-                foreach ($data['attachments'] as $value) {
-                    if (request()->hasFile('attachments')) {
-                        $attachmentData = FileHelper::uploadFile(
-                        request()->file('attachments'),
+            if (request()->hasFile('attachments')) {
+                foreach (request()->file('attachments') as $file) {
+                    $attachmentData = FileHelper::uploadFile(
+                        $file,
                         $mainCompany->id,
                         'contracts',
                         'company',
                         null
                     );
+
                     $agreement->agremeentAttachments()->create([
                         'url' => $attachmentData['url'],
                         'path' => $attachmentData['path']
                     ]);
-                    }
-                };
+                }
             }
+
             return $agreement->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
         });
         
@@ -184,27 +183,27 @@ class AgreementRepository implements AgreementRepositoryInterface
             }
 
             // update agreement activity
-            if (!empty($input['activities'])) {
-                $existingActivityIds = $agreement->agremeentActivities->pluck('id')->toArray();
+            if (!empty($input['items'])) {
+                $existingActivityIds = $agreement->agremeentItems->pluck('id')->toArray();
                 $updatedActivityIds = [];
-                foreach ($input['activities'] as $itemData) {
+                foreach ($input['items'] as $itemData) {
                 if (!empty($itemData['id'])) {
                         // Update existing item
-                        $item = $agreement->agremeentActivities()->find($itemData['id']);
+                        $item = $agreement->agremeentItems()->find($itemData['id']);
                         if ($item) {
                             $item->update($itemData);
                             $updatedActivityIds[] = $item->id;
                         }
                     } else {
                         // Create new item
-                        $newItem = $agreement->agremeentActivities()->create($itemData);
+                        $newItem = $agreement->agremeentItems()->create($itemData);
                         $updatedActivityIds[] = $newItem->id;
                     }
                 }
                 // Delete items not in the update request
                 $activityTodelete = array_diff($existingActivityIds, $updatedActivityIds);
                 if (!empty($activityTodelete)) {
-                    $quote->agremeentActivities()->whereIn('id', $activityTodelete)->delete();
+                    $quote->agremeentItems()->whereIn('id', $activityTodelete)->delete();
                 }
             }
 
@@ -279,6 +278,22 @@ class AgreementRepository implements AgreementRepositoryInterface
 
             // update agreement attachments
             if (!empty($input['attachments'])) {
+                $user = auth()->user();
+                $mainCompany = $user->mainCompany();
+                foreach (request()->file('attachments') as $file) {
+                    $attachmentData = FileHelper::uploadFile(
+                        $file,
+                        $mainCompany->id,
+                        'contracts',
+                        'company',
+                        null
+                    );
+
+                    $agreement->agremeentAttachments()->create([
+                        'url' => $attachmentData['url'],
+                        'path' => $attachmentData['path']
+                    ]);
+                }
                 $existingAttachmentIds = $agreement->agremeentAttachments->pluck('id')->toArray();
                 $updatedAttachmentsIds = [];
                 foreach ($input['attachments'] as $itemData) {
