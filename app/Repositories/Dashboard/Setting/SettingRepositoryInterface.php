@@ -40,6 +40,8 @@ interface SettingRepositoryInterface
     public function resendEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
     
     public function listEmployee(Request $request, Company $data): LengthAwarePaginator;
+    public function showEmployee(CompanyUser $data): CompanyUser;
+    public function updateEmployee(CompanyUser $data, array $input): CompanyUser;
     public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser;
     
     

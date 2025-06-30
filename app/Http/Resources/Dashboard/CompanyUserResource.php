@@ -29,10 +29,21 @@ class CompanyUserResource extends BaseResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name,
-            'email' => $this->email,
-            'role' => $this->role ?? null,
-            'status' => $this->status ?? null,
+            'joined_at' => $this->joined_at,
+            'is_owner' => $this->is_owner,
+            'is_main' => $this->is_main,
+            'status' => $this->status,
+            'user' => [
+                'id' => $this->user->id,
+                'name' => $this->user->name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone,
+            ],
+            'company' => [
+                'id' => $this->company->id,
+                'name' => $this->company->name,
+            ],
+            'workdays' => $this->work_days,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

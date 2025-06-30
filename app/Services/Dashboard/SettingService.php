@@ -420,10 +420,33 @@ class SettingService
         return $this->repository->listEmployee($request, $company);
     }
 
-    public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser
+    public function showEmployee(CompanyUser $data): CompanyUser
     {
-        return $this->repository->updateEmployeeStatus($data, $input);
+        return $this->repository->showEmployee($data);
     }
+
+    public function updateEmployee(CompanyUser $data, array $input): CompanyUser
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        if (isset($input['status'])) {
+            $data = $this->repository->updateEmployeeStatus($data, $input);
+        } else {
+            $data = $this->repository->updateEmployee($data, $input);
+        }
+
+        return $data;
+    }
+
 
     public function listWorkDayEmployee(Request $request): LengthAwarePaginator
     {

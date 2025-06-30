@@ -23,6 +23,7 @@ use App\Http\Resources\Dashboard\CompanyAgendaResource;
 use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
+use App\Http\Resources\Dashboard\CompanyUserResource;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeam;
@@ -370,15 +371,21 @@ class SettingController extends Controller
     {
         $res = $this->service->listEmployee($request);
         return ResponseHelper::success(
-            paginate_with_resource(CompanyInvitationResource::class, $res),
+            paginate_with_resource(CompanyUserResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'list_employee')
         );
     }
 
-    public function updateEmployeeStatus(UpdateEmployeeStatusRequest $request, CompanyUser $data): JsonResponse
+    public function showEmployee(CompanyUser $data): JsonResponse
     {
-        $res = $this->service->updateEmployeeStatus($data, $request->validated());
-        return ResponseHelper::success(new CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'update_employee_status'));
+        $res = $this->service->showEmployee($data);
+        return ResponseHelper::success(new CompanyUserResource($res), ModuleLangHelper::get($this->moduleName, 'show_employee'));
+    }
+
+    public function updateEmployee(UpdateEmployeeStatusRequest $request, CompanyUser $data): JsonResponse
+    {
+        $res = $this->service->updateEmployee($data, $request->validated());
+        return ResponseHelper::success(new CompanyUserResource($res), ModuleLangHelper::get($this->moduleName, 'update_employee'));
     }
 
     // /**

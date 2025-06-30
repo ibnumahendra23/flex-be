@@ -24,6 +24,7 @@ use App\Enums\RoleEnum;
 use App\Models\CompanyAgendaColor;
 use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
+use App\Enums\EmployeeStatusEnum;
 
 
 class SettingRepository implements SettingRepositoryInterface
@@ -224,10 +225,37 @@ class SettingRepository implements SettingRepositoryInterface
         return $query->paginate($perPage);
     }
 
+    public function showEmployee(CompanyUser $data): CompanyUser
+    {
+        return $data->load(['user', 'company_user_role', 'work_days']);
+    }
+
+    public function updateEmployee(CompanyUser $data, array $input): CompanyUser
+    {
+        $data->update([
+            'company_user_role_id' => $input['company_user_role_id'],
+            'start_time' => $input['start_time'],
+            'end_time' => $input['end_time'],
+        ]);
+
+        if (isset($input['work_days'])) {
+            $data->work_days()->delete();
+            foreach ($input['work_days'] as $day) {
+                $data->work_days()->create([
+                    'day' => $day['day'],
+                    'start_time' => $day['start_time'],
+                    'end_time' => $day['end_time'],
+                ]);
+            }
+        }
+
+        return $data->load(['user', 'company_user_role', 'work_days']);
+    }
+
     public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser
     {
         $data->update([
-            'status' => $input['status'],
+            'status' => EmployeeStatusEnum::from($input['status'])->value,
         ]);
         
         return $data;
