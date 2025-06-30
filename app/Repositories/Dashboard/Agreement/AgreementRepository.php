@@ -213,13 +213,11 @@ class AgreementRepository implements AgreementRepositoryInterface
                 if (!$payment) {
                     $payment = $agreement->agremeentPayment()->create([
                         'payment_method'    => $input['payment']['payment_method'],
-                        'total_percentage'  => $input['payment']['total_percentage'],
                         'total_amount'      => $input['payment']['total_amount']
                     ]);
                 } else {
                     $payment->update([
                         'payment_method'    => $input['payment']['payment_method'],
-                        'total_percentage'  => $input['payment']['total_percentage'],
                         'total_amount'      => $input['payment']['total_amount']
                     ]);
                 }

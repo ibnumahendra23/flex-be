@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AgreementPaymentMethodEnum;
+use App\Enums\AgreementPaymentStatusEnum;
 use App\Enums\LeadStatusEnum;
 use App\Enums\ProjectStatusEnum;
 use App\Enums\RoleEnum;
@@ -20,6 +22,9 @@ use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
 use App\Models\Lead;
 use App\Models\Project;
+use App\Models\WorkAgreement;
+use App\Models\WorkAgreementExclusion;
+use App\Models\WorkAgreementPayment;
 
 class UserSeeder extends Seeder
 {
@@ -218,5 +223,55 @@ class UserSeeder extends Seeder
             ],
         ];
         $company->company_products()->createMany($product);
+
+        $WorkAgreement = WorkAgreement::create([
+            'company_id' => $company->id,
+            'warranty' => 5,
+        ]);
+
+        $workAgreementExclusion = [
+            "Removal of asbestos",
+            "Painting work",
+            "Plasterwork"
+        ];
+        foreach ($workAgreementExclusion as $value) {
+            WorkAgreementExclusion::create([
+                'company_id' => $company->id,
+                'work_agreement_id' => $WorkAgreement->id,
+                'description' => $value
+            ]);
+        };
+        $wotkPayment = WorkAgreementPayment::create([
+            'company_id' => $company->id,
+            'work_agreement_id' => $WorkAgreement->id,
+            'payment_method' => AgreementPaymentMethodEnum::BANK_TRANSFER->value,
+            'total_cash' => fake()->randomFloat(2, 1000, 10000),
+        ]);
+
+        $paymentTerms = [
+            [
+                'payment_id' => $wotkPayment->id,
+                'description' => 'When work starts',
+                'status' => AgreementPaymentStatusEnum::AT_THE_START->value,
+                'percentage' => 40,
+                'total_price' => $wotkPayment->total_cash * 0.3,
+            ],
+            [
+                'payment_id' => $wotkPayment->id,
+                'description' => 'During work',
+                'status' => AgreementPaymentStatusEnum::DURING_WORK->value,
+                'percentage' => 50,
+                'total_price' => $wotkPayment->total_cash * 0.7,
+            ],
+            [
+                'payment_id' => $wotkPayment->id,
+                'description' => 'Upon delivery',
+                'status' => AgreementPaymentStatusEnum::UPON_DELIVERY->value,
+                'percentage' => 10,
+                'total_price' => $wotkPayment->total_cash * 0.7,
+            ],
+        ];
+        $wotkPayment->terms()->createMany($paymentTerms);
+
     }
 }

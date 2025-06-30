@@ -44,7 +44,7 @@ class StoreAgreementRequest extends FormRequest
             'payment.*total_cash' => ['required', 'numeric', 'min:0'],
 
             'items' => ['required', 'array', 'min:1'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.percentage' => ['required', 'integer', 'min:1'],
             'items.*.product_id' => ['nullable', 'string', 'max:50'],
             'items.*.unit' => ['nullable', 'string', 'max:50'],
             'items.*.title' => ['required', 'string', 'max:255'],
