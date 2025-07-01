@@ -39,26 +39,23 @@ class UpdateAgreementRequest extends FormRequest
             
             'total_amount' => ['required', 'numeric', 'min:0'],
 
-            'payment' => ['nullable', 'array', 'min:1'],
+            'payment' => ['required', 'array', 'min:1'],
+            'payment.*payment_method' => ['required', 'string', 'max:255'],
+            'payment.*total_cash' => ['required', 'numeric', 'min:0'],
 
-            'activities' => ['required', 'array', 'min:1'],
-            'activities.*.id' => ['nullable', 'string', 'max:50'],
-            'activities.*.quantity' => ['required', 'integer', 'min:1'],
-            'activities.*.product_id' => ['nullable', 'string', 'max:50'],
-            'activities.*.unit' => ['nullable', 'string', 'max:50'],
-            'activities.*.title' => ['required', 'string', 'max:255'],
-            'activities.*.description' => ['required', 'string', 'max:255'],
-            'activities.*.unit_price' => ['required', 'numeric', 'min:0'],
-            'activities.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'activities.*.total' => ['required', 'numeric'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.percentage' => ['required', 'integer', 'min:1'],
+            'items.*.product_id' => ['nullable', 'string', 'max:50'],
+            'items.*.unit' => ['nullable', 'string', 'max:50'],
+            'items.*.title' => ['required', 'string', 'max:255'],
+            'items.*.description' => ['required', 'string', 'max:255'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'items.*.total' => ['required', 'numeric'],
 
             'exclusions' => ['nullable', 'array', 'min:1'],
-            'exclusions.*.id' => ['nullable', 'string', 'max:50'],
-            'activities.*.description' => ['nullable', 'string', 'max:255'],
-
-            'attachments' => ['nullable', 'array', 'min:1'],
-            'attachments.*.id' => ['nullable', 'string', 'max:50'],
-            'attachments.*.path' => ['nullable', 'string', 'max:255'],
+            'attachments' => ['nullable', 'array'],
+            'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx'],
         ];
     }
 }

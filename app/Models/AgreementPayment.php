@@ -12,8 +12,7 @@ class AgreementPayment extends Model
     protected $fillable = [
         'agreement_id',
         'payment_method',
-        'total_amount',
-        'total_percentage'
+        'total_cash',
     ];
 
     public function terms()

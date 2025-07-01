@@ -13,7 +13,7 @@ class AgreementPaymentTerm extends Model
         'payment_id',
         'description',
         'status',
-        'quantity',
+        'percentage',
         'total_price'
     ];
 }

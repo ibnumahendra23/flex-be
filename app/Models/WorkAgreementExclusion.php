@@ -5,19 +5,20 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
-class AgreementActivity extends Model
+class WorkAgreementExclusion extends Model
 {
     use HasUuids;
-
+    
     protected $fillable = [
+        'company_id',
         'agreement_id',
-        'product_id',
-        'title',
-        'quantity',
-        'unit',
         'description',
-        'unit_price',
-        'vat_amount',
-        'total'
     ];
+
+
+
+    public function workAgreement()
+    {
+        return $this->belongsTo(WorkAgreement::class, 'agreement_id');
+    }
 }

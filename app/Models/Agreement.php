@@ -68,9 +68,9 @@ class Agreement extends Model
         return $this->belongsToMany(Quote::class, 'agreement_quotes', 'agreement_id', 'quote_id');
     }
 
-    public function agremeentActivities(): HasMany
+    public function agremeentItems(): HasMany
     {
-        return $this->hasMany(AgreementActivity::class);
+        return $this->hasMany(AgreementItem::class);
     }
 
     public function agremeentExclusions(): HasMany
@@ -131,7 +131,7 @@ class Agreement extends Model
      */
     public function calculateTotals(): void
     {
-        $items = $this->agremeentActivities;
+        $items = $this->agremeentItems;
         
         $subtotal = $items->sum('total');
         $taxAmount = $subtotal * ($this->tax_rate / 100);
