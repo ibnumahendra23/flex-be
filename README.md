@@ -69,3 +69,6 @@ C --> D(ProjectService - Logic Business)
 D --> E(ProjectRepository - Query DB)
 E --> F(ProjectResource - Response API)
 F --> G[JSON API Response]
+
+## Deployment
+Just push your code to the `main` branch, and the CI/CD pipeline will automatically deploy your application to the production server.
