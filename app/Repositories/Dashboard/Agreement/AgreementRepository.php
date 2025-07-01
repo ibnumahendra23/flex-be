@@ -223,7 +223,7 @@ class AgreementRepository implements AgreementRepositoryInterface
                 // Delete items not in the update request
                 $activityTodelete = array_diff($existingActivityIds, $updatedActivityIds);
                 if (!empty($activityTodelete)) {
-                    $quote->agremeentItems()->whereIn('id', $activityTodelete)->delete();
+                    $agreement->agremeentItems()->whereIn('id', $activityTodelete)->delete();
                 }
             }
 
@@ -251,12 +251,12 @@ class AgreementRepository implements AgreementRepositoryInterface
                 if (!$payment) {
                     $payment = $agreement->agremeentPayment()->create([
                         'payment_method'    => $input['payment']['payment_method'],
-                        'total_amount'      => $input['payment']['total_amount']
+                        'total_cash'      => $input['payment']['total_cash']
                     ]);
                 } else {
                     $payment->update([
                         'payment_method'    => $input['payment']['payment_method'],
-                        'total_amount'      => $input['payment']['total_amount']
+                        'total_cash'      => $input['payment']['total_cash']
                     ]);
                 }
 
@@ -301,19 +301,22 @@ class AgreementRepository implements AgreementRepositoryInterface
                         }
                     } else {
                         // Create new item
-                        $newItem = $agreement->agremeentExclusions()->create($itemData);
+                        $newItem = $agreement->agremeentExclusions()->create([
+                            'description' => $itemData
+                        ]);
                         $updatedExclusionsIds[] = $newItem->id;
                     }
                 }
                 // Delete items not in the update request
                 $exclusionTodelete = array_diff($existingExclusionIds, $updatedExclusionsIds);
                 if (!empty($exclusionTodelete)) {
-                    $quote->agremeentExclusions()->whereIn('id', $exclusionTodelete)->delete();
+                    $agreement->agremeentExclusions()->whereIn('id', $exclusionTodelete)->delete();
                 }
             }
 
             // update agreement attachments
-            if (!empty($input['attachments'])) {
+            if (request()->hasFile('attachments')) {
+                $agreement->agremeentAttachments()->delete();
                 $user = auth()->user();
                 $mainCompany = $user->mainCompany();
                 foreach (request()->file('attachments') as $file) {
@@ -326,31 +329,10 @@ class AgreementRepository implements AgreementRepositoryInterface
                     );
 
                     $agreement->agremeentAttachments()->create([
-                        'url' => $attachmentData['url'],
                         'name' => $file->getClientOriginalName(),
+                        'url' => $attachmentData['url'],
                         'path' => $attachmentData['path']
                     ]);
-                }
-                $existingAttachmentIds = $agreement->agremeentAttachments->pluck('id')->toArray();
-                $updatedAttachmentsIds = [];
-                foreach ($input['attachments'] as $itemData) {
-                if (!empty($itemData['id'])) {
-                        // Update existing item
-                        $item = $agreement->agremeentAttachments()->find($itemData['id']);
-                        if ($item) {
-                            $item->update($itemData);
-                            $updatedAttachmentsIds[] = $item->id;
-                        }
-                    } else {
-                        // Create new item
-                        $newItem = $agreement->agremeentAttachments()->create($itemData);
-                        $updatedAttachmentsIds[] = $newItem->id;
-                    }
-                }
-                // Delete items not in the update request
-                $attachmentsTodelete = array_diff($existingAttachmentIds, $updatedAttachmentsIds);
-                if (!empty($attachmentsTodelete)) {
-                    $quote->agremeentAttachments()->whereIn('id', $attachmentsTodelete)->delete();
                 }
             }
 

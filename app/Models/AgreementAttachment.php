@@ -12,6 +12,7 @@ class AgreementAttachment extends Model
     protected $fillable = [
         'agreement_id',
         'path',
-        'url'
+        'url',
+        'name'
     ];
 }
