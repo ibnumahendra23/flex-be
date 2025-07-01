@@ -17,6 +17,6 @@ class AgreementPayment extends Model
 
     public function terms()
     {
-        return $this->hasMany(AgreementPaymentTerm::class);
+        return $this->hasMany(AgreementPaymentTerm::class, 'payment_id');
     }
 }

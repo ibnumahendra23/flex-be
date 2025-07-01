@@ -70,6 +70,18 @@ class AgreementRepository implements AgreementRepositoryInterface
                 };
             }
 
+            // create agreement address
+            if (!empty($data['address'])) {
+                $agreement->agreementAddress()->create([
+                    'street' => $data['address']['street'],
+                    'postal_code' => $data['address']['postal_code'],
+                    'house_number' => $data['address']['house_number'],
+                    'house_number_addition' => $data['address']['house_number_addition'] ?? null,
+                    'city' => $data['address']['city'],
+                    'province' => $data['address']['province'] ?? null,
+                ]);
+            }
+
             // create agreement payment
             if (!empty($data['payment'])) {
                 $payment = $agreement->agremeentPayment()->create([
@@ -92,7 +104,6 @@ class AgreementRepository implements AgreementRepositoryInterface
                 }
             }
 
-
             // create agreement exclusions
             if (!empty($data['exclusions'])) {
                 foreach ($data['exclusions'] as $value) {
@@ -114,6 +125,7 @@ class AgreementRepository implements AgreementRepositoryInterface
                     );
 
                     $agreement->agremeentAttachments()->create([
+                        'name' => $file->getClientOriginalName(),
                         'url' => $attachmentData['url'],
                         'path' => $attachmentData['path']
                     ]);
@@ -127,8 +139,16 @@ class AgreementRepository implements AgreementRepositoryInterface
 
     public function showAgreement(Agreement $data): Agreement
     {
-        $result = $data->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
-        return $result;
+        return $data->load([
+        'lead.address',
+        'quote',
+        'agremeentItems',
+        'agremeentExclusions',
+        'agremeentAttachments',
+        'agremeentPayment.terms',
+        'agreementAddress',
+    ]);
+        
     }
 
     public function getByIds(array $ids): Collection
@@ -206,6 +226,24 @@ class AgreementRepository implements AgreementRepositoryInterface
                     $quote->agremeentItems()->whereIn('id', $activityTodelete)->delete();
                 }
             }
+
+            // update agreement address
+            if (!empty($input['address']['street']) && !empty($input['address']['postal_code']) && !empty($input['address']['house_number']) && !empty($input['address']['city'])) {
+                $agreementAddress = $agreement->agreementAddress()->first();
+                if (!$agreementAddress) {
+                    $agreement->agreementAddress()->create([
+                        'street' => $input['address']['street'],
+                        'postal_code' => $input['address']['postal_code'],
+                        'house_number' => $input['address']['house_number'],
+                        'house_number_addition' => $input['address']['house_number_addition'] ?? null,
+                        'city' => $input['address']['city'],
+                        'province' => $input['address']['province'] ?? null,
+                    ]);
+                } else {
+                    $agreementAddress->update($input['address']);
+                }
+            }
+
 
             // update agreement payment
             if (!empty($input['payment'])) {
@@ -289,6 +327,7 @@ class AgreementRepository implements AgreementRepositoryInterface
 
                     $agreement->agremeentAttachments()->create([
                         'url' => $attachmentData['url'],
+                        'name' => $file->getClientOriginalName(),
                         'path' => $attachmentData['path']
                     ]);
                 }

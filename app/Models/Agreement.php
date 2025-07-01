@@ -88,6 +88,11 @@ class Agreement extends Model
         return $this->hasOne(AgreementPayment::class);
     }
 
+    public function agreementAddress(): HasOne
+    {
+        return $this->hasOne(AgreementAddress::class);
+    }
+
     // Scopes
     public function scopeByStatus($query, AgreementStatusEnum $status)
     {

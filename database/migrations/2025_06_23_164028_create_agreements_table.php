@@ -2,6 +2,7 @@
 
 use App\Enums\AgreementPaymentStatusEnum;
 use App\Enums\AgreementStatusEnum;
+use App\Enums\AgreementPaymentMethodEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -52,7 +53,7 @@ return new class extends Migration
             $table->string('product_id')->nullable();
             $table->string('unit')->nullable();
             $table->string('title');
-            $table->text('description');
+            $table->text('description')->nullable();
             $table->decimal('unit_price', 15, 2);
             $table->decimal('vat_amount', 15, 2)->default(0);
             $table->decimal('total', 15, 2);
@@ -61,7 +62,7 @@ return new class extends Migration
         Schema::create('agreement_payments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
-            $table->enum('payment_method', AgreementPaymentStatusEnum::values());
+            $table->enum('payment_method', AgreementPaymentMethodEnum::values())->default(AgreementPaymentMethodEnum::BANK_TRANSFER->value);
             $table->decimal('total_cash', 15, 2);
             $table->timestamps();
         });
@@ -83,8 +84,9 @@ return new class extends Migration
         Schema::create('agreement_attachments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
-            $table->string('url');
-            $table->string('path');
+            $table->longText('name');
+            $table->longText('url');
+            $table->longText('path');
             $table->timestamps();
         });
     }
