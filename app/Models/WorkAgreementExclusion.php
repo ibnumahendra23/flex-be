@@ -19,6 +19,6 @@ class WorkAgreementExclusion extends Model
 
     public function workAgreement()
     {
-        return $this->belongsTo(WorkAgreement::class, 'agreement_id');
+        return $this->belongsTo(WorkAgreement::class, 'work_agreement_id', 'id');
     }
 }

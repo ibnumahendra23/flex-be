@@ -18,6 +18,7 @@ use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Http\Requests\Dashboard\Company\InviteEmployee;
 use App\Http\Requests\Dashboard\Company\ResendEmployee;
 use App\Http\Requests\Dashboard\Company\UpdateEmployeeStatusRequest;
+use App\Http\Requests\Dashboard\Company\WorkAgreement\UpdateWorkAgreementRequest;
 use App\Http\Requests\Dashboard\Package\UpdatePackageRequest;
 use App\Http\Resources\Dashboard\CompanyAgendaResource;
 use App\Http\Resources\Dashboard\CompanyInvitationResource;
@@ -450,5 +451,21 @@ class SettingController extends Controller
         $res = $this->service->updateCompanyAgendaColor($request->validated());
         return ResponseHelper::success($res, 
         ModuleLangHelper::get($this->moduleName, 'update_company_agenda_color'));
+    }
+
+    public function showCompanyWorkAgreements(): JsonResponse
+    {
+        $res = $this->service->showCompanyWorkAgreements();
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'show_company_work_agreements')
+        );
+    }
+
+    public function updateCompanyWorkAgreements(UpdateWorkAgreementRequest $request): JsonResponse
+    {
+        $res = $this->service->updateCompanyWorkAgreements($request->validated());
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'update_company_work_agreements')
+        );
     }
 }

@@ -179,6 +179,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
                 Route::put('/update', [SettingController::class, 'updateCompanyAgendaColor']);
             });
         });
+
+        Route::prefix('/work-agreement')->group(function () {
+            Route::get('/', [SettingController::class, 'showCompanyWorkAgreements']);
+            Route::patch('/', [SettingController::class, 'updateCompanyWorkAgreements']);
+        });
     });
 
 // Employee List

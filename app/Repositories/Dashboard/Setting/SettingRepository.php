@@ -25,7 +25,9 @@ use App\Models\CompanyAgendaColor;
 use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use App\Enums\EmployeeStatusEnum;
-
+use App\Models\WorkAgreement;
+use App\Models\WorkAgreementPaymentTerm;
+use Illuminate\Support\Facades\Auth;
 
 class SettingRepository implements SettingRepositoryInterface
 {
@@ -429,4 +431,96 @@ class SettingRepository implements SettingRepositoryInterface
 
         return $this->listCompanyAgendaColor(new Request(), $company);
     }
+
+    public function showCompanyWorkAgreements(Company $company): WorkAgreement
+    {
+        return $company->work_agreement()->with(['payments.terms', 'exclusions'])->first();
+    }
+
+    public function updateCompanyWorkAgreements(WorkAgreement $workAgreement, array $input): WorkAgreement
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+        
+        // Update field utama
+        $workAgreement->warranty = $input['warranty'] ?? $workAgreement->warranty;
+        $workAgreement->save();
+
+        // ============================
+        // Update/Create Payment & Terms
+        // ============================
+        if (!empty($input['payment'])) {
+                $payment = $workAgreement->payments()->first();
+                if (!$payment) {
+                    $payment = $workAgreement->payments()->create([
+                        'payment_method'    => $input['payment']['payment_method'],
+                        'total_cash'      => $input['payment']['total_cash']
+                    ]);
+                } else {
+                    $payment->update([
+                        'payment_method'    => $input['payment']['payment_method'],
+                        'total_cash'      => $input['payment']['total_cash']
+                    ]);
+                }
+
+                // update workAgreement payment terms
+                if (!empty($input['payment']['terms'])) {
+                    $existingTermIds = WorkAgreementPaymentTerm::where('payment_id', $payment->id)->get()->pluck('id')->toArray();
+                    $updatedTermIds = [];
+                    foreach ($input['payment']['terms'] as $itemData) {
+                    if (!empty($itemData['id'])) {
+                            // Update existing item
+                            $item = WorkAgreementPaymentTerm::find($itemData['id']);
+                            if ($item) {
+                                $item->update($itemData);
+                                $updatedTermIds[] = $item->id;
+                            }
+                        } else {
+                            // Create new item
+                            $newItem = WorkAgreementPaymentTerm::create($itemData);
+                            $updatedTermIds[] = $newItem->id;
+                        }
+                    }
+                    // Delete items not in the update request
+                    $termTodelete = array_diff($existingTermIds, $updatedTermIds);
+                    if (!empty($termTodelete)) {
+                        WorkAgreementPaymentTerm::whereIn('id', $termTodelete)->delete();
+                    }
+                }
+            }
+
+        // ============================
+        // Update/Create Exclusions
+        // ============================
+        if (!empty($input['exclusions'])) {
+            $existingExclusionIds = $workAgreement->exclusions->pluck('id')->toArray();
+            $updatedExclusionsIds = [];
+            foreach ($input['exclusions'] as $itemData) {
+            if (!empty($itemData['id'])) {
+                    // Update existing item
+                    $item = $workAgreement->exclusions()->find($itemData['id']);
+                    if ($item) {
+                        $item->update($itemData);
+                        $updatedExclusionsIds[] = $item->id;
+                    }
+                } else {
+                    // Create new item
+                    $newItem = $workAgreement->exclusions()->create([
+                        'company_id' => $company->id,
+                        ...$itemData
+                    ]);
+                    $updatedExclusionsIds[] = $newItem->id;
+                }
+            }
+            // Delete items not in the update request
+            $exclusionTodelete = array_diff($existingExclusionIds, $updatedExclusionsIds);
+            if (!empty($exclusionTodelete)) {
+                $workAgreement->exclusions()->whereIn('id', $exclusionTodelete)->delete();
+            }
+        }
+
+        return $workAgreement->load(['payments.terms', 'exclusions']);
+    }
+
+
 }

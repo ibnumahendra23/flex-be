@@ -16,6 +16,7 @@ use App\Models\CompanyUser;
 use App\Enums\CompanyInvitationStatusEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\CompanyAgendaColor;
+use App\Models\WorkAgreement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -57,4 +58,7 @@ interface SettingRepositoryInterface
     
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;
+
+    public function showCompanyWorkAgreements(Company $company): WorkAgreement;
+    public function updateCompanyWorkAgreements(WorkAgreement $workAgreement, array $input): WorkAgreement;
 }

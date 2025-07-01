@@ -32,6 +32,7 @@ use App\Models\CompanyInvitation;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
 use App\Models\Role;
+use App\Models\WorkAgreement;
 use App\Models\WorkDay;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -542,5 +543,46 @@ class SettingService
             );
         }
         return $this->repository->updateCompanyAgendaColor($company, $input);
+    }
+
+    public function showCompanyWorkAgreements(): WorkAgreement
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->showCompanyWorkAgreements($company);
+    }
+
+    public function updateCompanyWorkAgreements(array $input): WorkAgreement
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+
+        $workAgreement = $this->repository->showCompanyWorkAgreements($company);
+        
+        if (!$workAgreement) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.WORK_AGREEMENT.NOT_FOUND',
+                'api.ERROR.WORK_AGREEMENT.NOT_FOUND',
+            );
+        }
+
+        return $this->repository->updateCompanyWorkAgreements($workAgreement, $input);
     }
 }

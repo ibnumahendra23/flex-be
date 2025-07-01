@@ -20,11 +20,11 @@ class WorkAgreement extends Model
 
     public function payments()
     {
-        return $this->hasMany(WorkAgreementPayment::class, 'agreement_id');
+        return $this->hasMany(WorkAgreementPayment::class);
     }
 
     public function exclusions()
     {
-        return $this->hasMany(WorkAgreementExclusion::class, 'agreement_id');
+        return $this->hasMany(WorkAgreementExclusion::class);
     }
 }
