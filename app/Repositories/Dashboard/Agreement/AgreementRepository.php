@@ -284,7 +284,7 @@ class AgreementRepository implements AgreementRepositoryInterface
                     // Delete items not in the update request
                     $termTodelete = array_diff($existingTermIds, $updatedTermIds);
                     if (!empty($termTodelete)) {
-                        $quote->agreementPaymentTerms()->whereIn('id', $termTodelete)->delete();
+                        AgreementPaymentTerm::whereIn('id', $termTodelete)->delete();
                     }
                 }
             }
@@ -318,8 +318,8 @@ class AgreementRepository implements AgreementRepositoryInterface
             }
 
             // update agreement attachments
-            if (request()->hasFile('attachments')) {
-                $agreement->agremeentAttachments()->delete();
+            if (!empty($input['attachments']) && request()->hasFile('attachments')) {
+                
                 $user = auth()->user();
                 $mainCompany = $user->mainCompany();
                 foreach (request()->file('attachments') as $file) {
@@ -337,6 +337,10 @@ class AgreementRepository implements AgreementRepositoryInterface
                         'path' => $attachmentData['path']
                     ]);
                 }
+            } else {
+                $existingAttachmentUrl = $agreement->agremeentAttachments->pluck('url')->toArray();
+                $attachmentTodelete = array_diff($existingAttachmentUrl, $input['attachments'] ?? []);
+                $agreement->agremeentAttachments()->whereIn('url', $attachmentTodelete)->delete();
             }
 
             return $agreement->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);

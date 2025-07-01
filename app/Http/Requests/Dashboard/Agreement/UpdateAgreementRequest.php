@@ -65,7 +65,29 @@ class UpdateAgreementRequest extends BaseRequest
             'exclusions.*' => ['string', 'max:255'],
 
             'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx'],
+            'attachments.*' => ['required', function ($attribute, $value, $fail) {
+                if (is_string($value)) {
+                    // Jika string, pastikan berupa URL
+                    if (!filter_var($value, FILTER_VALIDATE_URL)) {
+                        $fail("The $attribute must be a valid URL.");
+                    }
+                } elseif ($value instanceof \Illuminate\Http\UploadedFile) {
+                    // Jika file, validasi tipe dan ukuran
+                    $mimes = ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx'];
+                    $maxSize = 2048; // dalam KB
+
+                    if (!in_array($value->getClientOriginalExtension(), $mimes)) {
+                        $fail("The $attribute must be a file of type: " . implode(', ', $mimes));
+                    }
+
+                    if ($value->getSize() / 1024 > $maxSize) {
+                        $fail("The $attribute may not be greater than {$maxSize} kilobytes.");
+                    }
+                } else {
+                    $fail("The $attribute must be a valid file or URL.");
+                }
+            }],
+
         ];
     }
 }
