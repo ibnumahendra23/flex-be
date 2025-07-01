@@ -274,7 +274,10 @@ class AgreementRepository implements AgreementRepositoryInterface
                             }
                         } else {
                             // Create new item
-                            $newItem = AgreementPaymentTerm::create($itemData);
+                            $newItem = AgreementPaymentTerm::create([
+                                'payment_id' => $payment->id,
+                                ...$itemData
+                            ]);
                             $updatedTermIds[] = $newItem->id;
                         }
                     }
