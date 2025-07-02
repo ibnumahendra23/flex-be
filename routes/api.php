@@ -55,7 +55,8 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Project management (CRUD)
         Route::apiResource('projects', ProjectController::class);
         // Invoice management (CRUD)
-        Route::apiResource('invoices', InvoiceController::class);
+        Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show', 'store', 'update']);
+        Route::delete('invoices', [InvoiceController::class, 'destroy']);
         Route::post('invoices/{id}/send', [InvoiceController::class, 'sendInvoice']);
         Route::put('invoices/{id}/status', [InvoiceController::class, 'updateStatus']);
         

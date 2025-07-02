@@ -9,7 +9,9 @@ use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Invoice\StoreInvoiceRequest;
 use App\Http\Requests\Dashboard\Invoice\UpdateInvoiceRequest;
+use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\InvoiceResource;
+use App\Models\Invoice;
 use App\Services\Dashboard\InvoiceService;
 
 class InvoiceController extends Controller
@@ -49,21 +51,26 @@ class InvoiceController extends Controller
         );
     }
 
-    public function update(UpdateInvoiceRequest $request, string $id): JsonResponse
+    public function update(UpdateInvoiceRequest $request, Invoice $invoice): JsonResponse
     {
-        $res = $this->service->update($id, $request->validated());
+        $res = $this->service->update($invoice, $request->validated());
         return ResponseHelper::success(
             new InvoiceResource($res),
             ModuleLangHelper::get($this->moduleName, 'update')
         );
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
-        $this->service->destroy($id);
+        // $this->authorize('destroy', Lead::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroy($ids, $force);
+
         return ResponseHelper::success(
-            null,
-            ModuleLangHelper::get($this->moduleName, 'destroy')
+            InvoiceResource::collection($res),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
 

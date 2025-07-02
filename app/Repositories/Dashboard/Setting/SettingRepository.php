@@ -434,7 +434,7 @@ class SettingRepository implements SettingRepositoryInterface
 
     public function showCompanyWorkAgreements(Company $company): WorkAgreement
     {
-        return $company->work_agreement()->with(['payments.terms', 'exclusions'])->first();
+        return $company->work_agreement()->with(['payment.terms', 'exclusions'])->first();
     }
 
     public function updateCompanyWorkAgreements(WorkAgreement $workAgreement, array $input): WorkAgreement
@@ -450,9 +450,9 @@ class SettingRepository implements SettingRepositoryInterface
         // Update/Create Payment & Terms
         // ============================
         if (!empty($input['payment'])) {
-                $payment = $workAgreement->payments()->first();
+                $payment = $workAgreement->payment()->first();
                 if (!$payment) {
-                    $payment = $workAgreement->payments()->create([
+                    $payment = $workAgreement->payment()->create([
                         'payment_method'    => $input['payment']['payment_method'],
                         'total_cash'      => $input['payment']['total_cash']
                     ]);
@@ -519,7 +519,7 @@ class SettingRepository implements SettingRepositoryInterface
             }
         }
 
-        return $workAgreement->load(['payments.terms', 'exclusions']);
+        return $workAgreement->load(['payment.terms', 'exclusions']);
     }
 
 

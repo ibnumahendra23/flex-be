@@ -9,7 +9,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Class Invoice
@@ -55,34 +58,29 @@ class Invoice extends Model
         'invoice_number',
         'project_id',
         'company_id',
-        'user_id',
-        'title',
         'description',
-        'subtotal',
-        'tax_rate',
-        'tax_amount',
-        'discount_amount',
-        'total_amount',
-        'status',
-        'due_date',
-        'issue_date',
-        'payment_terms',
+        'payment_date',
+        'expiration_date',
+        'status', 
         'notes',
+        'subtotal',
+        'vat_amount',
+        'discount_amount',
+        'discount_type', 
+        'total_inc_vat',
         'sent_at',
-        'paid_at'
+        'paid_at',
     ];
 
     protected $casts = [
         'status' => InvoiceStatusEnum::class,
         'issue_date' => 'date',
-        'due_date' => 'date',
+        'payment_date' => 'date',
         'sent_at' => 'datetime',
         'paid_at' => 'datetime',
         'subtotal' => 'decimal:2',
-        'tax_rate' => 'decimal:2',
-        'tax_amount' => 'decimal:2',
         'discount_amount' => 'decimal:2',
-        'total_amount' => 'decimal:2',
+        'total_inc_vat' => 'decimal:2',
     ];
 
     public function company(): BelongsTo
@@ -105,22 +103,93 @@ class Invoice extends Model
         return $this->hasMany(InvoiceItem::class);
     }
 
-    public function calculateTotals(): void
+    public function leads(): HasMany
     {
-        $this->subtotal = $this->items->sum('total_price');
-        $this->tax_amount = $this->subtotal * ($this->tax_rate / 100);
-        $this->total_amount = $this->subtotal + $this->tax_amount - $this->discount_amount;
+        return $this->hasMany(InvoiceLead::class);
     }
 
-    public function generateInvoiceNumber(): string
+    public function address(): HasOne
+    {
+        return $this->hasOne(InvoiceAddress::class);
+    }
+
+    // public function calculateTotals(): void
+    // {
+    //     $this->subtotal = $this->items->sum('total_price');
+    //     $this->tax_amount = $this->subtotal * ($this->tax_rate / 100);
+    //     $this->total_amount = $this->subtotal + $this->tax_amount - $this->discount_amount;
+    // }
+
+    public static function generateInvoiceNumber(): string
     {
         $year = now()->year;
-        $lastInvoice = static::whereYear('created_at', $year)
-            ->orderByDesc('created_at')
-            ->first();
-        
-        $number = $lastInvoice ? (int) substr($lastInvoice->invoice_number, -4) + 1 : 1;
-        
-        return "INV-{$year}-" . str_pad($number, 4, '0', STR_PAD_LEFT);
+        $lastInvoice = self::where('invoice_number', 'like', "QT-{$year}-%")->withTrashed()->latest('id')->first();
+        if ($lastInvoice) {
+            $lastNumber = (int) substr($lastInvoice->invoice_number, -4);
+            $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $newNumber = '0001';
+        }
+
+        return "FACT-{$year}-{$newNumber}";
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($invoice) {
+            if (empty($invoice->invoice_number)) {
+                $invoice->invoice_number = self::generateInvoiceNumber();
+            }
+            if (empty($invoice->expiration_date)) {
+                $invoice->expiration_date = now()->addDays(30)->format('Y-m-d');
+            }
+        });
+
+    }
+
+    public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+
+            switch ($field) {
+                // case 'planned_start_date':
+                //     $query->whereDate('planned_start_date', $value);
+                //     break;
+
+                // if you later need a date-range filter:
+                // case 'start_date':
+                // case 'end_date':
+                //     // parse & apply date filters here
+                //     break;
+
+                default:
+                    // only apply if the column actually exists
+                    if (Schema::hasColumn($this->getTable(), $field)) {
+                        $query->where($field, $value);
+                    }
+            }
+        }
+
+        return $query;
     }
 }

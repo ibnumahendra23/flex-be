@@ -25,6 +25,7 @@ use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Http\Resources\Dashboard\CompanyUserResource;
+use App\Http\Resources\WorkAgreementResource;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeam;
@@ -456,7 +457,7 @@ class SettingController extends Controller
     public function showCompanyWorkAgreements(): JsonResponse
     {
         $res = $this->service->showCompanyWorkAgreements();
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(new WorkAgreementResource($res),
             ModuleLangHelper::get($this->moduleName, 'show_company_work_agreements')
         );
     }
@@ -464,7 +465,7 @@ class SettingController extends Controller
     public function updateCompanyWorkAgreements(UpdateWorkAgreementRequest $request): JsonResponse
     {
         $res = $this->service->updateCompanyWorkAgreements($request->validated());
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(new WorkAgreementResource($res),
             ModuleLangHelper::get($this->moduleName, 'update_company_work_agreements')
         );
     }

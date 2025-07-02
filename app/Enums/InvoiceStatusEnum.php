@@ -4,12 +4,13 @@ namespace App\Enums;
 
 enum InvoiceStatusEnum: string
 {
-    case DRAFT = 'draft';
+    case CONCEPT = 'concept';
     case SENT = 'sent';
-    case VIEWED = 'viewed';
     case PAID = 'paid';
-    case OVERDUE = 'overdue';
+    case EXPIRED = 'expired';
     case CANCELLED = 'cancelled';
+    case WITH_BAILIFF = 'with_bailiff';
+    case LAWSUIT = 'lawsuit';
 
     public static function values(): array
     {

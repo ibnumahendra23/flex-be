@@ -14,10 +14,14 @@ return new class extends Migration
         Schema::create('invoice_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('invoice_id')->constrained('invoices')->cascadeOnDelete();
-            $table->text('description');
             $table->decimal('quantity', 8, 2)->default(1);
+            $table->string('product_id')->nullable();
+            $table->string('unit')->nullable();
+            $table->string('title');
+            $table->text('description')->nullable();
             $table->decimal('unit_price', 15, 2);
-            $table->decimal('total_price', 15, 2);
+            $table->decimal('percentage', 15, 2)->default(0);
+            $table->decimal('total', 15, 2);
             $table->timestamps();
         });
     }

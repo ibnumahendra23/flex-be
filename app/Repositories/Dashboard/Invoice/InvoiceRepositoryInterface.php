@@ -3,6 +3,7 @@
 namespace App\Repositories\Dashboard\Invoice;
 
 use App\Models\Invoice;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface InvoiceRepositoryInterface
@@ -10,6 +11,7 @@ interface InvoiceRepositoryInterface
     public function index($request): LengthAwarePaginator;
     public function show($id): Invoice;
     public function store(array $data): Invoice;
-    public function update($id, array $data): Invoice;
-    public function destroy($id): Invoice;
+    public function update(Invoice $invoice, array $data): Invoice;
+    public function getByIds(array $ids): Collection;
+    public function destroy(Invoice $invoice, bool $force = false): Invoice;
 }

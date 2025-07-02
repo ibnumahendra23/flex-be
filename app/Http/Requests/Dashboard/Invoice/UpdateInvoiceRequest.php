@@ -14,20 +14,35 @@ class UpdateInvoiceRequest extends BaseRequest
     public function rules(): array
     {
         return [
-            'company_id' => 'sometimes|required|uuid|exists:companies,id',
+            'leads' => ['required', 'array', 'min:1'],
             'project_id' => 'nullable|uuid|exists:projects,id',
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'nullable|string',
-            'tax_rate' => 'nullable|numeric|min:0|max:100',
-            'discount_amount' => 'nullable|numeric|min:0',
-            'due_date' => 'nullable|date|after:today',
-            'issue_date' => 'sometimes|required|date',
-            'payment_terms' => 'nullable|string',
+            'description' => 'required|string',
             'notes' => 'nullable|string',
-            'items' => 'sometimes|required|array|min:1',
-            'items.*.description' => 'required|string',
-            'items.*.quantity' => 'required|numeric|min:0.01',
-            'items.*.unit_price' => 'required|numeric|min:0',
+            'payment_date' => 'required|string',
+            'status' => 'required|string',
+            'vat_amount' => 'nullable|numeric|min:0|max:100',
+            'address' => 'required|array|min:1',
+            'address.street' => 'required|string',
+            'address.postal_code' => 'required|string',
+            'address.house_number' => 'required|string',
+            'address.house_number_addition' => 'required|string',
+            'address.city' => 'required|string',
+            'address.province' => 'required|string',
+
+            'discount_amount' => 'nullable|numeric|min:0',
+            'subtotal' => 'nullable|numeric|min:0',
+            'discount_type' => 'nullable|string',
+            'total_inc_vat' => 'required|numeric|min:0',
+
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.title' => ['required', 'string', 'max:255'],
+            'items.*.product_id' => ['nullable', 'string', 'max:255'],
+            'items.*.description' => ['nullable', 'string', 'max:255'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.unit' => ['nullable', 'string', 'max:50'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.percentage' => ['required', 'numeric', 'min:0', 'max:100'],
+            'items.*.total' => ['required', 'numeric'],
         ];
     }
 }

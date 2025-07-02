@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Models\Invoice;
 use App\Repositories\Dashboard\Invoice\InvoiceRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class InvoiceService
 {
@@ -30,14 +31,19 @@ class InvoiceService
         return $this->repository->store($data);
     }
 
-    public function update($id, array $data): Invoice
+    public function update(Invoice $invoice, array $data): Invoice
     {
-        return $this->repository->update($id, $data);
+        return $this->repository->update($invoice, $data);
     }
 
-    public function destroy($id): Invoice
+    public function destroy(array $ids, bool $force = false): Collection
     {
-        return $this->repository->destroy($id);
+        $invoices = $this->repository->getByIds($ids);
+        foreach ($invoices as $invoice) {
+            $this->repository->destroy($invoice, $force);
+        }
+        
+        return $invoices;
     }
 
     public function sendInvoice($id): Invoice

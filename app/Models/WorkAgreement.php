@@ -18,9 +18,9 @@ class WorkAgreement extends Model
         'warranty',
     ];
 
-    public function payments()
+    public function payment()
     {
-        return $this->hasMany(WorkAgreementPayment::class);
+        return $this->hasOne(WorkAgreementPayment::class);
     }
 
     public function exclusions()
