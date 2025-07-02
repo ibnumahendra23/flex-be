@@ -108,6 +108,11 @@ class Invoice extends Model
         return $this->hasMany(InvoiceLead::class);
     }
 
+    public function lead()
+    {
+        return $this->belongsToMany(Lead::class, 'invoice_leads', 'invoice_id', 'lead_id');
+    }
+
     public function address(): HasOne
     {
         return $this->hasOne(InvoiceAddress::class);
@@ -123,7 +128,7 @@ class Invoice extends Model
     public static function generateInvoiceNumber(): string
     {
         $year = now()->year;
-        $lastInvoice = self::where('invoice_number', 'like', "QT-{$year}-%")->withTrashed()->latest('id')->first();
+        $lastInvoice = self::where('invoice_number', 'like', "FACT-{$year}-%")->withTrashed()->latest('id')->first();
         if ($lastInvoice) {
             $lastNumber = (int) substr($lastInvoice->invoice_number, -4);
             $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
@@ -191,5 +196,25 @@ class Invoice extends Model
         }
 
         return $query;
+    }
+
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if (strlen(trim($search)) === 0) {
+            return $query;
+        }
+
+        $search  = str_replace(',', '.', $search);
+
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where(function ($q) use ($search) {
+                $q->where('invoice_number', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('lead', function ($leadQuery) use ($search) {
+                      $leadQuery->where('name', 'like', "%{$search}%")
+                               ->orWhere('email', 'like', "%{$search}%");
+                  });
+            });
+        });
     }
 }

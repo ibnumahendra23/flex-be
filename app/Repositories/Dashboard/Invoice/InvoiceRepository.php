@@ -22,19 +22,9 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $query = Invoice::query()
             ->with(['address', 'project', 'items', 'leads'])
             ->filter($filters)
-            // ->search($search)
-            // ->when($search, function ($query) use ($search) {
-            //     $query->where(function ($q) use ($search) {
-            //         $q->where('title', 'like', "%{$search}%")
-            //             ->orWhere('invoice_number', 'like', "%{$search}%")
-            //             ->orWhere('description', 'like', "%{$search}%");
-            //     });
-            // })
-            // ->when($status, function ($query) use ($status) {
-            //     $query->where('status', $status);
-            // })
+            ->search($search)
             ->where('company_id', $mainCompany->id);
-            // ->orderBy($request->input('sort_by', 'created_at'), $request->input('sort_dir', 'desc'))
+
             if (!empty($sorts)) {
                 $query->sorts($sorts);
             } else {
