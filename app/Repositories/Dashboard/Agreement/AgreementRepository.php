@@ -96,7 +96,7 @@ class AgreementRepository implements AgreementRepositoryInterface
                             'payment_id' => $payment->id,
                             'description' => $value['description'],
                             'status' => $value['status'],
-                            'quantity' => $value['quantity'],
+                            'percentage' => $value['percentage'],
                             'total_price' => $value['total_price']
                             
                         ]);
