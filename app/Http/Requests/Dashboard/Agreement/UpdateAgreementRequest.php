@@ -65,7 +65,7 @@ class UpdateAgreementRequest extends BaseRequest
             'exclusions.*' => ['string', 'max:255'],
 
             'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['required', function ($attribute, $value, $fail) {
+            'attachments.*' => ['nullable', function ($attribute, $value, $fail) {
                 if (is_string($value)) {
                     // Jika string, pastikan berupa URL
                     if (!filter_var($value, FILTER_VALIDATE_URL)) {
