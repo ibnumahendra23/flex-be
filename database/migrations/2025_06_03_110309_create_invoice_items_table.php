@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->decimal('unit_price', 15, 2);
-            $table->decimal('percentage', 15, 2)->default(0);
+            $table->decimal('vat_amount', 15, 2)->default(0);
             $table->decimal('total', 15, 2);
             $table->timestamps();
         });

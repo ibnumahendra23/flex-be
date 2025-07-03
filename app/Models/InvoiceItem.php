@@ -38,8 +38,8 @@ class InvoiceItem extends Model
         'title',
         'description',
         'unit_price',
-        'percentage',
         'total',
+        'vat_amount'
     ];
 
     protected $casts = [

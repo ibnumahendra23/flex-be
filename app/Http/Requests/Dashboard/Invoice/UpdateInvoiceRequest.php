@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Dashboard\Invoice;
 
 use App\Http\Requests\BaseRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateInvoiceRequest extends BaseRequest
 {
@@ -18,31 +19,32 @@ class UpdateInvoiceRequest extends BaseRequest
             'project_id' => 'nullable|uuid|exists:projects,id',
             'description' => 'required|string',
             'notes' => 'nullable|string',
-            'payment_date' => 'required|string',
+            'payment_date' => 'required|date',
+            'expiration_date' => 'required|string',
             'status' => 'required|string',
-            'vat_amount' => 'nullable|numeric|min:0|max:100',
-            'address' => 'required|array|min:1',
-            'address.street' => 'required|string',
-            'address.postal_code' => 'required|string',
-            'address.house_number' => 'required|string',
-            'address.house_number_addition' => 'required|string',
-            'address.city' => 'required|string',
-            'address.province' => 'required|string',
 
-            'discount_amount' => 'nullable|numeric|min:0',
-            'subtotal' => 'nullable|numeric|min:0',
-            'discount_type' => 'nullable|string',
-            'total_inc_vat' => 'required|numeric|min:0',
+            'subtotal' => ['required', 'numeric', 'min:0'],
+            'vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'discount_type' => ['nullable', Rule::in(['percentage', 'fixed'])],
+            'total_amount' => ['required', 'numeric', 'min:0'],
+            'total_inc_vat' => ['nullable', 'numeric','min:0'],
 
             'items' => ['required', 'array', 'min:1'],
-            'items.*.title' => ['required', 'string', 'max:255'],
-            'items.*.product_id' => ['nullable', 'string', 'max:255'],
-            'items.*.description' => ['nullable', 'string', 'max:255'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.product_id' => ['nullable', 'string', 'max:50'],
             'items.*.unit' => ['nullable', 'string', 'max:50'],
+            'items.*.title' => ['required', 'string', 'max:255'],
+            'items.*.description' => ['nullable', 'string', 'max:1000'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
-            'items.*.percentage' => ['required', 'numeric', 'min:0', 'max:100'],
+            'items.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'items.*.total' => ['required', 'numeric'],
+
+            'address.street' => ['required', 'string', 'max:255'],
+            'address.postal_code' => ['required', 'string', 'max:10'],
+            'address.house_number' => ['required', 'string', 'max:10'],
+            'address.house_number_addition' => ['nullable', 'string', 'max:10'],
+            'address.city' => ['required', 'string', 'max:255'],
+            'address.province' => ['required', 'string', 'max:255'],
         ];
     }
 }

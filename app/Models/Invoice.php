@@ -105,7 +105,7 @@ class Invoice extends Model
 
       public function leads()
     {
-        return $this->belongsToMany(Lead::class, 'invoice_leads', 'invoice_id', 'lead_id');
+        return $this->hasMany(InvoiceLead::class);
     }
 
     public function lead()

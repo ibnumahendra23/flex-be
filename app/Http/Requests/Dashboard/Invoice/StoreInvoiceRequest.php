@@ -28,6 +28,7 @@ class StoreInvoiceRequest extends BaseRequest
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
             'discount_type' => ['nullable', Rule::in(['percentage', 'fixed'])],
             'total_amount' => ['required', 'numeric', 'min:0'],
+            'total_inc_vat' => ['nullable', 'numeric','min:0'],
 
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['nullable', 'string', 'max:50'],
