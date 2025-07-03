@@ -318,6 +318,7 @@ class AgreementRepository implements AgreementRepositoryInterface
             }
 
             // update agreement attachments
+            $allAttachments = $input['urls'] ?? [];
             if (!empty($input['attachments']) && request()->hasFile('attachments')) {
                 
                 $user = auth()->user();
@@ -336,12 +337,13 @@ class AgreementRepository implements AgreementRepositoryInterface
                         'url' => $attachmentData['url'],
                         'path' => $attachmentData['path']
                     ]);
+                    $allAttachments[] = $attachmentData['url'];
                 }
-            } else {
-                $existingAttachmentUrl = $agreement->agremeentAttachments->pluck('url')->toArray();
-                $attachmentTodelete = array_diff($existingAttachmentUrl, $input['attachments'] ?? []);
-                $agreement->agremeentAttachments()->whereIn('url', $attachmentTodelete)->delete();
             }
+            // delete agreement attachments
+            $existingAttachmentUrl = $agreement->agremeentAttachments->pluck('url')->toArray();
+            $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
+            $agreement->agremeentAttachments()->whereIn('url', $attachmentTodelete)->delete();
 
             return $agreement->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
         });

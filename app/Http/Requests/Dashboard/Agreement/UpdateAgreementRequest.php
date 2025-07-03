@@ -87,6 +87,7 @@ class UpdateAgreementRequest extends BaseRequest
                     $fail("The $attribute must be a valid file or URL.");
                 }
             }],
+            'urls' => ['nullable', 'array'],
 
         ];
     }
