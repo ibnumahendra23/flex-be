@@ -16,7 +16,14 @@ class InvoiceResource extends BaseResource
             'invoice_number' => $this->invoice_number,
             'payment_date' => $this->payment_date?->format('Y-m-d'),
             'expiration_date' => $this->payment_date?->format('Y-m-d'),
-            'total_inc_vat' => $this->total_inc_vat,
+            'payment_date' => $this->payment_date?->format('Y-m-d'),
+
+            'subtotal' => $this->subtotal,
+            'vat_amount' => $this->vat_amount,
+            'discount_amount' => $this->discount_amount,
+            'discount_type' => $this->discount_type,
+            'total_amount' => $this->total_amount,
+
             'status' => $this->status,
             'leads' => $this->leads,
             'items' => $this->items,

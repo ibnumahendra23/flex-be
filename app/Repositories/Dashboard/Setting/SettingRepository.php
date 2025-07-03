@@ -492,30 +492,51 @@ class SettingRepository implements SettingRepositoryInterface
         // ============================
         // Update/Create Exclusions
         // ============================
-        if (!empty($input['exclusions'])) {
+        if (array_key_exists('exclusions', $input)) {
+            $exclusions = $input['exclusions'] ?? [];
             $existingExclusionIds = $workAgreement->exclusions->pluck('id')->toArray();
             $updatedExclusionsIds = [];
-            foreach ($input['exclusions'] as $itemData) {
-            if (!empty($itemData['id'])) {
-                    // Update existing item
-                    $item = $workAgreement->exclusions()->find($itemData['id']);
-                    if ($item) {
-                        $item->update($itemData);
-                        $updatedExclusionsIds[] = $item->id;
-                    }
+
+            // If exclusions is an array of strings (not array of arrays)
+            if (!empty($exclusions) && is_string(reset($exclusions))) {
+            foreach ($exclusions as $exclusionTitle) {
+                // Create new exclusion if not exists
+                $newItem = $workAgreement->exclusions()->create([
+                'company_id' => $company->id,
+                'description' => $exclusionTitle,
+                ]);
+                $updatedExclusionsIds[] = $newItem->id;
+            }
+            } elseif (!empty($exclusions) && is_array(reset($exclusions))) {
+            // Handle array of arrays (old format)
+            foreach ($exclusions as $itemData) {
+                if (!empty($itemData['id'])) {
+                // Update existing item
+                $item = $workAgreement->exclusions()->find($itemData['id']);
+                if ($item) {
+                    $item->update($itemData);
+                    $updatedExclusionsIds[] = $item->id;
+                }
                 } else {
-                    // Create new item
-                    $newItem = $workAgreement->exclusions()->create([
-                        'company_id' => $company->id,
-                        ...$itemData
-                    ]);
-                    $updatedExclusionsIds[] = $newItem->id;
+                // Create new item
+                $newItem = $workAgreement->exclusions()->create([
+                    'company_id' => $company->id,
+                    ...$itemData
+                ]);
+                $updatedExclusionsIds[] = $newItem->id;
                 }
             }
-            // Delete items not in the update request
+            }
+
+            // Delete items not in the update request (only if exclusions is not empty)
+            if (!empty($updatedExclusionsIds)) {
             $exclusionTodelete = array_diff($existingExclusionIds, $updatedExclusionsIds);
             if (!empty($exclusionTodelete)) {
                 $workAgreement->exclusions()->whereIn('id', $exclusionTodelete)->delete();
+            }
+            } else {
+            // If exclusions is empty, delete all
+            $workAgreement->exclusions()->delete();
             }
         }
 

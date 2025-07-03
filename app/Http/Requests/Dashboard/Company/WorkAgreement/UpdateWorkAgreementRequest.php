@@ -43,9 +43,9 @@ class UpdateWorkAgreementRequest extends BaseRequest
         'payment.terms.*.total_price' => ['required', 'numeric', 'min:0'],
 
         // Exclusions
-        'exclusions' => ['required', 'array', 'min:1'],
-        'exclusions.*.id' => ['nullable', 'string', 'max:255'],
-        'exclusions.*.description' => ['required', 'string', 'max:255'],
+        'exclusions' => ['nullable', 'array'],
+        'exclusions.*' => ['string', 'max:255'],
+
     ];
 }
 
