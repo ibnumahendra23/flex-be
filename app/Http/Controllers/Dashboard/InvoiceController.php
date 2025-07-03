@@ -95,4 +95,12 @@ class InvoiceController extends Controller
             ModuleLangHelper::get($this->moduleName, 'status_update')
         );
     }
+
+    public function summary(): JsonResponse
+    {
+        $res = $this->service->summary();
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'summary')
+        );
+    }
 }

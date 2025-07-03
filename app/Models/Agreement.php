@@ -198,6 +198,9 @@ class Agreement extends Model
         return $query->where(function (Builder $q) use ($search) {
             $q->where('agreement_number', 'like', "%{$search}%")
                 ->orWhere('description', 'like', "%{$search}%")
+                ->orWhere('start_date', 'like', "%{$search}%")
+                ->orWhere('total_inc_vat', 'like', "%{$search}%")
+                ->orWhere('subtotal', 'like', "%{$search}%")
                 ->orWhereHas('lead', function ($qa) use ($search) {
                     $qa->where('name', 'like', "%{$search}%");
                 });

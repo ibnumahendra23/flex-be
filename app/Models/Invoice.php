@@ -193,6 +193,12 @@ class Invoice extends Model
                         $query->where($field, $value);
                     }
             }
+            if (is_array($value) && count($value) === 2 && $value[0] && $value[1]) {
+                $query->whereBetween($field, [$value[0], $value[1]]);
+            } else {
+                // Default: where biasa
+                $query->where($field, $value);
+            }
         }
 
         return $query;
@@ -209,7 +215,9 @@ class Invoice extends Model
         return $query->where(function (Builder $q) use ($search) {
             $q->where(function ($q) use ($search) {
                 $q->where('invoice_number', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhere('total_inc_vat', 'like', "%{$search}%")
+                  ->orWhere('payment_date', 'like', "%{$search}%")
+                  ->orWhere('expiration_date', 'like', "%{$search}%")
                   ->orWhereHas('lead', function ($leadQuery) use ($search) {
                       $leadQuery->where('name', 'like', "%{$search}%")
                                ->orWhere('email', 'like', "%{$search}%");

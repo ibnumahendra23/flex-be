@@ -72,4 +72,9 @@ class InvoiceService
 
         return $invoice;
     }
+
+    public function summary(): array
+    {
+        return $this->repository->summary();
+    }
 }

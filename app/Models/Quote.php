@@ -265,6 +265,8 @@ class Quote extends Model
             $q->where(function ($q) use ($search) {
                 $q->where('quote_number', 'like', "%{$search}%")
                   ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhere('planned_start_date', 'like', "%{$search}%")
+                  ->orWhere('total_amount', 'like', "%{$search}%")
                   ->orWhereHas('leads', function ($leadQuery) use ($search) {
                       $leadQuery->where('name', 'like', "%{$search}%")
                                ->orWhere('email', 'like', "%{$search}%");

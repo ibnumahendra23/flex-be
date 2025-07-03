@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Invoice;
 
+use App\Enums\InvoiceStatusEnum;
 use App\Models\Invoice;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -149,5 +150,21 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         }
 
         return $invoice;
+    }
+
+    public function summary(): array
+    {
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+
+        $invoice = Invoice::where('company_id', $mainCompany->id);
+
+        $total = (clone $invoice)->sum('total_inc_vat');
+        $paid = (clone $invoice)->where('status', InvoiceStatusEnum::PAID->value)->sum('total_inc_vat');
+        
+        return [
+            'total_amount' => $total,
+            'total_paid' => $paid,
+        ];
     }
 }
