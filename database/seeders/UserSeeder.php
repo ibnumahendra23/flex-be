@@ -227,6 +227,7 @@ class UserSeeder extends Seeder
         $WorkAgreement = WorkAgreement::create([
             'company_id' => $company->id,
             'warranty' => 5,
+            'terms_and_conditions' => 'All work is carried out according to the applicable regulations and standards. The warranty period is 5 years from the date of completion of the work. Exclusions apply for damage caused by external factors such as weather conditions, misuse, or lack of maintenance.',
         ]);
 
         $workAgreementExclusion = [

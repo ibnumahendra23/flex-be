@@ -196,6 +196,12 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/', [SettingController::class, 'showCompanyWorkAgreements']);
             Route::patch('/', [SettingController::class, 'updateCompanyWorkAgreements']);
         });
+
+        Route::prefix('/attachments')->group(function () {
+            Route::get('/', [SettingController::class, 'listAttachments']);
+            Route::post('/', [SettingController::class, 'storeAttachments']);
+            Route::delete('/', [SettingController::class, 'destroyAttachments']);
+        });
     });
 
 // Employee List

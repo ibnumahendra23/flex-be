@@ -28,6 +28,7 @@ use App\Http\Requests\Dashboard\Company\UpdateCompanyRequest;
 use App\Mail\Auth\EmployeeInvitation;
 use App\Models\CompanyAgenda;
 use App\Models\CompanyAgendaColor;
+use App\Models\CompanyAgreementAttachment;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
@@ -584,5 +585,51 @@ class SettingService
         }
 
         return $this->repository->updateCompanyWorkAgreements($workAgreement, $input);
+    }
+
+    public function listAttachments(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->listAttachments($request, $company);
+    }
+
+    public function storeAttachments(array $input): Collection
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->storeAttachments($company, $input);
+    }
+
+    public function destroyAttachments(array $input): Collection
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+
+        return $this->repository->destroyAttachments($company, $input);
     }
 }

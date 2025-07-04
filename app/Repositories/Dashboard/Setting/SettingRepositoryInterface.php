@@ -61,4 +61,8 @@ interface SettingRepositoryInterface
 
     public function showCompanyWorkAgreements(Company $company): WorkAgreement;
     public function updateCompanyWorkAgreements(WorkAgreement $workAgreement, array $input): WorkAgreement;
+
+    public function listAttachments(Request $request, Company $company): LengthAwarePaginator;
+    public function storeAttachments(Company $company, array $input): Collection;
+    public function destroyAttachments(Company $company, array $input): Collection;
 }

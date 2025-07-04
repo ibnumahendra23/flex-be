@@ -28,6 +28,7 @@ return new class extends Migration
             $table->decimal('discount_amount', 15, 2)->default(0);
             $table->enum('discount_type', ['percentage', 'fixed'])->default('percentage');
             $table->decimal('total_inc_vat', 15, 2)->default(0);
+            $table->decimal('total_amount', 15, 2)->default(0);
 
             $table->timestamp('sent_at')->nullable();
             $table->timestamp('paid_at')->nullable();

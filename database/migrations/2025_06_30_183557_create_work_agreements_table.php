@@ -17,6 +17,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
             $table->integer('warranty')->default(0);
+            $table->text('terms_and_conditions');
             $table->timestamps();
         });
         Schema::create('work_agreement_payments', function (Blueprint $table) {

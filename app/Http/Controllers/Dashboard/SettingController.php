@@ -6,6 +6,8 @@ use App\Services\Dashboard\SettingService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Attachment\DestroyAttachmentRequest;
+use App\Http\Requests\Dashboard\Attachment\StoreAttachmentRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Requests\Dashboard\Company\CancelEmployee;
 use App\Http\Requests\Dashboard\Company\CompanyAgenda\StoreCompanyAgendaRequest;
@@ -467,6 +469,31 @@ class SettingController extends Controller
         $res = $this->service->updateCompanyWorkAgreements($request->validated());
         return ResponseHelper::success(new WorkAgreementResource($res),
             ModuleLangHelper::get($this->moduleName, 'update_company_work_agreements')
+        );
+    }
+
+    public function listAttachments(Request $request): JsonResponse
+    {
+        $res = $this->service->listAttachments($request);
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'list_company_attachments_agreements'));
+    }
+
+    public function storeAttachments(StoreAttachmentRequest $request): JsonResponse
+    {
+        $res = $this->service->storeAttachments($request->validated());
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'store_company_attachments_agreements')
+        );
+    }
+
+    public function destroyAttachments(DestroyAttachmentRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Agreement::class);
+        $res = $this->service->destroyAttachments($request->validated());
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
 }

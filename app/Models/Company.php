@@ -194,6 +194,19 @@ class Company extends Model
 		return $this->hasOne(WorkAgreement::class);
 	}
 
+	public function agreement_attachments()
+	{
+		return $this->hasMany(CompanyAgreementAttachment::class);
+	}
+	public function invoice_attachments()
+	{
+		return $this->hasMany(CompanyInvoiceAttachment::class);
+	}
+	public function quotation_attachments()
+	{
+		return $this->hasMany(CompanyQuotationAttachment::class);
+	}
+
 	/**
      * Get the user's Stripe customer ID.
      *

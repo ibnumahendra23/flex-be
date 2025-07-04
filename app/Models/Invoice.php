@@ -70,6 +70,7 @@ class Invoice extends Model
         'total_inc_vat',
         'sent_at',
         'paid_at',
+        'total_amount'
     ];
 
     protected $casts = [

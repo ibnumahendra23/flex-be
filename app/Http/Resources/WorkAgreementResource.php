@@ -18,6 +18,7 @@ class WorkAgreementResource extends JsonResource
         return [
             'id' => $this->id,
             'warranty' => $this->warranty,
+            'terms_and_conditions' => $this->terms_and_conditions,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
 

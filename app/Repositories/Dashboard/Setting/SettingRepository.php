@@ -15,7 +15,6 @@ use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
 use App\Models\CompanyUserRole;
 use App\Models\WorkDay;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Helpers\CompanyRoleHelper;
@@ -25,8 +24,11 @@ use App\Models\CompanyAgendaColor;
 use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use App\Enums\EmployeeStatusEnum;
+use App\Exceptions\TranslatableException;
+use App\Helpers\FileHelper;
 use App\Models\WorkAgreement;
 use App\Models\WorkAgreementPaymentTerm;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class SettingRepository implements SettingRepositoryInterface
@@ -444,6 +446,7 @@ class SettingRepository implements SettingRepositoryInterface
         
         // Update field utama
         $workAgreement->warranty = $input['warranty'] ?? $workAgreement->warranty;
+        $workAgreement->terms_and_conditions = $input['terms_and_conditions'] ?? $workAgreement->terms_and_conditions;
         $workAgreement->save();
 
         // ============================
@@ -541,6 +544,142 @@ class SettingRepository implements SettingRepositoryInterface
         }
 
         return $workAgreement->load(['payment.terms', 'exclusions']);
+    }
+
+    public function listAttachments(Request $request, Company $company): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        switch ($request->input('type')) {
+            case 'agreement':
+                $query = $company->agreement_attachments();
+                break;
+            case 'invoice':
+                $query = $company->invoice_attachments();
+                break;
+            case 'quotation':
+                $query = $company->quotation_attachments();
+                break;
+            default:
+                throw new TranslatableException(
+                    422,
+                    'api.ERROR.ATTACHMENT.TYPE_INVALID',
+                    'api.ERROR.ATTACHMENT.TYPE_INVALID'
+                );
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    public function storeAttachments(Company $company, array $input): Collection
+    {
+        $result = collect();
+
+        if (request()->hasFile('attachments')) {
+            foreach (request()->file('attachments') as $file) {
+                if ($input['type'] === 'agreement') {
+                    $attachment = $this->AgreementAttachment($file, $company);
+                    $result->push($attachment);
+                }
+                if ($input['type'] === 'invoice') {
+                    $attachment = $this->InvoiceAttachment($file, $company);
+                    $result->push($attachment);
+                }
+                if ($input['type'] === 'quotation') {
+                    $attachment = $this->QuotationAttachment($file, $company);
+                    $result->push($attachment);
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    public function AgreementAttachment($file, $company){
+        $attachmentData = FileHelper::uploadFile(
+            $file,
+            $company->id,
+            'agreement_attachments',
+            'company',
+            null
+        );
+        $query = $company->agreement_attachments();
+        return $query->create([
+            'name' => $file->getClientOriginalName(),
+            'url' => $attachmentData['url'],
+            'path' => $attachmentData['path']
+        ]);
+    }
+
+    public function InvoiceAttachment($file, $company){
+        $attachmentData = FileHelper::uploadFile(
+            $file,
+            $company->id,
+            'invoice_attachments',
+            'company',
+            null
+        );
+        $query = $company->invoice_attachments();
+        return $query->create([
+            'name' => $file->getClientOriginalName(),
+            'url' => $attachmentData['url'],
+            'path' => $attachmentData['path']
+        ]);
+    }
+
+    public function QuotationAttachment($file, $company){
+        $attachmentData = FileHelper::uploadFile(
+            $file,
+            $company->id,
+            'quotation_attachments',
+            'company',
+            null
+        );
+        $query = $company->quotation_attachments();
+        return $query->create([
+            'name' => $file->getClientOriginalName(),
+            'url' => $attachmentData['url'],
+            'path' => $attachmentData['path']
+        ]);
+    }
+
+    public function destroyAttachments(Company $company, array $input): Collection
+    {
+        $result = collect();
+
+        if (empty($input['ids'])) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.ATTACHMENT.IDS_REQUIRED',
+                'api.ERROR.ATTACHMENT.IDS_REQUIRED'
+            );
+        }
+
+        foreach ($input['ids'] as $id) {
+            switch ($input['type']) {
+                case 'agreement':
+                    $query = $company->agreement_attachments();
+                    break;
+                case 'invoice':
+                    $query = $company->invoice_attachments();
+                    break;
+                case 'quotation':
+                    $query = $company->quotation_attachments();
+                    break;
+                default:
+                    throw new TranslatableException(
+                        422,
+                        'api.ERROR.ATTACHMENT.TYPE_INVALID',
+                        'api.ERROR.ATTACHMENT.TYPE_INVALID'
+                    );
+            }
+            $item = $query->findOrFail($id);
+            $result->push($item);
+            $item->delete();
+        }
+
+        return $result;
+
     }
 
 

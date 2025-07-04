@@ -16,6 +16,7 @@ class WorkAgreement extends Model
     protected $fillable = [
         'company_id',
         'warranty',
+        'terms_and_conditions'
     ];
 
     public function payment()

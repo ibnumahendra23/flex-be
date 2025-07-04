@@ -27,6 +27,7 @@ class UpdateWorkAgreementRequest extends BaseRequest
 {
     return [
         'warranty' => ['required', 'numeric'],
+        'terms_and_conditions' => ['required', 'string'],
 
         // Payment object
         'payment' => ['required', 'array'],
