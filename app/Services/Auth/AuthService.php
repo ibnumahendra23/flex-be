@@ -129,7 +129,7 @@ class AuthService
             );
         }
 
-        return $this->repository->registerEmployee($invitation, $input);
+        return $this->repository->storeEmployee($invitation, $input);
     }
 
     public function registerEmployeeVerify(string $token): CompanyInvitation
@@ -141,6 +141,15 @@ class AuthService
                 404,
                 'Invitation not found',
                 'api.ERROR.INVITATION.NOT_FOUND'
+            );
+        }
+
+        $userAlreadyExists = User::where('email', $invitation->email)->exists();
+        if ($userAlreadyExists) {
+            throw new TranslatableException(
+                422,
+                'Invitation is no longer valid',
+                'api.ERROR.INVITATION.INVALIDATED'
             );
         }
 

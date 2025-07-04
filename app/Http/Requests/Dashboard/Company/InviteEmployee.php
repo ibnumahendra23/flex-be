@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Dashboard\Company;
 
 use App\Http\Requests\BaseRequest;
-use Illuminate\Validation\Rule;
+use App\Rules\UniqueAcrossUsersAndInvitations;
 
 /**
  * @OA\Schema(
@@ -23,15 +23,26 @@ class InviteEmployee extends BaseRequest
     }
 
     public function rules(): array
-    {
-        return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'lowercase', 'max:255'],
-            'phone' => ['required', 'string', 'max:255'],
-            'company_user_role_id' => ['required', 'string', 'exists:company_user_roles,id'],
-            'work_days' => ['required', 'array', 'min:1'],
-            'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i'],
-        ];
-    }
+{
+    return [
+        'name' => ['required', 'string', 'max:255'],
+        'email' => [
+            'required',
+            'email',
+            'lowercase',
+            'max:255',
+            new UniqueAcrossUsersAndInvitations(),
+        ],
+        'phone' => [
+            'required',
+            'string',
+            'max:255',
+            new UniqueAcrossUsersAndInvitations(),
+        ],
+        'company_user_role_id' => ['required', 'string', 'exists:company_user_roles,id'],
+        'work_days' => ['required', 'array', 'min:1'],
+        'start_time' => ['required', 'date_format:H:i'],
+        'end_time' => ['required', 'date_format:H:i'],
+    ];
+}
 }

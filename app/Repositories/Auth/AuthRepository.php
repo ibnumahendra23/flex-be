@@ -17,7 +17,19 @@ class AuthRepository implements AuthRepositoryInterface
 {
     public function store(array $data): User
     {
-        return User::create($data);
+        $user = User::create($data);
+        
+        $invitation = CompanyInvitation::where('email', $data['email'])
+        ->where('status', CompanyInvitationStatusEnum::INVITED->value)
+        ->first();
+
+        if ($invitation) {
+            $invitation->update([
+                'status' => CompanyInvitationStatusEnum::INVALID->value,
+            ]);
+        }
+
+        return $user;
     }
 
     public function findOrFail(string $id): User
@@ -25,7 +37,7 @@ class AuthRepository implements AuthRepositoryInterface
         return User::findOrFail($id);
     }
 
-    public function registerEmployee(CompanyInvitation $invitation, array $data): User
+    public function storeEmployee(CompanyInvitation $invitation, array $data): User
     {
         return DB::transaction(function () use ($invitation, $data) {
             // Update invitation

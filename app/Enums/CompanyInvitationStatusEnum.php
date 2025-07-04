@@ -9,6 +9,7 @@ enum CompanyInvitationStatusEnum: string
     case REJECTED = 'rejected';
     case CANCELLED = 'cancelled';
     case RESENT = 'resent';
+    case INVALID = 'invalid';
 
     public static function values(): array
     {
