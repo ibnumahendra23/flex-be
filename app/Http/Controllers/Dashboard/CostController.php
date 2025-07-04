@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Helpers\ModuleLangHelper;
+use App\Helpers\ResponseHelper;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Cost\StoreCostRequest;
+use App\Http\Requests\Dashboard\Cost\UpdateCostRequest;
+use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\CostResource;
+use App\Models\Cost;
+use App\Services\Dashboard\CostService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class CostController extends Controller
+{
+    protected $service;
+    protected string $moduleName = 'cost';
+
+    public function __construct(CostService $costService)
+    {
+        $this->service = $costService;
+    }
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $res = $this->service->index($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(CostResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(StoreCostRequest $request)
+    {
+        $res = $this->service->store($request->validated());
+
+        return ResponseHelper::success(new CostResource($res),
+            ModuleLangHelper::get($this->moduleName, 'store')
+        );
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Cost $data): JsonResponse
+    {
+        $res = $this->service->show($data);
+
+        return ResponseHelper::success(new CostResource($res),
+            ModuleLangHelper::get($this->moduleName, 'show')
+        );
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(UpdateCostRequest $request, string $data)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Cost::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroy($ids, $force);
+
+        return ResponseHelper::success(
+            CostResource::collection($res),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+}

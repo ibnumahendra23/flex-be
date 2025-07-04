@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Services\Dashboard;
+
+use App\Models\Cost;
+use App\Repositories\Dashboard\Cost\CostRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+
+class CostService
+{
+
+    public function __construct(
+        protected CostRepositoryInterface $costRepository
+    ) {}
+
+    public function index($request): LengthAwarePaginator
+    {
+        return $this->costRepository->index($request);
+    }
+
+    public function show(Cost $data): Cost
+    {
+        return $this->costRepository->show($data);
+    }
+
+    public function store(array $data): Cost
+    {
+        return $this->costRepository->store($data);
+    }
+
+    // public function updateAgreement(Agreement $Agreement, array $input): Agreement
+    // {
+
+    //     return $this->agremeentRepository->updateAgreement($Agreement, $input);
+    // }
+
+    public function destroy(array $ids, bool $force = false): Collection
+    {
+        $leads = $this->costRepository->getByIds($ids);
+        foreach ($leads as $lead) {
+            $this->costRepository->destroy($lead, $force);
+        }
+        
+        return $leads;
+    }
+}

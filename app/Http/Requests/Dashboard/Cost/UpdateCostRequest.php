@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Requests\Dashboard\Cost;
+
+use App\Enums\CostTypeMaterialEnum;
+use App\Http\Requests\BaseRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateCostRequest extends BaseRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'project_id' => ['nullable', 'string', 'max:255'],
+            'company' => ['required', 'string', 'max:255'],
+            'due_date' => ['required', 'date'],
+            'description' => ['required', 'string', 'max:255'],
+            'type' => ['required', Rule::enum(CostTypeMaterialEnum::class)],
+            'amount' => ['required', 'numeric', 'min:0'],
+            'percentage' => ['nullable', 'numeric', 'min:0'],
+            'vat_amount' => ['nullable', 'numeric', 'min:0'],
+            'total_amount' => ['nullable', 'numeric', 'min:0'],
+            'notes' => ['nullable', 'string'],
+            'voucher' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+}

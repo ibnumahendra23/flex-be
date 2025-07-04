@@ -20,6 +20,6 @@ enum AgreementStatusEnum: string
 
     public function label(): string
     {
-        return __('module.quote.status.' . $this->value);
+        return __('module.agreement.status.' . $this->value);
     }
 }

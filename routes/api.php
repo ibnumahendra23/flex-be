@@ -31,6 +31,7 @@ use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use App\Http\Controllers\Dashboard\AppointmentController;
+use App\Http\Controllers\Dashboard\CostController;
 use App\Http\Controllers\Dashboard\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -117,6 +118,15 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/{data}', [AgreementController::class, 'showAgreement']);
             Route::patch('/{data}', [AgreementController::class, 'updateAgreement']);
             Route::delete('/', [AgreementController::class, 'destroyAgreement']);
+        });
+
+        // Cost management (CRUD)
+        Route::prefix('costs')->group(function () {
+            Route::get('/', [CostController::class, 'index']);
+            Route::post('/', [CostController::class, 'store']);
+            Route::get('/{data}', [CostController::class, 'show']);
+            // Route::patch('/{data}', [CostController::class, 'update']);
+            Route::delete('/', [CostController::class, 'destroy']);
         });
     });
 

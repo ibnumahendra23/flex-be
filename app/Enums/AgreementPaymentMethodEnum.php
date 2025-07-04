@@ -15,6 +15,6 @@ enum AgreementPaymentMethodEnum: string
 
     public function label(): string
     {
-        return __('module.quote.status.' . $this->value);
+        return __('module.agreement.payment_method.status.' . $this->value);
     }
 }
