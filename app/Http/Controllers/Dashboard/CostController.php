@@ -11,6 +11,7 @@ use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\CostResource;
 use App\Models\Cost;
 use App\Services\Dashboard\CostService;
+use Illuminate\Auth\Events\Validated;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -64,9 +65,13 @@ class CostController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateCostRequest $request, string $data)
+    public function update(Cost $data, UpdateCostRequest $request)
     {
-        //
+        $res = $this->service->update($data, $request->validated());
+
+        return ResponseHelper::success(new CostResource($res),
+            ModuleLangHelper::get($this->moduleName, 'update')
+        );
     }
 
     /**
@@ -83,6 +88,29 @@ class CostController extends Controller
         return ResponseHelper::success(
             CostResource::collection($res),
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function removeProject(Cost $data): JsonResponse
+    {
+        $res = $this->service->update($data, ['project_id' => null]);
+
+        return ResponseHelper::success(new CostResource($res),
+            ModuleLangHelper::get($this->moduleName, 'removeProject')
+        );
+    }
+
+    public function attachments(Cost $data, Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'urls' => ['nullable', 'array'],
+            'attachments' => ['nullable', 'array'],
+            'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx'],
+        ]);
+        $res = $this->service->attachments($data, $validated);
+
+        return ResponseHelper::success(new CostResource($res),
+            ModuleLangHelper::get($this->moduleName, 'attachments')
         );
     }
 }

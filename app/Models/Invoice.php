@@ -176,24 +176,6 @@ class Invoice extends Model
             if ($value === null || $value === '' || $value === 'all') {
                 continue;
             }
-
-            switch ($field) {
-                // case 'planned_start_date':
-                //     $query->whereDate('planned_start_date', $value);
-                //     break;
-
-                // if you later need a date-range filter:
-                // case 'start_date':
-                // case 'end_date':
-                //     // parse & apply date filters here
-                //     break;
-
-                default:
-                    // only apply if the column actually exists
-                    if (Schema::hasColumn($this->getTable(), $field)) {
-                        $query->where($field, $value);
-                    }
-            }
             if (is_array($value) && count($value) === 2 && $value[0] && $value[1]) {
                 $query->whereBetween($field, [$value[0], $value[1]]);
             } else {

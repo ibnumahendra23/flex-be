@@ -22,7 +22,9 @@ class CostResource extends BaseResource
             'percentage' => $this->percentage,
             'vat_amount' => $this->vat_amount,
             'total_amount' => $this->total_amount,
-            'status' => $this->project?->status ?? null,
+            'status' => $this->status,
+            'attachments' => $this->attachments,
+            'tags' => $this->tags,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

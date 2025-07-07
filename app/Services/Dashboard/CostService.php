@@ -29,11 +29,10 @@ class CostService
         return $this->costRepository->store($data);
     }
 
-    // public function updateAgreement(Agreement $Agreement, array $input): Agreement
-    // {
-
-    //     return $this->agremeentRepository->updateAgreement($Agreement, $input);
-    // }
+    public function update(Cost $cost, array $input): Cost
+    {
+        return $this->costRepository->update($cost, $input);
+    }
 
     public function destroy(array $ids, bool $force = false): Collection
     {
@@ -43,5 +42,10 @@ class CostService
         }
         
         return $leads;
+    }
+
+    public function attachments(Cost $data, array $input): Cost
+    {
+        return $this->costRepository->attachments($data, $input);
     }
 }

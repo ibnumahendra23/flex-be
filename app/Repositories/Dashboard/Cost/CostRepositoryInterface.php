@@ -14,5 +14,6 @@ interface CostRepositoryInterface
     public function show(Cost $data): Cost;
     public function getByIds(array $ids): Collection;
     public function destroy(Cost $cost, bool $force = false): Cost;
-    // public function update(Cost $cost, array $input): Cost;
+    public function update(Cost $cost, array $input): Cost;
+    public function attachments(Cost $cost, array $input): Cost;
 }

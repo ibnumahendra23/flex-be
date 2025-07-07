@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Cost;
 
+use App\Helpers\FileHelper;
 use App\Models\Cost;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -67,6 +68,45 @@ class CostRepository implements CostRepositoryInterface
         } else {
             $cost->delete();
         }
+
+        return $cost;
+    }
+
+    public function update(Cost $cost, array $input): Cost
+    {
+        $data['tags'] = $input['tags'] ?? [];
+        $cost->update($input);
+        return $cost->refresh();
+    }
+
+    public function attachments(Cost $cost, array $input): Cost
+    {
+        $allAttachments = $input['urls'] ?? [];
+            if (!empty($input['attachments']) && request()->hasFile('attachments')) {
+                
+                $user = auth()->user();
+                $mainCompany = $user->mainCompany();
+                foreach (request()->file('attachments') as $file) {
+                    $attachmentData = FileHelper::uploadFile(
+                        $file,
+                        $mainCompany->id,
+                        'attachments',
+                        'costs',
+                        null
+                    );
+
+                    $cost->costAttachments()->create([
+                        'name' => $file->getClientOriginalName(),
+                        'url' => $attachmentData['url'],
+                        'path' => $attachmentData['path']
+                    ]);
+                    $allAttachments[] = $attachmentData['url'];
+                }
+            }
+            // delete cost attachments
+            $existingAttachmentUrl = $cost->costAttachments->pluck('url')->toArray();
+            $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
+            $cost->costAttachments()->whereIn('url', $attachmentTodelete)->delete();
 
         return $cost;
     }

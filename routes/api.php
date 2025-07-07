@@ -125,8 +125,10 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/', [CostController::class, 'index']);
             Route::post('/', [CostController::class, 'store']);
             Route::get('/{data}', [CostController::class, 'show']);
-            // Route::patch('/{data}', [CostController::class, 'update']);
+            Route::patch('/{data}', [CostController::class, 'update']);
             Route::delete('/', [CostController::class, 'destroy']);
+            Route::put('/remove-project/{data}', [CostController::class, 'removeProject']);
+            Route::post('/attachments/{data}', [CostController::class, 'attachments']);
         });
     });
 

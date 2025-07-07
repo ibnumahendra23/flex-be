@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CostStatusEnum;
 use App\Enums\CostTypeMaterialEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -25,9 +26,18 @@ return new class extends Migration
             $table->decimal('vat_amount', 15, 2)->default(0);
             $table->decimal('total_amount', 15, 2)->default(0);
             $table->text('notes');
-            $table->enum('voucher', ['no_voucher', 'upload_voucher', 'upload_voucher_leter'])->default('no_voucher');
+            $table->enum('status', CostStatusEnum::values())->default(CostStatusEnum::CONCEPT->value);
+            $table->json('tags')->nullable();
             $table->timestamps();
             $table->softDeletes();
+        });
+        Schema::create('cost_attachments', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('cost_id')->constrained('costs')->onDelete('cascade');
+            $table->longText('name');
+            $table->longText('url');
+            $table->longText('path');
+            $table->timestamps();
         });
     }
 
@@ -37,5 +47,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('costs');
+        Schema::dropIfExists('cost_attachments');
     }
 };

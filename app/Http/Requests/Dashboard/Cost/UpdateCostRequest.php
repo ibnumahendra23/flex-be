@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Dashboard\Cost;
 
+use App\Enums\CostStatusEnum;
 use App\Enums\CostTypeMaterialEnum;
 use App\Http\Requests\BaseRequest;
 use Illuminate\Validation\Rule;
@@ -26,7 +27,9 @@ class UpdateCostRequest extends BaseRequest
             'vat_amount' => ['nullable', 'numeric', 'min:0'],
             'total_amount' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
-            'voucher' => ['nullable', 'string', 'max:255'],
+            'status' => ['required', Rule::enum(CostStatusEnum::class)],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', 'max:255'],
         ];
     }
 }
