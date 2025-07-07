@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Exports\CostExport;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
@@ -14,6 +15,7 @@ use App\Services\Dashboard\CostService;
 use Illuminate\Auth\Events\Validated;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class CostController extends Controller
 {
@@ -112,5 +114,12 @@ class CostController extends Controller
         return ResponseHelper::success(new CostResource($res),
             ModuleLangHelper::get($this->moduleName, 'attachments')
         );
+    }
+
+    public function export(Request $request)
+    {
+        $costs = $request->all();
+
+        return Excel::download(new CostExport($costs), 'costs_' . now()->format('Y_m_d_H_i_s') . '.xlsx');
     }
 }

@@ -122,6 +122,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
         // Cost management (CRUD)
         Route::prefix('costs')->group(function () {
+            Route::get('/export', [CostController::class, 'export']);
             Route::get('/', [CostController::class, 'index']);
             Route::post('/', [CostController::class, 'store']);
             Route::get('/{data}', [CostController::class, 'show']);
