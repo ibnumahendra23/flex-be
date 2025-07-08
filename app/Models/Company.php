@@ -206,6 +206,15 @@ class Company extends Model
 	{
 		return $this->hasMany(CompanyQuotationAttachment::class);
 	}
+	public function company_signature()
+	{
+		return $this->hasOne(CompanySignature::class);
+	}
+
+	public function company_mail_template()
+	{
+		return $this->hasOne(CompanyMailTemplate::class);
+	}
 
 	/**
      * Get the user's Stripe customer ID.

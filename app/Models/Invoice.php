@@ -119,6 +119,11 @@ class Invoice extends Model
         return $this->hasOne(InvoiceAddress::class);
     }
 
+    public function invoiceAttachments()
+    {
+        return $this->hasMany(InvoiceAttachment::class);
+    }
+
     // public function calculateTotals(): void
     // {
     //     $this->subtotal = $this->items->sum('total_price');

@@ -49,6 +49,9 @@ class StoreQuoteRequest extends FormRequest
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
             'items.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'items.*.total' => ['required', 'numeric'],
+
+            'attachments' => ['nullable', 'array'],
+            'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx'],
         ];
     }
 

@@ -205,6 +205,14 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::post('/', [SettingController::class, 'storeAttachments']);
             Route::delete('/', [SettingController::class, 'destroyAttachments']);
         });
+        Route::prefix('/mail-template')->group(function () {
+            Route::get('/', [SettingController::class, 'listMailTemplates']);
+            Route::patch('/', [SettingController::class, 'updateMailTemplates']);
+        });
+        Route::prefix('/signature')->group(function () {
+            Route::get('/', [SettingController::class, 'listSignature']);
+            Route::patch('/', [SettingController::class, 'updateSignature']);
+        });
     });
 
 // Employee List

@@ -25,9 +25,17 @@ class InvoiceResource extends BaseResource
             'total_amount' => $this->total_amount,
 
             'status' => $this->status,
-            'leads' => $this->leads,
             'items' => $this->items,
             'address' => $this->address,
+
+            'leads' => $this->whenLoaded('lead', fn () =>
+            $this->lead->map(fn ($lead) => [
+                'id' => $lead->id,
+                'name' => $lead->name,
+                'email' => $lead->email,
+                'phone' => $lead->phone,
+            ])
+        ),
         ];
     }
 }

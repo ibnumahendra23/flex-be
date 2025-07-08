@@ -49,6 +49,31 @@ class UpdateQuoteRequest extends FormRequest
             'items.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'items.*.total' => ['required', 'numeric'],
             'items.*.total' => ['required', 'numeric'],
+
+            'attachments' => ['nullable', 'array'],
+            'attachments.*' => ['nullable', function ($attribute, $value, $fail) {
+                if (is_string($value)) {
+                    // Jika string, pastikan berupa URL
+                    if (!filter_var($value, FILTER_VALIDATE_URL)) {
+                        $fail("The $attribute must be a valid URL.");
+                    }
+                } elseif ($value instanceof \Illuminate\Http\UploadedFile) {
+                    // Jika file, validasi tipe dan ukuran
+                    $mimes = ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx'];
+                    $maxSize = 2048; // dalam KB
+
+                    if (!in_array($value->getClientOriginalExtension(), $mimes)) {
+                        $fail("The $attribute must be a file of type: " . implode(', ', $mimes));
+                    }
+
+                    if ($value->getSize() / 1024 > $maxSize) {
+                        $fail("The $attribute may not be greater than {$maxSize} kilobytes.");
+                    }
+                } else {
+                    $fail("The $attribute must be a valid file or URL.");
+                }
+            }],
+            'urls' => ['nullable', 'array'],
         ];
     }
 

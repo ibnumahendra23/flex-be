@@ -22,6 +22,8 @@ use App\Http\Requests\Dashboard\Company\ResendEmployee;
 use App\Http\Requests\Dashboard\Company\UpdateEmployeeStatusRequest;
 use App\Http\Requests\Dashboard\Company\WorkAgreement\UpdateWorkAgreementRequest;
 use App\Http\Requests\Dashboard\Package\UpdatePackageRequest;
+use App\Http\Requests\UpdateMailTemplatesRequest;
+use App\Http\Requests\UpdateSignatureRequest;
 use App\Http\Resources\Dashboard\CompanyAgendaResource;
 use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
@@ -494,6 +496,34 @@ class SettingController extends Controller
 
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function listMailTemplates(Request $request): JsonResponse
+    {
+        $res = $this->service->listMailTemplates($request);
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'list_company_mail_templates'));
+    }
+    public function updateMailTemplates(UpdateMailTemplatesRequest $request): JsonResponse
+    {
+        $res = $this->service->updateMailTemplates($request->validated());
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'store_company_mail_templates')
+        );
+    }
+
+    public function listSignature(Request $request): JsonResponse
+    {
+        $res = $this->service->listSignature($request);
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'list_company_mail_templates'));
+    }
+    public function updateSignature(UpdateSignatureRequest $request): JsonResponse
+    {
+        $res = $this->service->updateSignature($request->validated());
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'store_company_mail_templates')
         );
     }
 }

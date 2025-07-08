@@ -46,6 +46,8 @@ class StoreInvoiceRequest extends BaseRequest
             'address.city' => ['required', 'string', 'max:255'],
             'address.province' => ['required', 'string', 'max:255'],
 
+            'attachments' => ['nullable', 'array'],
+            'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx'],
         ];
     }
 }

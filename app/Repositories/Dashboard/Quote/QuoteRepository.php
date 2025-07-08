@@ -5,6 +5,7 @@ namespace App\Repositories\Dashboard\Quote;
 use App\Models\Quote;
 use App\Models\Invoice;
 use App\Enums\QuoteStatusEnum;
+use App\Helpers\FileHelper;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -110,7 +111,26 @@ class QuoteRepository implements QuoteRepositoryInterface
             }
         }
 
-        return $quote->load(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses']);
+        // create quote attachments
+        if (request()->hasFile('attachments')) {
+            foreach (request()->file('attachments') as $file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'quotes',
+                    'company',
+                    null
+                );
+
+                $quote->quoteAttachments()->create([
+                    'name' => $file->getClientOriginalName(),
+                    'url' => $attachmentData['url'],
+                    'path' => $attachmentData['path']
+                ]);
+            }
+        }
+
+        return $quote->load(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses', 'quoteAttachments']);
     }
 
     public function update(Quote $quote, array $data): Quote
@@ -162,11 +182,39 @@ class QuoteRepository implements QuoteRepositoryInterface
                 $quote->quoteItems()->whereIn('id', $itemsToDelete)->delete();
             }
         }
+        
+        // update quote attachments
+        $allAttachments = $data['urls'] ?? [];
+        if (!empty($data['attachments']) && request()->hasFile('attachments')) {
+            
+            $user = auth()->user();
+            $mainCompany = $user->mainCompany();
+            foreach (request()->file('attachments') as $file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'quotes',
+                    'company',
+                    null
+                );
+
+                $quote->quoteAttachments()->create([
+                    'name' => $file->getClientOriginalName(),
+                    'url' => $attachmentData['url'],
+                    'path' => $attachmentData['path']
+                ]);
+                $allAttachments[] = $attachmentData['url'];
+            }
+        }
+        // delete quote attachments
+        $existingAttachmentUrl = $quote->quoteAttachments->pluck('url')->toArray();
+        $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
+        $quote->quoteAttachments()->whereIn('url', $attachmentTodelete)->delete();
 
         // Recalculate quote totals
         $quote->calculateTotals();
 
-        return $quote->fresh(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses']);
+        return $quote->fresh(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses', 'quoteAttachments']);
     }
 
     public function destroy(Quote $quote, bool $force = false): Quote

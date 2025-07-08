@@ -67,6 +67,11 @@ class Quote extends Model
         return $this->hasOne(QuoteAddress::class);
     }
 
+    public function quoteAttachments()
+    {
+        return $this->hasMany(QuoteAttachment::class);
+    }
+
     protected static function boot()
     {
         parent::boot();

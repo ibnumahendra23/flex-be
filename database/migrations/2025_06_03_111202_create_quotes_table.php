@@ -36,6 +36,14 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+        Schema::create('quote_attachments', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('quote_id')->constrained('quotes')->onDelete('cascade');
+            $table->longText('name');
+            $table->longText('url');
+            $table->longText('path');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -44,5 +52,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('quotes');
+        Schema::dropIfExists('quote_attachments');
     }
 };

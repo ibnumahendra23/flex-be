@@ -4,13 +4,11 @@ namespace App\Enums;
 
 enum CostStatusEnum: string
 {
+    case CONCEPT = 'concept';
+    case INTREATMENT = 'intreatment';
     case APPROVED = 'approved';
     case REJECTED = 'rejected';
-    case PROCESSED = 'processed';
-    case CONCEPT = 'concept';
     case INCORPORATED = 'incorporated';
-    case INTREATMENT = 'intreatment';
-    case DRAFT = 'draft';
     
     public static function values(): array
     {

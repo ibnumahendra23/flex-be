@@ -30,6 +30,8 @@ use App\Models\CompanyAgenda;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyAgreementAttachment;
 use App\Models\CompanyInvitation;
+use App\Models\CompanyMailTemplate;
+use App\Models\CompanySignature;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
 use App\Models\Role;
@@ -224,6 +226,9 @@ class SettingService
         
         $this->repository->createDefaultAgenda($company);
         $this->repository->createDefaultAgendaColor($company);
+        $this->repository->createDefaultMailTemplate($company);
+        $this->repository->createDefaultSignature($company);
+        $this->repository->createDefaultWorkAgreement($company);
         $company->stripeCreateCustomer();
         $this->repository->assignDefaultRoleToCompanyUser($company);
 
@@ -631,5 +636,67 @@ class SettingService
         }
 
         return $this->repository->destroyAttachments($company, $input);
+    }
+
+    public function listMailTemplates(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->listMailTemplates($request, $company);
+    }
+
+    public function updateMailTemplates(array $input): CompanyMailTemplate
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+
+        return $this->repository->updateMailTemplates($company, $input);
+    }
+
+    public function listSignature(Request $request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->listSignature($request, $company);
+    }
+
+    public function updateSignature(array $input): CompanySignature
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+
+        return $this->repository->updateSignature($company, $input);
     }
 }

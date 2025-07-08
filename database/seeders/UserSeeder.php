@@ -274,5 +274,38 @@ class UserSeeder extends Seeder
         ];
         $wotkPayment->terms()->createMany($paymentTerms);
 
+        $mailTemplates = [
+            [
+                'company_id' => $company->id,
+                'type' => 'agreement',
+                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+            ],
+            [
+                'company_id' => $company->id,
+                'type' => 'invoice',
+                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+            ],
+            [
+                'company_id' => $company->id,
+                'type' => 'quotation',
+                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+            ],
+            [
+                'company_id' => $company->id,
+                'type' => 'appointment',
+                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+            ],
+        ];
+        $company->company_mail_template()->createMany($mailTemplates);
+        $company->company_signature()->create([
+            'mail_signature' => 'Yours sincerely,<br><br>[Name]<br><br>[Function]<br><br>[Company Name]<br>T: [Phone number]<br>E: [Email address]<br>W: [Website]',
+            'company_id' => $company->id,
+        ]);
+
     }
 }
+

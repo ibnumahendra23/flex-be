@@ -16,6 +16,8 @@ use App\Models\CompanyUser;
 use App\Enums\CompanyInvitationStatusEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\CompanyAgendaColor;
+use App\Models\CompanyMailTemplate;
+use App\Models\CompanySignature;
 use App\Models\WorkAgreement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -65,4 +67,14 @@ interface SettingRepositoryInterface
     public function listAttachments(Request $request, Company $company): LengthAwarePaginator;
     public function storeAttachments(Company $company, array $input): Collection;
     public function destroyAttachments(Company $company, array $input): Collection;
+
+    public function listMailTemplates(Request $request, Company $company): LengthAwarePaginator;
+    public function updateMailTemplates(Company $company, array $input): CompanyMailTemplate;
+    public function createDefaultMailTemplate(Company $company): Collection;
+
+    public function listSignature(Request $request, Company $company): LengthAwarePaginator;
+    public function updateSignature(Company $company, array $input): CompanySignature;
+    public function createDefaultSignature(Company $company): CompanySignature;
+
+    public function createDefaultWorkAgreement(Company $company): Collection;
 }

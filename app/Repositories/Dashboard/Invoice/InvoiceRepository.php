@@ -3,6 +3,7 @@
 namespace App\Repositories\Dashboard\Invoice;
 
 use App\Enums\InvoiceStatusEnum;
+use App\Helpers\FileHelper;
 use App\Models\Invoice;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -21,7 +22,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $mainCompany = $user->mainCompany();
 
         $query = Invoice::query()
-            ->with(['address', 'project', 'items', 'leads'])
+            ->with(['address', 'project', 'items', 'lead'])
             ->filter($filters)
             ->search($search)
             ->where('company_id', $mainCompany->id);
@@ -37,7 +38,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
     public function show($id): Invoice
     {
-        return Invoice::with(['company', 'project', 'items'])->findOrFail($id);
+        return Invoice::with(['company', 'project', 'items', 'lead'])->findOrFail($id);
     }
 
     public function store(array $data): Invoice
@@ -75,7 +76,26 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             };
         }
 
-        return $invoice->load(['address', 'project', 'items', 'leads']);
+        // create quote attachments
+        if (request()->hasFile('attachments')) {
+            foreach (request()->file('attachments') as $file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'invoice',
+                    'company',
+                    null
+                );
+
+                $invoice->invoiceAttachments()->create([
+                    'name' => $file->getClientOriginalName(),
+                    'url' => $attachmentData['url'],
+                    'path' => $attachmentData['path']
+                ]);
+            }
+        }
+
+        return $invoice->load(['address', 'project', 'items', 'lead', 'invoiceAttachments']);
     }
 
     public function update(Invoice $invoice, array $data): Invoice
@@ -128,9 +148,37 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             }
         }
 
+        // update invoice attachments
+        $allAttachments = $data['urls'] ?? [];
+        if (!empty($data['attachments']) && request()->hasFile('attachments')) {
+            
+            $user = auth()->user();
+            $mainCompany = $user->mainCompany();
+            foreach (request()->file('attachments') as $file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'invoice',
+                    'company',
+                    null
+                );
+
+                $invoice->invoiceAttachments()->create([
+                    'name' => $file->getClientOriginalName(),
+                    'url' => $attachmentData['url'],
+                    'path' => $attachmentData['path']
+                ]);
+                $allAttachments[] = $attachmentData['url'];
+            }
+        }
+        // delete invoice attachments
+        $existingAttachmentUrl = $invoice->invoiceAttachments->pluck('url')->toArray();
+        $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
+        $invoice->invoiceAttachments()->whereIn('url', $attachmentTodelete)->delete();
+
         
 
-        return $invoice->fresh(['address', 'project', 'items', 'leads']);
+        return $invoice->fresh(['address', 'project', 'items', 'leads', 'invoiceAttachments']);
     }
 
     public function getByIds(array $ids): Collection
@@ -159,12 +207,15 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
         $invoice = Invoice::where('company_id', $mainCompany->id);
 
-        $total = (clone $invoice)->sum('total_inc_vat');
-        $paid = (clone $invoice)->where('status', InvoiceStatusEnum::PAID->value)->sum('total_inc_vat');
+        $total = (clone $invoice)->sum('total_amount');
+        $paid = (clone $invoice)->where('status', InvoiceStatusEnum::PAID->value)->sum('total_amount');
+        $open = (clone $invoice)->where('status', InvoiceStatusEnum::SENT->value)
+        ->orWhere('status', InvoiceStatusEnum::EXPIRED->value)->sum('total_amount');
         
         return [
             'total_amount' => $total,
             'total_paid' => $paid,
+            'total_open' => $open,
         ];
     }
 }

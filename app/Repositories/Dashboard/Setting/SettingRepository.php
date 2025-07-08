@@ -2,6 +2,8 @@
 
 namespace App\Repositories\Dashboard\Setting;
 
+use App\Enums\AgreementPaymentMethodEnum;
+use App\Enums\AgreementPaymentStatusEnum;
 use App\Enums\CompanyInvitationStatusEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\User;
@@ -26,7 +28,11 @@ use Illuminate\Support\Facades\Hash;
 use App\Enums\EmployeeStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
+use App\Models\CompanyMailTemplate;
+use App\Models\CompanySignature;
 use App\Models\WorkAgreement;
+use App\Models\WorkAgreementExclusion;
+use App\Models\WorkAgreementPayment;
 use App\Models\WorkAgreementPaymentTerm;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -680,6 +686,175 @@ class SettingRepository implements SettingRepositoryInterface
 
         return $result;
 
+    }
+
+    public function listMailTemplates(Request $request, Company $company): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        switch ($request->input('type')) {
+            case 'agreement':
+                $query = $company->company_mail_template()->where('type', 'agreement');
+                break;
+            case 'invoice':
+                $query = $company->company_mail_template()->where('type', 'invoice');
+                break;
+            case 'quotation':
+                $query = $company->company_mail_template()->where('type', 'quotation');
+                break;
+            case 'appointment':
+                $query = $company->company_mail_template()->where('type', 'appointment');
+                break;
+            default:
+                throw new TranslatableException(
+                    422,
+                    'api.ERROR.ATTACHMENT.TYPE_INVALID',
+                    'api.ERROR.ATTACHMENT.TYPE_INVALID'
+                );
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    public function updateMailTemplates(Company $company, array $input): CompanyMailTemplate
+    {
+
+        $mailTemplate = $company->company_mail_template()->where('type', $input['type'])->first();
+
+        $mailTemplate->subject = $input['subject'];
+        $mailTemplate->content = $input['content'];
+        $mailTemplate->save();
+
+        return $mailTemplate;
+    }
+
+    public function listSignature(Request $request, Company $company): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+        $query = $company->company_signature();
+
+        return $query->paginate($perPage);
+    }
+
+    public function updateSignature(Company $company, array $input): CompanySignature
+    {
+
+        $signature = $company->company_signature()->first();
+        
+        if(!empty($input['attachments']) && request()->hasFile('attachments')){
+            $file = $input['attachments'];
+            $attachmentData = FileHelper::uploadFile(
+            $file,
+            $company->id,
+            'signature',
+            'company',
+            null
+        );
+        $signature->update([
+            'name' => $file->getClientOriginalName(),
+            'url' => $attachmentData['url'],
+            'path' => $attachmentData['path']
+        ]);
+        }
+
+        $signature->mail_signature = $input['mail_signature'];
+        $signature->save();
+
+        return $signature;
+    }
+
+    public function createDefaultMailTemplate(Company $company): Collection
+    {
+        $mailTemplates = [
+            [
+                'company_id' => $company->id,
+                'type' => 'agreement',
+                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+            ],
+            [
+                'company_id' => $company->id,
+                'type' => 'invoice',
+                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+            ],
+            [
+                'company_id' => $company->id,
+                'type' => 'quotation',
+                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+            ],
+            [
+                'company_id' => $company->id,
+                'type' => 'appointment',
+                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+            ],
+        ];
+        return $company->company_mail_template()->createMany($mailTemplates);
+    }
+
+    public function createDefaultSignature(Company $company): CompanySignature
+    {
+        return $company->company_signature()->create([
+            'mail_signature' => 'Yours sincerely,<br><br>[Name]<br><br>[Function]<br><br>[Company Name]<br>T: [Phone number]<br>E: [Email address]<br>W: [Website]',
+            'company_id' => $company->id,
+        ]);
+    }
+
+    public function createDefaultWorkAgreement(Company $company): Collection
+    {
+        $WorkAgreement = WorkAgreement::create([
+            'company_id' => $company->id,
+            'warranty' => 5,
+            'terms_and_conditions' => 'All work is carried out according to the applicable regulations and standards. The warranty period is 5 years from the date of completion of the work. Exclusions apply for damage caused by external factors such as weather conditions, misuse, or lack of maintenance.',
+        ]);
+
+        $workAgreementExclusion = [
+            "Removal of asbestos",
+            "Painting work",
+            "Plasterwork"
+        ];
+        foreach ($workAgreementExclusion as $value) {
+            WorkAgreementExclusion::create([
+                'company_id' => $company->id,
+                'work_agreement_id' => $WorkAgreement->id,
+                'description' => $value
+            ]);
+        };
+        $wotkPayment = WorkAgreementPayment::create([
+            'company_id' => $company->id,
+            'work_agreement_id' => $WorkAgreement->id,
+            'payment_method' => AgreementPaymentMethodEnum::BANK_TRANSFER->value,
+            'total_cash' => fake()->randomFloat(2, 1000, 10000),
+        ]);
+
+        $paymentTerms = [
+            [
+                'payment_id' => $wotkPayment->id,
+                'description' => 'When work starts',
+                'status' => AgreementPaymentStatusEnum::AT_THE_START->value,
+                'percentage' => 40,
+                'total_price' => $wotkPayment->total_cash * 0.3,
+            ],
+            [
+                'payment_id' => $wotkPayment->id,
+                'description' => 'During work',
+                'status' => AgreementPaymentStatusEnum::DURING_WORK->value,
+                'percentage' => 50,
+                'total_price' => $wotkPayment->total_cash * 0.7,
+            ],
+            [
+                'payment_id' => $wotkPayment->id,
+                'description' => 'Upon delivery',
+                'status' => AgreementPaymentStatusEnum::UPON_DELIVERY->value,
+                'percentage' => 10,
+                'total_price' => $wotkPayment->total_cash * 0.7,
+            ],
+        ];
+        $wotkPayment->terms()->createMany($paymentTerms);
+
+        return $WorkAgreement;
     }
 
 

@@ -54,6 +54,14 @@ return new class extends Migration
             $table->foreignUuid('lead_id')->constrained('leads')->onDelete('cascade');
             $table->timestamps();
         });
+        Schema::create('invoice_attachments', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('invoice_id')->constrained('invoices')->onDelete('cascade');
+            $table->longText('name');
+            $table->longText('url');
+            $table->longText('path');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -64,5 +72,6 @@ return new class extends Migration
         Schema::dropIfExists('invoices');
         Schema::dropIfExists('invoice_addresses');
         Schema::dropIfExists('invoice_leads');
+        Schema::dropIfExists('invoice_attachments');
     }
 };
