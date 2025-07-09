@@ -54,7 +54,12 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Company management (CRUD)
         Route::apiResource('company', CompanyController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
         // Project management (CRUD)
-        Route::apiResource('projects', ProjectController::class);
+        Route::prefix('projects')->group(function () {
+            Route::get('/', [ProjectController::class, 'index']);
+            Route::get('/list-summary', [ProjectController::class, 'listSummary']);
+            Route::post('/', [ProjectController::class, 'store']);
+
+        });
         // Invoice management (CRUD)
         Route::get('invoices/summary', [InvoiceController::class, 'summary']);
         Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show', 'store', 'update']);

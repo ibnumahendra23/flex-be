@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Models\Project;
 use App\Repositories\Dashboard\Project\ProjectRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class ProjectService
 {
@@ -20,14 +21,19 @@ class ProjectService
         return $this->repository->index($request);
     }
 
+    public function listSummary(): array
+    {
+        return $this->repository->listSummary();
+    }
+
     public function show($id): Project
     {
         return $this->repository->show($id);
     }
 
-    public function store(array $data): Project
+    public function store(array $input): Project
     {
-        return $this->repository->store($data);
+        return $this->repository->store($input);
     }
 
     public function update($id, array $data): Project

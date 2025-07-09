@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
+
 
 /**
  * Class Project
@@ -40,11 +43,142 @@ class Project extends Model
 		'company_id',
 		'name',
 		'description',
-		'status'
+		'status',
+		'start_date',
+		'budget',
+		'profit'
+	];
+
+	protected $casts = [
+		'budget' => 'float',
+		'profit' => 'float'
 	];
 
 	public function company()
 	{
 		return $this->belongsTo(Company::class);
 	}
+
+	public function address()
+	{
+		return $this->hasOne(ProjectAddress::class);
+	}
+
+	public function projectLeads()
+	{
+		return $this->hasMany(ProjectLead::class);
+	}
+	public function leads()
+	{
+		return $this->belongsToMany(Lead::class, 'project_leads', 'project_id', 'lead_id');
+	}
+	public function projectQuotes()
+	{
+		return $this->hasMany(ProjectQuote::class);
+	}
+	public function quotes()
+	{
+		return $this->belongsToMany(Quote::class, 'project_quotes', 'project_id', 'quote_id');
+	}
+	public function projectAgreements()
+	{
+		return $this->hasMany(ProjectAgreement::class);
+	}
+	public function agreements()
+	{
+		return $this->belongsToMany(Agreement::class, 'project_agreements', 'project_id', 'agreement_id');
+	}
+	public function projectInvoices()
+	{
+		return $this->hasMany(ProjectInvoice::class);
+	}
+	public function invoices()
+	{
+		return $this->belongsToMany(Invoice::class, 'project_invoices', 'project_id', 'invoice_id');
+	}
+	public function projectStaffs()
+	{
+		return $this->hasMany(ProjectStaff::class);
+	}
+	public function staffs()
+	{
+		return $this->belongsToMany(ProjectStaff::class, 'project_staffs', 'project_id', 'user_id');
+	}
+	public function projectMaterials()
+	{
+		return $this->hasMany(ProjectMaterial::class);
+	}
+	public function projectTransports()
+	{
+		return $this->hasMany(ProjectTransport::class);
+	}
+	public function projectPhotos()
+	{
+		return $this->hasMany(ProjectPhoto::class);
+	}
+	public function projectDocuments()
+	{
+		return $this->hasMany(ProjectDocument::class);
+	}
+	public function projectNotes()
+	{
+		return $this->hasMany(ProjectNote::class);
+	}
+	
+
+	//------------------------ Scope ------------------------\\
+	public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+            if (is_array($value) && count($value) === 2 && $value[0] && $value[1]) {
+                $query->whereBetween($field, [$value[0], $value[1]]);
+            } else {
+                // Default: where biasa
+                $query->where($field, $value);
+            }
+        }
+
+        return $query;
+    }
+
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if (strlen(trim($search)) === 0) {
+            return $query;
+        }
+
+        $search  = str_replace(',', '.', $search);
+
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where(function ($q) use ($search) {
+                $q->Where('name', 'like', "%{$search}%")
+                  ->orWhere('status', 'like', "%{$search}%")
+                  ->orWhere('start_date', 'like', "%{$search}%")
+                  ->orWhere('budget', 'like', "%{$search}%")
+                  ->orWhere('profit', 'like', "%{$search}%")
+                  ->orWhereHas('address', function ($leadQuery) use ($search) {
+                      $leadQuery->where('street', 'like', "%{$search}%")
+                               ->orWhere('city', 'like', "%{$search}%");
+                  });
+            });
+        });
+    }
 }

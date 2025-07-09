@@ -88,8 +88,7 @@ class Cost extends Model
 
         return $query->where(function (Builder $q) use ($search) {
             $q->where(function ($q) use ($search) {
-                $q->where('company', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
+                $q->Where('description', 'like', "%{$search}%")
                   ->orWhere('notes', 'like', "%{$search}%")
                   ->orWhere('type', 'like', "%{$search}%")
                   ->orWhere('amount', 'like', "%{$search}%")

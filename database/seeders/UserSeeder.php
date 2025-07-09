@@ -136,6 +136,9 @@ class UserSeeder extends Seeder
         Project::factory()->count(2)->create([
             'company_id' => $company->id,
             'status' => fake()->randomElement(ProjectStatusEnum::values()),
+            'start_date' => now(),
+            'budget' => fake()->randomFloat(2, 0, 1000),
+            'profit' => fake()->randomFloat(2, 0, 1000),
         ]);
 
         $agendaColors = [

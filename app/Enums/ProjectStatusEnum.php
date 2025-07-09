@@ -5,8 +5,9 @@ namespace App\Enums;
 enum ProjectStatusEnum: string
 {
     case ACTIVE = 'active';
-    case INACTIVE = 'inactive';
-    case ARCHIVED = 'archived';
+    case COMPLETED = 'completed';
+    case ONHOLD = 'onhold';
+    case CANCELLED = 'cancelled';
 
     public static function values(): array
     {

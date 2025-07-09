@@ -66,6 +66,12 @@ class ProjectController extends Controller
         );
     }
 
+    public function listSummary()
+    {
+      $res = $this->service->listSummary();
+      return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'listSummary'));  
+    }
+
     /**
      * @OA\Get(
      *     path="/api/project/{id}",
@@ -129,7 +135,7 @@ class ProjectController extends Controller
     public function store(StoreProjectRequest $request): JsonResponse
     {
         $res = $this->service->store($request->validated());
-        return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
     /**

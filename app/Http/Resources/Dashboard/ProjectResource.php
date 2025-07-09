@@ -34,11 +34,14 @@ class ProjectResource extends BaseResource
             'id' => $this->id,
             'name' => $this->name ?? '-',
             'description' => $this->description ?? '-',
-            // 'status' => ProjectStatusEnum::from($this->status)->value,
             'status' => $statusEnum->value,
             'status_label' => $statusEnum->label(),
+            'start_date' => $this->start_date,
+            'budget' => $this->budget,
+            'profit' => $this->profit,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'address' => $this->address,
         ];
     }
 }
