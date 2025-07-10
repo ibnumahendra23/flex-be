@@ -8,9 +8,14 @@ use Illuminate\Http\JsonResponse;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Project\StoreProjectNoteRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectRequest;
 use App\Http\Requests\Dashboard\Project\UpdateProjectRequest;
+use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\ProjectNoteResource;
 use App\Http\Resources\Dashboard\ProjectResource;
+use App\Models\Project;
+use App\Models\ProjectNote;
 use App\Services\Dashboard\ProjectService;
 
 /**
@@ -191,9 +196,31 @@ class ProjectController extends Controller
      *     )
      * )
      */
-    public function destroy($id): JsonResponse
+    public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
-        $res = $this->service->destroy($id);
-        return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'destroy'));
+        // $this->authorize('destroy', Project::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroy($ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    //------------------------------ Project Notes ---------------------------------- \\
+    public function listProjectNote(Request $request, Project $data): JsonResponse
+    {
+        $res = $this->service->listProjectNote($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(ProjectNoteResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+    public function storeProjectNote(StoreProjectNoteRequest $request, Project $data): JsonResponse
+    {
+        $res = $this->service->storeProjectNote($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_note'));
     }
 }

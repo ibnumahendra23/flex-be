@@ -68,7 +68,7 @@ class Project extends Model
 	{
 		return $this->hasMany(ProjectLead::class);
 	}
-	public function leads()
+	public function project_leads()
 	{
 		return $this->belongsToMany(Lead::class, 'project_leads', 'project_id', 'lead_id');
 	}
@@ -76,7 +76,7 @@ class Project extends Model
 	{
 		return $this->hasMany(ProjectQuote::class);
 	}
-	public function quotes()
+	public function project_quotes()
 	{
 		return $this->belongsToMany(Quote::class, 'project_quotes', 'project_id', 'quote_id');
 	}
@@ -84,7 +84,7 @@ class Project extends Model
 	{
 		return $this->hasMany(ProjectAgreement::class);
 	}
-	public function agreements()
+	public function project_agreements()
 	{
 		return $this->belongsToMany(Agreement::class, 'project_agreements', 'project_id', 'agreement_id');
 	}
@@ -92,13 +92,13 @@ class Project extends Model
 	{
 		return $this->hasMany(ProjectInvoice::class);
 	}
-	public function invoices()
+	public function project_invoices()
 	{
 		return $this->belongsToMany(Invoice::class, 'project_invoices', 'project_id', 'invoice_id');
 	}
 	public function projectStaffs()
 	{
-		return $this->hasMany(ProjectStaff::class);
+		return $this->hasMany(ProjectStaff::class, 'project_id', 'id');
 	}
 	public function staffs()
 	{

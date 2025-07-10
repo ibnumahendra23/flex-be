@@ -10,7 +10,7 @@ class ProjectStaff extends Model
 {
     use HasFactory;
 	use HasUuids;
-    
+    protected $table = 'project_staffs';    
     protected $fillable = [
         'project_id',
         'user_id',
@@ -22,5 +22,10 @@ class ProjectStaff extends Model
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

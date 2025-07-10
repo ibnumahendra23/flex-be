@@ -3,6 +3,7 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Project;
+use App\Models\ProjectNote;
 use App\Repositories\Dashboard\Project\ProjectRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -41,8 +42,23 @@ class ProjectService
         return $this->repository->update($id, $data);
     }
 
-    public function destroy($id): Project
+    public function destroy(array $ids, bool $force = false): Collection
     {
-        return $this->repository->destroy($id);
+        $leads = $this->repository->getByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroy($lead, $force);
+        }
+        
+        return $leads;
+    }
+
+    public function listProjectNote(Project $project, $request): LengthAwarePaginator
+    {
+        return $this->repository->listProjectNote($project, $request);
+    }
+
+    public function storeProjectNote(Project $project, array $input): Collection
+    {
+        return $this->repository->storeProjectNote($project, $input);
     }
 }
