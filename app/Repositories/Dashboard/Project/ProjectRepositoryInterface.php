@@ -3,7 +3,7 @@
 namespace App\Repositories\Dashboard\Project;
 
 use App\Models\Project;
-use App\Models\ProjectNote;
+use App\Models\ProjectTask;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -19,4 +19,13 @@ interface ProjectRepositoryInterface
 
     public function listProjectNote(Project $project, $request): LengthAwarePaginator;
     public function storeProjectNote(Project $project, array $input): Collection;
+
+    public function overviewProject(Project $project): Project;
+    public function detailSummary(Project $project): array;
+
+    public function listProjectTasks(Project $project, $request): LengthAwarePaginator;
+    public function storeProjectTasks(Project $project, array $input): ProjectTask;
+    public function updateProjectTasks(Project $project, array $input): ProjectTask;
+    public function destroyProjectTasks(ProjectTask $project, bool $force = false): ProjectTask;
+    public function getTaskByIds(array $ids): Collection;
 }

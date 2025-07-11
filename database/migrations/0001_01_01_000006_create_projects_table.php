@@ -63,9 +63,7 @@ return new class extends Migration
         Schema::create('project_staffs', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
-            $table->uuid('user_id');
-            $table->string('role');
-            $table->integer('day_rate');
+            $table->uuid('company_users_id');
             $table->integer('number_of_day');
             $table->timestamps();
         });
@@ -75,6 +73,7 @@ return new class extends Migration
             $table->text('description');
             $table->decimal('amount', 15, 2)->default(0);
             $table->timestamps();
+            $table->softDeletes();
         });
         Schema::create('project_transports', function (Blueprint $table) {
             $table->uuid('id')->primary();
@@ -82,6 +81,7 @@ return new class extends Migration
             $table->text('description');
             $table->decimal('amount', 15, 2)->default(0);
             $table->timestamps();
+            $table->softDeletes();
         });
         Schema::create('project_photos', function (Blueprint $table) {
             $table->uuid('id')->primary();
@@ -109,6 +109,17 @@ return new class extends Migration
             $table->text('notes');
             $table->timestamps();
         });
+
+        Schema::create('project_tasks', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->uuid('created_by')->nullable();
+            $table->uuid('assign_to')->nullable();
+            $table->text('description');
+            $table->date('expiration_date');
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
     /**
@@ -128,5 +139,6 @@ return new class extends Migration
         Schema::dropIfExists('project_photos');
         Schema::dropIfExists('project_documents');
         Schema::dropIfExists('project_notes');
+        Schema::dropIfExists('project_tasks');
     }
 };

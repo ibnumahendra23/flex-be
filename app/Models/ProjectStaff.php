@@ -13,9 +13,7 @@ class ProjectStaff extends Model
     protected $table = 'project_staffs';    
     protected $fillable = [
         'project_id',
-        'user_id',
-        'role',
-        'day_rate',
+        'company_users_id',
         'number_of_day',
     ];
 
@@ -24,8 +22,8 @@ class ProjectStaff extends Model
         return $this->belongsTo(Project::class);
     }
 
-    public function user()
+    public function employee()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(CompanyUser::class, 'company_users_id', 'id');
     }
 }

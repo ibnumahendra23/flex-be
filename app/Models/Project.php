@@ -100,10 +100,10 @@ class Project extends Model
 	{
 		return $this->hasMany(ProjectStaff::class, 'project_id', 'id');
 	}
-	public function staffs()
-	{
-		return $this->belongsToMany(ProjectStaff::class, 'project_staffs', 'project_id', 'user_id');
-	}
+	// public function staffs()
+	// {
+	// 	return $this->belongsToMany(ProjectStaff::class, 'company_users', 'project_id', 'user_id');
+	// }
 	public function projectMaterials()
 	{
 		return $this->hasMany(ProjectMaterial::class);
@@ -123,6 +123,10 @@ class Project extends Model
 	public function projectNotes()
 	{
 		return $this->hasMany(ProjectNote::class);
+	}
+	public function projectTasks()
+	{
+		return $this->hasMany(ProjectTask::class);
 	}
 	
 

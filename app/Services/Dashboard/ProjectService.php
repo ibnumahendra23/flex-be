@@ -4,6 +4,7 @@ namespace App\Services\Dashboard;
 
 use App\Models\Project;
 use App\Models\ProjectNote;
+use App\Models\ProjectTask;
 use App\Repositories\Dashboard\Project\ProjectRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -61,4 +62,42 @@ class ProjectService
     {
         return $this->repository->storeProjectNote($project, $input);
     }
+
+    public function overviewProject(Project $project)
+    {
+        return $this->repository->overviewProject($project);
+    }
+    public function detailSummary(Project $project)
+    {
+        return $this->repository->detailSummary($project);
+    }
+
+    public function listProjectTasks(Project $project, $request): LengthAwarePaginator
+    {
+        return $this->repository->listProjectTasks($project, $request);
+    }
+
+    public function storeProjectTasks(Project $project, array $input): ProjectTask
+    {
+        return $this->repository->storeProjectTasks($project, $input);
+    }
+    public function updateProjectTasks(Project $project, array $input): ProjectTask
+    {
+        return $this->repository->updateProjectTasks($project, $input);
+    }
+    public function destroyProjectTasks(array $ids, bool $force = false): Collection
+    {
+        $leads = $this->repository->getTaskByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroyProjectTasks($lead, $force);
+        }
+        
+        return $leads;
+    }
+
+    public function listProjectUsers(Project $project, $request): LengthAwarePaginator
+    {
+        return $this->repository->listProjectUsers($project, $request);
+    }
+    
 }

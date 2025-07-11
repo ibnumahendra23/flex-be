@@ -160,6 +160,7 @@ class SettingRepository implements SettingRepositoryInterface
                 'start_time' => $input['start_time'],
                 'end_time' => $input['end_time'],
                 'expired_at' => now()->addDays(14),
+                'day_rate' => $input['day_rate'],
             ]);
 
             return $invitation;

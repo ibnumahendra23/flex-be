@@ -5,6 +5,8 @@ namespace App\Repositories\Dashboard\Project;
 use App\Enums\ProjectStatusEnum;
 use App\Helpers\FileHelper;
 use App\Models\Project;
+use App\Models\ProjectStaff;
+use App\Models\ProjectTask;
 use DB;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -310,6 +312,90 @@ class ProjectRepository implements ProjectRepositoryInterface
             // Return semua project notes terbaru
             return $project->fresh()->projectNotes;
         });
+    }
+
+    public function overviewProject(Project $project): Project
+    {
+        $query = $project->load('address', 'project_leads.address');
+
+        $query->total_document_quote = $query->project_quotes->sum(function ($quote) {
+            return $quote->quoteAttachments->count();
+        });
+
+        $query->total_document_agreement = $query->project_agreements->sum(function ($agreements) {
+            return $agreements->agremeentAttachments->count();
+        });
+        $query->total_document_invoice = $query->project_invoices->sum(function ($invoices) {
+            return $invoices->invoiceAttachments->count();
+        });
+
+        return $query;
+    }
+    public function detailSummary(Project $project): array
+    {
+        return [
+            'budget' => $project->budget,
+            'income' => 0,
+            'costs' => 0,
+            'profit' => $project->profit,
+        ];
+    }
+
+    public function listProjectTasks(Project $project, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = $project->projectTasks();
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function storeProjectTasks(Project $project, array $input): ProjectTask
+    {
+        return $project->projectTasks()->create($input);
+    }
+
+    public function updateProjectTasks(Project $project, array $input): ProjectTask
+    {
+        $projectTask = $project->projectTasks()->findOrFail($input['id']);
+        $projectTask->update($input);
+        return $projectTask;
+    }
+
+    public function destroyProjectTasks(ProjectTask $project, bool $force = false): ProjectTask
+    {
+        if ($force) {
+            $project->forceDelete();
+        } else {
+            $project->delete();
+        }
+
+        return $project;
+    }
+    public function getTaskByIds(array $ids): Collection
+    {
+        return ProjectTask::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+
+    public function listProjectUsers(Project $project, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = ProjectStaff::where('project_id', $project->id)->with('employee.user');
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        // dd($query->paginate($perPage));
+        return $query->paginate($perPage);
     }
 
 

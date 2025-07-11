@@ -43,6 +43,7 @@ class InviteEmployee extends BaseRequest
         'work_days' => ['required', 'array', 'min:1'],
         'start_time' => ['required', 'date_format:H:i'],
         'end_time' => ['required', 'date_format:H:i'],
+        'day_rate' => ['required', 'numeric', 'min:0'],
     ];
 }
 }

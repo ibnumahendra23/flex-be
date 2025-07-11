@@ -87,6 +87,7 @@ return new class extends Migration
             $table->boolean('is_main')->default(false);
             $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();
+            $table->decimal('day_rate', 15, 2)->nullable();
             $table->timestamp('joined_at')->nullable();
             $table->timestamps();
         });

@@ -58,7 +58,8 @@ class CompanyUser extends Model
 		'is_main',
 		'joined_at',
 		'start_time',
-		'end_time'
+		'end_time',
+		'day_rate'
 	];
 
 	public function company()

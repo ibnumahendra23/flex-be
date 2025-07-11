@@ -10,10 +10,13 @@ use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Project\StoreProjectNoteRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectRequest;
+use App\Http\Requests\Dashboard\Project\StoreProjectTaskRequest;
 use App\Http\Requests\Dashboard\Project\UpdateProjectRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\ProjectNoteResource;
 use App\Http\Resources\Dashboard\ProjectResource;
+use App\Http\Resources\Dashboard\ProjectTaskResource;
+use App\Http\Resources\Dashboard\ProjectUserResource;
 use App\Models\Project;
 use App\Models\ProjectNote;
 use App\Services\Dashboard\ProjectService;
@@ -209,7 +212,7 @@ class ProjectController extends Controller
         );
     }
 
-    //------------------------------ Project Notes ---------------------------------- \\
+    //------------------------------ Tab Overview ---------------------------------- \\
     public function listProjectNote(Request $request, Project $data): JsonResponse
     {
         $res = $this->service->listProjectNote($data, $request);
@@ -222,5 +225,57 @@ class ProjectController extends Controller
     {
         $res = $this->service->storeProjectNote($data, $request->validated());
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_note'));
+    }
+
+    public function overviewProject(Project $data)
+    {
+        $res = $this->service->overviewProject($data);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_note'));
+    }
+    public function detailSummary(Project $data)
+    {
+        $res = $this->service->detailSummary($data);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_note'));
+    }
+
+    public function listProjectTasks(Request $request, Project $data): JsonResponse
+    {
+        $res = $this->service->listProjectTasks($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(ProjectTaskResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_project_task')
+        );
+    }
+    public function storeProjectTasks(StoreProjectTaskRequest $request, Project $data): JsonResponse
+    {
+        $res = $this->service->storeProjectTasks($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_task'));
+    }
+
+    public function updateProjectTasks(StoreProjectTaskRequest $request, Project $data): JsonResponse
+    {
+        $res = $this->service->updateProjectTasks($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_task'));
+    }
+    public function destroyProjectTasks(DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Project::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyProjectTasks($ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function listProjectUsers(Request $request, Project $data): JsonResponse
+    {
+        $res = $this->service->listProjectUsers($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(ProjectUserResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_project_user')
+        );
     }
 }
