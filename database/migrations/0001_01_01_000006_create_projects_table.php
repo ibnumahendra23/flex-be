@@ -66,6 +66,7 @@ return new class extends Migration
             $table->uuid('company_users_id');
             $table->integer('number_of_day');
             $table->timestamps();
+            $table->softDeletes();
         });
         Schema::create('project_materials', function (Blueprint $table) {
             $table->uuid('id')->primary();
@@ -90,6 +91,7 @@ return new class extends Migration
             $table->longText('url');
             $table->longText('path');
             $table->timestamps();
+            $table->softDeletes();
         });
         Schema::create('project_documents', function (Blueprint $table) {
             $table->uuid('id')->primary();
@@ -100,6 +102,7 @@ return new class extends Migration
             $table->longText('url')->nullable();
             $table->longText('path')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
         Schema::create('project_notes', function (Blueprint $table) {
             $table->uuid('id')->primary();

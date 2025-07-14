@@ -8,12 +8,18 @@ use Illuminate\Http\JsonResponse;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Project\StoreProjectDocumentRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectNoteRequest;
+use App\Http\Requests\Dashboard\Project\StoreProjectPhotoRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectTaskRequest;
+use App\Http\Requests\Dashboard\Project\StoreProjectUserRequest;
 use App\Http\Requests\Dashboard\Project\UpdateProjectRequest;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\ProjectDocumentResource;
 use App\Http\Resources\Dashboard\ProjectNoteResource;
+use App\Http\Resources\Dashboard\ProjectOverviewResource;
+use App\Http\Resources\Dashboard\ProjectPhotoResource;
 use App\Http\Resources\Dashboard\ProjectResource;
 use App\Http\Resources\Dashboard\ProjectTaskResource;
 use App\Http\Resources\Dashboard\ProjectUserResource;
@@ -230,7 +236,7 @@ class ProjectController extends Controller
     public function overviewProject(Project $data)
     {
         $res = $this->service->overviewProject($data);
-        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_note'));
+        return ResponseHelper::success(new ProjectOverviewResource($res), ModuleLangHelper::get($this->moduleName, 'store_project_note'));
     }
     public function detailSummary(Project $data)
     {
@@ -276,6 +282,82 @@ class ProjectController extends Controller
         return ResponseHelper::success(
             paginate_with_resource(ProjectUserResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index_project_user')
+        );
+    }
+
+    public function storeProjectUsers(StoreProjectUserRequest $request, Project $data): JsonResponse
+    {
+        $res = $this->service->storeProjectUsers($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_user'));
+    }
+
+    public function destroyProjectUsers(DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Project::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyProjectUsers($ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+
+    public function listProjectPhotos(Request $request, Project $data): JsonResponse
+    {
+        $res = $this->service->listProjectPhotos($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(ProjectPhotoResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_project_photo')
+        );
+    }
+
+    public function storeProjectPhotos(StoreProjectPhotoRequest $request, Project $data): JsonResponse
+    {
+        $res = $this->service->storeProjectPhotos($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_photo'));
+    }
+
+    public function destroyProjectPhotos(DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Project::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyProjectPhotos($ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function listProjectDocuments(Request $request, Project $data): JsonResponse
+    {
+        $res = $this->service->listProjectDocuments($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(ProjectDocumentResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_project_documents')
+        );
+    }
+
+    public function storeProjectDocuments(StoreProjectDocumentRequest $request, Project $data): JsonResponse
+    {
+        $res = $this->service->storeProjectDocuments($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_documents'));
+    }
+
+    public function destroyProjectDocuments(DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Project::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyProjectDocuments($ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
 }

@@ -3,6 +3,9 @@
 namespace App\Repositories\Dashboard\Project;
 
 use App\Models\Project;
+use App\Models\ProjectDocument;
+use App\Models\ProjectPhoto;
+use App\Models\ProjectStaff;
 use App\Models\ProjectTask;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,4 +31,19 @@ interface ProjectRepositoryInterface
     public function updateProjectTasks(Project $project, array $input): ProjectTask;
     public function destroyProjectTasks(ProjectTask $project, bool $force = false): ProjectTask;
     public function getTaskByIds(array $ids): Collection;
+
+    public function listProjectUsers(Project $project, $request): LengthAwarePaginator;
+    public function storeProjectUsers(Project $project, array $input): Collection;
+    public function getUserByIds(array $ids): Collection;
+    public function destroyProjectUsers(ProjectStaff $project, bool $force = false): ProjectStaff;
+
+    public function listProjectPhotos(Project $project, $request): LengthAwarePaginator;
+    public function storeProjectPhotos(Project $project, array $input): Collection;
+    public function getPhotoByIds(array $ids): Collection;
+    public function destroyProjectPhotos(ProjectPhoto $project, bool $force = false): ProjectPhoto;
+
+    public function listProjectDocuments(Project $project, $request): LengthAwarePaginator;
+    public function storeProjectDocuments(Project $project, array $input): Collection;
+    public function getDocumentByIds(array $ids): Collection;
+    public function destroyProjectDocuments(ProjectDocument $project, bool $force = false): ProjectDocument;
 }

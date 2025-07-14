@@ -5,6 +5,8 @@ namespace App\Repositories\Dashboard\Project;
 use App\Enums\ProjectStatusEnum;
 use App\Helpers\FileHelper;
 use App\Models\Project;
+use App\Models\ProjectDocument;
+use App\Models\ProjectPhoto;
 use App\Models\ProjectStaff;
 use App\Models\ProjectTask;
 use DB;
@@ -388,14 +390,160 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = ProjectStaff::where('project_id', $project->id)->with('employee.user');
+        $query = ProjectStaff::where('project_id', $project->id)->with('employee.user', 'employee.company_user_role');
         if (!empty($sorts)) {
             $query->sorts($sorts);
         } else {
             $query->orderBy('created_at', 'desc');
         }
-        // dd($query->paginate($perPage));
         return $query->paginate($perPage);
+    }
+
+    public function storeProjectUsers(Project $project, array $input): Collection
+    {
+        return $project->projectStaffs()->createMany($input['staffs']);
+    }
+    public function getUserByIds(array $ids): Collection
+    {
+        return ProjectStaff::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyProjectUsers(ProjectStaff $project, bool $force = false): ProjectStaff
+    {
+        if ($force) {
+            $project->forceDelete();
+        } else {
+            $project->delete();
+        }
+
+        return $project;
+    }
+
+
+    public function listProjectPhotos(Project $project, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = ProjectPhoto::where('project_id', $project->id);
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function storeProjectPhotos(Project $project, array $input): Collection
+    {
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+        $collection = collect();
+        // create agreement photos
+        if (request()->hasFile('photos')) {
+            foreach (request()->file('photos') as $file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'project_photos',
+                    'company',
+                    null
+                );
+
+                $collection->add(
+                    $project->projectPhotos()->create([
+                        'name' => $file->getClientOriginalName(),
+                        'url' => $attachmentData['url'],
+                        'path' => $attachmentData['path']
+                    ])
+                );
+            }
+        }
+        return $collection;
+    }
+    public function getPhotoByIds(array $ids): Collection
+    {
+        return ProjectPhoto::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyProjectPhotos(ProjectPhoto $project, bool $force = false): ProjectPhoto
+    {
+        if ($force) {
+            $project->forceDelete();
+        } else {
+            $project->delete();
+        }
+
+        return $project;
+    }
+
+
+    public function listProjectDocuments(Project $project, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = ProjectDocument::where('project_id', $project->id)->where('type', $request->type);
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function storeProjectDocuments(Project $project, array $input): Collection
+    {
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+        $collection = collect();
+        // create agreement documents
+        if (request()->hasFile('documents')) {
+            foreach (request()->file('documents') as $file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'project_documents',
+                    'company',
+                    null
+                );
+
+                $collection->add(
+                    $project->projectDocuments()->create([
+                        'type' => $input['type'],
+                        'name' => $file->getClientOriginalName(),
+                        'url' => $attachmentData['url'],
+                        'path' => $attachmentData['path']
+                    ])
+                );
+            }
+        }else{
+            foreach ($input['type_id'] as $value) {
+                $collection->add(
+                    $project->projectDocuments()->create([
+                        'type' => $input['type'],
+                        'type_id' => $value,
+                    ])
+                );
+            }
+        }
+        return $collection;
+    }
+    public function getDocumentByIds(array $ids): Collection
+    {
+        return ProjectDocument::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyProjectDocuments(ProjectDocument $project, bool $force = false): ProjectDocument
+    {
+        if ($force) {
+            $project->forceDelete();
+        } else {
+            $project->delete();
+        }
+
+        return $project;
     }
 
 

@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Dashboard;
 
 use Illuminate\Http\Request;
-use App\Enums\ProjectStatusEnum;
 use App\Http\Resources\BaseResource;
 
 /**
@@ -30,10 +29,10 @@ class ProjectUserResource extends BaseResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->employee->user->name,
-            'role' => '',
+            'name' => $this->employee->user->name ?? '-',
+            'role' => $this->employee->company_user_role->name ?? '-',
             'day_rate' => $this->employee->day_rate,
-            'days' => $this->number_of_day,
+            'number_of_day' => $this->number_of_day,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

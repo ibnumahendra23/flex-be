@@ -4,6 +4,8 @@ namespace App\Services\Dashboard;
 
 use App\Models\Project;
 use App\Models\ProjectNote;
+use App\Models\ProjectPhoto;
+use App\Models\ProjectStaff;
 use App\Models\ProjectTask;
 use App\Repositories\Dashboard\Project\ProjectRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -100,4 +102,58 @@ class ProjectService
         return $this->repository->listProjectUsers($project, $request);
     }
     
+    public function storeProjectUsers(Project $project, array $input): Collection
+    {
+        return $this->repository->storeProjectUsers($project, $input);
+    }
+    
+    public function destroyProjectUsers(array $ids, bool $force = false): Collection
+    {
+        $leads = $this->repository->getUserByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroyProjectUsers($lead, $force);
+        }
+        
+        return $leads;
+    }
+
+    public function listProjectPhotos(Project $project, $request): LengthAwarePaginator
+    {
+        return $this->repository->listProjectPhotos($project, $request);
+    }
+    
+    public function storeProjectPhotos(Project $project, array $input): Collection
+    {
+        return $this->repository->storeProjectPhotos($project, $input);
+    }
+    
+    public function destroyProjectPhotos(array $ids, bool $force = false): Collection
+    {
+        $leads = $this->repository->getPhotoByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroyProjectPhotos($lead, $force);
+        }
+        
+        return $leads;
+    }
+
+    public function listProjectDocuments(Project $project, $request): LengthAwarePaginator
+    {
+        return $this->repository->listProjectDocuments($project, $request);
+    }
+    
+    public function storeProjectDocuments(Project $project, array $input): Collection
+    {
+        return $this->repository->storeProjectDocuments($project, $input);
+    }
+    
+    public function destroyProjectDocuments(array $ids, bool $force = false): Collection
+    {
+        $leads = $this->repository->getDocumentByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroyProjectDocuments($lead, $force);
+        }
+        
+        return $leads;
+    }
 }
