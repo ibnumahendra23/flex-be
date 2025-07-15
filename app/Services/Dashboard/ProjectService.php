@@ -156,4 +156,29 @@ class ProjectService
         
         return $leads;
     }
+
+    public function listProjectAppointments(Project $project, $request): LengthAwarePaginator
+    {
+        return $this->repository->listProjectAppointments($project, $request);
+    }
+    
+    public function storeProjectAppointments(Project $project, array $input): Collection
+    {
+        return $this->repository->storeProjectAppointments($project, $input);
+    }
+    
+    public function destroyProjectAppointments(array $ids, bool $force = false): Collection
+    {
+        $leads = $this->repository->getAppoinmentByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroyProjectAppointments($lead, $force);
+        }
+        
+        return $leads;
+    }
+    
+    public function profitCalculation(Project $project): array
+    {
+        return $this->repository->profitCalculation($project);
+    }
 }

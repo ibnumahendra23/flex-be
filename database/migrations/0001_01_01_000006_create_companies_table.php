@@ -117,6 +117,7 @@ return new class extends Migration
             $table->enum('status', CompanyInvitationStatusEnum::values())->default(CompanyInvitationStatusEnum::INVITED->value);
             $table->string('token')->unique();
             $table->json('work_days')->nullable();
+            $table->decimal('day_rate', 15, 2);
             $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();
             $table->timestamp('accepted_at')->nullable();

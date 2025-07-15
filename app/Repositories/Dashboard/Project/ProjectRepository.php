@@ -5,6 +5,7 @@ namespace App\Repositories\Dashboard\Project;
 use App\Enums\ProjectStatusEnum;
 use App\Helpers\FileHelper;
 use App\Models\Project;
+use App\Models\ProjectAppointment;
 use App\Models\ProjectDocument;
 use App\Models\ProjectPhoto;
 use App\Models\ProjectStaff;
@@ -359,6 +360,7 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function storeProjectTasks(Project $project, array $input): ProjectTask
     {
+        $input['created_by'] = Auth::user()->id;
         return $project->projectTasks()->create($input);
     }
 
@@ -544,6 +546,51 @@ class ProjectRepository implements ProjectRepositoryInterface
         }
 
         return $project;
+    }
+
+    public function listProjectAppointments(Project $project, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = ProjectAppointment::where('project_id', $project->id);
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function storeProjectAppointments(Project $project, array $input): Collection
+    {
+        return $project->projectAppointments()->createMany($input['appointments']);
+    }
+    public function getAppoinmentByIds(array $ids): Collection
+    {
+        return ProjectAppointment::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyProjectAppointments(ProjectAppointment $project, bool $force = false): ProjectAppointment
+    {
+        if ($force) {
+            $project->forceDelete();
+        } else {
+            $project->delete();
+        }
+
+        return $project;
+    }
+
+    public function profitCalculation(Project $project): array
+    {
+        return [
+            'income' => 0,
+            'cost' => 0,
+            'profit' => 0,
+            'financial_overview' => [],
+            'cost_specification' => [],
+        ];
     }
 
 

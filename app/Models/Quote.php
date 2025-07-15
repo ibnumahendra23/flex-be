@@ -88,9 +88,9 @@ class Quote extends Model
             }
         });
 
-        static::saved(function ($quote) {
-            $quote->calculateTotals();
-        });
+        // static::saved(function ($quote) {
+        //     $quote->calculateTotals();
+        // });
     }
 
     /**

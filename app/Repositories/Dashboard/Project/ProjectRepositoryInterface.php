@@ -3,6 +3,8 @@
 namespace App\Repositories\Dashboard\Project;
 
 use App\Models\Project;
+use App\Models\ProjectAppoinment;
+use App\Models\ProjectAppointment;
 use App\Models\ProjectDocument;
 use App\Models\ProjectPhoto;
 use App\Models\ProjectStaff;
@@ -46,4 +48,9 @@ interface ProjectRepositoryInterface
     public function storeProjectDocuments(Project $project, array $input): Collection;
     public function getDocumentByIds(array $ids): Collection;
     public function destroyProjectDocuments(ProjectDocument $project, bool $force = false): ProjectDocument;
+
+    public function listProjectAppointments(Project $project, $request): LengthAwarePaginator;
+    public function storeProjectAppointments(Project $project, array $input): Collection;
+    public function getAppoinmentByIds(array $ids): Collection;
+    public function destroyProjectAppointments(ProjectAppointment $project, bool $force = false): ProjectAppointment;
 }

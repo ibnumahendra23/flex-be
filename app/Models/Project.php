@@ -46,7 +46,8 @@ class Project extends Model
 		'status',
 		'start_date',
 		'budget',
-		'profit'
+		'profit',
+		'project_number'
 	];
 
 	protected $casts = [
@@ -128,7 +129,37 @@ class Project extends Model
 	{
 		return $this->hasMany(ProjectTask::class);
 	}
+	public function projectAppointments()
+	{
+		return $this->hasMany(ProjectAppointment::class);
+	}
 	
+	protected static function boot()
+	{
+		parent::boot();
+
+		static::creating(function ($project) {
+				if (empty($project->project_number)) {
+						$project->project_number = self::generateProjectNumber();
+				}
+		});
+	}
+	/**
+	 * Generate unique project number
+	 */
+	public static function generateProjectNumber(): string
+	{
+		$year = now()->year;
+		$lastProject = self::where('project_number', 'like', "QT-{$year}-%")->withTrashed()->latest('id')->first();
+		if ($lastProject) {
+				$lastNumber = (int) substr($lastProject->project_number, -4);
+				$newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+		} else {
+				$newNumber = '0001';
+		}
+
+		return "PRJ-{$year}-{$newNumber}";
+	}
 
 	//------------------------ Scope ------------------------\\
 	public function scopeSorts(Builder $query, array $sorts): Builder

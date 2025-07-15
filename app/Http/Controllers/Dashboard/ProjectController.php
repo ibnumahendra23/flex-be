@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Project\StoreProjectAppoinmentRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectDocumentRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectNoteRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectPhotoRequest;
@@ -16,6 +17,7 @@ use App\Http\Requests\Dashboard\Project\StoreProjectTaskRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectUserRequest;
 use App\Http\Requests\Dashboard\Project\UpdateProjectRequest;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\ProjectAppoinmentResource;
 use App\Http\Resources\Dashboard\ProjectDocumentResource;
 use App\Http\Resources\Dashboard\ProjectNoteResource;
 use App\Http\Resources\Dashboard\ProjectOverviewResource;
@@ -359,5 +361,39 @@ class ProjectController extends Controller
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
+    }
+
+    public function listProjectAppointments(Request $request, Project $data): JsonResponse
+    {
+        $res = $this->service->listProjectAppointments($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(ProjectAppoinmentResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_project_appointments')
+        );
+    }
+
+    public function storeProjectAppointments(StoreProjectAppoinmentRequest $request, Project $data): JsonResponse
+    {
+        $res = $this->service->storeProjectAppointments($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_project_appointments'));
+    }
+
+    public function destroyProjectAppointments(DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Project::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyProjectAppointments($ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function profitCalculation(Project $data): JsonResponse
+    {
+        $res = $this->service->profitCalculation($data);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'profit_calculation'));
     }
 }

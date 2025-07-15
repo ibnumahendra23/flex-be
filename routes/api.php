@@ -86,6 +86,14 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/list/{data}/documents', [ProjectController::class, 'listProjectDocuments']);
             Route::post('/create/{data}/documents', [ProjectController::class, 'storeProjectDocuments']);
             Route::delete('/destroy/{data}/documents', [ProjectController::class, 'destroyProjectDocuments']);
+
+            // Appointment
+            Route::get('/list/{data}/appointments', [ProjectController::class, 'listProjectAppointments']);
+            Route::post('/create/{data}/appointments', [ProjectController::class, 'storeProjectAppointments']);
+            Route::delete('/destroy/{data}/appointments', [ProjectController::class, 'destroyProjectAppointments']);
+
+            // Profit Calculation
+            Route::get('/profit-calculation/{data}', [ProjectController::class, 'profitCalculation']);
         });
         // Invoice management (CRUD)
         Route::get('invoices/summary', [InvoiceController::class, 'summary']);

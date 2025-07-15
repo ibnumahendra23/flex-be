@@ -14,6 +14,7 @@ return new class extends Migration
     {
         Schema::create('projects', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->string('project_number')->unique();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
@@ -64,7 +65,6 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
             $table->uuid('company_users_id');
-            $table->integer('number_of_day');
             $table->timestamps();
             $table->softDeletes();
         });
@@ -119,7 +119,16 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->uuid('assign_to')->nullable();
             $table->text('description');
-            $table->date('expiration_date');
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->enum('status', ['open', 'in_progress', 'completed', 'cancelled'])->default('open');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+        Schema::create('project_appointments', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->uuid('appointment_id');
             $table->timestamps();
             $table->softDeletes();
         });
@@ -143,5 +152,6 @@ return new class extends Migration
         Schema::dropIfExists('project_documents');
         Schema::dropIfExists('project_notes');
         Schema::dropIfExists('project_tasks');
+        Schema::dropIfExists('project_appointments');
     }
 };

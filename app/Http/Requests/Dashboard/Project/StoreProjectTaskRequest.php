@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Dashboard\Project;
 
 use App\Http\Requests\BaseRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * @OA\Schema(
@@ -25,10 +26,11 @@ class StoreProjectTaskRequest extends BaseRequest
     {
         return [
             'id' => ['nullable', 'string', 'max:255'],
-            'created_by' => ['required', 'string', 'max:255'],
             'assign_to' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
-            'expiration_date' => ['required', 'string', 'max:255'],
+            'start_date' => ['required', 'string', 'max:255'],
+            'end_date' => ['required', 'string', 'max:255'],
+            'status' => ['required', Rule::in(['open', 'in_progress', 'completed', 'cancelled'])],
         ];
     }
 }

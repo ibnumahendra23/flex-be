@@ -32,6 +32,7 @@ class ProjectResource extends BaseResource
 
         return [
             'id' => $this->id,
+            'project_number' => $this->project_number,
             'name' => $this->name ?? '-',
             'description' => $this->description ?? '-',
             'status' => $statusEnum->value,

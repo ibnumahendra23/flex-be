@@ -32,7 +32,7 @@ class ProjectUserResource extends BaseResource
             'name' => $this->employee->user->name ?? '-',
             'role' => $this->employee->company_user_role->name ?? '-',
             'day_rate' => $this->employee->day_rate,
-            'number_of_day' => $this->number_of_day,
+            'number_of_day' => null,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

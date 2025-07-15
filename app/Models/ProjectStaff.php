@@ -14,8 +14,7 @@ class ProjectStaff extends Model
     protected $table = 'project_staffs';    
     protected $fillable = [
         'project_id',
-        'company_users_id',
-        'number_of_day',
+        'company_users_id'
     ];
 
     public function project()

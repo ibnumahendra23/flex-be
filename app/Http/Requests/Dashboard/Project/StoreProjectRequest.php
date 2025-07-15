@@ -41,7 +41,7 @@ class StoreProjectRequest extends BaseRequest
             'address.city' => ['required', 'string', 'max:255'],
             'address.province' => ['required', 'string', 'max:255'],
 
-            'leads' => ['array', 'nullable'],
+            'leads' => ['array', 'required', 'min:1'],
             'quotes' => ['array', 'nullable'],
             'agreements' => ['array', 'nullable'],
             'invoices' => ['array', 'nullable'],
