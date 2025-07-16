@@ -39,11 +39,10 @@ class InvoiceItem extends Model
         'description',
         'unit_price',
         'total',
-        'vat_amount'
+        'vat_amount',
     ];
 
     protected $casts = [
-        'quantity' => 'decimal:2',
         'unit_price' => 'decimal:2',
         'total' => 'decimal:2',
     ];

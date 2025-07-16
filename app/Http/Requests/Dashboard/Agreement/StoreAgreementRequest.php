@@ -53,6 +53,7 @@ class StoreAgreementRequest extends FormRequest
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
             'items.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'items.*.total' => ['required', 'numeric'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
 
             'address.street' => ['required', 'string', 'max:255'],
             'address.postal_code' => ['required', 'string', 'max:10'],
