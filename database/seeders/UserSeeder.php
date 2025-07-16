@@ -254,7 +254,7 @@ class UserSeeder extends Seeder
                 'description' => $value
             ]);
         };
-        $wotkPayment = WorkAgreementPayment::create([
+        $workPayment = WorkAgreementPayment::create([
             'company_id' => $company->id,
             'work_agreement_id' => $WorkAgreement->id,
             'payment_method' => AgreementPaymentMethodEnum::BANK_TRANSFER->value,
@@ -263,28 +263,28 @@ class UserSeeder extends Seeder
 
         $paymentTerms = [
             [
-                'payment_id' => $wotkPayment->id,
+                'payment_id' => $workPayment->id,
                 'description' => 'When work starts',
                 'status' => AgreementPaymentStatusEnum::AT_THE_START->value,
                 'percentage' => 40,
-                'total_price' => $wotkPayment->total_cash * 0.3,
+                'total_price' => $workPayment->total_cash * 0.3,
             ],
             [
-                'payment_id' => $wotkPayment->id,
+                'payment_id' => $workPayment->id,
                 'description' => 'During work',
                 'status' => AgreementPaymentStatusEnum::DURING_WORK->value,
                 'percentage' => 50,
-                'total_price' => $wotkPayment->total_cash * 0.7,
+                'total_price' => $workPayment->total_cash * 0.7,
             ],
             [
-                'payment_id' => $wotkPayment->id,
+                'payment_id' => $workPayment->id,
                 'description' => 'Upon delivery',
                 'status' => AgreementPaymentStatusEnum::UPON_DELIVERY->value,
                 'percentage' => 10,
-                'total_price' => $wotkPayment->total_cash * 0.7,
+                'total_price' => $workPayment->total_cash * 0.7,
             ],
         ];
-        $wotkPayment->terms()->createMany($paymentTerms);
+        $workPayment->terms()->createMany($paymentTerms);
 
         $mailTemplates = [
             [

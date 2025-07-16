@@ -20,11 +20,11 @@
         "league/flysystem-aws-s3-v3": "*",
         "maatwebsite/excel": "^3.1",
         "spatie/laravel-translatable": "^6.11",
-        "spatie/laravel-translation-loader": "^2.8"
+        "spatie/laravel-translation-loader": "^2.8",
+        "fakerphp/faker": "^1.23"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.5",
-        "fakerphp/faker": "^1.23",
         "laravel/breeze": "^2.3",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.13",
