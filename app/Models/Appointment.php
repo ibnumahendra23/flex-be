@@ -13,53 +13,52 @@ class Appointment extends Model
     use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
-        'lead_id',
+        'company_id',
+        'team_id',
         'title',
         'description',
-        'date',
-        'start_time',
-        'end_time',
         'status',
-        'team_type',
-        'team_id',
-        'location',
-        'coordinates',
+        'appointment_type',
         'assigned_user_id',
-        'notes',
         'priority',
         'estimated_duration',
-        'is_confirmed',
-        'confirmed_at',
-        'confirmed_by',
-        'route_data',
     ];
 
-    protected $casts = [
-        'date' => 'date',
-        'start_time' => 'datetime:H:i',
-        'end_time' => 'datetime:H:i',
-        'coordinates' => 'array',
-        'route_data' => 'array',
-        'is_confirmed' => 'boolean',
-        'confirmed_at' => 'datetime',
-        'priority' => 'integer',
-        'estimated_duration' => 'decimal:1',
-    ];
+    // protected $casts = [
+    //     'date' => 'date',
+    //     'start_time' => 'datetime:H:i',
+    //     'end_time' => 'datetime:H:i',
+    //     'coordinates' => 'array',
+    //     'route_data' => 'array',
+    //     'is_confirmed' => 'boolean',
+    //     'confirmed_at' => 'datetime',
+    //     'priority' => 'integer',
+    //     'estimated_duration' => 'decimal:1',
+    // ];
 
-    protected $dates = [
-        'date',
-        'confirmed_at',
-        'created_at',
-        'updated_at',
-        'deleted_at',
-    ];
+    // protected $dates = [
+    //     'date',
+    //     'confirmed_at',
+    //     'created_at',
+    //     'updated_at',
+    //     'deleted_at',
+    // ];
 
+    public function AppointmentLeads()
+    {
+        return $this->hasMany(AppointmentLead::class);
+    }
     /**
      * Get the lead associated with the appointment.
      */
     public function lead(): BelongsTo
     {
         return $this->belongsTo(Lead::class);
+    }
+
+    public function AppointmentDates()
+    {
+        return $this->hasMany(AppointmentDate::class);
     }
 
     /**
