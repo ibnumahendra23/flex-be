@@ -133,13 +133,22 @@ class UserSeeder extends Seeder
             ]);
         }
 
-        Project::factory()->count(2)->create([
-            'company_id' => $company->id,
-            'status' => fake()->randomElement(ProjectStatusEnum::values()),
-            'start_date' => now(),
-            'budget' => fake()->randomFloat(2, 0, 1000),
-            'profit' => fake()->randomFloat(2, 0, 1000),
-        ]);
+        static $projectCounter = 0;
+
+        Project::factory()->count(2)->make()->each(function ($project) use ($company, &$projectCounter) {
+        $projectCounter++;
+        $year = date('Y');
+        $projectNumber = "PRJ-{$year}-" . str_pad($projectCounter, 4, '0', STR_PAD_LEFT);
+        
+        while (Project::where('project_number', $projectNumber)->exists()) {
+            $projectCounter++;
+            $projectNumber = "PRJ-{$year}-" . str_pad($projectCounter, 4, '0', STR_PAD_LEFT);
+        }
+        
+        $project->company_id = $company->id;
+        $project->project_number = $projectNumber;
+        $project->save();
+    });
 
         $agendaColors = [
             [
