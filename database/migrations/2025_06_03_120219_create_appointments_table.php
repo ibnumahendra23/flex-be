@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('appointments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
-            $table->uuid('team_id')->nullable();
+            $table->uuid('company_team_id')->nullable();
             $table->string('title');
             $table->text('description')->nullable();
             $table->enum('status', AppointmentStatusEnum::values())->default(AppointmentStatusEnum::SCHEDULED->value);
@@ -50,6 +50,17 @@ return new class extends Migration
             $table->time('time');
             $table->timestamps();
         });
+        Schema::create('appointment_tasks', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('company_team_id')->constrained('company_teams')->onDelete('cascade');
+            $table->uuid('created_by')->nullable();
+            $table->text('description');
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->enum('status', ['open', 'in_progress', 'completed', 'cancelled'])->default('open');
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
     /**
@@ -60,5 +71,6 @@ return new class extends Migration
         Schema::dropIfExists('appointments');
         Schema::dropIfExists('appointment_leads');
         Schema::dropIfExists('appointment_dates');
+        Schema::dropIfExists('appointment_tasks');
     }
 };

@@ -3,7 +3,6 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Cost;
-use App\Models\Project;
 use App\Repositories\Dashboard\Cost\CostRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;

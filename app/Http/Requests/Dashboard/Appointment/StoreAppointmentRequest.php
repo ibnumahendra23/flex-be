@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Dashboard\Appointment;
 
 use App\Enums\AppointmentStatusEnum;
 use Illuminate\Foundation\Http\FormRequest;
@@ -26,7 +26,9 @@ class StoreAppointmentRequest extends FormRequest
         return [
             'leads' => ['required', 'array', 'min:1'],
             'leads.*' => ['uuid'],
-            'appointment_dates' => ['required', 'array', 'min:1'],
+            'appointment_dates.*' => ['required', 'array', 'min:1'],
+            'appointment_dates.*.date' => 'required|date',
+            'appointment_dates.*.time' => 'required|date_format:H:i:s',
 
             'team_id' => ['nullable', 'uuid'],
             'title' => ['required', 'string', 'max:255'],
@@ -34,8 +36,8 @@ class StoreAppointmentRequest extends FormRequest
             'status' => ['required', Rule::enum(AppointmentStatusEnum::class)],
             'appointment_type' => ['required', 'string', 'max:255'],
             'assigned_user_id' => ['nullable', 'uuid'],
-            'priority' => ['required', 'integer', 'min:1', 'max:5'],
-            'estimated_duration' => ['required', 'numeric', 'min:0.5', 'max:24'],
+            'priority' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'estimated_duration' => ['nullable', 'numeric', 'min:0.5', 'max:24'],
         ];
     }
 

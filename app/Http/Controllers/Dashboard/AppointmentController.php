@@ -3,13 +3,18 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreAppointmentRequest;
-use App\Http\Requests\UpdateAppointmentRequest;
 use App\Http\Resources\AppointmentResource;
 use App\Models\Appointment;
 use App\Services\Dashboard\AppointmentService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
+use App\Http\Requests\Dashboard\Appointment\StoreAppointmentRequest;
+use App\Http\Requests\Dashboard\Appointment\StoreAppointmentTaskRequest;
+use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentRequest;
+use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentTaskRequest;
+use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\AppointmentTaskResource;
+use App\Models\CompanyTeam;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -494,6 +499,36 @@ class AppointmentController extends Controller
         return ResponseHelper::success(
             AppointmentResource::collection($updatedAppointments),
             ModuleLangHelper::get($this->moduleName, 'bulk_update')
+        );
+    }
+
+    public function listAppointmentTasks(Request $request, CompanyTeam $team_id): JsonResponse
+    {
+        $res = $this->service->listAppointmentTasks($team_id, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(AppointmentTaskResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_appointment_task')
+        );
+    }
+    public function storeAppointmentTasks(StoreAppointmentTaskRequest $request, CompanyTeam $team_id): JsonResponse
+    {
+        $res = $this->service->storeAppointmentTasks($team_id, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_appointment_task'));
+    }
+
+    public function updateAppointmentTasks(UpdateAppointmentTaskRequest $request, CompanyTeam $team_id): JsonResponse
+    {
+        $res = $this->service->updateAppointmentTasks($team_id, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update_appointment_task'));
+    }
+    public function destroyAppointmentTasks(DeleteMultipleRequest $request, CompanyTeam $team_id): JsonResponse
+    {
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyAppointmentTasks($team_id, $ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
 }

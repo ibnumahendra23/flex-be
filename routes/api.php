@@ -121,10 +121,10 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('appointments/bulk-update', [AppointmentController::class, 'bulkUpdate']);
 
         // Appointment Task management (CRUD)
-        // Route::get('appointments/{team_id}/task', [AppointmentController::class, 'listAppointmentTasks']);
-        // Route::post('appointments/{team_id}/task', [AppointmentController::class, 'storeAppointmentTasks']);
-        // Route::update('appointments/{team_id}/task', [AppointmentController::class, 'updateAppointmentTasks']);
-        // Route::delete('appointments/{team_id}/task', [AppointmentController::class, 'destroyAppointmentTasks']);
+        Route::get('appointments/{team_id}/task', [AppointmentController::class, 'listAppointmentTasks']);
+        Route::post('appointments/{team_id}/task', [AppointmentController::class, 'storeAppointmentTasks']);
+        Route::patch('appointments/{team_id}/task', [AppointmentController::class, 'updateAppointmentTasks']);
+        Route::delete('appointments/{team_id}/task', [AppointmentController::class, 'destroyAppointmentTasks']);
 
 
         Route::apiResource('appointments', AppointmentController::class);

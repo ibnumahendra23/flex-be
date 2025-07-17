@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Appointment extends Model
@@ -44,19 +45,19 @@ class Appointment extends Model
     //     'deleted_at',
     // ];
 
-    public function AppointmentLeads()
+    public function appointmentLeads()
     {
         return $this->hasMany(AppointmentLead::class);
     }
     /**
      * Get the lead associated with the appointment.
      */
-    public function lead(): BelongsTo
+    public function lead(): BelongsToMany
     {
-        return $this->belongsTo(Lead::class);
+        return $this->belongsToMany(Lead::class, 'appointment_leads', 'appointment_id', 'lead_id');
     }
 
-    public function AppointmentDates()
+    public function appointmentDates()
     {
         return $this->hasMany(AppointmentDate::class);
     }
@@ -169,30 +170,30 @@ class Appointment extends Model
     /**
      * Get full datetime for start
      */
-    public function getStartDatetimeAttribute()
-    {
-        return \Carbon\Carbon::parse($this->date->format('Y-m-d') . ' ' . $this->start_time);
-    }
+    // public function getStartDatetimeAttribute()
+    // {
+    //     return \Carbon\Carbon::parse($this->date->format('Y-m-d') . ' ' . $this->start_time);
+    // }
 
     /**
      * Get full datetime for end
      */
-    public function getEndDatetimeAttribute()
-    {
-        return \Carbon\Carbon::parse($this->date->format('Y-m-d') . ' ' . $this->end_time);
-    }
+    // public function getEndDatetimeAttribute()
+    // {
+    //     return \Carbon\Carbon::parse($this->date->format('Y-m-d') . ' ' . $this->end_time);
+    // }
 
     /**
      * Check if appointment is overdue
      */
-    public function getIsOverdueAttribute()
-    {
-        if ($this->status === 'completed') {
-            return false;
-        }
+    // public function getIsOverdueAttribute()
+    // {
+    //     if ($this->status === 'completed') {
+    //         return false;
+    //     }
         
-        return $this->start_datetime->isPast();
-    }
+    //     return $this->start_datetime->isPast();
+    // }
 
     /**
      * Check if appointment can be confirmed

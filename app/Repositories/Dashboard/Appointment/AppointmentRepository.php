@@ -3,6 +3,7 @@
 namespace App\Repositories\Dashboard\Appointment;
 
 use App\Models\Appointment;
+use App\Models\AppointmentTask;
 use App\Models\Company;
 use App\Models\CompanyTeam;
 use App\Models\Lead;
@@ -98,27 +99,37 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     public function store(array $data): Appointment
     {
         $user = Auth::user();
-        $companyId = $user->company_id;
+        $companyId = $user->mainCompany()->id;
 
-        // Validate lead belongs to company
-        $lead = Lead::where('id', $data['lead_id'])
-               ->where('company_id', $companyId)
-               ->firstOrFail();
-
-        // Validate team belongs to company if provided
-        if (!empty($data['team_id'])) {
-            CompanyTeam::where('id', $data['team_id'])
-                      ->where('company_id', $companyId)
-                      ->firstOrFail();
-        }
-
+        
         // Check for scheduling conflicts
-        $this->checkSchedulingConflicts($data);
+        // $this->checkSchedulingConflicts($data);
 
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $companyId) {
+            $data['company_id'] = $companyId;
             $appointment = Appointment::create($data);
+
+            if (!empty($data['leads'])) {
+                foreach ($data['leads'] as $value) {
+                    $appointment->appointmentLeads()->create([
+                        'lead_id' => $value
+                    ]);
+                };
+            }
+
+            foreach ($data['appointment_dates'] as $value) {
+                if (!empty($value['date']) && !empty($value['time'])) {
+                    // dd(Carbon::parse($value['time'])->format('H:i:s'));
+                    $appointment->appointmentDates()->create([
+                        'date' => Carbon::parse($value['date'])->format('Y-m-d'),
+                        'time' => Carbon::parse($value['time'])->format('H:i:s'),
+                    ]);
+                }
+            }
+
+
             
-            return $appointment->load(['lead', 'team', 'assignedUser']);
+            return $appointment->load(['lead', 'appointmentDates']);
         });
     }
 
@@ -481,5 +492,63 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         }
         
         return $slots;
+    }
+
+    public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        if (!CompanyTeam::where('id', $team_id->id)->exists()) {
+            throw new \Exception('Team not found');
+        }
+
+        $query = AppointmentTask::where('company_team_id', $team_id->id);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function storeAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask
+    {
+        if (!CompanyTeam::where('id', $team_id->id)->exists()) {
+            throw new \Exception('Team not found');
+        }
+
+        $input['company_team_id'] = $team_id->id;
+        $input['created_by'] = Auth::user()->id;
+        return AppointmentTask::create($input);
+    }
+
+    public function updateAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask
+    {
+        if (!CompanyTeam::where('id', $team_id->id)->exists()) {
+            throw new \Exception('Team not found');
+        }
+
+        $projectTask = AppointmentTask::findOrFail($input['id']);
+        $projectTask->update($input);
+        return $projectTask;
+    }
+
+    public function destroyAppointmentTasks(AppointmentTask $task, bool $force = false): AppointmentTask
+    {
+        
+        if ($force) {
+            $task->forceDelete();
+        } else {
+            $task->delete();
+        }
+
+        return $task;
+    }
+    public function getAppointmentTaskByIds(array $ids): Collection
+    {
+        return AppointmentTask::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
     }
 }
