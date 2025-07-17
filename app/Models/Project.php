@@ -150,7 +150,7 @@ class Project extends Model
 	public static function generateProjectNumber(): string
 	{
 		$year = now()->year;
-		$lastProject = self::where('project_number', 'like', "QT-{$year}-%")->withTrashed()->latest('id')->first();
+		$lastProject = self::where('project_number', 'like', "PRJ-{$year}-%")->withTrashed()->latest('id')->first();
 		if ($lastProject) {
 				$lastNumber = (int) substr($lastProject->project_number, -4);
 				$newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
