@@ -119,6 +119,14 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('appointments/team-availability', [AppointmentController::class, 'teamAvailability']);
         Route::post('appointments/optimize-route', [AppointmentController::class, 'optimizeRoute']);
         Route::post('appointments/bulk-update', [AppointmentController::class, 'bulkUpdate']);
+
+        // Appointment Task management (CRUD)
+        // Route::get('appointments/{team_id}/task', [AppointmentController::class, 'listAppointmentTasks']);
+        // Route::post('appointments/{team_id}/task', [AppointmentController::class, 'storeAppointmentTasks']);
+        // Route::update('appointments/{team_id}/task', [AppointmentController::class, 'updateAppointmentTasks']);
+        // Route::delete('appointments/{team_id}/task', [AppointmentController::class, 'destroyAppointmentTasks']);
+
+
         Route::apiResource('appointments', AppointmentController::class);
         Route::post('appointments/{appointment}/confirm', [AppointmentController::class, 'confirm']);
         Route::post('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule']);
@@ -170,6 +178,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::delete('/', [CostController::class, 'destroy']);
             Route::put('/remove-project/{data}', [CostController::class, 'removeProject']);
             Route::post('/attachments/{data}', [CostController::class, 'attachments']);
+            Route::get('/attachments/{data}', [CostController::class, 'listAttachments']);
         });
     });
 

@@ -3,6 +3,7 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Cost;
+use App\Models\Project;
 use App\Repositories\Dashboard\Cost\CostRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -47,5 +48,9 @@ class CostService
     public function attachments(Cost $data, array $input): Cost
     {
         return $this->costRepository->attachments($data, $input);
+    }
+    public function listAttachments(Cost $data, $request): LengthAwarePaginator
+    {
+        return $this->costRepository->listAttachments($data, $request);
     }
 }

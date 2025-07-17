@@ -18,15 +18,16 @@ class CostResource extends BaseResource
             'due_date' => $this->due_date,
             'description' => $this->description,
             'type' => $this->type,
+            'note' => $this->notes,
             'amount' => $this->amount,
             'percentage' => $this->percentage,
             'vat_amount' => $this->vat_amount,
             'total_amount' => $this->total_amount,
             'status' => $this->status,
-            'attachments' => $this->attachments,
             'tags' => $this->tags,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'project' => $this->whenLoaded('project')
         ];
     }
 }
