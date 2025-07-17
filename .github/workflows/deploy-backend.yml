@@ -1,4 +1,4 @@
-name: Deploy Backend (Production)
+name: Deploy Backend to MijnHost and Hostinger
 
 on:
   push:
@@ -6,14 +6,34 @@ on:
       - main
 
 jobs:
-  deploy:
+  deploy-to-mijnhost:
+    name: Deploy to MijnHost
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Deploy Backend via SSH to MijnHost
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.MIJN_HOST }}
+          port: 26
+          username: ${{ secrets.MIJN_USER }}
+          key: ${{ secrets.MIJN_KEY }}
+          script: |
+            cd /home/flexavi/domains/api.demov4.flexavi.nl
+            git reset --hard origin/main
+            git pull origin main
+            composer install --no-dev --optimize-autoloader --no-interaction
+            php artisan migrate --force
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
 
-      - name: Deploy to VPS via SSH
+  deploy-to-hostinger:
+    name: Deploy to Hostinger
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy Backend via SSH to Hostinger
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.VPS_HOST }}
