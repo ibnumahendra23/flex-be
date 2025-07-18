@@ -206,7 +206,9 @@ class ProjectRepository implements ProjectRepositoryInterface
         //     $project->projectStaffs()->whereIn('user_id', $idTodelete)->delete();
         // }
         foreach ($input['staffs'] as $itemId) {
-                $project->projectStaffs()->create($itemId);
+                $project->projectStaffs()->create([
+                    'company_users_id' => $itemId
+                ]);
         }
     }
     public function createOrUpdateMaterials(Project $project, array $input)
