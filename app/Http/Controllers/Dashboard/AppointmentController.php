@@ -14,6 +14,7 @@ use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentRequest;
 use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentTaskRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\AppointmentTaskResource;
+use App\Http\Resources\AppointmentTeamResource;
 use App\Models\CompanyTeam;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -74,6 +75,16 @@ class AppointmentController extends Controller
 
         return ResponseHelper::success(
             paginate_with_resource(AppointmentResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+
+    public function listAppointmentTeams(CompanyTeam $team_id, Request $request): JsonResponse
+    {
+        $res = $this->service->listAppointmentTeams($team_id, $request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(AppointmentTeamResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
@@ -163,7 +174,7 @@ class AppointmentController extends Controller
      */
     public function update(UpdateAppointmentRequest $request, Appointment $appointment): JsonResponse
     {
-        $this->authorize('update', $appointment);
+        // $this->authorize('update', $appointment);
         $res = $this->service->update($appointment->id, $request->validated());
         return ResponseHelper::success(new AppointmentResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
@@ -187,11 +198,16 @@ class AppointmentController extends Controller
      *     )
      * )
      */
-    public function destroy(Appointment $appointment): JsonResponse
+    public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
-        $this->authorize('delete', $appointment);
-        $this->service->destroy($appointment->id);
-        return ResponseHelper::success(null, ModuleLangHelper::get($this->moduleName, 'destroy'), 204);
+        // $this->authorize('delete', $appointment);
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroy($ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
     }
 
     /**

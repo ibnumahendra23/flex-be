@@ -15,7 +15,6 @@ return new class extends Migration
         Schema::create('appointments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
-            $table->uuid('company_team_id')->nullable();
             $table->string('title');
             $table->text('description')->nullable();
             $table->enum('status', AppointmentStatusEnum::values())->default(AppointmentStatusEnum::SCHEDULED->value);
@@ -46,6 +45,7 @@ return new class extends Migration
         Schema::create('appointment_dates', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('appointment_id')->constrained('appointments')->onDelete('cascade');
+            $table->uuid('company_team_id')->nullable();
             $table->date('date');
             $table->time('time');
             $table->timestamps();

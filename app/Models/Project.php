@@ -45,14 +45,13 @@ class Project extends Model
 		'description',
 		'status',
 		'start_date',
+		'end_date',
 		'budget',
-		'profit',
 		'project_number'
 	];
 
 	protected $casts = [
 		'budget' => 'float',
-		'profit' => 'float'
 	];
 
 	public function company()

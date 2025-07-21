@@ -3,6 +3,7 @@
 namespace App\Repositories\Dashboard\Project;
 
 use App\Enums\ProjectStatusEnum;
+use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Models\Project;
 use App\Models\ProjectAppointment;
@@ -122,11 +123,10 @@ class ProjectRepository implements ProjectRepositoryInterface
         });
     }
 
-    public function update($id, array $data): Project
+    public function update(Project $data, array $input): Project
     {
-        $project = $this->show($id);
-        $project->update($data);
-        return $project;
+        $data->update($input);
+        return $data;
     }
 
     public function destroy(Project $project, bool $force = false): Project
@@ -285,38 +285,13 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function storeProjectNote(Project $project, array $input): Collection
     {
-        return DB::transaction(function () use ($input, $project) {
-            $inputNotes = $input['notes'];
-
-            // Ambil ID dari input notes yang ada (yang ingin disimpan atau diupdate)
-            $inputIds = collect($inputNotes)
-                ->pluck('id')
-                ->filter() // Hapus null / kosong
-                ->toArray();
-
-            // Ambil semua ID ProjectNote yang sudah ada di DB
-            $existingIds = $project->projectNotes()->pluck('id')->toArray();
-
-            // Hapus note yang sudah ada di DB tapi tidak dikirim dalam input
-            $idsToDelete = array_diff($existingIds, $inputIds);
-            if (!empty($idsToDelete)) {
-                $project->projectNotes()->whereIn('id', $idsToDelete)->delete();
-            }
-
-            // Simpan atau update data
-            foreach ($inputNotes as $noteData) {
-                if (isset($noteData['id']) && in_array($noteData['id'], $existingIds)) {
-                    // Update jika ID ada di DB
-                    $project->projectNotes()->where('id', $noteData['id'])->update($noteData);
-                } else {
-                    // Buat baru jika tidak ada ID
-                    $project->projectNotes()->create($noteData);
-                }
-            }
-
-            // Return semua project notes terbaru
-            return $project->fresh()->projectNotes;
-        });
+        $user = Auth::user();
+        $project->projectNotes()->create([
+            'created_by' => $user->id,
+            'assign_to' => $input['assign_to'],
+            'notes' => $input['notes'],
+        ]);
+        return $project->fresh()->projectNotes;
     }
 
     public function overviewProject(Project $project): Project
@@ -363,6 +338,14 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function storeProjectTasks(Project $project, array $input): ProjectTask
     {
         $input['created_by'] = Auth::user()->id;
+
+        if ($input['end_date'] > $project->end_date) {
+            throw new TranslatableException(
+                422,
+                'api.ERROR.TASK_END_DATE_GREATER_THAN_PROJECT_END_DATE',
+                'api.ERROR.TASK_END_DATE_GREATER_THAN_PROJECT_END_DATE',
+            );
+        }
         return $project->projectTasks()->create($input);
     }
 

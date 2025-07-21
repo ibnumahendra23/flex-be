@@ -18,7 +18,7 @@ interface ProjectRepositoryInterface
     public function listSummary(): array;
     public function show($id): Project;
     public function store(array $data): Project;
-    public function update($id, array $data): Project;
+    public function update(Project $data, array $input): Project;
     public function destroy(Project $project, bool $force = false): Project;
     public function getByIds(array $ids): Collection;
 

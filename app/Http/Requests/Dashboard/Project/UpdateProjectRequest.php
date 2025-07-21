@@ -4,6 +4,7 @@ namespace App\Http\Requests\Dashboard\Project;
 
 use App\Enums\ProjectStatusEnum;
 use App\Http\Requests\BaseRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * @OA\Schema(
@@ -25,9 +26,13 @@ class UpdateProjectRequest extends BaseRequest
     public function rules(): array
     {
         return [
-            'name' => 'sometimes|required|string|max:255',
-            'description' => 'nullable|string',
-            'status' => 'sometimes|required|in:' . implode(',', ProjectStatusEnum::values()),
+            'name' => ['nullable', 'string', 'max:255'],
+            'description' => ['string', 'nullable'],
+            'status' => ['nullable', Rule::enum(ProjectStatusEnum::class)],
+            'start_date' => ['date', 'nullable'],
+            'end_date' => ['date', 'nullable'],
+            'budget' => ['nullable', 'numeric', 'min:0'],
+            'profit' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 }

@@ -28,6 +28,11 @@ class AppointmentService
         return $this->repository->index($request);
     }
 
+    public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator
+    {
+        return $this->repository->listAppointmentTeams($team, $request);
+    }
+
     /**
      * Get appointment by ID
      */
@@ -55,9 +60,14 @@ class AppointmentService
     /**
      * Delete appointment
      */
-    public function destroy($id): bool
+    public function destroy(array $ids, bool $force = false): Collection
     {
-        return $this->repository->destroy($id);
+        $leads = $this->repository->getByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroy($lead, $force);
+        }
+        
+        return $leads;
     }
 
     /**

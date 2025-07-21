@@ -59,6 +59,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/list-summary', [ProjectController::class, 'listSummary']);
             Route::post('/', [ProjectController::class, 'store']);
             Route::delete('/', [ProjectController::class, 'destroy']);
+            Route::put('/{data}', [ProjectController::class, 'update']);
             
             Route::get('/overview/{data}', [ProjectController::class, 'overviewProject']);
             Route::get('/detail-summary/{data}', [ProjectController::class, 'detailSummary']);
@@ -126,8 +127,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::patch('appointments/{team_id}/task', [AppointmentController::class, 'updateAppointmentTasks']);
         Route::delete('appointments/{team_id}/task', [AppointmentController::class, 'destroyAppointmentTasks']);
 
+        // Appointment Team management
+        Route::get('appointment-team/{team_id}/list', [AppointmentController::class, 'listAppointmentTeams']);
 
-        Route::apiResource('appointments', AppointmentController::class);
+        Route::apiResource('appointments', AppointmentController::class)->only(['index', 'show', 'store', 'update']);
+        Route::delete('appointments', [AppointmentController::class, 'destroy']);
         Route::post('appointments/{appointment}/confirm', [AppointmentController::class, 'confirm']);
         Route::post('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule']);
         

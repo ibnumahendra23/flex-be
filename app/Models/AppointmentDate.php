@@ -11,6 +11,7 @@ class AppointmentDate extends Model
 
     protected $fillable = [
         'appointment_id',
+        'company_team_id',
         'date',
         'time'
     ];

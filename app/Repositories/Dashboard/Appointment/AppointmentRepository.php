@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Appointment;
 
+use App\Exceptions\TranslatableException;
 use App\Models\Appointment;
 use App\Models\AppointmentTask;
 use App\Models\Company;
@@ -84,12 +85,38 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     ->paginate($request->input('per_page', 20));
     }
 
+    public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator
+    {
+        $search  = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
+
+        if (!$team) {
+            throw new TranslatableException(404, 'api.ERROR.TEAM.NOT_FOUND', 'api.ERROR.TEAM.NOT_FOUND');
+        }
+            
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+        // dd($team->id);
+        $query = Appointment::where('company_id', $mainCompany->id)->where('company_team_id', $team->id)->with('lead.address', 'appointmentDates')
+        ->filter($filters)
+        ->search($search);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
     /**
      * Get appointment by ID
      */
     public function show($id): Appointment
     {
-        return Appointment::with(['lead', 'team', 'assignedUser', 'confirmedBy'])
+        return Appointment::with(['lead.address', 'appointmentDates'])
             ->findOrFail($id);
     }
 
@@ -107,6 +134,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
         return DB::transaction(function () use ($data, $companyId) {
             $data['company_id'] = $companyId;
+            
             $appointment = Appointment::create($data);
 
             if (!empty($data['leads'])) {
@@ -117,10 +145,11 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 };
             }
 
-            foreach ($data['appointment_dates'] as $value) {
+            foreach ($data['dates'] as $value) {
                 if (!empty($value['date']) && !empty($value['time'])) {
                     // dd(Carbon::parse($value['time'])->format('H:i:s'));
                     $appointment->appointmentDates()->create([
+                        'company_team_id' => $value['team_id'],
                         'date' => Carbon::parse($value['date'])->format('Y-m-d'),
                         'time' => Carbon::parse($value['time'])->format('H:i:s'),
                     ]);
@@ -129,7 +158,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
 
             
-            return $appointment->load(['lead', 'appointmentDates']);
+            return $appointment->load(['lead.address', 'appointmentDates']);
         });
     }
 
@@ -146,17 +175,52 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         }
 
         $appointment->update($data);
+
+        // update appointment leads
+        if (!empty($data['leads'])) {
+            $existingLeadIds = $appointment->appointmentLeads->pluck('lead_id')->toArray();
+            $leadTodelete = array_diff($existingLeadIds, $data['leads']);
+            if (!empty($leadTodelete)) {
+                $appointment->appointmentLeads()->whereIn('lead_id', $leadTodelete)->delete();
+            }
+            foreach ($data['leads'] as $leadIds) {
+                if (!in_array($leadIds, $existingLeadIds)) {
+                    $appointment->appointmentLeads()->create(['lead_id' => $leadIds]);
+                }
+            }
+        }
+
+        // update appointment dates
+        if (!empty($data['dates'])) {
+            $appointment->appointmentDates()->delete();
+            foreach ($data['dates'] as $value) {
+                $appointment->appointmentDates()->create([
+                    'company_team_id' => $value['team_id'],
+                    'date' => Carbon::parse($value['date'])->format('Y-m-d'),
+                    'time' => Carbon::parse($value['time'])->format('H:i:s'),
+                ]);
+            }
+        }
         
-        return $appointment->fresh(['lead', 'team', 'assignedUser']);
+        return $appointment->fresh(['lead', 'appointmentDates']);
     }
 
-    /**
-     * Delete appointment
-     */
-    public function destroy($id): bool
+    public function getByIds(array $ids): Collection
     {
-        $appointment = $this->show($id);
-        return $appointment->delete();
+        return Appointment::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+
+    public function destroy(Appointment $appointment, bool $force = false): Appointment
+    {
+        if ($force && $appointment->trashed()) {
+            $appointment->forceDelete();
+        } else {
+            $appointment->delete();
+        }
+
+        return $appointment;
     }
 
     /**

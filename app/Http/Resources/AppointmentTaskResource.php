@@ -16,7 +16,7 @@ class AppointmentTaskResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'company_tem_id' => $this->company_tem_id,
+            'company_team_id' => $this->company_team_id,
             'created_by' => $this->created_by,
             'description' => $this->description,
             'start_date' => $this->start_date,

@@ -13,6 +13,7 @@ enum QuoteStatusEnum: string
     case EXPIRED = 'expired';
     case CONVERTED = 'converted';
     case CONCEPT = 'concept';
+    case UPDATED = 'updated';
 
     public static function values(): array
     {

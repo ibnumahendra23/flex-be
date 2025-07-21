@@ -24,11 +24,8 @@ class StoreProjectNoteRequest extends BaseRequest
     public function rules(): array
     {
         return [
-            'notes' => ['nullable', 'array'],
-            'notes.*.id' => ['nullable', 'string', 'max:255'],
-            'notes.*.created_by' => ['required', 'string', 'max:255'],
-            'notes.*.assign_to' => ['required', 'string', 'max:255'],
-            'notes.*.notes' => ['required', 'string', 'max:255'],
+            'assign_to' => ['required', 'string', 'max:255'],
+            'notes' => ['required', 'string', 'max:1000'],
         ];
     }
 }

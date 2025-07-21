@@ -34,7 +34,8 @@ interface AppointmentRepositoryInterface
     /**
      * Delete appointment
      */
-    public function destroy($id): bool;
+    public function destroy(Appointment $appointment, bool $force = false): Appointment;
+    public function getByIds(array $ids): Collection;
 
     /**
      * Confirm an appointment
@@ -76,4 +77,6 @@ interface AppointmentRepositoryInterface
     public function updateAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask;
     public function destroyAppointmentTasks(AppointmentTask $task, bool $force = false): AppointmentTask;
     public function getAppointmentTaskByIds(array $ids): Collection;
+
+    public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator;
 }

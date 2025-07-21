@@ -26,9 +26,9 @@ class StoreAppointmentRequest extends FormRequest
         return [
             'leads' => ['required', 'array', 'min:1'],
             'leads.*' => ['uuid'],
-            'appointment_dates.*' => ['required', 'array', 'min:1'],
-            'appointment_dates.*.date' => 'required|date',
-            'appointment_dates.*.time' => 'required|date_format:H:i:s',
+            'dates.*' => ['required', 'array', 'min:1'],
+            'dates.*.date' => 'required|date',
+            'dates.*.time' => 'required|date_format:H:i:s',
 
             'team_id' => ['nullable', 'uuid'],
             'title' => ['required', 'string', 'max:255'],

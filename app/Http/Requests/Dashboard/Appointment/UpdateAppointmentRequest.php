@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Dashboard\Appointment;
 
+use App\Enums\AppointmentStatusEnum;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateAppointmentRequest extends FormRequest
 {
@@ -11,7 +13,7 @@ class UpdateAppointmentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return auth()->check();
+        return true;
     }
 
     /**
@@ -22,101 +24,97 @@ class UpdateAppointmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'lead_id' => 'sometimes|uuid|exists:leads,id',
-            'title' => 'sometimes|string|max:255',
-            'description' => 'nullable|string|max:1000',
-            'date' => 'sometimes|date|after_or_equal:today',
-            'start_time' => 'sometimes|date_format:H:i',
-            'end_time' => 'sometimes|date_format:H:i|after:start_time',
-            'status' => 'sometimes|in:scheduled,completed,quote_request,warranty,new_assignment,extra_assignment,canceled,rescheduled',
-            'team_type' => 'sometimes|in:sales,installation',
-            'team_id' => 'nullable|uuid|exists:company_teams,id',
-            'location' => 'nullable|string|max:500',
-            'coordinates' => 'nullable|array',
-            'coordinates.lat' => 'required_with:coordinates|numeric|between:-90,90',
-            'coordinates.lng' => 'required_with:coordinates|numeric|between:-180,180',
-            'assigned_user_id' => 'nullable|uuid|exists:users,id',
-            'notes' => 'nullable|string|max:2000',
-            'priority' => 'sometimes|integer|min:1|max:5',
-            'estimated_duration' => 'sometimes|numeric|min:0.5|max:24',
-            'is_confirmed' => 'sometimes|boolean',
+            'leads' => ['required', 'array', 'min:1'],
+            'leads.*' => ['uuid'],
+            'dates.*' => ['required', 'array', 'min:1'],
+            'dates.*.date' => 'required|date',
+            'dates.*.time' => 'required|date_format:H:i:s',
+
+            'team_id' => ['nullable', 'uuid'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'status' => ['required', Rule::enum(AppointmentStatusEnum::class)],
+            'appointment_type' => ['required', 'string', 'max:255'],
+            'assigned_user_id' => ['nullable', 'uuid'],
+            'priority' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'estimated_duration' => ['nullable', 'numeric', 'min:0.5', 'max:24'],
         ];
     }
 
     /**
      * Get custom messages for validator errors.
      */
-    public function messages(): array
-    {
-        return [
-            'lead_id.exists' => 'Selected lead does not exist.',
-            'date.after_or_equal' => 'Appointment cannot be scheduled in the past.',
-            'end_time.after' => 'End time must be after start time.',
-            'team_type.in' => 'Team type must be sales or installation.',
-            'team_id.exists' => 'Selected team does not exist.',
-            'assigned_user_id.exists' => 'Selected user does not exist.',
-            'coordinates.lat.between' => 'Latitude must be between -90 and 90.',
-            'coordinates.lng.between' => 'Longitude must be between -180 and 180.',
-            'priority.min' => 'Priority must be at least 1.',
-            'priority.max' => 'Priority cannot be more than 5.',
-            'estimated_duration.min' => 'Duration must be at least 0.5 hours.',
-            'estimated_duration.max' => 'Duration cannot exceed 24 hours.',
-        ];
-    }
+    // public function messages(): array
+    // {
+    //     return [
+    //         'lead_id.exists' => 'Selected lead does not exist.',
+    //         'date.after_or_equal' => 'Appointment cannot be scheduled in the past.',
+    //         'end_time.after' => 'End time must be after start time.',
+    //         'team_type.in' => 'Team type must be sales or installation.',
+    //         'team_id.exists' => 'Selected team does not exist.',
+    //         'assigned_user_id.exists' => 'Selected user does not exist.',
+    //         'coordinates.lat.between' => 'Latitude must be between -90 and 90.',
+    //         'coordinates.lng.between' => 'Longitude must be between -180 and 180.',
+    //         'priority.min' => 'Priority must be at least 1.',
+    //         'priority.max' => 'Priority cannot be more than 5.',
+    //         'estimated_duration.min' => 'Duration must be at least 0.5 hours.',
+    //         'estimated_duration.max' => 'Duration cannot exceed 24 hours.',
+    //     ];
+    // }
 
     /**
      * Configure the validator instance.
      */
-    public function withValidator($validator): void
-    {
-        $validator->after(function ($validator) {
-            // Validate that team belongs to user's company
-            if ($this->team_id) {
-                $userCompanyId = auth()->user()->company->id;
-                $teamExists = \App\Models\CompanyTeam::where('id', $this->team_id)
-                    ->where('company_id', $userCompanyId)
-                    ->exists();
+    // public function withValidator($validator): void
+    // {
+    //     $validator->after(function ($validator) {
+    //         // Validate that team belongs to user's company
+    //         if ($this->team_id) {
+    //             $userCompanyId = auth()->user()->company->id;
+    //             $teamExists = \App\Models\CompanyTeam::where('id', $this->team_id)
+    //                 ->where('company_id', $userCompanyId)
+    //                 ->exists();
 
-                if (!$teamExists) {
-                    $validator->errors()->add('team_id', 'Selected team does not belong to your company.');
-                }
-            }
+    //             if (!$teamExists) {
+    //                 $validator->errors()->add('team_id', 'Selected team does not belong to your company.');
+    //             }
+    //         }
 
-            // Validate that assigned user belongs to user's company
-            if ($this->assigned_user_id) {
-                $userCompanyId = auth()->user()->company->id;
-                $userExists = \Illuminate\Support\Facades\DB::table('company_users')
-                    ->where('user_id', $this->assigned_user_id)
-                    ->where('company_id', $userCompanyId)
-                    ->exists();
+    //         // Validate that assigned user belongs to user's company
+    //         if ($this->assigned_user_id) {
+    //             $userCompanyId = auth()->user()->company->id;
+    //             $userExists = \Illuminate\Support\Facades\DB::table('company_users')
+    //                 ->where('user_id', $this->assigned_user_id)
+    //                 ->where('company_id', $userCompanyId)
+    //                 ->exists();
 
-                if (!$userExists) {
-                    $validator->errors()->add('assigned_user_id', 'Selected user does not belong to your company.');
-                }
-            }
+    //             if (!$userExists) {
+    //                 $validator->errors()->add('assigned_user_id', 'Selected user does not belong to your company.');
+    //             }
+    //         }
 
-            // Validate that lead belongs to user's company
-            if ($this->lead_id) {
-                $userCompanyId = auth()->user()->company->id;
-                $leadExists = \App\Models\Lead::where('id', $this->lead_id)
-                    ->where('company_id', $userCompanyId)
-                    ->exists();
+    //         // Validate that lead belongs to user's company
+    //         if ($this->lead_id) {
+    //             $userCompanyId = auth()->user()->company->id;
+    //             $leadExists = \App\Models\Lead::where('id', $this->lead_id)
+    //                 ->where('company_id', $userCompanyId)
+    //                 ->exists();
 
-                if (!$leadExists) {
-                    $validator->errors()->add('lead_id', 'Selected lead does not belong to your company.');
-                }
-            }
+    //             if (!$leadExists) {
+    //                 $validator->errors()->add('lead_id', 'Selected lead does not belong to your company.');
+    //             }
+    //         }
 
-            // Validate appointment ownership
-            $appointment = $this->route('appointment');
-            if ($appointment) {
-                $userCompanyId = auth()->user()->company->id;
-                $appointmentCompanyId = $appointment->lead->company_id;
+    //         // Validate appointment ownership
+    //         $appointment = $this->route('appointment');
+    //         if ($appointment) {
+    //             $userCompanyId = auth()->user()->company->id;
+    //             $appointmentCompanyId = $appointment->lead->company_id;
 
-                if ($userCompanyId !== $appointmentCompanyId) {
-                    $validator->errors()->add('appointment', 'You do not have permission to update this appointment.');
-                }
-            }
-        });
-    }
+    //             if ($userCompanyId !== $appointmentCompanyId) {
+    //                 $validator->errors()->add('appointment', 'You do not have permission to update this appointment.');
+    //             }
+    //         }
+    //     });
+    // }
 }

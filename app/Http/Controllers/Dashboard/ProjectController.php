@@ -182,9 +182,9 @@ class ProjectController extends Controller
      *     )
      * )
      */
-    public function update(UpdateProjectRequest $request, $id): JsonResponse
+    public function update(UpdateProjectRequest $request, Project $data): JsonResponse
     {
-        $res = $this->service->update($id, $request->validated());
+        $res = $this->service->update($data, $request->validated());
         return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 

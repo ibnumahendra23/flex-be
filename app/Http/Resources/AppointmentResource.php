@@ -47,7 +47,7 @@ class AppointmentResource extends JsonResource
 
             // Relationships
             'lead' => $this->lead,
-            'appointment_dates' => $this->appointmentDates,
+            'dates' => $this->appointmentDates,
             'team' => new CompanyTeamResource($this->whenLoaded('team')),
             // 'assigned_user' => new UserResource($this->whenLoaded('assignedUser')),
             // 'confirmed_by_user' => new UserResource($this->whenLoaded('confirmedBy')),

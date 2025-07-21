@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 class Appointment extends Model
 {
@@ -15,7 +17,6 @@ class Appointment extends Model
 
     protected $fillable = [
         'company_id',
-        'team_id',
         'title',
         'description',
         'status',
@@ -226,5 +227,81 @@ class Appointment extends Model
         ];
 
         return $labels[$this->priority] ?? 'Medium';
+    }
+
+    /**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+
+            if (is_array($value)) {
+                // Date range filter (example: filters[dates][date][0] = start, [1] = end)
+                if ($field === 'dates' && isset($value['date']) && is_array($value['date'])) {
+                    $query->whereHas('appointmentDates', function ($q) use ($value) {
+                        if (isset($value['date'][0])) {
+                            $q->where('date', '>=', $value['date'][0]);
+                        }
+                        if (isset($value['date'][1])) {
+                            $q->where('date', '<=', $value['date'][1]);
+                        }
+                    });
+                    continue;
+                }
+                
+                // You can add other nested filter types here
+                continue;
+            }
+
+            // only apply if the column actually exists
+            if (Schema::hasColumn($this->getTable(), $field)) {
+                $query->where($field, $value);
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Apply a free-text search across name/email/phone.
+     */
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if (strlen(trim($search)) === 0) {
+            return $query;
+        }
+
+        $search  = str_replace(',', '.', $search);
+
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where('description', 'like', "%{$search}%")
+                ->orWhereHas('lead', function ($qa) use ($search) {
+                    $qa->where('name', 'like', "%{$search}%");
+                    $qa->where('phone', 'like', "%{$search}%");
+                    $qa->orWhereHas('address', function ($qaa) use ($search) {
+                        $qaa->orWhere('street', 'like', "%{$search}%")
+                            ->orWhere('city', 'like', "%{$search}%");
+                    });
+                });
+        });
+    }
+
+    /**
+     * Apply multiple sort instructions as ['col1'=>'asc','col2'=>'desc']
+     */
+    public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
     }
 }

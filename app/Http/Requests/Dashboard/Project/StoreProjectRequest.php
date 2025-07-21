@@ -30,8 +30,8 @@ class StoreProjectRequest extends BaseRequest
             'description' => ['string', 'nullable'],
             'status' => ['required', Rule::enum(ProjectStatusEnum::class)],
             'start_date' => ['date', 'required'],
+            'end_date' => ['date', 'required'],
             'budget' => ['required', 'numeric', 'min:0'],
-            'profit' => ['nullable', 'numeric', 'min:0'],
 
             'address.*' => ['array', 'required', 'min:1'],
             'address.street' => ['required', 'string', 'max:255'],
