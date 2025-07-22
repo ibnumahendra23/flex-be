@@ -40,9 +40,9 @@ class ProjectService
         return $this->repository->store($input);
     }
 
-    public function update($id, array $data): Project
+    public function update(Project $data, array $input): Project
     {
-        return $this->repository->update($id, $data);
+        return $this->repository->update($data, $input);
     }
 
     public function destroy(array $ids, bool $force = false): Collection

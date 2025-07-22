@@ -20,8 +20,8 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->enum('status', ProjectStatusEnum::values())->default(ProjectStatusEnum::ACTIVE->value);
             $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
             $table->decimal('budget', 15, 2)->default(0);
-            $table->decimal('profit', 15, 2)->default(0);
             $table->timestamps();
             $table->softDeletes();
         });
@@ -107,7 +107,7 @@ return new class extends Migration
         Schema::create('project_notes', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
-            $table->uuid('created_by')->nullable();
+            $table->uuid('created_by');
             $table->uuid('assign_to')->nullable();
             $table->text('notes');
             $table->timestamps();

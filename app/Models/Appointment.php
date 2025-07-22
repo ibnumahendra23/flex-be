@@ -6,60 +6,61 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 class Appointment extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
-        'lead_id',
+        'company_id',
         'title',
         'description',
-        'date',
-        'start_time',
-        'end_time',
         'status',
-        'team_type',
-        'team_id',
-        'location',
-        'coordinates',
+        'appointment_type',
         'assigned_user_id',
-        'notes',
         'priority',
         'estimated_duration',
-        'is_confirmed',
-        'confirmed_at',
-        'confirmed_by',
-        'route_data',
     ];
 
-    protected $casts = [
-        'date' => 'date',
-        'start_time' => 'datetime:H:i',
-        'end_time' => 'datetime:H:i',
-        'coordinates' => 'array',
-        'route_data' => 'array',
-        'is_confirmed' => 'boolean',
-        'confirmed_at' => 'datetime',
-        'priority' => 'integer',
-        'estimated_duration' => 'decimal:1',
-    ];
+    // protected $casts = [
+    //     'date' => 'date',
+    //     'start_time' => 'datetime:H:i',
+    //     'end_time' => 'datetime:H:i',
+    //     'coordinates' => 'array',
+    //     'route_data' => 'array',
+    //     'is_confirmed' => 'boolean',
+    //     'confirmed_at' => 'datetime',
+    //     'priority' => 'integer',
+    //     'estimated_duration' => 'decimal:1',
+    // ];
 
-    protected $dates = [
-        'date',
-        'confirmed_at',
-        'created_at',
-        'updated_at',
-        'deleted_at',
-    ];
+    // protected $dates = [
+    //     'date',
+    //     'confirmed_at',
+    //     'created_at',
+    //     'updated_at',
+    //     'deleted_at',
+    // ];
 
+    public function appointmentLeads()
+    {
+        return $this->hasMany(AppointmentLead::class);
+    }
     /**
      * Get the lead associated with the appointment.
      */
-    public function lead(): BelongsTo
+    public function lead(): BelongsToMany
     {
-        return $this->belongsTo(Lead::class);
+        return $this->belongsToMany(Lead::class, 'appointment_leads', 'appointment_id', 'lead_id');
+    }
+
+    public function appointmentDates()
+    {
+        return $this->hasMany(AppointmentDate::class);
     }
 
     /**
@@ -170,30 +171,30 @@ class Appointment extends Model
     /**
      * Get full datetime for start
      */
-    public function getStartDatetimeAttribute()
-    {
-        return \Carbon\Carbon::parse($this->date->format('Y-m-d') . ' ' . $this->start_time);
-    }
+    // public function getStartDatetimeAttribute()
+    // {
+    //     return \Carbon\Carbon::parse($this->date->format('Y-m-d') . ' ' . $this->start_time);
+    // }
 
     /**
      * Get full datetime for end
      */
-    public function getEndDatetimeAttribute()
-    {
-        return \Carbon\Carbon::parse($this->date->format('Y-m-d') . ' ' . $this->end_time);
-    }
+    // public function getEndDatetimeAttribute()
+    // {
+    //     return \Carbon\Carbon::parse($this->date->format('Y-m-d') . ' ' . $this->end_time);
+    // }
 
     /**
      * Check if appointment is overdue
      */
-    public function getIsOverdueAttribute()
-    {
-        if ($this->status === 'completed') {
-            return false;
-        }
+    // public function getIsOverdueAttribute()
+    // {
+    //     if ($this->status === 'completed') {
+    //         return false;
+    //     }
         
-        return $this->start_datetime->isPast();
-    }
+    //     return $this->start_datetime->isPast();
+    // }
 
     /**
      * Check if appointment can be confirmed
@@ -226,5 +227,81 @@ class Appointment extends Model
         ];
 
         return $labels[$this->priority] ?? 'Medium';
+    }
+
+    /**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+
+            if (is_array($value)) {
+                // Date range filter (example: filters[dates][date][0] = start, [1] = end)
+                if ($field === 'dates' && isset($value['date']) && is_array($value['date'])) {
+                    $query->whereHas('appointmentDates', function ($q) use ($value) {
+                        if (isset($value['date'][0])) {
+                            $q->where('date', '>=', $value['date'][0]);
+                        }
+                        if (isset($value['date'][1])) {
+                            $q->where('date', '<=', $value['date'][1]);
+                        }
+                    });
+                    continue;
+                }
+                
+                // You can add other nested filter types here
+                continue;
+            }
+
+            // only apply if the column actually exists
+            if (Schema::hasColumn($this->getTable(), $field)) {
+                $query->where($field, $value);
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Apply a free-text search across name/email/phone.
+     */
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if (strlen(trim($search)) === 0) {
+            return $query;
+        }
+
+        $search  = str_replace(',', '.', $search);
+
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where('description', 'like', "%{$search}%")
+                ->orWhereHas('lead', function ($qa) use ($search) {
+                    $qa->where('name', 'like', "%{$search}%");
+                    $qa->where('phone', 'like', "%{$search}%");
+                    $qa->orWhereHas('address', function ($qaa) use ($search) {
+                        $qaa->orWhere('street', 'like', "%{$search}%")
+                            ->orWhere('city', 'like', "%{$search}%");
+                    });
+                });
+        });
+    }
+
+    /**
+     * Apply multiple sort instructions as ['col1'=>'asc','col2'=>'desc']
+     */
+    public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Repositories\Dashboard\Appointment;
 
 use App\Models\Appointment;
+use App\Models\AppointmentTask;
+use App\Models\CompanyTeam;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -32,7 +34,8 @@ interface AppointmentRepositoryInterface
     /**
      * Delete appointment
      */
-    public function destroy($id): bool;
+    public function destroy(Appointment $appointment, bool $force = false): Appointment;
+    public function getByIds(array $ids): Collection;
 
     /**
      * Confirm an appointment
@@ -68,4 +71,12 @@ interface AppointmentRepositoryInterface
      * Bulk update appointments
      */
     public function bulkUpdate(array $appointments): Collection;
+
+    public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator;
+    public function storeAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask;
+    public function updateAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask;
+    public function destroyAppointmentTasks(AppointmentTask $task, bool $force = false): AppointmentTask;
+    public function getAppointmentTaskByIds(array $ids): Collection;
+
+    public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator;
 }

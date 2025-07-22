@@ -48,4 +48,8 @@ class CostService
     {
         return $this->costRepository->attachments($data, $input);
     }
+    public function listAttachments(Cost $data, $request): LengthAwarePaginator
+    {
+        return $this->costRepository->listAttachments($data, $request);
+    }
 }

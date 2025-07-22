@@ -3,6 +3,8 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Appointment;
+use App\Models\AppointmentTask;
+use App\Models\CompanyTeam;
 use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,6 +26,11 @@ class AppointmentService
     public function index(Request $request): LengthAwarePaginator
     {
         return $this->repository->index($request);
+    }
+
+    public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator
+    {
+        return $this->repository->listAppointmentTeams($team, $request);
     }
 
     /**
@@ -53,9 +60,14 @@ class AppointmentService
     /**
      * Delete appointment
      */
-    public function destroy($id): bool
+    public function destroy(array $ids, bool $force = false): Collection
     {
-        return $this->repository->destroy($id);
+        $leads = $this->repository->getByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroy($lead, $force);
+        }
+        
+        return $leads;
     }
 
     /**
@@ -113,5 +125,32 @@ class AppointmentService
     public function bulkUpdate(array $appointments): Collection
     {
         return $this->repository->bulkUpdate($appointments);
+    }
+
+    public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator
+    {
+        return $this->repository->listAppointmentTasks($team_id, $request);
+    }
+
+    public function storeAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask
+    {
+        return $this->repository->storeAppointmentTasks($team_id, $input);
+    }
+    public function updateAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask
+    {
+        return $this->repository->updateAppointmentTasks($team_id, $input);
+    }
+    public function destroyAppointmentTasks(CompanyTeam $team_id, array $ids, bool $force = false): Collection
+    {
+        if (!CompanyTeam::where('id', $team_id->id)->exists()) {
+            throw new \Exception('Team not found');
+        }
+
+        $tasks = $this->repository->getAppointmentTaskByIds($ids);
+        foreach ($tasks as $task) {
+            $this->repository->destroyAppointmentTasks($task, $force);
+        }
+        
+        return $tasks;
     }
 }

@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Cost\StoreCostRequest;
 use App\Http\Requests\Dashboard\Cost\UpdateCostRequest;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\CostAttachmentResource;
 use App\Http\Resources\Dashboard\CostResource;
 use App\Models\Cost;
 use App\Services\Dashboard\CostService;
@@ -121,5 +122,15 @@ class CostController extends Controller
         $costs = $request->all();
 
         return Excel::download(new CostExport($costs), 'costs_' . now()->format('Y_m_d_H_i_s') . '.xlsx');
+    }
+
+    public function listAttachments(Cost $data, Request $request): JsonResponse
+    {
+        $res = $this->service->listAttachments($data, $request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(CostAttachmentResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
     }
 }

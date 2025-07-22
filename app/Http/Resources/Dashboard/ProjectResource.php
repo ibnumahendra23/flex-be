@@ -39,7 +39,6 @@ class ProjectResource extends BaseResource
             'status_label' => $statusEnum->label(),
             'start_date' => $this->start_date,
             'budget' => $this->budget,
-            'profit' => $this->profit,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'address' => $this->address,

@@ -4,6 +4,8 @@ namespace App\Repositories\Dashboard\Cost;
 
 use App\Helpers\FileHelper;
 use App\Models\Cost;
+use App\Models\CostAttachment;
+use App\Models\Project;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -110,6 +112,19 @@ class CostRepository implements CostRepositoryInterface
             $cost->costAttachments()->whereIn('url', $attachmentTodelete)->delete();
 
         return $cost;
+    }
+
+    public function listAttachments(Cost $data, Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+        $query = CostAttachment::where('cost_id', $data->id);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
     }
 
 }

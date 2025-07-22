@@ -53,6 +53,7 @@ class QuoteResource extends JsonResource
             ])
         ),
         'items' => QuoteItemResource::collection($this->whenLoaded('quoteItems')),
+        'attachments' => $this->quoteAttachments,
     ];
 }
 }
