@@ -38,7 +38,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
     public function show($id): Invoice
     {
-        return Invoice::with(['company', 'project', 'items', 'lead'])->findOrFail($id);
+        return Invoice::with(['company', 'project', 'items.product', 'lead'])->findOrFail($id);
     }
 
     public function store(array $data): Invoice

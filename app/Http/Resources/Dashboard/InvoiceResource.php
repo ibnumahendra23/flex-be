@@ -27,7 +27,7 @@ class InvoiceResource extends BaseResource
             'total_amount' => $this->total_amount,
 
             'status' => $this->status,
-            'items' => $this->items,
+            'items' => QuoteItemResource::collection($this->whenLoaded('items')),
             'address' => $this->address,
             
             'leads' => $this->whenLoaded('lead', fn () =>

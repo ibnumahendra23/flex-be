@@ -60,4 +60,9 @@ class InvoiceItem extends Model
     //         $item->total_price = $item->quantity * $item->unit_price;
     //     });
     // }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(CompanyProduct::class);
+    }
 }

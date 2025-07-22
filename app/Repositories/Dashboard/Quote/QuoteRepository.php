@@ -73,7 +73,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
     public function show(Quote $quote): Quote
     {
-        $result = $quote->load(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses']);
+        $result = $quote->load(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses']);
         return $result;
     }
 

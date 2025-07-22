@@ -19,6 +19,7 @@ class QuoteItemResource extends JsonResource
             'quote_id' => $this->quote_id,
             'title' => $this->title,
             'product_id' => $this->product_id,
+            'product_title' => $this->whenLoaded('product', fn () => $this->product->title ?? ''),
             'description' => $this->description,
             // 'detailed_description' => $this->detailed_description,
             'quantity' => $this->quantity,

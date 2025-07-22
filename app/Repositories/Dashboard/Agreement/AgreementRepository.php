@@ -142,7 +142,7 @@ class AgreementRepository implements AgreementRepositoryInterface
         return $data->load([
         'lead.address',
         'quote',
-        'agremeentItems',
+        'agremeentItems.product',
         'agremeentExclusions',
         'agremeentAttachments',
         'agremeentPayment.terms',
