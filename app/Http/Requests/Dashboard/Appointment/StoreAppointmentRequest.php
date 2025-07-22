@@ -29,8 +29,8 @@ class StoreAppointmentRequest extends FormRequest
             'dates.*' => ['required', 'array', 'min:1'],
             'dates.*.date' => 'required|date',
             'dates.*.time' => 'required|date_format:H:i:s',
+            'dates.*.team_id' => ['nullable', 'uuid'],
 
-            'team_id' => ['nullable', 'uuid'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', Rule::enum(AppointmentStatusEnum::class)],

@@ -176,6 +176,46 @@ class ProjectService
         
         return $leads;
     }
+
+    public function listProjectCosts(Project $project, $request): LengthAwarePaginator
+    {
+        return $this->repository->listProjectCosts($project, $request);
+    }
+    
+    public function storeProjectCosts(Project $project, array $input): Collection
+    {
+        return $this->repository->storeProjectCosts($project, $input);
+    }
+    
+    public function destroyProjectCosts(array $ids, bool $force = false): Collection
+    {
+        $leads = $this->repository->getCostByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroyProjectCosts($lead, $force);
+        }
+        
+        return $leads;
+    }
+
+    public function listProjectLeads(Project $project, $request): LengthAwarePaginator
+    {
+        return $this->repository->listProjectLeads($project, $request);
+    }
+    
+    public function storeProjectLeads(Project $project, array $input): Collection
+    {
+        return $this->repository->storeProjectLeads($project, $input);
+    }
+    
+    public function destroyProjectLeads(array $ids, bool $force = false): Collection
+    {
+        $leads = $this->repository->getLeadByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroyProjectLeads($lead, $force);
+        }
+        
+        return $leads;
+    }
     
     public function profitCalculation(Project $project): array
     {

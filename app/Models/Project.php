@@ -132,6 +132,18 @@ class Project extends Model
 	{
 		return $this->hasMany(ProjectAppointment::class);
 	}
+	public function appointments()
+	{
+		return $this->belongsToMany(Appointment::class, 'project_appointments', 'project_id', 'appointment_id');
+	}
+	public function projectCosts()
+	{
+		return $this->hasMany(ProjectCost::class);
+	}
+	public function costs()
+	{
+		return $this->belongsToMany(Cost::class, 'project_costs', 'project_id', 'cost_id');
+	}
 	
 	protected static function boot()
 	{

@@ -42,6 +42,7 @@ return new class extends Migration
             $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
             $table->uuid('lead_id');
             $table->timestamps();
+            $table->softDeletes();
         });
         Schema::create('project_quotes', function (Blueprint $table) {
             $table->uuid('id')->primary();
@@ -132,6 +133,13 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+        Schema::create('project_costs', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->uuid('cost_id');
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
     /**
@@ -153,5 +161,6 @@ return new class extends Migration
         Schema::dropIfExists('project_notes');
         Schema::dropIfExists('project_tasks');
         Schema::dropIfExists('project_appointments');
+        Schema::dropIfExists('project_costs');
     }
 };

@@ -22,8 +22,8 @@ class ProjectAppointment extends Model
         return $this->belongsTo(Project::class);
     }
 
-    // public function appointment()
-    // {
-    //     return $this->belongsTo(CompanyUser::class, 'company_users_id', 'id');
-    // }
+    public function appointment()
+    {
+        return $this->belongsTo(Appointment::class);
+    }
 }

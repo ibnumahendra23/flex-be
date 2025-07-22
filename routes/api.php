@@ -93,6 +93,16 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::post('/create/{data}/appointments', [ProjectController::class, 'storeProjectAppointments']);
             Route::delete('/destroy/{data}/appointments', [ProjectController::class, 'destroyProjectAppointments']);
 
+            // Cost
+            Route::get('/list/{data}/costs', [ProjectController::class, 'listProjectCosts']);
+            Route::post('/create/{data}/costs', [ProjectController::class, 'storeProjectCosts']);
+            Route::delete('/destroy/{data}/costs', [ProjectController::class, 'destroyProjectCosts']);
+
+            // Lead
+            Route::get('/list/{data}/leads', [ProjectController::class, 'listProjectLeads']);
+            Route::post('/create/{data}/leads', [ProjectController::class, 'storeProjectLeads']);
+            Route::delete('/destroy/{data}/leads', [ProjectController::class, 'destroyProjectLeads']);
+
             // Profit Calculation
             Route::get('/profit-calculation/{data}', [ProjectController::class, 'profitCalculation']);
         });

@@ -29,6 +29,8 @@ class ProjectAppoinmentResource extends BaseResource
     {
         return [
             'id' => $this->id,
+            'title' => $this->appointment->title,
+            'description' => $this->appointment->description,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
