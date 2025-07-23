@@ -64,17 +64,16 @@ class AppointmentController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $this->authorize('viewAny', Appointment::class);
+        // $this->authorize('viewAny', Appointment::class);
         
-        $filters = $request->only([
-            'status', 'team_type', 'team_id', 'assigned_user_id', 
-            'start_date', 'end_date', 'priority', 'is_confirmed'
-        ]);
+        // $filters = $request->only([
+        //     'status', 'team_type', 'team_id', 'assigned_user_id', 
+        //     'start_date', 'end_date', 'priority', 'is_confirmed'
+        // ]);
 
         $res = $this->service->index($request);
 
-        return ResponseHelper::success(
-            paginate_with_resource(AppointmentResource::class, $res),
+        return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }

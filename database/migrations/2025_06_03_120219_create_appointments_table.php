@@ -61,6 +61,17 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+        Schema::create('appointment_addresses', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('appointment_id')->constrained('appointments')->cascadeOnDelete();
+            $table->string('street');
+            $table->string('postal_code');
+            $table->string('house_number');
+            $table->string('house_number_addition')->nullable();
+            $table->string('city');
+            $table->string('province')->nullable();
+            $table->timestamps();
+        });
     }
 
     /**
@@ -72,5 +83,6 @@ return new class extends Migration
         Schema::dropIfExists('appointment_leads');
         Schema::dropIfExists('appointment_dates');
         Schema::dropIfExists('appointment_tasks');
+        Schema::dropIfExists('appointment_addresses');
     }
 };

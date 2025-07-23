@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Schema;
 
 class Appointment extends Model
@@ -46,6 +47,10 @@ class Appointment extends Model
     //     'deleted_at',
     // ];
 
+    public function address(): HasOne
+    {
+        return $this->hasOne(AppointmentAddress::class);   
+    }
     public function appointmentLeads()
     {
         return $this->hasMany(AppointmentLead::class);

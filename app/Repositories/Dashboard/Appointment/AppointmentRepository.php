@@ -4,8 +4,10 @@ namespace App\Repositories\Dashboard\Appointment;
 
 use App\Exceptions\TranslatableException;
 use App\Models\Appointment;
+use App\Models\AppointmentDate;
 use App\Models\AppointmentTask;
 use App\Models\Company;
+use App\Models\CompanyAgenda;
 use App\Models\CompanyTeam;
 use App\Models\Lead;
 use App\Models\User;
@@ -21,68 +23,96 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     /**
      * Get paginated appointments with filters
      */
-    public function index(Request $request): LengthAwarePaginator
+    public function index(Request $request): array
     {
+        $type = $request->input('type');
+        $filters = (array) $request->input('filters', []);
         $user = Auth::user();
-        $companyId = $user->company_id;
-        
-        $query = Appointment::query()
-            ->whereHas('lead', function ($query) use ($companyId) {
-                $query->where('company_id', $companyId);
+        $company = $user->mainCompany();
+
+        $companyAgenda = CompanyAgenda::where('company_id', $company->id)->get();
+
+        $appointmentDates = AppointmentDate::with(['appointment', 'companyTeam'])
+            ->whereHas('appointment', function ($q) use ($company) {
+                $q->where('company_id', $company->id)
+                ->whereNull('deleted_at');
             })
-            ->with(['lead', 'team', 'assignedUser', 'confirmedBy']);
+            ->whereHas('companyTeam', function ($q) use ($type) {
+                $q->where('type', $type);
+            })
+            ->filter($filters)
+            ->get();
 
-        // Apply filters
-        $filters = $request->all();
-        
-        if (!empty($filters['status'])) {
-            $query->byStatus($filters['status']);
-        }
+        // Transformasi ke bentuk array terstruktur
+         $result = [];
 
-        if (!empty($filters['team_type'])) {
-            $query->byTeamType($filters['team_type']);
-        }
+        foreach ($appointmentDates as $slot) {
+            $team = $slot->companyTeam;
+            $appointment = $slot->appointment;
+            $teamId = $team->id;
+            $teamColor = $team->color ?? '#cccccc';
+            $date = $slot->date;
+            $time = $slot->time;
 
-        if (!empty($filters['team_id'])) {
-            $query->byTeam($filters['team_id']);
-        }
+            // Inisialisasi tim jika belum ada
+            if (!isset($result[$teamId])) {
+                $result[$teamId] = [
+                    'team_id' => $teamId,
+                    'team_name' => $team->name,
+                    'team_color' => $teamColor,
+                    'slots' => [],
+                    'created_at' => $team->created_at,
+                    'updated_at' => $team->updated_at,
+                ];
+            }
 
-        if (!empty($filters['assigned_user_id'])) {
-            $query->byAssignedUser($filters['assigned_user_id']);
-        }
+            // Inisialisasi slot per tanggal
+            $slotIndex = collect($result[$teamId]['slots'])->search(fn ($s) => $s['date'] === $date);
 
-        if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
-            $query->byDateRange($filters['start_date'], $filters['end_date']);
-        }
+            if ($slotIndex === false) {
+                $result[$teamId]['slots'][] = [
+                    'date' => $date,
+                    'slot_items' => [],
+                ];
+                $slotIndex = count($result[$teamId]['slots']) - 1;
+            }
 
-        if (isset($filters['is_confirmed'])) {
-            if ($filters['is_confirmed']) {
-                $query->confirmed();
-            } else {
-                $query->unconfirmed();
+            // Cek apakah waktu sudah ada
+            $slotItems =& $result[$teamId]['slots'][$slotIndex]['slot_items'];
+            $timeIndex = collect($slotItems)->search(fn ($s) => $s['time'] === $time);
+
+            $available = $companyAgenda->where('start_time', $time)->first();
+            if ($timeIndex === false) {
+                $slotItems[] = [
+                    'time' => $time,
+                    'count_appointment' => 1,
+                    'available' => $type === "sales" ? $available['sales_appointment'] : $available['executor_appointment'],
+                    'appointments' => [[
+                        'id' => $appointment->id,
+                        'title' => $appointment->title,
+                        'description' => $appointment->description,
+                        'status' => $appointment->status,
+                        'created_at' => $appointment->created_at,
+                        'updated_at' => $appointment->updated_at,
+                        'address' => $appointment->address ? $appointment->address->address : null,
+                    ]],
+                ];
+            } 
+            else {
+                $slotItems[$timeIndex]['count_appointment'] += 1;
+                $slotItems[$timeIndex]['available'] = $type === "sales" ? $available['sales_appointment'] : $available['executor_appointment'];
+                $slotItems[$timeIndex]['appointments'][] = [
+                    'id' => $appointment->id,
+                    'title' => $appointment->title,
+                    'description' => $appointment->description,
+                    'status' => $appointment->status,
+                    'created_at' => $appointment->created_at,
+                    'updated_at' => $appointment->updated_at,
+                ];
             }
         }
 
-        if (!empty($filters['priority'])) {
-            $query->where('priority', $filters['priority']);
-        }
-
-        if (!empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('lead', function ($leadQuery) use ($search) {
-                    $leadQuery->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%");
-                })
-                ->orWhere('notes', 'like', "%{$search}%")
-                ->orWhere('title', 'like', "%{$search}%");
-            });
-        }
-
-        return $query->orderBy('date', 'asc')
-                    ->orderBy('start_time', 'asc')
-                    ->paginate($request->input('per_page', 20));
+        return array_values($result);
     }
 
     public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator
@@ -156,7 +186,17 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 }
             }
 
-
+            // create appointment address
+            if (!empty($data['address'])) {
+                $appointment->address()->create([
+                    'street' => $data['address']['street'],
+                    'postal_code' => $data['address']['postal_code'],
+                    'house_number' => $data['address']['house_number'],
+                    'house_number_addition' => $data['address']['house_number_addition'] ?? null,
+                    'city' => $data['address']['city'],
+                    'province' => $data['address']['province'] ?? null,
+                ]);
+            }
             
             return $appointment->load(['lead.address', 'appointmentDates']);
         });
@@ -201,6 +241,23 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 ]);
             }
         }
+
+        // update appointment address
+            if (!empty($data['address']['street']) && !empty($data['address']['postal_code']) && !empty($data['address']['house_number']) && !empty($data['address']['city'])) {
+                $agreementAddress = $appointment->address()->first();
+                if (!$agreementAddress) {
+                    $appointment->address()->create([
+                        'street' => $data['address']['street'],
+                        'postal_code' => $data['address']['postal_code'],
+                        'house_number' => $data['address']['house_number'],
+                        'house_number_addition' => $data['address']['house_number_addition'] ?? null,
+                        'city' => $data['address']['city'],
+                        'province' => $data['address']['province'] ?? null,
+                    ]);
+                } else {
+                    $agreementAddress->update($data['address']);
+                }
+            }
         
         return $appointment->fresh(['lead', 'appointmentDates']);
     }

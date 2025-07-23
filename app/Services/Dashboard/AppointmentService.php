@@ -23,7 +23,7 @@ class AppointmentService
     /**
      * Get paginated appointments
      */
-    public function index(Request $request): LengthAwarePaginator
+    public function index(Request $request): array
     {
         return $this->repository->index($request);
     }

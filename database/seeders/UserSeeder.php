@@ -150,6 +150,34 @@ class UserSeeder extends Seeder
         $project->save();
     });
 
+        $agendas = [
+            [
+                'company_id' => $company->id,
+                'title' => 'morning',
+                'start_time' => '08:00:00',
+                'end_time' => '12:00:00',
+                'sales_appointment' => '3',
+                'executor_appointment' => '2',
+            ],
+            [
+                'company_id' => $company->id,
+                'title' => 'Dinner',
+                'start_time' => '13:00:00',
+                'end_time' => '18:00:00',
+                'sales_appointment' => '3',
+                'executor_appointment' => '2',
+            ],
+            [
+                'company_id' => $company->id,
+                'title' => 'Evening',
+                'start_time' => '19:00:00',
+                'end_time' => '24:00:00',
+                'sales_appointment' => '3',
+                'executor_appointment' => '2',
+            ]
+            ];
+        $company->company_agendas()->createMany($agendas);
+
         $agendaColors = [
             [
                 'company_id' => $company->id,
