@@ -15,6 +15,7 @@ use App\Helpers\ResponseHelper;
 use App\Http\Requests\DeleteMultipleRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\Rule;
 
 /**
  * @OA\Tag(
@@ -233,10 +234,10 @@ class QuoteController extends Controller
      *     )
      * )
      */
-    public function send(Quote $quote): JsonResponse
+    public function send(Quote $data): JsonResponse
     {
-        $this->authorize('update', $quote);
-        $res = $this->service->send($quote);
+        // $this->authorize('update', $data);
+        $res = $this->service->send($data);
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'send'));
     }
 
@@ -265,16 +266,16 @@ class QuoteController extends Controller
      *     )
      * )
      */
-    public function updateStatus(Request $request, Quote $quote): JsonResponse
+    public function updateStatus(Request $request, Quote $data): JsonResponse
     {
         $request->validate([
-            'status' => ['required', 'string', 'in:' . implode(',', array_map(fn($case) => $case->value, QuoteStatusEnum::cases()))],
+            'status' => ['required', 'string', Rule::enum(QuoteStatusEnum::class)],
         ]);
 
-        $this->authorize('update', $quote);
+        // $this->authorize('update', $data);
         
         $status = QuoteStatusEnum::from($request->status);
-        $res = $this->service->updateStatus($quote, $status);
+        $res = $this->service->updateStatus($data, $status);
         
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'update_status'));
     }

@@ -39,6 +39,23 @@ class CompanyInvitation extends Model
 	protected $table = 'company_invitations';
 	public $incrementing = false;
 
+    protected $fillable = [
+        'invited_by',
+        'company_id',
+        'company_user_role_id',
+        'name',
+        'email',
+        'phone',
+        'status',
+        'token',
+        'work_days',
+        'day_rate',
+        'start_time',
+        'end_time',
+        'accepted_at',
+        'expired_at'
+    ];
+
 	protected $casts = [
 		'accepted_at' => 'datetime'
 	];

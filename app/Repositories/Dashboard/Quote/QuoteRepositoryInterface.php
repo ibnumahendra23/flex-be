@@ -41,12 +41,12 @@ interface QuoteRepositoryInterface
     /**
      * Send quote
      */
-    public function send(string $id): Quote;
+    public function send(Quote $data): Quote;
     
     /**
      * Update quote status
      */
-    public function updateStatus(string $id, QuoteStatusEnum $status): Quote;
+    public function updateStatus(Quote $quote, QuoteStatusEnum $status): Quote;
     
     /**
      * Convert quote to invoice

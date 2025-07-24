@@ -71,17 +71,17 @@ class QuoteService
     /**
      * Send quote
      */
-    public function send($id): Quote
+    public function send(Quote $data): Quote
     {
-        return $this->repository->send($id);
+        return $this->repository->send($data);
     }
 
     /**
      * Update quote status
      */
-    public function updateStatus($id, QuoteStatusEnum $status): Quote
+    public function updateStatus(Quote $data, QuoteStatusEnum $status): Quote
     {
-        return $this->repository->updateStatus($id, $status);
+        return $this->repository->updateStatus($data, $status);
     }
 
     /**

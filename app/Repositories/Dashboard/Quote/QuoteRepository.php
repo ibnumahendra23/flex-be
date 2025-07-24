@@ -229,16 +229,14 @@ class QuoteRepository implements QuoteRepositoryInterface
         return $quote;
     }
 
-    public function send(string $id): Quote
+    public function send(Quote $data): Quote
     {
-        $quote = $this->show($id);
-        $quote->send();
-        return $quote->fresh(['lead', 'quoteItems']);
+        $data->send();
+        return $data->fresh(['lead', 'quoteItems']);
     }
 
-    public function updateStatus(string $id, QuoteStatusEnum $status): Quote
+    public function updateStatus(Quote $quote, QuoteStatusEnum $status): Quote
     {
-        $quote = $this->show($id);
         
         switch ($status) {
             case QuoteStatusEnum::ACCEPTED:
