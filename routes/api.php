@@ -32,6 +32,8 @@ use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use App\Http\Controllers\Dashboard\AppointmentController;
 use App\Http\Controllers\Dashboard\CostController;
+use App\Http\Controllers\Dashboard\PipelineCardController;
+use App\Http\Controllers\Dashboard\PipelineController;
 use App\Http\Controllers\Dashboard\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -193,6 +195,14 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::put('/remove-project/{data}', [CostController::class, 'removeProject']);
             Route::post('/attachments/{data}', [CostController::class, 'attachments']);
             Route::get('/attachments/{data}', [CostController::class, 'listAttachments']);
+        });
+
+        // Pipeline management (CRUD)
+        Route::prefix('pipeline-cards')->group(function () {
+            Route::get('/', [PipelineController::class, 'listPipelineCard']);
+            Route::post('/', [PipelineController::class, 'storePipelineCard']);
+            Route::put('/{data}', [PipelineController::class, 'updatePipelineCard']);
+            Route::delete('/', [PipelineController::class, 'destroyPipelineCard']);
         });
     });
 

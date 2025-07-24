@@ -37,8 +37,11 @@ use App\Repositories\Dashboard\Appointment\AppointmentRepository;
 use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
 use App\Repositories\Dashboard\Cost\CostRepository;
 use App\Repositories\Dashboard\Cost\CostRepositoryInterface;
+use App\Repositories\Dashboard\Pipeline\PipelineRepository;
+use App\Repositories\Dashboard\Pipeline\PipelineRepositoryInterface;
 use App\Repositories\Dashboard\Product\ProductRepository;
 use App\Repositories\Dashboard\Product\ProductRepositoryInterface;
+use Illuminate\Process\Pipe;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -63,6 +66,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
         $this->app->bind(AgreementRepositoryInterface::class, AgreementRepository::class);
         $this->app->bind(CostRepositoryInterface::class, CostRepository::class);
+        $this->app->bind(PipelineRepositoryInterface::class, PipelineRepository::class);
     }
 
     public function boot()

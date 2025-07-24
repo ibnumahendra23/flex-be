@@ -21,6 +21,7 @@ use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
 use App\Models\Lead;
+use App\Models\PipelineCard;
 use App\Models\Project;
 use App\Models\WorkAgreement;
 use App\Models\WorkAgreementExclusion;
@@ -346,6 +347,75 @@ class UserSeeder extends Seeder
             'company_id' => $company->id,
         ]);
 
+        $pipelines = [
+            [
+                'company_id' => $company->id,
+                'color' => '#3b82f6',
+                'title' => 'Still to call',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '1x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '2x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '3x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '4x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '5x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '6x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => 'Scheduled',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => 'Fallen',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+
+        ];
+        foreach ($pipelines as $value) {
+            PipelineCard::create($value);
+        }
     }
 }
 
