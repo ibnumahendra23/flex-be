@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Pipeline;
 
+use App\Models\Pipeline;
 use App\Models\PipelineCard;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -14,4 +15,10 @@ interface PipelineRepositoryInterface
     public function getPipelineCardByIds(array $ids): Collection;
     public function destroyPipelineCard(PipelineCard $pipelineCard, bool $force = false): PipelineCard;
     public function updatePipelineCard(PipelineCard $pipelineCard, array $input): PipelineCard;
+
+    public function listPipelines(PipelineCard $data, Request $request): LengthAwarePaginator;
+    public function storePipelines(array $data): Pipeline;
+    public function getPipelineByIds(array $ids): Collection;
+    public function destroyPipelines(Pipeline $pipeline, bool $force = false): Pipeline;
+    public function updatePipelines(Pipeline $pipeline, array $input): Pipeline;
 }

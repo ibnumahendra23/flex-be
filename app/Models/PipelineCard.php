@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PipelineCard extends Model
 {
-    use SoftDeletes, HasFactory, HasUuids;
+  use SoftDeletes, HasFactory, HasUuids;
     
 	protected $fillable = [
 		'company_id',

@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Services\Dashboard;
+
+use App\Repositories\Dashboard\Admin\AdminRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+
+class AdminService
+{
+
+    public function __construct(
+        protected AdminRepositoryInterface $adminRepository
+    ) {}
+
+    public function listMembers($request): LengthAwarePaginator
+    {
+        return $this->adminRepository->listMembers($request);
+    }
+
+}

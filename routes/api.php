@@ -197,12 +197,20 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/attachments/{data}', [CostController::class, 'listAttachments']);
         });
 
-        // Pipeline management (CRUD)
+        // Pipeline card management (CRUD)
         Route::prefix('pipeline-cards')->group(function () {
             Route::get('/', [PipelineController::class, 'listPipelineCard']);
             Route::post('/', [PipelineController::class, 'storePipelineCard']);
             Route::put('/{data}', [PipelineController::class, 'updatePipelineCard']);
             Route::delete('/', [PipelineController::class, 'destroyPipelineCard']);
+        });
+
+        // Pipeline management (CRUD)
+        Route::prefix('pipelines')->group(function () {
+            Route::get('/card/{data}', [PipelineController::class, 'listPipelines']);
+            Route::post('/', [PipelineController::class, 'storePipelines']);
+            Route::put('/{data}', [PipelineController::class, 'updatePipelines']);
+            Route::delete('/', [PipelineController::class, 'destroyPipelines']);
         });
     });
 
@@ -304,7 +312,13 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         ->parameters(['lead' => 'data']);
     Route::delete('/lead', [LeadController::class, 'destroy']);
 
+    Route::prefix('admin')->middleware('admin')->group(function () {
 
+        // Members
+        // Route::prefix('members')->group(function () {
+        //     Route::get('/', [AdminController::class, 'listMembers']);
+        // });
+    });
 });
 
 // ----------------------

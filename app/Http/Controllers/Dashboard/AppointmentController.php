@@ -143,7 +143,7 @@ class AppointmentController extends Controller
      */
     public function show(Appointment $appointment): JsonResponse
     {
-        $this->authorize('view', $appointment);
+        // $this->authorize('view', $appointment);
         $res = $this->service->show($appointment->id);
         return ResponseHelper::success(new AppointmentResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }

@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Pipeline;
 
+use App\Models\Pipeline;
 use App\Models\PipelineCard;
 use DB;
 use Illuminate\Database\Eloquent\Collection;
@@ -60,4 +61,53 @@ class PipelineRepository implements PipelineRepositoryInterface
         });
     }
 
+    //=================================== Pipeline ================================\\
+    public function listPipelines(PipelineCard $data, Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+        $query = Pipeline::where('company_id', $mainCompany->id)
+        ->where('pipeline_card_id', $data->id)->with('lead.address');
+
+        return $query->paginate($perPage);
+    }
+
+    public function storePipelines(array $data): Pipeline
+    {
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+        $data['company_id'] = $mainCompany->id;
+
+        return DB::transaction(function () use ($data) {
+            return Pipeline::create($data);
+        });   
+    }
+    public function getPipelineByIds(array $ids): Collection
+    {
+        return Pipeline::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+
+    public function destroyPipelines(Pipeline $pipeline, bool $force = false): Pipeline
+    {
+        if ($force && $pipeline->trashed()) {
+            $pipeline->forceDelete();
+        } else {
+            $pipeline->delete();
+        }
+
+        return $pipeline;
+    }
+
+    public function updatePipelines(Pipeline $pipeline, array $input): Pipeline
+    {
+        return DB::transaction(function () use ($pipeline, $input) {
+            $pipeline->update($input);
+
+            return $pipeline;
+        });
+    }
 }

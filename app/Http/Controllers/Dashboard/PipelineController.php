@@ -6,9 +6,13 @@ use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Pipeline\StorePipelineCardRequest;
+use App\Http\Requests\Dashboard\Pipeline\StorePipelineRequest;
 use App\Http\Requests\Dashboard\Pipeline\UpdatePipelineCardRequest;
+use App\Http\Requests\Dashboard\Pipeline\UpdatePipelineRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\PipelineCardResource;
+use App\Http\Resources\Dashboard\PipelineResource;
+use App\Models\Pipeline;
 use App\Models\PipelineCard;
 use App\Services\Dashboard\PipelineService;
 use Illuminate\Http\JsonResponse;
@@ -57,5 +61,38 @@ class PipelineController extends Controller
         // $this->authorize('update', $data);
         $res = $this->service->updatePipelineCard($data, $request->validated());
         return ResponseHelper::success(new PipelineCardResource($res), ModuleLangHelper::get($this->moduleName, 'card_update'));
+    }
+
+    //=================================== Pipeline ================================\\
+    public function listPipelines(PipelineCard $data, Request $request): JsonResponse
+    {
+        $res = $this->service->listPipelines($data, $request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(PipelineResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'list')
+        );
+    }
+    public function storePipelines(StorePipelineRequest $request): JsonResponse
+    {
+        $res = $this->service->storePipelines($request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
+    }
+    public function destroyPipelines(DeleteMultipleRequest $request): JsonResponse
+    {
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyPipelines($ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function updatePipelines(UpdatePipelineRequest $request, Pipeline $data): JsonResponse
+    {
+        // $this->authorize('update', $data);
+        $res = $this->service->updatePipelines($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update'));
     }
 }

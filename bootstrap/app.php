@@ -2,6 +2,7 @@
 
 use App\Exceptions\TranslatableException;
 use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\IsAdmin;
 use App\Http\Middleware\Localize;
 use Bepsvpt\SecureHeaders\SecureHeadersMiddleware;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -71,6 +72,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // 'block-in-production' => BlockInProduction::class,
             'verified'            => EnsureEmailIsVerified::class,
             'localize' => Localize::class,
+            'admin' => IsAdmin::class
             // 'throttle_login'      => ThrottleLogin::class,
         ]);
     })
