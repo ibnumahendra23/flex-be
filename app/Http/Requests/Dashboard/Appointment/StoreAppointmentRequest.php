@@ -24,7 +24,7 @@ class StoreAppointmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'leads' => ['required', 'array', 'min:1'],
+            'leads' => ['required', 'array', 'min:1', 'exists:leads,id'],
             'leads.*' => ['uuid'],
             'dates.*' => ['required', 'array', 'min:1'],
             'dates.*.date' => 'required|date',
