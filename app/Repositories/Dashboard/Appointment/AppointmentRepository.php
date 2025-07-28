@@ -41,6 +41,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 $q->where('type', $type);
             })
             ->filter($filters)
+            ->orderBy('date', 'asc')
             ->get();
 
         // Transformasi ke bentuk array terstruktur
@@ -487,19 +488,14 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     /**
      * Bulk update appointments
      */
-    public function bulkUpdate(array $appointments): Collection
+    public function statusUpdate(array $appointment): Appointment
     {
-        $updatedAppointments = collect();
+        $appointment = $this->show($appointment['appointment_id']);
+        $appointment->status = $appointment['status'];
 
-        DB::transaction(function () use ($appointments, &$updatedAppointments) {
-            foreach ($appointments as $appointmentData) {
-                $appointment = $this->show($appointmentData['id']);
-                $this->update($appointment->id, $appointmentData);
-                $updatedAppointments->push($appointment->fresh());
-            }
-        });
+        $appointment->save();
 
-        return $updatedAppointments;
+        return $appointment;
     }
 
     /**

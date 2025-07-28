@@ -30,6 +30,7 @@ return new class extends Migration
             $table->decimal('total_inc_vat', 15, 2)->default(0);
             $table->decimal('total_amount', 15, 2);
             $table->text('general_term_conditions');
+            $table->string('signature_customer')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

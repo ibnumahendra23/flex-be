@@ -122,9 +122,9 @@ class AppointmentService
     /**
      * Bulk update appointments
      */
-    public function bulkUpdate(array $appointments): Collection
+    public function statusUpdate(array $appointments): Appointment
     {
-        return $this->repository->bulkUpdate($appointments);
+        return $this->repository->statusUpdate($appointments);
     }
 
     public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator

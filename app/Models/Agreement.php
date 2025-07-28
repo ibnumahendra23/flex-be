@@ -30,7 +30,8 @@ class Agreement extends Model
         'discount_type',
         'total_inc_vat',
         'total_amount',
-        'general_term_conditions'
+        'general_term_conditions',
+        'signature_customer'
     ];
 
     protected $casts = [

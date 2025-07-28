@@ -70,7 +70,7 @@ interface AppointmentRepositoryInterface
     /**
      * Bulk update appointments
      */
-    public function bulkUpdate(array $appointments): Collection;
+    public function statusUpdate(array $appointment): Appointment;
 
     public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator;
     public function storeAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask;

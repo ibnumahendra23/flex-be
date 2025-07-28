@@ -131,7 +131,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('appointments/dashboard', [AppointmentController::class, 'dashboard']);
         Route::get('appointments/team-availability', [AppointmentController::class, 'teamAvailability']);
         Route::post('appointments/optimize-route', [AppointmentController::class, 'optimizeRoute']);
-        Route::post('appointments/bulk-update', [AppointmentController::class, 'bulkUpdate']);
+        Route::put('appointments/status-update', [AppointmentController::class, 'statusUpdate']);
 
         // Appointment Task management (CRUD)
         Route::get('appointments/{team_id}/task', [AppointmentController::class, 'listAppointmentTasks']);

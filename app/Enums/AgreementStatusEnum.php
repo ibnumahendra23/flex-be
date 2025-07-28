@@ -12,6 +12,7 @@ enum AgreementStatusEnum: string
     case EXPIRED = 'expired';
     case COMPLETED = 'completed';
     case CANCELLED = 'cancelled';
+    case CREATED = 'created';
     
     public static function values(): array
     {

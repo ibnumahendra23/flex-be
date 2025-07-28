@@ -11,6 +11,7 @@ enum InvoiceStatusEnum: string
     case CANCELLED = 'cancelled';
     case WITH_BAILIFF = 'with_bailiff';
     case LAWSUIT = 'lawsuit';
+    case CREATED = 'created';
 
     public static function values(): array
     {

@@ -79,7 +79,7 @@ class CompanyInvitation extends Model
 
     public function roles()
 	{
-		return $this->belongsTo(CompanyUserRole::class,  'role', 'id');
+		return $this->belongsTo(CompanyUserRole::class,  'company_user_role_id', 'id');
 	}
 
 	/**

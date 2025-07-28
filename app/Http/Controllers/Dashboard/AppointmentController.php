@@ -490,30 +490,20 @@ class AppointmentController extends Controller
      *     )
      * )
      */
-    public function bulkUpdate(Request $request): JsonResponse
+    public function statusUpdate(Request $request): JsonResponse
     {
-        $request->validate([
-            'appointment_ids' => 'required|array',
-            'appointment_ids.*' => 'uuid|exists:appointments,id',
-            'updates' => 'required|array',
-            'updates.status' => 'nullable|in:scheduled,completed,quote_request,warranty,new_assignment,extra_assignment,canceled,rescheduled',
-            'updates.team_id' => 'nullable|uuid|exists:company_teams,id',
-            'updates.assigned_user_id' => 'nullable|uuid|exists:users,id',
-            'updates.priority' => 'nullable|integer|min:1|max:5'
+        $request = $request->validate([
+            'status' => 'required',
+            'appointment_id' => 'required|uuid|exists:appointments,id',
         ]);
 
-        $this->authorize('viewAny', Appointment::class);
-        $company = $request->user()->mainCompany();
+        // $this->authorize('viewAny', Appointment::class);
+        // $company = $request->user()->mainCompany();
         
-        $updatedAppointments = $this->service->bulkUpdate(
-            $company->id,
-            $request->appointment_ids,
-            $request->updates
-        );
+        $res = $this->service->statusUpdate($request);
 
-        return ResponseHelper::success(
-            AppointmentResource::collection($updatedAppointments),
-            ModuleLangHelper::get($this->moduleName, 'bulk_update')
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'update')
         );
     }
 

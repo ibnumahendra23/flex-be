@@ -36,6 +36,7 @@ class Quote extends Model
         'accepted_at',
         'rejected_at',
         'revised_at',
+        'signature_customer'
     ];
 
     protected $casts = [

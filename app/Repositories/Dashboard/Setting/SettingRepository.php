@@ -757,7 +757,7 @@ class SettingRepository implements SettingRepositoryInterface
             'path' => $attachmentData['path']
         ]);
         }
-
+        $signature->signature_name = $input['signature_name'];
         $signature->mail_signature = $input['mail_signature'];
         $signature->save();
 
