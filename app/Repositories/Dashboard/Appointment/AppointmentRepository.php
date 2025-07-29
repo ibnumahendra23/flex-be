@@ -142,6 +142,28 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         return $query->paginate($perPage);
     }
 
+    public function listAppointmentDays(Request $request): LengthAwarePaginator
+    {
+        $team_id  = $request->input('team_id');
+        $date  = $request->input('date');
+        $perPage = $request->input('per_page', 10);
+        
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+        $query = Appointment::where('company_id', $mainCompany->id)
+        ->whereHas('appointmentDates', function ($query) use ($date, $team_id) {
+            $query->where('date', $date);
+            if (!empty($team_id)) {
+                $query->where('company_team_id', $team_id);
+            }else{
+                $query->whereNull('company_team_id')->orWhere('company_team_id', '');
+            }
+        })
+        ->with('lead.address', 'appointmentDates');
+
+        return $query->paginate($perPage);
+    }
+
     /**
      * Get appointment by ID
      */
@@ -496,6 +518,16 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         $appointment->save();
 
         return $appointment;
+    }
+
+    public function teamUpdate(array $input): AppointmentDate
+    {
+        $appointmentDate = AppointmentDate::findOrFail($input['appointment_date_id']);
+        $appointmentDate->company_team_id = $input['team_id'];
+
+        $appointmentDate->save();
+
+        return $appointmentDate->load('appointment');
     }
 
     /**

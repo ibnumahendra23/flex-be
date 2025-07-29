@@ -3,6 +3,7 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Appointment;
+use App\Models\AppointmentDate;
 use App\Models\AppointmentTask;
 use App\Models\CompanyTeam;
 use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
@@ -31,6 +32,11 @@ class AppointmentService
     public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator
     {
         return $this->repository->listAppointmentTeams($team, $request);
+    }
+
+    public function listAppointmentDays(Request $request): LengthAwarePaginator
+    {
+        return $this->repository->listAppointmentDays($request);
     }
 
     /**
@@ -125,6 +131,11 @@ class AppointmentService
     public function statusUpdate(array $appointments): Appointment
     {
         return $this->repository->statusUpdate($appointments);
+    }
+
+    public function teamUpdate(array $input): AppointmentDate
+    {
+        return $this->repository->teamUpdate($input);
     }
 
     public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator

@@ -15,6 +15,7 @@ interface AppointmentRepositoryInterface
      * Get paginated appointments with optional filters
      */
     public function index(Request $request): array;
+    public function listAppointmentDays(Request $request): LengthAwarePaginator;
 
     /**
      * Get appointment by ID

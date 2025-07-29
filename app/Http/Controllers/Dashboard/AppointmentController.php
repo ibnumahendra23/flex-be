@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Exceptions\TranslatableException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AppointmentResource;
 use App\Models\Appointment;
@@ -16,8 +17,11 @@ use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\AppointmentTaskResource;
 use App\Http\Resources\AppointmentTeamResource;
 use App\Models\CompanyTeam;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * @OA\Tag(
@@ -84,6 +88,16 @@ class AppointmentController extends Controller
 
         return ResponseHelper::success(
             paginate_with_resource(AppointmentTeamResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+
+    public function listAppointmentDays(Request $request): JsonResponse
+    {
+        $res = $this->service->listAppointmentDays($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(AppointmentResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
@@ -506,6 +520,23 @@ class AppointmentController extends Controller
             ModuleLangHelper::get($this->moduleName, 'update')
         );
     }
+    public function teamUpdate(Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'team_id' => 'required',
+            'appointment_date_id' => 'required|uuid|exists:appointment_dates,id',
+        ]);
+
+        // $this->authorize('viewAny', Appointment::class);
+        // $company = $request->user()->mainCompany();
+        
+        $res = $this->service->teamUpdate($request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'update')
+        );
+    }
+    
 
     public function listAppointmentTasks(Request $request, CompanyTeam $team_id): JsonResponse
     {
@@ -535,5 +566,19 @@ class AppointmentController extends Controller
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
+    }
+
+    public function downloadPdf(CompanyTeam $team_id): Response
+    {
+        if(!$team_id) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.TEAM.NOT_FOUND',
+                'api.ERROR.TEAM.NOT_FOUND'
+            );
+        }
+        $data = ['title' => 'Appointment', 'content' => 'This is the report content.'];
+        $pdf = Pdf::loadView('pdf.appointment', $data); // Assuming 'pdf.report' is your Blade view
+        return $pdf->download('appointment.pdf'); // This triggers the download
     }
 }

@@ -132,12 +132,15 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('appointments/team-availability', [AppointmentController::class, 'teamAvailability']);
         Route::post('appointments/optimize-route', [AppointmentController::class, 'optimizeRoute']);
         Route::put('appointments/status-update', [AppointmentController::class, 'statusUpdate']);
+        Route::get('appointments/list-day', [AppointmentController::class, 'listAppointmentDays']);
+        Route::put('appointments/team-update', [AppointmentController::class, 'teamUpdate']);
 
         // Appointment Task management (CRUD)
         Route::get('appointments/{team_id}/task', [AppointmentController::class, 'listAppointmentTasks']);
         Route::post('appointments/{team_id}/task', [AppointmentController::class, 'storeAppointmentTasks']);
         Route::patch('appointments/{team_id}/task', [AppointmentController::class, 'updateAppointmentTasks']);
         Route::delete('appointments/{team_id}/task', [AppointmentController::class, 'destroyAppointmentTasks']);
+        Route::get('appointments/{team_id}/download-pdf', [AppointmentController::class, 'downloadPdf']);
 
         // Appointment Team management
         Route::get('appointment-team/{team_id}/list', [AppointmentController::class, 'listAppointmentTeams']);
