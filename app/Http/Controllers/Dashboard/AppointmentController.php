@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Spatie\Holidays\Holidays;
 
 /**
  * @OA\Tag(
@@ -580,5 +581,17 @@ class AppointmentController extends Controller
         $data = ['title' => 'Appointment', 'content' => 'This is the report content.'];
         $pdf = Pdf::loadView('pdf.appointment', $data); // Assuming 'pdf.report' is your Blade view
         return $pdf->download('appointment.pdf'); // This triggers the download
+    }
+
+    public function holidays(Request $request)
+    {
+        $country = $request->query('country', 'nl');
+        $start_date = $request->query('start_date');
+        $end_date = $request->query('end_date');
+
+        $holidays = Holidays::for($country)->getInRange($start_date, $end_date);
+        return ResponseHelper::success($holidays,
+            ModuleLangHelper::get($this->moduleName, 'holidays')
+        );
     }
 }

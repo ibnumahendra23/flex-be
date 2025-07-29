@@ -469,12 +469,26 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = ProjectDocument::where('project_id', $project->id)->where('type', $request->type);
+        $query = ProjectDocument::where('project_id', $project->id);
+
+        if ($request->type === 'quote') {
+            $query->with('quoteAttachments');
+        }
+
+        if ($request->type === 'agreement') {
+            $query->with('agreementAttachments');
+        }
+
+        if ($request->type === 'invoice') {
+            $query->with('invoiceAttachments');
+        }
+
         if (!empty($sorts)) {
             $query->sorts($sorts);
         } else {
             $query->orderBy('created_at', 'desc');
         }
+
         return $query->paginate($perPage);
     }
 

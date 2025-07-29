@@ -141,6 +141,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::patch('appointments/{team_id}/task', [AppointmentController::class, 'updateAppointmentTasks']);
         Route::delete('appointments/{team_id}/task', [AppointmentController::class, 'destroyAppointmentTasks']);
         Route::get('appointments/{team_id}/download-pdf', [AppointmentController::class, 'downloadPdf']);
+        Route::get('appointments/holidays', [AppointmentController::class, 'holidays']);
 
         // Appointment Team management
         Route::get('appointment-team/{team_id}/list', [AppointmentController::class, 'listAppointmentTeams']);
