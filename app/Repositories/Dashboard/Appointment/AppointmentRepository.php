@@ -83,11 +83,14 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             $timeIndex = collect($slotItems)->search(fn ($s) => $s['time'] === $time);
 
             $available = $companyAgenda->where('start_time', $time)->first();
+            if($available){
+                $available = $type === "sales" ? $available['sales_appointment'] : $available['executor_appointment'];
+            }
             if ($timeIndex === false) {
                 $slotItems[] = [
                     'time' => $time,
                     'count_appointment' => 1,
-                    'available' => $type === "sales" ? $available['sales_appointment'] : $available['executor_appointment'],
+                    'available' => $available ? $available : 0,
                     'appointments' => [[
                         'id' => $appointment->id,
                         'title' => $appointment->title,
@@ -202,7 +205,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 if (!empty($value['date']) && !empty($value['time'])) {
                     // dd(Carbon::parse($value['time'])->format('H:i:s'));
                     $appointment->appointmentDates()->create([
-                        'company_team_id' => $value['team_id'],
+                        'company_team_id' => $value['team_id'] ?? null,
                         'date' => Carbon::parse($value['date'])->format('Y-m-d'),
                         'time' => Carbon::parse($value['time'])->format('H:i:s'),
                     ]);
