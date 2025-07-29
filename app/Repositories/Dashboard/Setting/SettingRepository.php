@@ -34,6 +34,7 @@ use App\Models\WorkAgreement;
 use App\Models\WorkAgreementExclusion;
 use App\Models\WorkAgreementPayment;
 use App\Models\WorkAgreementPaymentTerm;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
@@ -312,11 +313,22 @@ class SettingRepository implements SettingRepositoryInterface
         return $user;
     }
 
-    public function deleteEmployeeUser(User $user): User
+    public function removeTeamEmployee(CompanyTeamUser $companyTeamUser, bool $force = false): CompanyTeamUser
     {
-        $user->delete();
+        if ($force && $companyTeamUser->trashed()) {
+            $companyTeamUser->forceDelete();
+        } else {
+            $companyTeamUser->delete();
+        }
 
-        return $user;
+        return $companyTeamUser;
+    }
+
+    public function getCompanyTeamUserByIds(array $ids): Collection
+    {
+        return CompanyTeamUser::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
     }
 
     public function listCompanyAgenda(Request $request, Company $company): LengthAwarePaginator

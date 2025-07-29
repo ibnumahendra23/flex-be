@@ -159,6 +159,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::put('/team/{data}', [SettingController::class, 'updateTeam']);
             Route::delete('/team/{data}', [SettingController::class, 'destroyTeam']);
             Route::post('/team/employee', [SettingController::class, 'addTeamEmployee']);
+            Route::delete('/team/{data}/employee', [SettingController::class, 'removeTeamEmployee']);
         });
 
         // Product management (CRUD)

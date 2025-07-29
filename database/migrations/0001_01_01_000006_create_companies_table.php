@@ -90,6 +90,7 @@ return new class extends Migration
             $table->decimal('day_rate', 15, 2)->nullable();
             $table->timestamp('joined_at')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('company_team_users', function (Blueprint $table) {
@@ -97,6 +98,7 @@ return new class extends Migration
             $table->foreignUuid('company_team_id')->constrained('company_teams')->cascadeOnDelete();
             $table->foreignUuid('company_user_id')->constrained('company_users')->cascadeOnDelete();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('company_user_permissions', function (Blueprint $table) {

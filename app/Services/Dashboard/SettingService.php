@@ -37,6 +37,7 @@ use App\Models\CompanyUser;
 use App\Models\Role;
 use App\Models\WorkAgreement;
 use App\Models\WorkDay;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -486,9 +487,21 @@ class SettingService
         return $this->repository->updateEmployeeUser($input);
     }
 
-    public function deleteEmployeeUser(User $user): User
+    public function removeTeamEmployee(CompanyTeam $data, array $ids, bool $force = false): Collection
     {
-        return $this->repository->deleteEmployeeUser($user);
+        if (!$data) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.TEAM.NOT_FOUND',
+                'api.ERROR.TEAM.NOT_FOUND',
+            );
+        }
+        $leads = $this->repository->getCompanyTeamUserByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->removeTeamEmployee($lead, $force);
+        }
+        
+        return $leads;
     }
 
     public function listCompanyAgenda(Request $request): LengthAwarePaginator

@@ -423,9 +423,9 @@ class SettingController extends Controller
         ModuleLangHelper::get($this->moduleName, 'add_team_employee'));
     }
 
-    public function deleteEmployeeUser(User $data): JsonResponse
+    public function removeTeamEmployee(CompanyTeam $data, DeleteMultipleRequest $request): JsonResponse
     {
-        $res = $this->service->deleteEmployeeUser($data);
+        $res = $this->service->removeTeamEmployee($data, $request->validated());
         return ResponseHelper::success($res,
         ModuleLangHelper::get($this->moduleName, 'delete_employee_user'));
     }

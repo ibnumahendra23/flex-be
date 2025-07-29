@@ -35,7 +35,8 @@ interface SettingRepositoryInterface
     public function destroyTeam(CompanyTeam $data): CompanyTeam;
     public function addTeamEmployee(array $input): CompanyTeamUser;
     public function updateEmployeeUser(array $input): User;
-    public function deleteEmployeeUser(User $user): User;
+    public function removeTeamEmployee(CompanyTeamUser $companyTeamUser, bool $force = false): CompanyTeamUser;
+    public function getCompanyTeamUserByIds(array $ids): Collection;
 
     public function inviteEmployee(Company $company, User $user, array $input, array $validWorkDays): CompanyInvitation;
     public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator;
