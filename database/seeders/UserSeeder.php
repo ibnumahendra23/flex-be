@@ -345,6 +345,7 @@ class UserSeeder extends Seeder
         $company->company_signature()->create([
             'mail_signature' => 'Yours sincerely,<br><br>[Name]<br><br>[Function]<br><br>[Company Name]<br>T: [Phone number]<br>E: [Email address]<br>W: [Website]',
             'company_id' => $company->id,
+            'signature_name' => 'admin'
         ]);
 
         $pipelines = [
