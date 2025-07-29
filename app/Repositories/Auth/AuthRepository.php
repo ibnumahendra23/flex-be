@@ -70,6 +70,7 @@ class AuthRepository implements AuthRepositoryInterface
                 'start_time' => $invitation->start_time,
                 'end_time' => $invitation->end_time,
                 'joined_at' => now(),
+                'day_rate' => $invitation->day_rate,
             ]);
 
             // Insert WorkDays
