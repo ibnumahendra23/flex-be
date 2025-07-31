@@ -136,22 +136,21 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function listAppointmentDays(Request $request): LengthAwarePaginator
     {
-        $team_id  = $request->input('team_id');
-        $date  = $request->input('date');
         $perPage = $request->input('per_page', 10);
+        $teamId = $request->input('company_team_id');
+        $date = $request->input('date');
         
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $query = Appointment::where('company_id', $mainCompany->id)
-        ->where('date', $date)
-        ->with(['appointment.lead.address']);
-        if ($team_id) {
-            $query->where('company_team_id', $team_id);
-        }else{
-            $query->whereNull('company_team_id')->orWhere('company_team_id', ""); // Include appointments without a team
-        };
+        ->with(['lead.address', 'address', 'time', 'team'])
+        ->whereDate('date', $date);
 
-        // dd($query->get()->toArray());
+        if (!empty($teamId)) {
+            $query->where('company_team_id', $teamId);
+        }else{
+            $query->whereNull('company_team_id');
+        };
 
         return $query->paginate($perPage);
     }

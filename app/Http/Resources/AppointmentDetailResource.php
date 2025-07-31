@@ -17,11 +17,12 @@ class AppointmentDetailResource extends JsonResource
         return [
             'id' => $this->id,
             'date' => $this->date,
+            'title' => $this->title,
+            'description' => $this->description,
             'time' => $this->time,
-            'title' => $this->appointment->title,
-            'description' => $this->appointment->description,
-            'lead' => $this->appointment->lead,
-            'team' => new CompanyTeamResource($this->whenLoaded('team')),
+            'lead' => $this->whenLoaded('lead'),
+            'team' => $this->whenLoaded('team'),
+            'address' => $this->whenLoaded('address'),
         ];
     }
 }
