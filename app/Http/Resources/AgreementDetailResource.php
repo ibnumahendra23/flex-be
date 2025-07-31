@@ -45,7 +45,7 @@ class AgreementDetailResource extends JsonResource
             'attachments' => $this->whenLoaded('agremeentAttachments'),
             'quotes' => $this->whenLoaded('quote'),
             'leads' => $this->whenLoaded('lead'),
-            'items' => QuoteItemResource::collection($this->whenLoaded('agremeentItems')),
+            'items' => QuoteItemResource::collection($this->whenLoaded('agreementItems')),
             'address' => $this->whenLoaded('agreementAddress'),
         ];
     }

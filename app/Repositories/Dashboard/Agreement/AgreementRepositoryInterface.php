@@ -15,4 +15,5 @@ interface AgreementRepositoryInterface
     public function getByIds(array $ids): Collection;
     public function destroyAgreement(Agreement $agreement, bool $force = false): Agreement;
     public function updateAgreement(Agreement $Agreement, array $input): Agreement;
+    public function send(Agreement $data, array $input): Agreement;
 }

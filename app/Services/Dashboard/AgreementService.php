@@ -45,4 +45,9 @@ class AgreementService
         
         return $leads;
     }
+
+    public function send(Agreement $data, array $input): Agreement
+    {
+        return $this->agremeentRepository->send($data, $input);
+    }
 }

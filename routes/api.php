@@ -184,6 +184,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/{data}', [AgreementController::class, 'showAgreement']);
             Route::patch('/{data}', [AgreementController::class, 'updateAgreement']);
             Route::delete('/', [AgreementController::class, 'destroyAgreement']);
+            Route::post('/{data}/send', [AgreementController::class, 'send']);
         });
 
         // Cost management (CRUD)

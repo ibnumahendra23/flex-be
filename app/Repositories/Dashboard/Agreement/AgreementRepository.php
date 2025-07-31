@@ -3,14 +3,18 @@
 namespace App\Repositories\Dashboard\Agreement;
 
 use App\Helpers\FileHelper;
+use App\Mail\Agreement\AgreementSend;
 use App\Models\Agreement;
 use App\Models\AgreementLead;
 use App\Models\AgreementPaymentTerm;
 use App\Models\CompanyProductCategory;
+use Barryvdh\DomPDF\Facade\Pdf;
 use DB;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Mail;
 use Str;
 
 class AgreementRepository implements AgreementRepositoryInterface
@@ -66,7 +70,7 @@ class AgreementRepository implements AgreementRepositoryInterface
             // create agreement activity
             if (!empty($data['items'])) {
                 foreach ($data['items'] as $value) {
-                    $agreement->agremeentItems()->create($value);
+                    $agreement->agreementItems()->create($value);
                 };
             }
 
@@ -142,7 +146,7 @@ class AgreementRepository implements AgreementRepositoryInterface
         return $data->load([
         'lead.address',
         'quote',
-        'agremeentItems.product',
+        'agreementItems.product',
         'agremeentExclusions',
         'agremeentAttachments',
         'agremeentPayment.terms',
@@ -204,26 +208,26 @@ class AgreementRepository implements AgreementRepositoryInterface
 
             // update agreement activity
             if (!empty($input['items'])) {
-                $existingActivityIds = $agreement->agremeentItems->pluck('id')->toArray();
+                $existingActivityIds = $agreement->agreementItems->pluck('id')->toArray();
                 $updatedActivityIds = [];
                 foreach ($input['items'] as $itemData) {
                 if (!empty($itemData['id'])) {
                         // Update existing item
-                        $item = $agreement->agremeentItems()->find($itemData['id']);
+                        $item = $agreement->agreementItems()->find($itemData['id']);
                         if ($item) {
                             $item->update($itemData);
                             $updatedActivityIds[] = $item->id;
                         }
                     } else {
                         // Create new item
-                        $newItem = $agreement->agremeentItems()->create($itemData);
+                        $newItem = $agreement->agreementItems()->create($itemData);
                         $updatedActivityIds[] = $newItem->id;
                     }
                 }
                 // Delete items not in the update request
                 $activityTodelete = array_diff($existingActivityIds, $updatedActivityIds);
                 if (!empty($activityTodelete)) {
-                    $agreement->agremeentItems()->whereIn('id', $activityTodelete)->delete();
+                    $agreement->agreementItems()->whereIn('id', $activityTodelete)->delete();
                 }
             }
 
@@ -347,6 +351,52 @@ class AgreementRepository implements AgreementRepositoryInterface
 
             return $agreement->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
         });
+    }
+
+    public function send(Agreement $data, array $input): Agreement
+    {
+        $data->send();
+
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+
+        // 1. Generate the PDF
+        $pdf = Pdf::loadView('pdf.agreement', ['content' => $data]);
+
+        // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
+        $pdfFileName = 'agreement_' . $data->id . '_' . time() . '.pdf'; // Tambahkan timestamp agar unik
+        $pdfTempFilePath = storage_path('app/tmp/' . $pdfFileName);
+        file_put_contents($pdfTempFilePath, $pdf->download());
+
+        // 3. Buat objek UploadedFile dari file sementara lokal
+        $uploadedFile = new UploadedFile(
+            $pdfTempFilePath,
+            $pdfFileName,
+            'application/pdf'
+        );
+
+        // 4. Upload file ke S3 menggunakan FileHelper::uploadFile
+        $attachmentData = FileHelper::uploadFile(
+            $uploadedFile, // Sekarang menggunakan objek UploadedFile yang benar
+            $mainCompany->id,
+            'agreements',
+            'company',
+            null
+        );
+
+        // Pastikan $attachmentData berisi URL publik dari file di S3
+        // Asumsi: $attachmentData['url'] atau $attachmentData->url adalah link ke S3
+        $attachmentLink = $attachmentData['url'] ?? null; // Sesuaikan jika strukturnya berbeda
+
+        // 5. Kirim email untuk setiap penerima
+        foreach ($input['emails'] as $to) {
+            Mail::to($to)->queue(new AgreementSend($data->id, $attachmentLink, $mainCompany, $input)); // Kirim link S3 & path file lokal
+        }
+
+        // 6. Hapus temporary file setelah selesai diupload dan dikirim
+        unlink($pdfTempFilePath);
+
+        return $data->fresh(['lead', 'agreementItems']);
     }
 
 }

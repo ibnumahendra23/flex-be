@@ -67,4 +67,12 @@ class AgreementController extends Controller
         $res = $this->service->updateAgreement($data, $request->validated());
         return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
+
+    public function send(Agreement $data, Request $request): JsonResponse
+    {
+        // $this->authorize('update', $data);
+        $res = $this->service->send($data, $request->all());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'send'));
+    }
+    
 }

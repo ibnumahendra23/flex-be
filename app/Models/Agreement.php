@@ -69,7 +69,7 @@ class Agreement extends Model
         return $this->belongsToMany(Quote::class, 'agreement_quotes', 'agreement_id', 'quote_id');
     }
 
-    public function agremeentItems(): HasMany
+    public function agreementItems(): HasMany
     {
         return $this->hasMany(AgreementItem::class);
     }
@@ -137,7 +137,7 @@ class Agreement extends Model
      */
     public function calculateTotals(): void
     {
-        $items = $this->agremeentItems;
+        $items = $this->agreementItems;
         
         $subtotal = $items->sum('total');
         $taxAmount = $subtotal * ($this->tax_rate / 100);
@@ -221,5 +221,13 @@ class Agreement extends Model
         }
 
         return $query;
+    }
+
+    public function send(): void
+    {
+        $this->update([
+            'status' => AgreementStatusEnum::SENT,
+            // 'sent_at' => now(),
+        ]);
     }
 }
