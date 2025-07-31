@@ -74,9 +74,9 @@ class InvoiceController extends Controller
         );
     }
 
-    public function sendInvoice(string $id): JsonResponse
+    public function sendInvoice(Invoice $id, Request $request): JsonResponse
     {
-        $res = $this->service->sendInvoice($id);
+        $res = $this->service->sendInvoice($id, $request->all());
         return ResponseHelper::success(
             new InvoiceResource($res),
             ModuleLangHelper::get($this->moduleName, 'send')

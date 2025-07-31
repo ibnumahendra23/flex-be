@@ -46,16 +46,9 @@ class InvoiceService
         return $invoices;
     }
 
-    public function sendInvoice($id): Invoice
+    public function sendInvoice(Invoice $data, array $input): Invoice
     {
-        $invoice = $this->repository->show($id);
-        
-        $invoice->update([
-            'status' => 'sent',
-            'sent_at' => now()
-        ]);
-
-        return $invoice;
+        return $this->repository->sendInvoice($data, $input);
     }
 
     public function updateStatus($id, string $status): Invoice

@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Mail\Invoice;
+
+use App\Models\Invoice;
+use Exception;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+
+class InvoiceSend extends Mailable
+{
+    use Queueable;
+    use SerializesModels;
+
+    /**
+     * Create a new message instance.
+     *
+     * @param Invoice $invoiceId
+     */
+    public function __construct(private string $invoiceId, private string $attachmentLink, private mixed $mainCompany, private mixed $input) {}
+
+    /**
+     * Get the message envelope.
+     */
+    public function envelope(): Envelope
+    {
+
+        $subject = __('email.invoice.subject', [
+            'invoice' => 'Invoice',
+        ]);
+
+        assert(is_string($subject));
+
+        return new Envelope(
+            subject: $this->input['subject'] ?? $subject, // Use the subject from input or default to the translated subject
+        );
+    }
+
+    public function build()
+    {
+        $invoice = Invoice::where('id', $this->invoiceId)->with('lead', 'items')->first();
+        $portalUrl = env('FRONTEND_URL'). '/portal/invoice/' . $invoice->id;
+
+        return $this->subject(__('email.invoice.subject'))
+                    ->view('emails.Invoice.invoice')
+                    ->with([
+                        'body' => $this->input['body'],
+                        'invoice' => $invoice,
+                        'mainCompany' => $this->mainCompany,
+                        'portalUrl' => $portalUrl,
+                    ]);
+    }
+
+    /**
+     * Get the attachments for the message.
+     *
+     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     */
+    public function attachments(): array
+    {
+        return [
+            "Invoice" => $this->attachmentLink
+        ];
+    }
+}

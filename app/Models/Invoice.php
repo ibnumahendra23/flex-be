@@ -214,4 +214,12 @@ class Invoice extends Model
             });
         });
     }
+
+    public function send(): void
+    {
+        $this->update([
+            'status' => InvoiceStatusEnum::SENT,
+            'sent_at' => now(),
+        ]);
+    }
 }

@@ -4,10 +4,15 @@ namespace App\Repositories\Dashboard\Invoice;
 
 use App\Enums\InvoiceStatusEnum;
 use App\Helpers\FileHelper;
+use App\Mail\Invoice\InvoiceSend;
 use App\Models\Invoice;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Laravel\Cashier\Checkout;
 
 class InvoiceRepository implements InvoiceRepositoryInterface
 {
@@ -217,5 +222,59 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             'total_paid' => $paid,
             'total_open' => $open,
         ];
+    }
+
+    public function sendInvoice(Invoice $data, array $input): Invoice
+    {
+        $data->send();
+
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+
+
+
+        // create invoice to stripe
+        // Checkout::guest()->create($data->invoice_number, [
+        //     'success_url' => route('create.invoice'),
+        //     'cancel_url' => route('your-cancel-route'),
+        // ]);
+
+        // 1. Generate the PDF
+        $pdf = Pdf::loadView('pdf.invoice', ['content' => $data]);
+
+        // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
+        $pdfFileName = 'invoice_' . $data->id . '_' . time() . '.pdf'; // Tambahkan timestamp agar unik
+        $pdfTempFilePath = storage_path('app/tmp/' . $pdfFileName);
+        file_put_contents($pdfTempFilePath, $pdf->download());
+
+        // 3. Buat objek UploadedFile dari file sementara lokal
+        $uploadedFile = new UploadedFile(
+            $pdfTempFilePath,
+            $pdfFileName,
+            'application/pdf'
+        );
+
+        // 4. Upload file ke S3 menggunakan FileHelper::uploadFile
+        $attachmentData = FileHelper::uploadFile(
+            $uploadedFile, // Sekarang menggunakan objek UploadedFile yang benar
+            $mainCompany->id,
+            'invoices',
+            'company',
+            null
+        );
+
+        // Pastikan $attachmentData berisi URL publik dari file di S3
+        // Asumsi: $attachmentData['url'] atau $attachmentData->url adalah link ke S3
+        $attachmentLink = $attachmentData['url'] ?? null; // Sesuaikan jika strukturnya berbeda
+
+        // 5. Kirim email untuk setiap penerima
+        foreach ($input['emails'] as $to) {
+            Mail::to($to)->queue(new InvoiceSend($data->id, $attachmentLink, $mainCompany, $input)); // Kirim link S3 & path file lokal
+        }
+
+        // 6. Hapus temporary file setelah selesai diupload dan dikirim
+        unlink($pdfTempFilePath);
+
+        return $data->fresh(['lead', 'items']);
     }
 }

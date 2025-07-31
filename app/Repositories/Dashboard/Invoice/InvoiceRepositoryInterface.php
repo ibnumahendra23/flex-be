@@ -15,4 +15,5 @@ interface InvoiceRepositoryInterface
     public function getByIds(array $ids): Collection;
     public function destroy(Invoice $invoice, bool $force = false): Invoice;
     public function summary(): array;
+    public function sendInvoice(Invoice $data, array $input): Invoice;
 }

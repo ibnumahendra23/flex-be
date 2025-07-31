@@ -62,7 +62,7 @@ class AgreementSend extends Mailable
     public function attachments(): array
     {
         return [
-            "Quotation" => $this->attachmentLink
+            "Agreement" => $this->attachmentLink
         ];
     }
 }
