@@ -549,16 +549,4 @@ class AppointmentController extends Controller
         $pdf = Pdf::loadView('pdf.appointment', $data); // Assuming 'pdf.report' is your Blade view
         return $pdf->download('appointment.pdf'); // This triggers the download
     }
-
-    public function holidays(Request $request)
-    {
-        $country = $request->query('country', 'nl');
-        $start_date = $request->query('start_date');
-        $end_date = $request->query('end_date');
-
-        $holidays = Holidays::for($country)->getInRange($start_date, $end_date);
-        return ResponseHelper::success($holidays,
-            ModuleLangHelper::get($this->moduleName, 'holidays')
-        );
-    }
 }
