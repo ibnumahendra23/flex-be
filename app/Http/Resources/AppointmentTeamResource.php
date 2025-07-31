@@ -19,10 +19,11 @@ class AppointmentTeamResource extends JsonResource
             'company_team_id' => $this->company_team_id,
             'title' => $this->title,
             'description' => $this->description,
-            'status' => $this->status,
+            'date' => $this->date,
+            // 'status' => $this->status,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'dates' => $this->whenLoaded('appointmentDates'),
+            'time' => $this->whenLoaded('time'),
             'lead' => $this->whenLoaded('lead'),
         ];
     }

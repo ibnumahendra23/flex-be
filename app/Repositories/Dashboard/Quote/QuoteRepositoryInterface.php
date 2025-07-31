@@ -41,7 +41,7 @@ interface QuoteRepositoryInterface
     /**
      * Send quote
      */
-    public function send(Quote $data): Quote;
+    public function send(Quote $data, array $input): Quote;
     
     /**
      * Update quote status

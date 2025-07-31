@@ -234,10 +234,10 @@ class QuoteController extends Controller
      *     )
      * )
      */
-    public function send(Quote $data): JsonResponse
+    public function send(Quote $data, Request $request): JsonResponse
     {
         // $this->authorize('update', $data);
-        $res = $this->service->send($data);
+        $res = $this->service->send($data, $request->all());
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'send'));
     }
 

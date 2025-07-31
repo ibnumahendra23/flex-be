@@ -6,10 +6,17 @@ use App\Models\Quote;
 use App\Models\Invoice;
 use App\Enums\QuoteStatusEnum;
 use App\Helpers\FileHelper;
+use App\Mail\Quote\QuotationSend;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\File as HttpFile;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 class QuoteRepository implements QuoteRepositoryInterface
 {
@@ -229,9 +236,49 @@ class QuoteRepository implements QuoteRepositoryInterface
         return $quote;
     }
 
-    public function send(Quote $data): Quote
+    public function send(Quote $data, array $input): Quote
     {
         $data->send();
+
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+
+        // 1. Generate the PDF
+        $pdf = Pdf::loadView('pdf.quotation', ['content' => $data]);
+
+        // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
+        $pdfFileName = 'quotation_' . $data->id . '_' . time() . '.pdf'; // Tambahkan timestamp agar unik
+        $pdfTempFilePath = storage_path('app/tmp/' . $pdfFileName);
+        file_put_contents($pdfTempFilePath, $pdf->download());
+
+        // 3. Buat objek UploadedFile dari file sementara lokal
+        $uploadedFile = new UploadedFile(
+            $pdfTempFilePath,
+            $pdfFileName,
+            'application/pdf'
+        );
+
+        // 4. Upload file ke S3 menggunakan FileHelper::uploadFile
+        $attachmentData = FileHelper::uploadFile(
+            $uploadedFile, // Sekarang menggunakan objek UploadedFile yang benar
+            $mainCompany->id,
+            'quotations',
+            'company',
+            null
+        );
+
+        // Pastikan $attachmentData berisi URL publik dari file di S3
+        // Asumsi: $attachmentData['url'] atau $attachmentData->url adalah link ke S3
+        $attachmentLink = $attachmentData['url'] ?? null; // Sesuaikan jika strukturnya berbeda
+
+        // 5. Kirim email untuk setiap penerima
+        foreach ($input['emails'] as $to) {
+            Mail::to($to)->queue(new QuotationSend($data->id, $attachmentLink, $mainCompany, $input)); // Kirim link S3 & path file lokal
+        }
+
+        // 6. Hapus temporary file setelah selesai diupload dan dikirim
+        unlink($pdfTempFilePath);
+
         return $data->fresh(['lead', 'quoteItems']);
     }
 

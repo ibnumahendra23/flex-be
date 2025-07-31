@@ -30,7 +30,7 @@ interface AppointmentRepositoryInterface
     /**
      * Update appointment
      */
-    public function update($id, array $data): Appointment;
+    public function update(Appointment $appointment, array $data): Appointment;
 
     /**
      * Delete appointment
@@ -71,8 +71,6 @@ interface AppointmentRepositoryInterface
     /**
      * Bulk update appointments
      */
-    public function statusUpdate(array $appointment): Appointment;
-
     public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator;
     public function storeAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask;
     public function updateAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask;

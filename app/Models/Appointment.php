@@ -23,8 +23,9 @@ class Appointment extends Model
         'status',
         'appointment_type',
         'assigned_user_id',
-        'priority',
-        'estimated_duration',
+        'company_team_id',
+        'date',
+        'company_agenda_id'
     ];
 
     // protected $casts = [
@@ -63,17 +64,12 @@ class Appointment extends Model
         return $this->belongsToMany(Lead::class, 'appointment_leads', 'appointment_id', 'lead_id');
     }
 
-    public function appointmentDates()
-    {
-        return $this->hasMany(AppointmentDate::class);
-    }
-
     /**
      * Get the company team assigned to the appointment.
      */
     public function team(): BelongsTo
     {
-        return $this->belongsTo(CompanyTeam::class, 'team_id');
+        return $this->belongsTo(CompanyTeam::class, 'company_team_id');
     }
 
     /**
@@ -90,6 +86,11 @@ class Appointment extends Model
     public function confirmedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'confirmed_by');
+    }
+
+    public function time(): BelongsTo
+    {
+        return $this->belongsTo(CompanyAgenda::class, 'company_agenda_id');
     }
 
     /**
@@ -243,27 +244,10 @@ class Appointment extends Model
             if ($value === null || $value === '' || $value === 'all') {
                 continue;
             }
-
-            if (is_array($value)) {
-                // Date range filter (example: filters[dates][date][0] = start, [1] = end)
-                if ($field === 'dates' && isset($value['date']) && is_array($value['date'])) {
-                    $query->whereHas('appointmentDates', function ($q) use ($value) {
-                        if (isset($value['date'][0])) {
-                            $q->where('date', '>=', $value['date'][0]);
-                        }
-                        if (isset($value['date'][1])) {
-                            $q->where('date', '<=', $value['date'][1]);
-                        }
-                    });
-                    continue;
-                }
-                
-                // You can add other nested filter types here
-                continue;
-            }
-
-            // only apply if the column actually exists
-            if (Schema::hasColumn($this->getTable(), $field)) {
+            if (is_array($value) && count($value) === 2 && $value[0] && $value[1]) {
+                $query->whereBetween($field, [$value[0], $value[1]]);
+            } else {
+                // Default: where biasa
                 $query->where($field, $value);
             }
         }

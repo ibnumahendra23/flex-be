@@ -14,6 +14,7 @@ use App\Http\Requests\Dashboard\Appointment\StoreAppointmentTaskRequest;
 use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentRequest;
 use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentTaskRequest;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\AppointmentDetailResource;
 use App\Http\Resources\AppointmentTaskResource;
 use App\Http\Resources\AppointmentTeamResource;
 use App\Models\CompanyTeam;
@@ -98,7 +99,7 @@ class AppointmentController extends Controller
         $res = $this->service->listAppointmentDays($request);
 
         return ResponseHelper::success(
-            paginate_with_resource(AppointmentResource::class, $res),
+            paginate_with_resource(AppointmentDetailResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
@@ -189,7 +190,7 @@ class AppointmentController extends Controller
     public function update(UpdateAppointmentRequest $request, Appointment $appointment): JsonResponse
     {
         // $this->authorize('update', $appointment);
-        $res = $this->service->update($appointment->id, $request->validated());
+        $res = $this->service->update($appointment, $request->validated());
         return ResponseHelper::success(new AppointmentResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 
@@ -504,41 +505,7 @@ class AppointmentController extends Controller
      *         )
      *     )
      * )
-     */
-    public function statusUpdate(Request $request): JsonResponse
-    {
-        $request = $request->validate([
-            'status' => 'required',
-            'appointment_id' => 'required|uuid|exists:appointments,id',
-        ]);
-
-        // $this->authorize('viewAny', Appointment::class);
-        // $company = $request->user()->mainCompany();
-        
-        $res = $this->service->statusUpdate($request);
-
-        return ResponseHelper::success($res,
-            ModuleLangHelper::get($this->moduleName, 'update')
-        );
-    }
-    public function teamUpdate(Request $request): JsonResponse
-    {
-        $request = $request->validate([
-            'team_id' => 'required',
-            'appointment_date_id' => 'required|uuid|exists:appointment_dates,id',
-        ]);
-
-        // $this->authorize('viewAny', Appointment::class);
-        // $company = $request->user()->mainCompany();
-        
-        $res = $this->service->teamUpdate($request);
-
-        return ResponseHelper::success($res,
-            ModuleLangHelper::get($this->moduleName, 'update')
-        );
-    }
-    
-
+     */  
     public function listAppointmentTasks(Request $request, CompanyTeam $team_id): JsonResponse
     {
         $res = $this->service->listAppointmentTasks($team_id, $request);

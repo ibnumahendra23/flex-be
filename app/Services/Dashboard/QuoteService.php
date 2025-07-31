@@ -71,9 +71,9 @@ class QuoteService
     /**
      * Send quote
      */
-    public function send(Quote $data): Quote
+    public function send(Quote $data, array $input): Quote
     {
-        return $this->repository->send($data);
+        return $this->repository->send($data, $input);
     }
 
     /**

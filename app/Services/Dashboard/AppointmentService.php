@@ -58,9 +58,9 @@ class AppointmentService
     /**
      * Update appointment
      */
-    public function update($id, array $data): Appointment
+    public function update(Appointment $appointment, array $data): Appointment
     {
-        return $this->repository->update($id, $data);
+        return $this->repository->update($appointment, $data);
     }
 
     /**
@@ -128,16 +128,6 @@ class AppointmentService
     /**
      * Bulk update appointments
      */
-    public function statusUpdate(array $appointments): Appointment
-    {
-        return $this->repository->statusUpdate($appointments);
-    }
-
-    public function teamUpdate(array $input): AppointmentDate
-    {
-        return $this->repository->teamUpdate($input);
-    }
-
     public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator
     {
         return $this->repository->listAppointmentTasks($team_id, $request);
