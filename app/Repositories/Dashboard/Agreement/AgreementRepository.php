@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Agreement;
 
+use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Mail\Agreement\AgreementSend;
 use App\Models\Agreement;
@@ -397,6 +398,28 @@ class AgreementRepository implements AgreementRepositoryInterface
         unlink($pdfTempFilePath);
 
         return $data->fresh(['lead', 'agreementItems']);
+    }
+
+    public function portalAgreement(string $lead, string $agreement): Agreement
+    {
+        $query = Agreement::where('id', $agreement)
+        ->with([
+            'lead.address',
+            'quote',
+            'agreementItems.product',
+            'agremeentExclusions',
+            'agremeentAttachments',
+            'agremeentPayment.terms',
+            'agreementAddress',
+        ])
+            ->whereHas('agremeentLeads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead);
+            })->first();
+        if (!$query) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+        
+        return $query;
     }
 
 }

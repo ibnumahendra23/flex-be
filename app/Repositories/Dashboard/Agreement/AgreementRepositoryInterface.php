@@ -16,4 +16,5 @@ interface AgreementRepositoryInterface
     public function destroyAgreement(Agreement $agreement, bool $force = false): Agreement;
     public function updateAgreement(Agreement $Agreement, array $input): Agreement;
     public function send(Agreement $data, array $input): Agreement;
+    public function portalAgreement(string $lead, string $agreement): Agreement;
 }

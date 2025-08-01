@@ -5,8 +5,10 @@ namespace App\Repositories\Dashboard\Quote;
 use App\Models\Quote;
 use App\Models\Invoice;
 use App\Enums\QuoteStatusEnum;
+use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Mail\Quote\QuotationSend;
+use App\Models\Lead;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -458,5 +460,19 @@ class QuoteRepository implements QuoteRepositoryInterface
         return Quote::withTrashed()
         ->whereIn('id', $ids)
         ->get();
+    }
+
+    public function portalQuote(string $lead, string $quote): Quote
+    {
+        $query = Quote::where('id', $quote)
+        ->with(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses'])
+            ->whereHas('quoteLeads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead);
+            })->first();
+        if (!$query) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+        
+        return $query;
     }
 }

@@ -16,4 +16,5 @@ interface InvoiceRepositoryInterface
     public function destroy(Invoice $invoice, bool $force = false): Invoice;
     public function summary(): array;
     public function sendInvoice(Invoice $data, array $input): Invoice;
+    public function portalInvoice(string $lead, string $invoice): Invoice;
 }

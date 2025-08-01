@@ -50,4 +50,9 @@ class AgreementService
     {
         return $this->agremeentRepository->send($data, $input);
     }
+
+    public function portalAgreement(string $lead, string $agreement): Agreement
+    {
+        return $this->agremeentRepository->portalAgreement($lead, $agreement);
+    }
 }

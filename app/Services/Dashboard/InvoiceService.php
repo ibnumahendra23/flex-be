@@ -70,4 +70,9 @@ class InvoiceService
     {
         return $this->repository->summary();
     }
+
+    public function portalInvoice(string $lead, string $invoice): Invoice
+    {
+        return $this->repository->portalInvoice($lead, $invoice);
+    }
 }

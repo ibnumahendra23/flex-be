@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Models\Quote;
 use App\Models\Invoice;
 use App\Enums\QuoteStatusEnum;
+use App\Models\Lead;
 use App\Repositories\Dashboard\Quote\QuoteRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -130,5 +131,10 @@ class QuoteService
     public function markExpired(): int
     {
         return $this->repository->markExpired();
+    }
+
+    public function portalQuote(string $lead, string $quote): Quote
+    {
+        return $this->repository->portalQuote($lead, $quote);
     }
 }

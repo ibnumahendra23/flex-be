@@ -13,6 +13,7 @@ use App\Enums\QuoteStatusEnum;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Models\Lead;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\Rule;
@@ -460,5 +461,11 @@ class QuoteController extends Controller
             QuoteResource::collection($quotes),
             ModuleLangHelper::get($this->moduleName, 'search')
         );
+    }
+
+    public function portalQuote($lead_id, $quote_id): JsonResponse
+    {
+        $res = $this->service->portalQuote($lead_id, $quote_id);
+        return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'portal_quote'));
     }
 }

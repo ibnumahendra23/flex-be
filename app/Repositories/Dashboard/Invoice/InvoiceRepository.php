@@ -3,6 +3,7 @@
 namespace App\Repositories\Dashboard\Invoice;
 
 use App\Enums\InvoiceStatusEnum;
+use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Mail\Invoice\InvoiceSend;
 use App\Models\Invoice;
@@ -276,5 +277,19 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         unlink($pdfTempFilePath);
 
         return $data->fresh(['lead', 'items']);
+    }
+
+    public function portalInvoice(string $lead, string $invoice): Invoice
+    {
+        $query = Invoice::where('id', $invoice)
+        ->with(['company', 'project', 'items.product', 'lead'])
+            ->whereHas('leads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead);
+            })->first();
+        if (!$query) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+        
+        return $query;
     }
 }

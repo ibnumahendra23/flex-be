@@ -103,4 +103,10 @@ class InvoiceController extends Controller
             ModuleLangHelper::get($this->moduleName, 'summary')
         );
     }
+
+    public function portalInvoice($lead_id, $invoice_id): JsonResponse
+    {
+        $res = $this->service->portalInvoice($lead_id, $invoice_id);
+        return ResponseHelper::success(new InvoiceResource($res), ModuleLangHelper::get($this->moduleName, 'portal_invoice'));
+    }
 }

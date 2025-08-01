@@ -328,3 +328,4 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 // Authentication routes (register, login, etc.)
 // ----------------------
 require __DIR__ . '/auth.php';
+require __DIR__ . '/portal.php';
