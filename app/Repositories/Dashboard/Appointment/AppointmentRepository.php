@@ -179,7 +179,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 $appointment = Appointment::create([
                     'company_id' => $companyId,
                     'title' => $data['title'],
-                    'description' => $data['description'],
+                    'description' => $data['description'] ?? null,
                     'status' => $data['status'],
                     'appointment_type' => $data['appointment_type'],
                     'assigned_user_id' => $data['assigned_user_id'] ?? null,
