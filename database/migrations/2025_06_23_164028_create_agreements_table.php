@@ -50,6 +50,7 @@ return new class extends Migration
         Schema::create('agreement_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
+            $table->uuid('quote_id')->nullable();
             $table->decimal('quantity', 8, 2)->default(1);
             $table->string('product_id')->nullable();
             $table->string('unit')->nullable();

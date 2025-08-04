@@ -54,6 +54,7 @@ class UpdateAgreementRequest extends BaseRequest
             'items.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'items.*.total' => ['required', 'numeric'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.quote_id' => ['nullable', 'uuid', 'exists:quotes,id'],
 
             'address.street' => ['sometimes', 'string', 'max:255'],
             'address.postal_code' => ['sometimes', 'string', 'max:10'],
