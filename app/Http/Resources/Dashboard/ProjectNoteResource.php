@@ -30,8 +30,8 @@ class ProjectNoteResource extends BaseResource
     {
         return [
             'id' => $this->id,
-            'created_by' => $this->created_by,
-            'assign_to' => $this->assign_to,
+            'created_by' => $this->createdBy,
+            'assign_to' => $this->assignTo,
             'notes' => $this->notes,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

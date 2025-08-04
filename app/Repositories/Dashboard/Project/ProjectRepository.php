@@ -249,7 +249,7 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = $project->projectNotes();
+        $query = $project->projectNotes()->with('createdBy', 'assignTo');
 
         if (!empty($sorts)) {
             $query->sorts($sorts);

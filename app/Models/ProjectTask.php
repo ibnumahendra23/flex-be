@@ -17,7 +17,8 @@ class ProjectTask extends Model
         'created_by',
         'assign_to',
         'description',
-        'expiration_date',
+        'start_date',
+        'end_date',
     ];
 
     public function project()
