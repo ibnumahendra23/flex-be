@@ -25,4 +25,14 @@ class ProjectTask extends Model
     {
         return $this->belongsTo(Project::class);
     }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function assignTo()
+    {
+        return $this->belongsTo(Lead::class, 'assign_to');  
+    }
 }
