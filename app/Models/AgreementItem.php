@@ -19,7 +19,8 @@ class AgreementItem extends Model
         'description',
         'unit_price',
         'vat_amount',
-        'total'
+        'total',
+        'quote_id',
     ];
 
 

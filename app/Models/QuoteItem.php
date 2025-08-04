@@ -23,7 +23,6 @@ class QuoteItem extends Model
         'total',
         'vat_rate',
         'vat_amount',
-        'quote_id',
     ];
 
     protected $casts = [
