@@ -19,6 +19,8 @@ class AppointmentDetailResource extends JsonResource
             'date' => $this->date,
             'title' => $this->title,
             'description' => $this->description,
+            'status' => $this->status,
+            'appointment_type' => $this->appointment_type,
             'time' => $this->time,
             'lead' => $this->whenLoaded('lead'),
             'team' => $this->whenLoaded('team'),
