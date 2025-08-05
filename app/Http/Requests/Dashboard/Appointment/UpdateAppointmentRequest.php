@@ -35,12 +35,12 @@ class UpdateAppointmentRequest extends FormRequest
             'status' => ['nullable', Rule::enum(AppointmentStatusEnum::class)],
             'appointment_type' => ['nullable', 'string', 'max:255'],
 
-            'address.street' => ['required', 'string', 'max:255'],
-            'address.postal_code' => ['required', 'string', 'max:10'],
-            'address.house_number' => ['required', 'string', 'max:10'],
+            'address.street' => ['nullable', 'string', 'max:255'],
+            'address.postal_code' => ['nullable', 'string', 'max:10'],
+            'address.house_number' => ['nullable', 'string', 'max:10'],
             'address.house_number_addition' => ['nullable', 'string', 'max:10'],
-            'address.city' => ['required', 'string', 'max:255'],
-            'address.province' => ['required', 'string', 'max:255'],
+            'address.city' => ['nullable', 'string', 'max:255'],
+            'address.province' => ['nullable', 'string', 'max:255'],
         ];
     }
 
