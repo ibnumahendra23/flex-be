@@ -4,6 +4,7 @@ namespace App\Services\Dashboard;
 
 use App\Models\Appointment;
 use App\Models\AppointmentDate;
+use App\Models\AppointmentNote;
 use App\Models\AppointmentTask;
 use App\Models\CompanyTeam;
 use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
@@ -157,10 +158,10 @@ class AppointmentService
 
     public function listAppointmentNotes(Appointment $data, $request): LengthAwarePaginator
     {
-        return $this->repository->listAppointmentTasks($data, $request);
+        return $this->repository->listAppointmentNotes($data, $request);
     }
 
-    public function storeAppointmentNote(Appointment $data, array $input): Appointment
+    public function storeAppointmentNote(Appointment $data, array $input): AppointmentNote
     {
         return $this->repository->storeAppointmentNote($data, $input);
     }

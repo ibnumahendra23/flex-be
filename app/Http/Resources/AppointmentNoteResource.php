@@ -18,6 +18,8 @@ class AppointmentNoteResource extends JsonResource
             'id' => $this->id,
             'note' => $this->note,
             'created_by' => $this->createdBy,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }
