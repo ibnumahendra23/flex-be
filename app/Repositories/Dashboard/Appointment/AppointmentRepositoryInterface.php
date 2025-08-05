@@ -3,6 +3,7 @@
 namespace App\Repositories\Dashboard\Appointment;
 
 use App\Models\Appointment;
+use App\Models\AppointmentNote;
 use App\Models\AppointmentTask;
 use App\Models\CompanyTeam;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -78,4 +79,9 @@ interface AppointmentRepositoryInterface
     public function getAppointmentTaskByIds(array $ids): Collection;
 
     public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator;
+
+    public function listAppointmentNotes(Appointment $appointment, $request): LengthAwarePaginator;
+    public function storeAppointmentNote(Appointment $appointment, array $input): AppointmentNote;
+    public function destroyAppointmentNotes(AppointmentNote $note, bool $force = false): AppointmentNote;
+    public function getAppointmentNoteByIds(array $ids): Collection;
 }

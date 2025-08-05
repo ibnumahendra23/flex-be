@@ -143,6 +143,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Appointment Team management
         Route::get('appointment-team/{team_id}/list', [AppointmentController::class, 'listAppointmentTeams']);
 
+        // Appointment Note management (CRUD)
+        Route::get('appointments/{data}/notes', [AppointmentController::class, 'listAppointmentNotes']);
+        Route::post('appointments/{data}/notes', [AppointmentController::class, 'storeAppointmentNote']);
+        Route::delete('appointments/{data}/notes', [AppointmentController::class, 'destroyAppointmentNotes']);
+
         Route::apiResource('appointments', AppointmentController::class)->only(['index', 'show', 'store', 'update']);
         Route::delete('appointments', [AppointmentController::class, 'destroy']);
         Route::post('appointments/{appointment}/confirm', [AppointmentController::class, 'confirm']);

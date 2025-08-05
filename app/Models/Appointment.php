@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Schema;
 
@@ -91,6 +92,11 @@ class Appointment extends Model
     public function time(): BelongsTo
     {
         return $this->belongsTo(CompanyAgenda::class, 'company_agenda_id');
+    }
+
+    public function notes(): HasMany
+    {
+        return $this->hasMany(AppointmentNote::class);
     }
 
     /**

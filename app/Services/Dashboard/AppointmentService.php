@@ -154,4 +154,27 @@ class AppointmentService
         
         return $tasks;
     }
+
+    public function listAppointmentNotes(Appointment $data, $request): LengthAwarePaginator
+    {
+        return $this->repository->listAppointmentTasks($data, $request);
+    }
+
+    public function storeAppointmentNote(Appointment $data, array $input): Appointment
+    {
+        return $this->repository->storeAppointmentNote($data, $input);
+    }
+    public function destroyAppointmentNotes(Appointment $data, array $ids, bool $force = false): Collection
+    {
+        if (!Appointment::where('id', $data->id)->exists()) {
+            throw new \Exception('Appointment not found');
+        }
+
+        $notes = $this->repository->getAppointmentNoteByIds($ids);
+        foreach ($notes as $note) {
+            $this->repository->destroyAppointmentNotes($note, $force);
+        }
+        
+        return $notes;
+    }
 }

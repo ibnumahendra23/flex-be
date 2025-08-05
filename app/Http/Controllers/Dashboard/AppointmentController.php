@@ -9,12 +9,14 @@ use App\Models\Appointment;
 use App\Services\Dashboard\AppointmentService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
+use App\Http\Requests\Dashboard\Appointment\StoreAppointmentNoteRequest;
 use App\Http\Requests\Dashboard\Appointment\StoreAppointmentRequest;
 use App\Http\Requests\Dashboard\Appointment\StoreAppointmentTaskRequest;
 use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentRequest;
 use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentTaskRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\AppointmentDetailResource;
+use App\Http\Resources\AppointmentNoteResource;
 use App\Http\Resources\AppointmentTaskResource;
 use App\Http\Resources\AppointmentTeamResource;
 use App\Models\CompanyTeam;
@@ -548,5 +550,32 @@ class AppointmentController extends Controller
         $data = ['title' => 'Appointment', 'content' => 'This is the report content.'];
         $pdf = Pdf::loadView('pdf.appointment', $data); // Assuming 'pdf.report' is your Blade view
         return $pdf->download('appointment.pdf'); // This triggers the download
+    }
+
+    public function listAppointmentNotes(Appointment $data,  Request $request): JsonResponse
+    {
+        $res = $this->service->listAppointmentNotes($data, $request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(AppointmentNoteResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_note')
+        );
+    }
+
+    public function storeAppointmentNote(StoreAppointmentNoteRequest $request, Appointment $data): JsonResponse
+    {
+        $res = $this->service->storeAppointmentNote($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_appointment_note'));
+    }
+
+    public function destroyAppointmentNotes(DeleteMultipleRequest $request, Appointment $data): JsonResponse
+    {
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyAppointmentNotes($data, $ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
     }
 }

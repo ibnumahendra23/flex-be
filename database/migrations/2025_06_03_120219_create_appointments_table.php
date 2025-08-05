@@ -55,6 +55,15 @@ return new class extends Migration
             $table->string('province')->nullable();
             $table->timestamps();
         });
+
+        Schema::create('appointment_notes', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('appointment_id')->constrained('appointments')->cascadeOnDelete();
+            $table->uuid('created_by');
+            $table->text('note');
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
     /**
@@ -66,5 +75,6 @@ return new class extends Migration
         Schema::dropIfExists('appointment_leads');
         Schema::dropIfExists('appointment_tasks');
         Schema::dropIfExists('appointment_addresses');
+        Schema::dropIfExists('appointment_notes');
     }
 };

@@ -5,6 +5,7 @@ namespace App\Repositories\Dashboard\Appointment;
 use App\Exceptions\TranslatableException;
 use App\Models\Appointment;
 use App\Models\AppointmentDate;
+use App\Models\AppointmentNote;
 use App\Models\AppointmentTask;
 use App\Models\Company;
 use App\Models\CompanyAgenda;
@@ -643,5 +644,50 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         return AppointmentTask::withTrashed()
         ->whereIn('id', $ids)
         ->get();
+    }
+
+    public function listAppointmentNotes(Appointment $appointment, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        if (!Appointment::where('id', $appointment->id)->exists()) {
+            throw new \Exception('Team not found');
+        }
+
+        $query = AppointmentNote::where('appointment_id', $appointment->id);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+    public function storeAppointmentNote(Appointment $appointment, array $input): AppointmentNote
+    {
+        if (!Appointment::where('id', $appointment->id)->exists()) {
+            throw new \Exception('Appointment not found');
+        }
+
+        $input['appointment_id'] = $appointment->id;
+        $input['created_by'] = Auth::user()->id;
+        return AppointmentNote::create($input);
+    }
+    public function getAppointmentNoteByIds(array $ids): Collection
+    {
+        return AppointmentNote::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyAppointmentNotes(AppointmentNote $note, bool $force = false): AppointmentNote
+    {
+        
+        if ($force) {
+            $note->forceDelete();
+        } else {
+            $note->delete();
+        }
+
+        return $note;
     }
 }
