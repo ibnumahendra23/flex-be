@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Exceptions\TranslatableException;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
@@ -12,8 +13,10 @@ use App\Http\Resources\AgreementDetailResource;
 use App\Http\Resources\AgreementResource;
 use App\Models\Agreement;
 use App\Services\Dashboard\AgreementService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class AgreementController extends Controller
 {
@@ -79,6 +82,31 @@ class AgreementController extends Controller
     {
         $res = $this->service->portalAgreement($lead_id, $agreement_id);
         return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'portal_agreement'));
+    }
+
+    public function portalAgreementDownload($lead_id, $agreement_id): Response
+    {
+        $query = Agreement::where('id', $agreement_id)
+        ->with(['lead.address',
+            'quote',
+            'agreementItems.product',
+            'agremeentExclusions',
+            'agremeentPayment.terms',
+            'agreementAddress'
+            ])
+            ->whereHas('lead', function ($q) use ($lead_id) {
+                $q->where('lead_id', $lead_id);
+            })->first();
+
+        if(!$query) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.AGREEMENT.NOT_FOUND',
+                'api.ERROR.AGREEMENT.NOT_FOUND'
+            );
+        }
+        $pdf = Pdf::loadView('pdf.agreement', ['content' => $query]);
+        return $pdf->download('agreement.pdf');
     }
     
 }

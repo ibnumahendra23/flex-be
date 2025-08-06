@@ -10,12 +10,15 @@ use App\Http\Resources\Dashboard\InvoiceResource;
 use App\Services\Dashboard\QuoteService;
 use App\Models\Quote;
 use App\Enums\QuoteStatusEnum;
+use App\Exceptions\TranslatableException;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Models\Lead;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 /**
@@ -467,5 +470,24 @@ class QuoteController extends Controller
     {
         $res = $this->service->portalQuote($lead_id, $quote_id);
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'portal_quote'));
+    }
+
+    public function portalQuoteDownload($lead_id, $quote_id): Response
+    {
+        $query = Quote::where('id', $quote_id)
+        ->with(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses'])
+            ->whereHas('quoteLeads', function ($q) use ($lead_id) {
+                $q->where('lead_id', $lead_id);
+            })->first();
+
+        if(!$query) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.QUOTE.NOT_FOUND',
+                'api.ERROR.QUOTE.NOT_FOUND'
+            );
+        }
+        $pdf = Pdf::loadView('pdf.quotation', ['content' => $query]);
+        return $pdf->download('quotation.pdf');
     }
 }

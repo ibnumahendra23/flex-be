@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Exceptions\TranslatableException;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Helpers\ModuleLangHelper;
@@ -13,6 +14,8 @@ use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\InvoiceResource;
 use App\Models\Invoice;
 use App\Services\Dashboard\InvoiceService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
 
 class InvoiceController extends Controller
 {
@@ -108,5 +111,24 @@ class InvoiceController extends Controller
     {
         $res = $this->service->portalInvoice($lead_id, $invoice_id);
         return ResponseHelper::success(new InvoiceResource($res), ModuleLangHelper::get($this->moduleName, 'portal_invoice'));
+    }
+
+    public function portalInvoiceDownload($lead_id, $invoice_id): Response
+    {
+        $query = Invoice::where('id', $invoice_id)
+        ->with('company', 'project', 'items.product', 'lead.address')
+            ->whereHas('lead', function ($q) use ($lead_id) {
+                $q->where('lead_id', $lead_id);
+            })->first();
+
+        if(!$query) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.INVOICE.NOT_FOUND',
+                'api.ERROR.INVOICE.NOT_FOUND'
+            );
+        }
+        $pdf = Pdf::loadView('pdf.invoice', ['content' => $query]);
+        return $pdf->download('invoice.pdf');
     }
 }

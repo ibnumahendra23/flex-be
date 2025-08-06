@@ -357,6 +357,13 @@ class AgreementRepository implements AgreementRepositoryInterface
     public function send(Agreement $data, array $input): Agreement
     {
         $data->send();
+        $data->with(['lead.address',
+            'quote',
+            'agreementItems.product',
+            'agremeentExclusions',
+            'agremeentPayment.terms',
+            'agreementAddress'
+        ]);
 
         $user = auth()->user();
         $mainCompany = $user->mainCompany();

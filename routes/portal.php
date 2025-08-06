@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('portal')->group(function () {
   Route::get('lead/{lead_id}/quote/{quote_id}', [QuoteController::class, 'portalQuote']);
+  Route::get('lead/{lead_id}/quote/{quote_id}/download', [QuoteController::class, 'portalQuoteDownload']);
   Route::get('lead/{lead_id}/agreement/{agreement_id}', [AgreementController::class, 'portalAgreement']);
+  Route::get('lead/{lead_id}/agreement/{agreement_id}/download', [AgreementController::class, 'portalAgreementDownload']);
   Route::get('lead/{lead_id}/invoice/{invoice_id}', [InvoiceController::class, 'portalInvoice']);
+  Route::get('lead/{lead_id}/invoice/{invoice_id}/download', [InvoiceController::class, 'portalInvoiceDownload']);
 });
