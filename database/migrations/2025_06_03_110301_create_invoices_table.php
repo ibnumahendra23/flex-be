@@ -33,6 +33,9 @@ return new class extends Migration
 
             $table->timestamp('sent_at')->nullable();
             $table->timestamp('paid_at')->nullable();
+            $table->timestamp('accepted_at')->nullable();
+            $table->timestamp('rejected_at')->nullable();
+            $table->timestamp('revised_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -63,6 +66,13 @@ return new class extends Migration
             $table->longText('path');
             $table->timestamps();
         });
+
+        Schema::create('invoice_revisions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('invoice_id')->constrained('invoices')->onDelete('cascade');
+            $table->longText('note');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -74,5 +84,6 @@ return new class extends Migration
         Schema::dropIfExists('invoice_addresses');
         Schema::dropIfExists('invoice_leads');
         Schema::dropIfExists('invoice_attachments');
+        Schema::dropIfExists('invoice_revisions');
     }
 };

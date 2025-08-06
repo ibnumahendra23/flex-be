@@ -31,6 +31,10 @@ return new class extends Migration
             $table->decimal('total_amount', 15, 2);
             $table->text('general_term_conditions');
             $table->string('signature_customer')->nullable();
+            $table->timestamp('sent_at')->nullable();
+            $table->timestamp('accepted_at')->nullable();
+            $table->timestamp('rejected_at')->nullable();
+            $table->timestamp('revised_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -91,6 +95,13 @@ return new class extends Migration
             $table->longText('path');
             $table->timestamps();
         });
+
+        Schema::create('agreement_revisions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
+            $table->longText('note');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -106,5 +117,6 @@ return new class extends Migration
         Schema::dropIfExists('agreement_payment_term');
         Schema::dropIfExists('agreement_exclusions');
         Schema::dropIfExists('agreement_attachments');
+        Schema::dropIfExists('agreement_revisions');
     }
 };

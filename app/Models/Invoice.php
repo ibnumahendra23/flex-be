@@ -71,7 +71,10 @@ class Invoice extends Model
         'sent_at',
         'paid_at',
         'total_amount',
-        'signature_customer'
+        'signature_customer',
+        'accepted_at',
+        'rejected_at',
+        'revised_at',
     ];
 
     protected $casts = [
