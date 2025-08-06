@@ -84,4 +84,6 @@ interface AppointmentRepositoryInterface
     public function storeAppointmentNote(Appointment $appointment, array $input): AppointmentNote;
     public function destroyAppointmentNotes(AppointmentNote $note, bool $force = false): AppointmentNote;
     public function getAppointmentNoteByIds(array $ids): Collection;
+
+    public function appointmentAutoAssign(array $input): Collection;
 }

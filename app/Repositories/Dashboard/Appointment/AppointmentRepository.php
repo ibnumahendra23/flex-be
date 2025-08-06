@@ -690,4 +690,52 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
         return $note;
     }
+
+    public function appointmentAutoAssign(array $input): Collection
+    {
+        $user = Auth::user();
+        $companyId = $user->mainCompany()->id;
+        return DB::transaction(function () use($companyId, $input){
+            // Step 1: Get all unassigned appointments
+            $unassignedAppointments = Appointment::where('company_id', $companyId)
+                ->whereDate('date', $input['date'])
+                ->whereNull('company_team_id')
+                ->get();
+
+            // Step 2: Get all teams
+            $teams = CompanyTeam::where('company_id', $companyId)->get();
+
+            if ($teams->isEmpty()) {
+                throw new \Exception("Tidak ada team yang tersedia.");
+            }
+
+            // Step 3: Create a mapping of appointments count per team
+            $teamLoad = Appointment::select('company_team_id', DB::raw('count(*) as total'))
+                ->whereNotNull('company_team_id')
+                ->groupBy('company_team_id')
+                ->pluck('total', 'company_team_id')
+                ->toArray();
+
+            // Add teams without appointments to the array
+            foreach ($teams as $team) {
+                if (!isset($teamLoad[$team->id])) {
+                    $teamLoad[$team->id] = 0;
+                }
+            }
+
+            // Step 4: Loop through appointments and assign to the team with the smallest load
+            foreach ($unassignedAppointments as $appointment) {
+                // Get the team with the least number of appointments
+                $teamId = collect($teamLoad)->sort()->keys()->first();
+
+                // Assign the appointment to that team
+                $appointment->update(['company_team_id' => $teamId]);
+
+                // Update the team's load count
+                $teamLoad[$teamId]++;
+            }
+
+            return $unassignedAppointments;
+        });
+    }
 }

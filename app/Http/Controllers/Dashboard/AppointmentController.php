@@ -578,4 +578,10 @@ class AppointmentController extends Controller
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
+
+    public function appointmentAutoAssign(Request $request): JsonResponse
+    {
+        $res = $this->service->appointmentAutoAssign($request->all());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'auto_assign'));
+    }
 }

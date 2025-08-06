@@ -178,4 +178,9 @@ class AppointmentService
         
         return $notes;
     }
+
+    public function appointmentAutoAssign(array $input): Collection
+    {
+        return $this->repository->appointmentAutoAssign($input);
+    }
 }
