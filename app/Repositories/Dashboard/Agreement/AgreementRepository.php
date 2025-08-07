@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Agreement;
 
+use App\Enums\AgreementStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Mail\Agreement\AgreementSend;
@@ -53,7 +54,7 @@ class AgreementRepository implements AgreementRepositoryInterface
             // create agreement leads
             if (!empty($data['leads'])) {
                 foreach ($data['leads'] as $value) {
-                    $agreement->agremeentLeads()->create([
+                    $agreement->agreementLeads()->create([
                         'lead_id' => $value
                     ]);
                 };
@@ -181,14 +182,14 @@ class AgreementRepository implements AgreementRepositoryInterface
 
             // update agreement leads
             if (!empty($input['leads'])) {
-                $existingLeadIds = $agreement->agremeentLeads->pluck('lead_id')->toArray();
+                $existingLeadIds = $agreement->agreementLeads->pluck('lead_id')->toArray();
                 $leadTodelete = array_diff($existingLeadIds, $input['leads']);
                 if (!empty($leadTodelete)) {
-                    $agreement->agremeentLeads()->whereIn('lead_id', $leadTodelete)->delete();
+                    $agreement->agreementLeads()->whereIn('lead_id', $leadTodelete)->delete();
                 }
                 foreach ($input['leads'] as $leadIds) {
                     if (!in_array($leadIds, $existingLeadIds)) {
-                        $agreement->agremeentLeads()->create(['lead_id' => $leadIds]);
+                        $agreement->agreementLeads()->create(['lead_id' => $leadIds]);
                     }
                 }
             }
@@ -419,13 +420,51 @@ class AgreementRepository implements AgreementRepositoryInterface
             'agremeentPayment.terms',
             'agreementAddress',
         ])
-            ->whereHas('agremeentLeads', function ($q) use ($lead) {
+            ->whereHas('agreementLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
         if (!$query) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
         
+        return $query;
+    }
+
+    public function portalAgreementStatus(string $lead, string $agreement, array $input): Agreement
+    {
+        $query = Agreement::where('id', $agreement)
+            ->whereHas('agreementLeads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead);
+            })->first();
+        
+        if (!$query) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+
+        if ($input['status'] === AgreementStatusEnum::ACCEPTED->value) {
+            $query->accept();
+        }else{
+            $query->reject();
+        }
+        
+        return $query;
+    }
+
+    public function portalAgreementRevision(string $lead, string $agreement, array $input): Agreement
+    {
+        $query = Agreement::where('id', $agreement)
+            ->whereHas('agreementLeads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead);
+            })->first();
+        
+        if (!$query) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+        $query->revise();
+        $query->agreementRevisions()->create([
+            'note' => $input['revision_note']
+        ]);
+
         return $query;
     }
 

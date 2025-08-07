@@ -137,4 +137,14 @@ class QuoteService
     {
         return $this->repository->portalQuote($lead, $quote);
     }
+
+    public function portalQuoteStatus(string $lead, string $quote, array $input): Quote
+    {
+        return $this->repository->portalQuoteStatus($lead, $quote, $input);
+    }
+
+    public function portalQuoteRevision(string $lead, string $quote, array $input): Quote
+    {
+        return $this->repository->portalQuoteRevision($lead, $quote, $input);
+    }
 }

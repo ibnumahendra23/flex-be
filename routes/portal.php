@@ -9,21 +9,21 @@ Route::prefix('portal')->group(function () {
   //================================ Quotes =================================\\
   Route::get('lead/{lead_id}/quote/{quote_id}', [QuoteController::class, 'portalQuote']);
   Route::get('lead/{lead_id}/quote/{quote_id}/download', [QuoteController::class, 'portalQuoteDownload']);
-  // Route::post('lead/{lead_id}/quote/{quote_id}/accept', [QuoteController::class, 'portalQuoteAccept']);
-  // Route::post('lead/{lead_id}/quote/{quote_id}/reject', [QuoteController::class, 'portalQuoteReject']);
+  Route::post('lead/{lead_id}/quote/{quote_id}/status', [QuoteController::class, 'portalQuoteStatus']); // accepted, rejected
+  Route::post('lead/{lead_id}/quote/{quote_id}/revision', [QuoteController::class, 'portalQuoteRevision']);
 
 
   //================================ Agreement =================================\\
   Route::get('lead/{lead_id}/agreement/{agreement_id}', [AgreementController::class, 'portalAgreement']);
   Route::get('lead/{lead_id}/agreement/{agreement_id}/download', [AgreementController::class, 'portalAgreementDownload']);
-  // Route::post('lead/{lead_id}/agreement/{agreement_id}/accept', [AgreementController::class, 'portalAgreementAccept']);
-  // Route::post('lead/{lead_id}/agreement/{agreement_id}/reject', [AgreementController::class, 'portalAgreementReject']);
+  Route::post('lead/{lead_id}/agreement/{agreement_id}/status', [AgreementController::class, 'portalAgreementStatus']); // accepted, rejected
+  Route::post('lead/{lead_id}/agreement/{agreement_id}/revision', [AgreementController::class, 'portalAgreementRevision']);
 
 
   //================================ Invoice =================================\\
   Route::get('lead/{lead_id}/invoice/{invoice_id}', [InvoiceController::class, 'portalInvoice']);
   Route::get('lead/{lead_id}/invoice/{invoice_id}/download', [InvoiceController::class, 'portalInvoiceDownload']);
-  // Route::post('lead/{lead_id}/invoice/{invoice_id}/accept', [InvoiceController::class, 'portalInvoiceAccept']);
-  // Route::post('lead/{lead_id}/invoice/{invoice_id}/reject', [InvoiceController::class, 'portalInvoiceReject']);
+  Route::post('lead/{lead_id}/invoice/{invoice_id}/status', [InvoiceController::class, 'portalInvoiceStatus']); // accepted, rejected
+  Route::post('lead/{lead_id}/invoice/{invoice_id}/revision', [InvoiceController::class, 'portalInvoiceRevision']);
   
 });

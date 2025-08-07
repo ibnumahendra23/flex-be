@@ -292,4 +292,43 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         
         return $query;
     }
+
+    public function portalInvoiceStatus(string $lead, string $invoice, array $input): Invoice
+    {
+        $query = Invoice::where('id', $invoice)
+            ->whereHas('leads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead);
+            })->first();
+        
+        if (!$query) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+
+        if ($input['status'] === InvoiceStatusEnum::ACCEPTED->value) {
+            $query->accept();
+        }else{
+            $query->reject();
+        }
+        
+        return $query;
+    }
+
+
+    public function portalInvoiceRevision(string $lead, string $invoice, array $input): Invoice
+    {
+        $query = Invoice::where('id', $invoice)
+            ->whereHas('leads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead);
+            })->first();
+        
+        if (!$query) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+        $query->revise();
+        $query->invoiceRevisions()->create([
+            'note' => $input['revision_note']
+        ]);
+
+        return $query;
+    }
 }

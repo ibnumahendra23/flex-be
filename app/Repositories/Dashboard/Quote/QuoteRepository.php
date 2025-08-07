@@ -475,4 +475,42 @@ class QuoteRepository implements QuoteRepositoryInterface
         
         return $query;
     }
+
+    public function portalQuoteStatus(string $lead, string $quote, array $input): Quote
+    {
+        $query = Quote::where('id', $quote)
+            ->whereHas('quoteLeads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead);
+            })->first();
+        
+        if (!$query) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+
+        if ($input['status'] === QuoteStatusEnum::ACCEPTED->value) {
+            $query->accept();
+        }else{
+            $query->reject();
+        }
+        
+        return $query;
+    }
+
+    public function portalQuoteRevision(string $lead, string $quote, array $input): Quote
+    {
+        $query = Quote::where('id', $quote)
+            ->whereHas('quoteLeads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead);
+            })->first();
+        
+        if (!$query) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+        $query->revise();
+        $quote = $query->quoteRevisions()->create([
+            'note' => $input['revision_note']
+        ]);
+
+        return $query;
+    }
 }

@@ -490,4 +490,22 @@ class QuoteController extends Controller
         $pdf = Pdf::loadView('pdf.quotation', ['content' => $query]);
         return $pdf->download('quotation.pdf');
     }
+
+    public function portalQuoteStatus($lead_id, $quote_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'status' => ['required', 'string', Rule::in([QuoteStatusEnum::ACCEPTED->value, QuoteStatusEnum::REJECTED->value])],
+        ]);
+        $res = $this->service->portalQuoteStatus($lead_id, $quote_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_quote'));
+    }
+
+    public function portalQuoteRevision($lead_id, $quote_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'revision_note' => ['required', 'string', 'max:65535'],
+        ]);
+        $res = $this->service->portalQuoteRevision($lead_id, $quote_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'reject_quote'));
+    }
 }

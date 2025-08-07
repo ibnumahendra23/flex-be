@@ -55,4 +55,14 @@ class AgreementService
     {
         return $this->agremeentRepository->portalAgreement($lead, $agreement);
     }
+
+    public function portalAgreementStatus(string $lead, string $agreement, array $input): Agreement
+    {
+        return $this->agremeentRepository->portalAgreementStatus($lead, $agreement, $input);
+    }
+
+    public function portalAgreementRevision(string $lead, string $agreement, array $input): Agreement
+    {
+        return $this->agremeentRepository->portalAgreementRevision($lead, $agreement, $input);
+    }
 }

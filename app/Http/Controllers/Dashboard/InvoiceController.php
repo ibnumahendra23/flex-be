@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\InvoiceStatusEnum;
 use App\Exceptions\TranslatableException;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,7 @@ use App\Models\Invoice;
 use App\Services\Dashboard\InvoiceService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 class InvoiceController extends Controller
 {
@@ -130,5 +132,23 @@ class InvoiceController extends Controller
         }
         $pdf = Pdf::loadView('pdf.invoice', ['content' => $query]);
         return $pdf->download('invoice.pdf');
+    }
+
+    public function portalInvoiceStatus($lead_id, $invoice_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'status' => ['required', 'string', Rule::in([InvoiceStatusEnum::ACCEPTED->value, InvoiceStatusEnum::REJECTED->value])],
+        ]);
+        $res = $this->service->portalInvoiceStatus($lead_id, $invoice_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_invoice'));
+    }
+
+    public function portalInvoiceRevision($lead_id, $invoice_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'revision_note' => ['required', 'string', 'max:65535'],
+        ]);
+        $res = $this->service->portalInvoiceRevision($lead_id, $invoice_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'reject_invoice'));
     }
 }

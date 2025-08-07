@@ -75,4 +75,14 @@ class InvoiceService
     {
         return $this->repository->portalInvoice($lead, $invoice);
     }
+
+    public function portalInvoiceStatus(string $lead, string $invoice, array $input): Invoice
+    {
+        return $this->repository->portalInvoiceStatus($lead, $invoice, $input);
+    }
+
+    public function portalInvoiceRevision(string $lead, string $invoice, array $input): Invoice
+    {
+        return $this->repository->portalInvoiceRevision($lead, $invoice, $input);
+    }
 }

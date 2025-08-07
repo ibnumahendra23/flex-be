@@ -80,4 +80,6 @@ interface QuoteRepositoryInterface
     public function markExpired(): int;
 
     public function portalQuote(string $lead, string $quote): Quote;
+    public function portalQuoteStatus(string $lead, string $quote, array $input): Quote;
+    public function portalQuoteRevision(string $lead, string $quote, array $input): Quote;
 }

@@ -128,6 +128,11 @@ class Invoice extends Model
         return $this->hasMany(InvoiceAttachment::class);
     }
 
+    public function invoiceRevisions(): HasMany
+    {
+        return $this->hasMany(InvoiceRevision::class);
+    }
+
     // public function calculateTotals(): void
     // {
     //     $this->subtotal = $this->items->sum('total_price');
@@ -223,6 +228,29 @@ class Invoice extends Model
         $this->update([
             'status' => InvoiceStatusEnum::SENT,
             'sent_at' => now(),
+        ]);
+    }
+    public function accept(): void
+    {
+        $this->update([
+            'status' => InvoiceStatusEnum::ACCEPTED,
+            'accepted_at' => now(),
+        ]);
+    }
+
+    public function reject(): void
+    {
+        $this->update([
+            'status' => InvoiceStatusEnum::REJECTED,
+            'rejected_at' => now(),
+        ]);
+    }
+    
+    public function revise(): void
+    {
+        $this->update([
+            'status' => InvoiceStatusEnum::REVISED,
+            'revised_at' => now(),
         ]);
     }
 }

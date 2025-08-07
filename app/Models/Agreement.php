@@ -53,7 +53,7 @@ class Agreement extends Model
         return $this->belongsTo(Company::class);
     }
 
-    public function agremeentLeads(): HasMany
+    public function agreementLeads(): HasMany
     {
         return $this->hasMany(AgreementLead::class);
     }
@@ -96,6 +96,11 @@ class Agreement extends Model
     public function agreementAddress(): HasOne
     {
         return $this->hasOne(AgreementAddress::class);
+    }
+
+    public function agreementRevisions(): HasMany
+    {
+        return $this->hasMany(AgreementRevision::class);
     }
 
     // Scopes
@@ -231,7 +236,31 @@ class Agreement extends Model
     {
         $this->update([
             'status' => AgreementStatusEnum::SENT,
-            // 'sent_at' => now(),
+            'sent_at' => now(),
+        ]);
+    }
+
+    public function accept(): void
+    {
+        $this->update([
+            'status' => AgreementStatusEnum::ACCEPTED,
+            'accepted_at' => now(),
+        ]);
+    }
+
+    public function reject(): void
+    {
+        $this->update([
+            'status' => AgreementStatusEnum::REJECTED,
+            'rejected_at' => now(),
+        ]);
+    }
+    
+    public function revise(): void
+    {
+        $this->update([
+            'status' => AgreementStatusEnum::REVISED,
+            'revised_at' => now(),
         ]);
     }
 }

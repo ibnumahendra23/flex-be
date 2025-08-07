@@ -11,6 +11,6 @@ class InvoiceRevision extends Model
 
     protected $fillable = [
         'invoice_id',
-        'lead_id'
+        'note'
     ];
 }

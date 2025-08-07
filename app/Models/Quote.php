@@ -73,6 +73,11 @@ class Quote extends Model
         return $this->hasMany(QuoteAttachment::class);
     }
 
+    public function quoteRevisions()
+    {
+        return $this->hasMany(QuoteRevision::class);
+    }
+
     protected static function boot()
     {
         parent::boot();
@@ -159,6 +164,14 @@ class Quote extends Model
         $this->update([
             'status' => QuoteStatusEnum::REJECTED,
             'rejected_at' => now(),
+        ]);
+    }
+
+    public function revise(): void
+    {
+        $this->update([
+            'status' => QuoteStatusEnum::REVISED,
+            'revised_at' => now(),
         ]);
     }
 

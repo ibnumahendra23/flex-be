@@ -17,4 +17,6 @@ interface AgreementRepositoryInterface
     public function updateAgreement(Agreement $Agreement, array $input): Agreement;
     public function send(Agreement $data, array $input): Agreement;
     public function portalAgreement(string $lead, string $agreement): Agreement;
+    public function portalAgreementStatus(string $lead, string $agreement, array $input): Agreement;
+    public function portalAgreementRevision(string $lead, string $agreement, array $input): Agreement;
 }

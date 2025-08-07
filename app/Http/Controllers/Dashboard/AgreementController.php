@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\AgreementStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
@@ -17,6 +18,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 class AgreementController extends Controller
 {
@@ -107,6 +109,24 @@ class AgreementController extends Controller
         }
         $pdf = Pdf::loadView('pdf.agreement', ['content' => $query]);
         return $pdf->download('agreement.pdf');
+    }
+
+    public function portalAgreementStatus($lead_id, $agreement_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'status' => ['required', 'string', Rule::in([AgreementStatusEnum::ACCEPTED->value, AgreementStatusEnum::REJECTED->value])],
+        ]);
+        $res = $this->service->portalAgreementStatus($lead_id, $agreement_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_agreement'));
+    }
+
+    public function portalAgreementRevision($lead_id, $agreement_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'revision_note' => ['required', 'string', 'max:65535'],
+        ]);
+        $res = $this->service->portalAgreementRevision($lead_id, $agreement_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'reject_agreement'));
     }
     
 }
