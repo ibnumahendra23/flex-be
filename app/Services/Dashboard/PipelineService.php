@@ -2,8 +2,10 @@
 
 namespace App\Services\Dashboard;
 
+use App\Exceptions\TranslatableException;
 use App\Models\Pipeline;
 use App\Models\PipelineCard;
+use App\Models\PipelineNote;
 use App\Repositories\Dashboard\Pipeline\PipelineRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -12,30 +14,30 @@ class PipelineService
 {
 
     public function __construct(
-        protected PipelineRepositoryInterface $pipelineRepository
+        protected PipelineRepositoryInterface $repository
     ) {}
 
     public function listPipelineCard($request): LengthAwarePaginator
     {
-        return $this->pipelineRepository->listPipelineCard($request);
+        return $this->repository->listPipelineCard($request);
     }
 
     public function storePipelineCard(array $data): PipelineCard
     {
-        return $this->pipelineRepository->storePipelineCard($data);
+        return $this->repository->storePipelineCard($data);
     }
 
     public function updatePipelineCard(PipelineCard $pipelineCard, array $input): PipelineCard
     {
 
-        return $this->pipelineRepository->updatePipelineCard($pipelineCard, $input);
+        return $this->repository->updatePipelineCard($pipelineCard, $input);
     }
 
     public function destroyPipelineCard(array $ids, bool $force = false): Collection
     {
-        $leads = $this->pipelineRepository->getPipelineCardByIds($ids);
+        $leads = $this->repository->getPipelineCardByIds($ids);
         foreach ($leads as $lead) {
-            $this->pipelineRepository->destroyPipelineCard($lead, $force);
+            $this->repository->destroyPipelineCard($lead, $force);
         }
         
         return $leads;
@@ -44,23 +46,53 @@ class PipelineService
     //=================================== Pipeline ================================\\
     public function listPipelines(PipelineCard $data, $request): LengthAwarePaginator
     {
-        return $this->pipelineRepository->listPipelines($data, $request);
+        return $this->repository->listPipelines($data, $request);
+    }
+    public function showPipelines(Pipeline $data): Pipeline
+    {
+        return $this->repository->showPipelines($data);
     }
     public function storePipelines(array $data): Pipeline
     {
-        return $this->pipelineRepository->storePipelines($data);
+        return $this->repository->storePipelines($data);
     }
     public function updatePipelines(Pipeline $pipeline, array $input): Pipeline
     {
-
-        return $this->pipelineRepository->updatePipelines($pipeline, $input);
+        return $this->repository->updatePipelines($pipeline, $input);
     }
 
     public function destroyPipelines(array $ids, bool $force = false): Collection
     {
-        $leads = $this->pipelineRepository->getPipelineByIds($ids);
+        $leads = $this->repository->getPipelineByIds($ids);
         foreach ($leads as $lead) {
-            $this->pipelineRepository->destroyPipelines($lead, $force);
+            $this->repository->destroyPipelines($lead, $force);
+        }
+        
+        return $leads;
+    }
+
+    //=================================== Pipeline Note ================================\\
+    public function listNotesPipelines(Pipeline $data, $request): LengthAwarePaginator
+    {
+        return $this->repository->listNotesPipelines($data, $request);
+    }
+    public function storeNotesPipelines(Pipeline $data, array $input): PipelineNote
+    {
+        return $this->repository->storeNotesPipelines($data, $input);
+    }
+    public function destroyNotesPipelines(Pipeline $data, array $ids, bool $force = false): Collection
+    {
+        $pipelineIsExist = $this->showPipelines($data);
+        if (!$pipelineIsExist) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.PIPELINE.NOT_FOUND',
+                'api.ERROR.PIPELINE.NOT_FOUND'
+            );
+        }
+        $leads = $this->repository->getPipelineNoteByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroyNotesPipelines($lead, $force);
         }
         
         return $leads;

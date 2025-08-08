@@ -4,6 +4,7 @@ namespace App\Repositories\Dashboard\Pipeline;
 
 use App\Models\Pipeline;
 use App\Models\PipelineCard;
+use App\Models\PipelineNote;
 use DB;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -74,6 +75,14 @@ class PipelineRepository implements PipelineRepositoryInterface
         return $query->paginate($perPage);
     }
 
+    public function showPipelines(Pipeline $data): Pipeline
+    {
+        return Pipeline::with(
+            'lead.address', 'notes', 'documents', 'appointments'
+            )
+            ->findOrFail($data->id);
+    }
+
     public function storePipelines(array $data): Pipeline
     {
         $user = auth()->user();
@@ -109,5 +118,43 @@ class PipelineRepository implements PipelineRepositoryInterface
 
             return $pipeline;
         });
+    }
+
+    //=================================== Pipeline Note ================================\\
+    public function listNotesPipelines(Pipeline $data, Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        // $user = auth()->user();
+        // $mainCompany = $user->mainCompany();
+        $query = PipelineNote::where('pipeline_id', $data->id);
+
+        return $query->paginate($perPage);
+    }
+
+    public function storeNotesPipelines(Pipeline $data, array $input): PipelineNote
+    {
+        return DB::transaction(function () use ($data, $input) {
+            return $data->notes()->create([
+                'notes' => $input['notes'],
+                'created_by' => auth()->id(),
+            ]);
+        }); 
+    }
+    public function getPipelineNoteByIds(array $ids): Collection
+    {
+        return PipelineNote::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyNotesPipelines(PipelineNote $pipelineNote, bool $force = false): PipelineNote
+    {
+        if ($force && $pipelineNote->trashed()) {
+            $pipelineNote->forceDelete();
+        } else {
+            $pipelineNote->delete();
+        }
+
+        return $pipelineNote;
     }
 }

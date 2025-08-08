@@ -75,6 +75,7 @@ class Invoice extends Model
         'accepted_at',
         'rejected_at',
         'revised_at',
+        'pipeline_id'
     ];
 
     protected $casts = [

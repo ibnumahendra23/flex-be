@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('invoice_number')->unique();
             $table->foreignUuid('project_id')->nullable()->constrained('projects')->nullOnDelete();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->uuid('pipeline_id')->nullable();
             $table->text('description')->nullable();
             $table->date('payment_date')->nullable();
             $table->date('expiration_date')->nullable();

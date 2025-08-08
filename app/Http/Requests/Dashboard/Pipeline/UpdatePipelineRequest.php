@@ -16,7 +16,7 @@ class UpdatePipelineRequest extends FormRequest
         return [
             'lead_id' => ['nullable', 'uuid', 'exists:leads,id'],
             'pipeline_card_id' => ['nullable', 'uuid', 'exists:pipeline_cards,id'],
-            'status' => ['nullable', 'string'],
+            'warranty' => ['nullable', 'integer', 'min:0'],
         ];
     }
 }

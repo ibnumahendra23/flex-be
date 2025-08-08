@@ -26,7 +26,8 @@ class Appointment extends Model
         'assigned_user_id',
         'company_team_id',
         'date',
-        'company_agenda_id'
+        'company_agenda_id',
+        'pipeline_id'
     ];
 
     // protected $casts = [

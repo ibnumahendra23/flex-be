@@ -16,7 +16,7 @@ class StorePipelineRequest extends FormRequest
         return [
             'lead_id' => ['required', 'uuid', 'exists:leads,id'],
             'pipeline_card_id' => ['required', 'uuid', 'exists:pipeline_cards,id'],
-            'status' => ['required', 'string'],
+            'warranty' => ['nullable', 'integer', 'min:0'],
         ];
     }
 }

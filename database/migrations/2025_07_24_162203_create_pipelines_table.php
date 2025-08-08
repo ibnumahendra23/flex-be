@@ -28,11 +28,29 @@ return new class extends Migration
             $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
             $table->foreignUuid('lead_id')->constrained('leads')->onDelete('cascade');
             $table->foreignUuid('pipeline_card_id')->constrained('pipeline_cards')->onDelete('cascade');
-            $table->string('status');
+            $table->integer('warranty')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
-        
+        Schema::create('pipeline_notes', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('pipeline_id')->constrained('pipelines')->cascadeOnDelete();
+            $table->uuid('created_by');
+            $table->text('notes');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+        Schema::create('pipeline_documents', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('pipeline_id')->constrained('pipelines')->cascadeOnDelete();
+            $table->enum('type', ['quote', 'agreement', 'invoice']);
+            $table->uuid('type_id')->nullable();
+            $table->longText('name')->nullable();
+            $table->longText('url')->nullable();
+            $table->longText('path')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
     /**
@@ -42,5 +60,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('pipelines');
         Schema::dropIfExists('pipeline_cards');
+        Schema::dropIfExists('pipeline_notes');
+        Schema::dropIfExists('pipeline_documents');
     }
 };

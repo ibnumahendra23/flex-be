@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use App\Models\Company;
 use App\Repositories\Dashboard\Payment\PaymentRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Stripe\Webhook;
 use Stripe\Stripe;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 
 /**
  * Service for handling payment logic for companies, including Stripe webhook events.
@@ -77,6 +79,8 @@ class PaymentService
                 return $this->handleSetupIntentSucceeded($event->data->object);
             case 'payment_intent.succeeded':
                 return $this->handlePaymentIntentSucceeded($event->data->object);
+            case 'customer.subscription.created':
+                return $this->handleSubscriptionCompleted($event);
             default:
                 Log::info('Unhandled Stripe event type: ' . $event->type);
                 return response('Event type not handled', 200);
@@ -127,6 +131,31 @@ class PaymentService
     protected function handlePaymentIntentSucceeded($intent)
     {
         // You can implement invoice/receipt logic here if needed
+        return response('Webhook handled', 200);
+    }
+
+    public function handleSubscriptionCompleted($event)
+    {
+        $subscription = $event->data->object;
+        $company = Company::where('stripe_id', $subscription->customer)->first();
+
+        if (!$company) {
+            Log::error('Stripe webhook: Company not found for customer ' . $subscription->customer);
+            return response('Company not found', 404);
+        }
+
+        try {
+            // Update subscription status in the database
+            $company->subscriptions()->where('stripe_id', $subscription->id)->update([
+                'stripe_status' => $subscription->status,
+                'ends_at' => $subscription->current_period_end ? Carbon::createFromTimestamp($subscription->current_period_end) : null,
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Stripe webhook: Error handling subscription completed: ' . $e->getMessage());
+            return response('Error during webhook handling', 500);
+        }
+
         return response('Webhook handled', 200);
     }
 }

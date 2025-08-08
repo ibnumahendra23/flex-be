@@ -38,6 +38,7 @@ class StoreAppointmentRequest extends FormRequest
             'assigned_user_id' => ['nullable', 'uuid'],
             'priority' => ['nullable', 'integer', 'min:1', 'max:5'],
             'estimated_duration' => ['nullable', 'numeric', 'min:0.5', 'max:24'],
+            'pipeline_id' => ['nullable', 'uuid'],
 
             'address.street' => ['required', 'string', 'max:255'],
             'address.postal_code' => ['required', 'string', 'max:10'],

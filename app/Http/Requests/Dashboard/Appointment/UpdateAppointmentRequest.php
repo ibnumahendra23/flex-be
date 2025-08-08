@@ -34,6 +34,7 @@ class UpdateAppointmentRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'status' => ['nullable', Rule::enum(AppointmentStatusEnum::class)],
             'appointment_type' => ['nullable', 'string', 'max:255'],
+            'pipeline_id' => ['nullable', 'uuid'],
 
             'address.street' => ['nullable', 'string', 'max:255'],
             'address.postal_code' => ['nullable', 'string', 'max:10'],
