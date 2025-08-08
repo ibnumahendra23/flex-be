@@ -4,10 +4,11 @@ namespace App\Repositories\Dashboard\Pipeline;
 
 use App\Models\Pipeline;
 use App\Models\PipelineCard;
+use App\Models\PipelineDocument;
 use App\Models\PipelineNote;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 interface PipelineRepositoryInterface
 {
@@ -28,4 +29,9 @@ interface PipelineRepositoryInterface
     public function storeNotesPipelines(Pipeline $data, array $input): PipelineNote;
     public function getPipelineNoteByIds(array $ids): Collection;
     public function destroyNotesPipelines(PipelineNote $pipelineNote, bool $force = false): PipelineNote;
+
+    public function listDocumentsPipelines(Pipeline $data, Request $request): LengthAwarePaginator;
+    public function storeDocumentsPipelines(Pipeline $pipeline, array $input): Collection;
+    public function getPipelineDocumentByIds(array $ids): Collection;
+    public function destroyDocumentsPipelines(PipelineDocument $pipelineDocument, bool $force = false): PipelineDocument;
 }

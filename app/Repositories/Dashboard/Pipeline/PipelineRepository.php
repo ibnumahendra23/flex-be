@@ -2,13 +2,15 @@
 
 namespace App\Repositories\Dashboard\Pipeline;
 
+use App\Helpers\FileHelper;
 use App\Models\Pipeline;
 use App\Models\PipelineCard;
+use App\Models\PipelineDocument;
 use App\Models\PipelineNote;
 use DB;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class PipelineRepository implements PipelineRepositoryInterface
 {
@@ -125,8 +127,6 @@ class PipelineRepository implements PipelineRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        // $user = auth()->user();
-        // $mainCompany = $user->mainCompany();
         $query = PipelineNote::where('pipeline_id', $data->id);
 
         return $query->paginate($perPage);
@@ -156,5 +156,81 @@ class PipelineRepository implements PipelineRepositoryInterface
         }
 
         return $pipelineNote;
+    }
+
+    //=================================== Pipeline Document ================================\\
+    public function listDocumentsPipelines(Pipeline $data, Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = PipelineDocument::where('pipeline_id', $data->id)
+        ->where('type', $request->input('type'));
+        if ($request->type === 'quote') {
+            $query->with('quoteAttachments');
+        }
+
+        if ($request->type === 'agreement') {
+            $query->with('agreementAttachments');
+        }
+
+        if ($request->type === 'invoice') {
+            $query->with('invoiceAttachments');
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    public function storeDocumentsPipelines(Pipeline $pipeline, array $input): Collection
+    {
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+        $collection = collect();
+        // create agreement documents
+        if (request()->hasFile('documents')) {
+            foreach (request()->file('documents') as $file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'pipeline_documents',
+                    'company',
+                    null
+                );
+
+                $collection->add(
+                    $pipeline->documents()->create([
+                        'type' => $input['type'],
+                        'name' => $file->getClientOriginalName(),
+                        'url' => $attachmentData['url'],
+                        'path' => $attachmentData['path']
+                    ])
+                );
+            }
+        }else{
+            foreach ($input['type_id'] as $value) {
+                $collection->add(
+                    $pipeline->documents()->create([
+                        'type' => $input['type'],
+                        'type_id' => $value,
+                    ])
+                );
+            }
+        }
+        return $collection;
+    }
+    public function getPipelineDocumentByIds(array $ids): Collection
+    {
+        return PipelineDocument::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyDocumentsPipelines(PipelineDocument $pipelineDocument, bool $force = false): PipelineDocument
+    {
+        if ($force && $pipelineDocument->trashed()) {
+            $pipelineDocument->forceDelete();
+        } else {
+            $pipelineDocument->delete();
+        }
+
+        return $pipelineDocument;
     }
 }

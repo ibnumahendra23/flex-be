@@ -12,6 +12,7 @@ use App\Http\Requests\Dashboard\Pipeline\UpdatePipelineRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\PipelineCardResource;
 use App\Http\Resources\Dashboard\PipelineDetailResource;
+use App\Http\Resources\Dashboard\PipelineDocumentResource;
 use App\Http\Resources\Dashboard\PipelineNoteResource;
 use App\Http\Resources\Dashboard\PipelineResource;
 use App\Models\Pipeline;
@@ -19,6 +20,7 @@ use App\Models\PipelineCard;
 use App\Services\Dashboard\PipelineService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PipelineController extends Controller
 {
@@ -128,6 +130,39 @@ class PipelineController extends Controller
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyNotesPipelines($data, $ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    //=================================== Pipeline Document ================================\\
+    public function listDocumentsPipelines(Pipeline $data, Request $request): JsonResponse
+    {
+        $res = $this->service->listDocumentsPipelines($data, $request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(PipelineDocumentResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, '')
+        );
+    }
+    public function storeDocumentsPipelines(Pipeline $data, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'type' => ['required', 'string', Rule::in(['agreement', 'invoice', 'quote'])],
+            'type_id' => ['nullable', 'array'],
+            'documents' => ['nullable', 'array'],
+            'documents.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx'],
+        ]);
+
+        $res = $this->service->storeDocumentsPipelines($data, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
+    }
+    public function destroyDocumentsPipelines(Pipeline $data, DeleteMultipleRequest $request): JsonResponse
+    {
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyDocumentsPipelines($data, $ids, $force);
 
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')

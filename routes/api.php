@@ -217,9 +217,16 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
         // Pipeline management (CRUD)
         Route::prefix('pipelines')->group(function () {
+
+            // Pipeline Note management (CRUD)
             Route::get('/{data}/notes', [PipelineController::class, 'listNotesPipelines']);
             Route::post('/{data}/notes', [PipelineController::class, 'storeNotesPipelines']);
             Route::delete('/{data}/notes', [PipelineController::class, 'destroyNotesPipelines']);
+
+            // Pipeline Document management (CRUD)
+            Route::get('/{data}/documents', [PipelineController::class, 'listDocumentsPipelines']);
+            Route::post('/{data}/documents', [PipelineController::class, 'storeDocumentsPipelines']);
+            Route::delete('/{data}/documents', [PipelineController::class, 'destroyDocumentsPipelines']);
 
 
             Route::get('/{data}', [PipelineController::class, 'showPipelines']);

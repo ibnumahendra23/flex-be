@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PipelineDocument extends Model
@@ -24,18 +25,39 @@ class PipelineDocument extends Model
 		return $this->belongsTo(Pipeline::class);
 	}
 
-	public function quote()
-	{
-		return $this->belongsTo(Quote::class, 'type_id');
-	}
+	public function quoteAttachments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            QuoteAttachment::class, // Model tujuan akhir
+            Quote::class,           // Model perantara
+            'id',                   // Foreign key di model Quote yang mengacu ke ProdukDocument (biasanya 'id')
+            'quote_id',             // Foreign key di QuoteAttachment yang mengacu ke Quote
+            'type_id',             // Foreign key di ProdukDocument yang mengacu ke Quote
+            'id'                    // Primary key di Quote
+        );
+    }
 
-	public function agreement()
-	{
-		return $this->belongsTo(Agreement::class, 'type_id');
-	}
+    public function agreementAttachments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            AgreementAttachment::class, // Model tujuan akhir
+            Agreement::class,           // Model perantara
+            'id',                   // Foreign key di model Quote yang mengacu ke ProdukDocument (biasanya 'id')
+            'agreement_id',             // Foreign key di QuoteAttachment yang mengacu ke Quote
+            'type_id',             // Foreign key di ProdukDocument yang mengacu ke Quote
+            'id'                    // Primary key di Quote
+        );
+    }
 
-	public function invoice()
-	{
-		return $this->belongsTo(Invoice::class, 'type_id');
-	}
+    public function invoiceAttachments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            InvoiceAttachment::class, // Model tujuan akhir
+            Invoice::class,           // Model perantara
+            'id',                   // Foreign key di model Quote yang mengacu ke ProdukDocument (biasanya 'id')
+            'invoice_id',             // Foreign key di QuoteAttachment yang mengacu ke Quote
+            'type_id',             // Foreign key di ProdukDocument yang mengacu ke Quote
+            'id'                    // Primary key di Quote
+        );
+    }
 }

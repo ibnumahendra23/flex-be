@@ -8,7 +8,7 @@ use App\Models\PipelineCard;
 use App\Models\PipelineNote;
 use App\Repositories\Dashboard\Pipeline\PipelineRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 class PipelineService
 {
@@ -93,6 +93,33 @@ class PipelineService
         $leads = $this->repository->getPipelineNoteByIds($ids);
         foreach ($leads as $lead) {
             $this->repository->destroyNotesPipelines($lead, $force);
+        }
+        
+        return $leads;
+    }
+
+    //=================================== Pipeline Document ================================\\
+    public function listDocumentsPipelines(Pipeline $data, $request): LengthAwarePaginator
+    {
+        return $this->repository->listDocumentsPipelines($data, $request);
+    }
+    public function storeDocumentsPipelines(Pipeline $data, array $input): Collection
+    {
+        return $this->repository->storeDocumentsPipelines($data, $input);
+    }
+    public function destroyDocumentsPipelines(Pipeline $data, array $ids, bool $force = false): Collection
+    {
+        $pipelineIsExist = $this->showPipelines($data);
+        if (!$pipelineIsExist) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.PIPELINE.NOT_FOUND',
+                'api.ERROR.PIPELINE.NOT_FOUND'
+            );
+        }
+        $leads = $this->repository->getPipelineDocumentByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->destroyDocumentsPipelines($lead, $force);
         }
         
         return $leads;
