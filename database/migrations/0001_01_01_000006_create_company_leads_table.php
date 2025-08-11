@@ -16,7 +16,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
-            $table->enum('status', LeadStatusEnum::values())->default(LeadStatusEnum::NEW->value);
+            $table->enum('status', LeadStatusEnum::values())->default(LeadStatusEnum::NEW_LEAD->value);
             $table->timestamps();
         });
     }

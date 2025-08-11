@@ -48,7 +48,7 @@ class LeadService
             foreach ($companyIds as $companyId) {
                 $lead->companies()->attach($companyId, [
                     'id' => Str::uuid(), 
-                    'status' => LeadStatusEnum::NEW->value,
+                    'status' => LeadStatusEnum::NEW_LEAD->value,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

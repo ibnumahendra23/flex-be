@@ -42,7 +42,9 @@ class Lead extends Model
 	protected $fillable = [
 		'name',
 		'phone',
-		'email'
+		'email',
+        'status',
+        'source'
 	];
 
 	public function companies()
@@ -65,6 +67,15 @@ class Lead extends Model
 	public function quotes()
 	{
 		return $this->hasMany(Quote::class);
+	}
+
+    public function agreements()
+	{
+		return $this->hasMany(Agreement::class);
+	}
+    public function invoices()
+	{
+		return $this->hasMany(Invoice::class);
 	}
 
 

@@ -96,7 +96,7 @@ class LeadController extends Controller
      */
     public function store(StoreLeadRequest $request): JsonResponse
     {
-        $this->authorize('create', Lead::class);
+        // $this->authorize('create', Lead::class);
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
