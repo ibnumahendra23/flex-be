@@ -212,7 +212,8 @@ class Agreement extends Model
                 ->orWhere('total_inc_vat', 'like', "%{$search}%")
                 ->orWhere('subtotal', 'like', "%{$search}%")
                 ->orWhereHas('lead', function ($qa) use ($search) {
-                    $qa->where('name', 'like', "%{$search}%");
+                    $qa->where('name', 'like', "%{$search}%")
+                    ->orWhere('leads.id',"{$search}");
                 });
         });
     }

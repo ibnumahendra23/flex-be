@@ -223,6 +223,9 @@ class Project extends Model
                   ->orWhereHas('address', function ($leadQuery) use ($search) {
                       $leadQuery->where('street', 'like', "%{$search}%")
                                ->orWhere('city', 'like', "%{$search}%");
+                  })
+									->orWhereHas('projectLeads', function ($leadQuery) use ($search) {
+                      $leadQuery->orWhere('leads.id',"{$search}");
                   });
             });
         });

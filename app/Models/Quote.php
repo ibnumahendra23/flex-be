@@ -289,7 +289,8 @@ class Quote extends Model
                   ->orWhere('total_amount', 'like', "%{$search}%")
                   ->orWhereHas('leads', function ($leadQuery) use ($search) {
                       $leadQuery->where('name', 'like', "%{$search}%")
-                               ->orWhere('email', 'like', "%{$search}%");
+                               ->orWhere('email', 'like', "%{$search}%")
+                               ->orWhere('leads.id',"{$search}");
                   });
             });
         });
@@ -317,7 +318,7 @@ class Quote extends Model
                 continue;
             }
 
-            switch ($field) {
+            // switch ($field) {
                 // case 'planned_start_date':
                 //     $query->whereDate('planned_start_date', $value);
                 //     break;
@@ -328,12 +329,12 @@ class Quote extends Model
                 //     // parse & apply date filters here
                 //     break;
 
-                default:
+                // default:
                     // only apply if the column actually exists
                     if (Schema::hasColumn($this->getTable(), $field)) {
                         $query->where($field, $value);
                     }
-            }
+            // }
         }
 
         return $query;

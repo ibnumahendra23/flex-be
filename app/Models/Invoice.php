@@ -218,7 +218,8 @@ class Invoice extends Model
                   ->orWhere('expiration_date', 'like', "%{$search}%")
                   ->orWhereHas('lead', function ($leadQuery) use ($search) {
                       $leadQuery->where('name', 'like', "%{$search}%")
-                               ->orWhere('email', 'like', "%{$search}%");
+                               ->orWhere('email', 'like', "%{$search}%")
+                               ->orWhere('leads.id',"{$search}");
                   });
             });
         });

@@ -276,8 +276,9 @@ class Appointment extends Model
         return $query->where(function (Builder $q) use ($search) {
             $q->where('description', 'like', "%{$search}%")
                 ->orWhereHas('lead', function ($qa) use ($search) {
-                    $qa->where('name', 'like', "%{$search}%");
-                    $qa->where('phone', 'like', "%{$search}%");
+                    $qa->orWhere('leads.id',"{$search}");
+                    $qa->orWhere('name', 'like', "%{$search}%");
+                    $qa->orWhere('phone', 'like', "%{$search}%");
                     $qa->orWhereHas('address', function ($qaa) use ($search) {
                         $qaa->orWhere('street', 'like', "%{$search}%")
                             ->orWhere('city', 'like', "%{$search}%");
