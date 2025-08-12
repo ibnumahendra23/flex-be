@@ -197,25 +197,35 @@ class Agreement extends Model
     /**
      * Apply a free-text search across name/email/phone.
      */
-    public function scopeSearch(Builder $query, ?string $search): Builder
+    public function scopeSearch(Builder $query, ?string $search, ?string $leadId): Builder
     {
         if (strlen(trim($search)) === 0) {
             return $query;
         }
 
-        $search  = str_replace(',', '.', $search);
+        // Kalau ada search
+        if ($search !== '') {
+            $search  = str_replace(',', '.', $search);
 
-        return $query->where(function (Builder $q) use ($search) {
-            $q->where('agreement_number', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%")
-                ->orWhere('start_date', 'like', "%{$search}%")
-                ->orWhere('total_inc_vat', 'like', "%{$search}%")
-                ->orWhere('subtotal', 'like', "%{$search}%")
-                ->orWhereHas('lead', function ($qa) use ($search) {
-                    $qa->where('name', 'like', "%{$search}%")
-                    ->orWhere('leads.id',"{$search}");
-                });
-        });
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('agreement_number', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('start_date', 'like', "%{$search}%")
+                    ->orWhere('total_inc_vat', 'like', "%{$search}%")
+                    ->orWhere('subtotal', 'like', "%{$search}%")
+                    ->orWhereHas('lead', function ($qa) use ($search) {
+                        $qa->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+        // Kalau ada leadId
+        if (!is_null($leadId)) {
+            $query->whereHas('leads', function (Builder $leadQuery) use ($leadId) {
+                $leadQuery->where('leads.id', '=', $leadId);
+            });
+        }
+
+        return $query;
     }
 
     /**

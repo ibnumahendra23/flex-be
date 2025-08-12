@@ -202,27 +202,38 @@ class Invoice extends Model
         return $query;
     }
 
-    public function scopeSearch(Builder $query, ?string $search): Builder
+    public function scopeSearch(Builder $query, ?string $search, ?string $leadId): Builder
     {
         if (strlen(trim($search)) === 0) {
             return $query;
         }
 
-        $search  = str_replace(',', '.', $search);
+        // Kalau ada search
+        if ($search !== '') {
+            $search  = str_replace(',', '.', $search);
 
-        return $query->where(function (Builder $q) use ($search) {
-            $q->where(function ($q) use ($search) {
-                $q->where('invoice_number', 'like', "%{$search}%")
-                  ->orWhere('total_inc_vat', 'like', "%{$search}%")
-                  ->orWhere('payment_date', 'like', "%{$search}%")
-                  ->orWhere('expiration_date', 'like', "%{$search}%")
-                  ->orWhereHas('lead', function ($leadQuery) use ($search) {
-                      $leadQuery->where('name', 'like', "%{$search}%")
-                               ->orWhere('email', 'like', "%{$search}%")
-                               ->orWhere('leads.id',"{$search}");
-                  });
+            $query->where(function (Builder $q) use ($search) {
+                $q->where(function ($q) use ($search) {
+                    $q->where('invoice_number', 'like', "%{$search}%")
+                    ->orWhere('total_inc_vat', 'like', "%{$search}%")
+                    ->orWhere('payment_date', 'like', "%{$search}%")
+                    ->orWhere('expiration_date', 'like', "%{$search}%")
+                    ->orWhereHas('lead', function ($leadQuery) use ($search) {
+                        $leadQuery->where('name', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%")
+                                ->orWhere('leads.id',"{$search}");
+                    });
+                });
             });
-        });
+        }
+        // Kalau ada leadId
+        if (!is_null($leadId)) {
+            $query->whereHas('leads', function (Builder $leadQuery) use ($leadId) {
+                $leadQuery->where('leads.id', '=', $leadId);
+            });
+        }
+
+        return $query;
     }
 
     public function send(): void

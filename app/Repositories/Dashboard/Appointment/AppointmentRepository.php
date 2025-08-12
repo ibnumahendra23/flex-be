@@ -27,6 +27,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     public function index(Request $request): array
     {
         $type = $request->input('type');
+        $lead  = $request->input('lead');
         $filters = (array) $request->input('filters', []);
         $search = $request->input('search');
         $user = Auth::user();
@@ -39,7 +40,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 $q->where('type', $type);
             })
             ->filter($filters)
-            ->search($search)
+            ->search($search, $lead)
             ->get();
 
         $result = [];

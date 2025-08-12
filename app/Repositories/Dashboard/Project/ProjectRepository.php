@@ -25,6 +25,7 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function index($request): LengthAwarePaginator
     {
         $search  = $request->input('search');
+        $lead  = $request->input('lead');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
@@ -33,7 +34,7 @@ class ProjectRepository implements ProjectRepositoryInterface
         $mainCompany = $user->mainCompany();
         $query = Project::where('company_id', $mainCompany->id)->with('address', 'company')
         ->filter($filters)
-        ->search($search);
+        ->search($search, $lead);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);

@@ -265,26 +265,36 @@ class Appointment extends Model
     /**
      * Apply a free-text search across name/email/phone.
      */
-    public function scopeSearch(Builder $query, ?string $search): Builder
+    public function scopeSearch(Builder $query, ?string $search, ?string $leadId): Builder
     {
         if (strlen(trim($search)) === 0) {
             return $query;
         }
 
-        $search  = str_replace(',', '.', $search);
+        // Kalau ada search
+        if ($search !== '') {
+            $search  = str_replace(',', '.', $search);
 
-        return $query->where(function (Builder $q) use ($search) {
-            $q->where('description', 'like', "%{$search}%")
-                ->orWhereHas('lead', function ($qa) use ($search) {
-                    $qa->orWhere('leads.id',"{$search}");
-                    $qa->orWhere('name', 'like', "%{$search}%");
-                    $qa->orWhere('phone', 'like', "%{$search}%");
-                    $qa->orWhereHas('address', function ($qaa) use ($search) {
-                        $qaa->orWhere('street', 'like', "%{$search}%")
-                            ->orWhere('city', 'like', "%{$search}%");
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('description', 'like', "%{$search}%")
+                    ->orWhereHas('lead', function ($qa) use ($search) {
+                        $qa->orWhere('name', 'like', "%{$search}%");
+                        $qa->orWhere('phone', 'like', "%{$search}%");
+                        $qa->orWhereHas('address', function ($qaa) use ($search) {
+                            $qaa->orWhere('street', 'like', "%{$search}%")
+                                ->orWhere('city', 'like', "%{$search}%");
+                        });
                     });
-                });
-        });
+            });
+        }
+        // Kalau ada leadId
+        if (!is_null($leadId)) {
+            $query->whereHas('leads', function (Builder $leadQuery) use ($leadId) {
+                $leadQuery->where('leads.id', '=', $leadId);
+            });
+        }
+
+        return $query;
     }
 
     /**

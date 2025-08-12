@@ -273,27 +273,38 @@ class Quote extends Model
         return $query->whereIn('status', [QuoteStatusEnum::DRAFT, QuoteStatusEnum::SENT, QuoteStatusEnum::VIEWED]);
     }
 
-    public function scopeSearch(Builder $query, ?string $search): Builder
+    public function scopeSearch(Builder $query, ?string $search, ?string $leadId): Builder
     {
-        if (strlen(trim($search)) === 0) {
+        if (strlen(trim($search)) === 0 && is_null($leadId)) {
             return $query;
         }
 
         $search  = str_replace(',', '.', $search);
 
-        return $query->where(function (Builder $q) use ($search) {
-            $q->where(function ($q) use ($search) {
+        // Kalau ada search
+        if ($search !== '') {
+            $search = str_replace(',', '.', $search);
+
+            $query->where(function (Builder $q) use ($search) {
                 $q->where('quote_number', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhere('planned_start_date', 'like', "%{$search}%")
-                  ->orWhere('total_amount', 'like', "%{$search}%")
-                  ->orWhereHas('leads', function ($leadQuery) use ($search) {
-                      $leadQuery->where('name', 'like', "%{$search}%")
-                               ->orWhere('email', 'like', "%{$search}%")
-                               ->orWhere('leads.id',"{$search}");
-                  });
+                ->orWhere('description', 'like', "%{$search}%")
+                ->orWhere('planned_start_date', 'like', "%{$search}%")
+                ->orWhere('total_amount', 'like', "%{$search}%")
+                ->orWhereHas('leads', function (Builder $leadQuery) use ($search) {
+                    $leadQuery->where('name', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%");
+                });
             });
-        });
+        }
+
+        // Kalau ada leadId
+        if (!is_null($leadId)) {
+            $query->whereHas('leads', function (Builder $leadQuery) use ($leadId) {
+                $leadQuery->where('leads.id', '=', $leadId);
+            });
+        }
+
+        return $query;
     }
 
     public function scopeSorts(Builder $query, array $sorts): Builder

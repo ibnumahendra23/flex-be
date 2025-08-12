@@ -25,6 +25,7 @@ class QuoteRepository implements QuoteRepositoryInterface
     public function index(Request $request): LengthAwarePaginator
     {
         $search  = $request->input('search');
+        $lead  = $request->input('lead');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
@@ -33,44 +34,9 @@ class QuoteRepository implements QuoteRepositoryInterface
         $mainCompany = $user->mainCompany();
         $query = Quote::with(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses'])
             ->filter($filters)
-            ->search($search)
+            ->search($search, $lead)
             ->where('company_id', $mainCompany->id);
-
-        // Apply filters
-        // if (!empty($filters['filter']['status'])) {
-        //     $query->where('status', $filters['filter']['status']);
-        // }
-
-        // if (!empty($filters['planned_start_date'])) {
-        //     $query->whereDate('planned_start_date', $filters['planned_start_date']);
-        // }
-
-        // if (!empty($filters['lead_id'])) {
-        //     $query->where('lead_id', $filters['lead_id']);
-        // }
-
-        // if (!empty($filters['search'])) {
-        //     $search = $filters['search'];
-        //     $query->where(function ($q) use ($search) {
-        //         $q->where('quote_number', 'like', "%{$search}%")
-        //           ->orWhere('title', 'like', "%{$search}%")
-        //           ->orWhere('description', 'like', "%{$search}%")
-        //           ->orWhereHas('leads', function ($leadQuery) use ($search) {
-        //               $leadQuery->where('name', 'like', "%{$search}%")
-        //                        ->orWhere('email', 'like', "%{$search}%");
-        //           });
-        //     });
-        // }
-
-
-        // if (!empty($filters['amount_min'])) {
-        //     $query->where('total_amount', '>=', $filters['amount_min']);
-        // }
-
-        // if (!empty($filters['amount_max'])) {
-        //     $query->where('total_amount', '<=', $filters['amount_max']);
-        // }
-
+            
         if (!empty($sorts)) {
             $query->sorts($sorts);
         } else {

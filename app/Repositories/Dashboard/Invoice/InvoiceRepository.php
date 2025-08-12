@@ -20,6 +20,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
     public function index($request): LengthAwarePaginator
     {
         $search  = $request->input('search');
+        $lead  = $request->input('lead');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
@@ -30,7 +31,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $query = Invoice::query()
             ->with(['address', 'project', 'items', 'lead'])
             ->filter($filters)
-            ->search($search)
+            ->search($search, $lead)
             ->where('company_id', $mainCompany->id);
 
             if (!empty($sorts)) {

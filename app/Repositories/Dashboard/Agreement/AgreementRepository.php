@@ -24,6 +24,7 @@ class AgreementRepository implements AgreementRepositoryInterface
     public function listAgreements(Request $request): LengthAwarePaginator
     {
         $search  = $request->input('search');
+        $lead  = $request->input('lead');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
@@ -32,7 +33,7 @@ class AgreementRepository implements AgreementRepositoryInterface
         $mainCompany = $user->mainCompany();
         $query = Agreement::where('company_id', $mainCompany->id)->with('lead')
         ->filter($filters)
-        ->search($search);
+        ->search($search, $lead);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
