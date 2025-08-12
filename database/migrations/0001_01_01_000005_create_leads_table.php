@@ -32,8 +32,27 @@ return new class extends Migration
             $table->string('house_number_addition')->nullable();
             $table->string('city');
             $table->string('province')->nullable();
-            $table->softDeletes();
             $table->timestamps();
+            $table->softDeletes();
+        });
+        Schema::create('lead_notes', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
+            $table->uuid('created_by');
+            $table->longText('notes');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+        Schema::create('lead_documents', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
+            $table->enum('category', ['photo', 'document', 'inspection']);
+            $table->string('title')->nullable();
+            $table->longText('name')->nullable();
+            $table->longText('url')->nullable();
+            $table->longText('path')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
         });
     }
 
@@ -44,5 +63,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('lead_addresses');
         Schema::dropIfExists('leads');
+        Schema::dropIfExists('lead_notes');
+        Schema::dropIfExists('lead_documents');
     }
 };

@@ -3,6 +3,8 @@
 namespace App\Repositories\Dashboard\Lead;
 
 use App\Models\Lead;
+use App\Models\LeadNote;
+use Auth;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -74,5 +76,49 @@ class LeadRepository implements LeadRepositoryInterface
         }
 
         return $lead;
+    }
+
+    public function detailSummary(Lead $lead): array
+    {
+        return[
+            'total_value' => 0,
+            'paid' => 0,
+            'last_quote' => 'sent',
+            'last_invoice' => 'sent',
+        ];
+    }
+
+    // ==================================== Lead Notes ==================================\\
+    public function listLeadNotes(Lead $data, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = $data->notes();
+
+        return $query->paginate($perPage);
+    }
+
+    public function storeLeadNote(Lead $data, array $input): LeadNote
+    {
+        $input['created_by'] = Auth::user()->id;
+
+        return $data->notes()->create($input);
+    }
+
+    public function destroyLeadNotes(LeadNote $leadNote, bool $force = false): LeadNote
+    {
+        if ($force) {
+            $leadNote->forceDelete();
+        } else {
+            $leadNote->delete();
+        }
+
+        return $leadNote;
+    }
+    public function getLeadNoteByIds(array $ids): Collection
+    {
+        return LeadNote::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
     }
 }

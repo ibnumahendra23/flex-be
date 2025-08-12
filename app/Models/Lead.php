@@ -78,6 +78,15 @@ class Lead extends Model
 		return $this->hasMany(Invoice::class);
 	}
 
+    public function notes()
+	{
+		return $this->hasMany(LeadNote::class);
+	}
+    public function documents()
+	{
+		return $this->hasMany(LeadDocument::class);
+	}
+
 
 
 	/**

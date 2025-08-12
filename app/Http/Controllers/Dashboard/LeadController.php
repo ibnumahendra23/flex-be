@@ -13,6 +13,8 @@ use App\Http\Requests\Dashboard\Lead\UpdateLeadRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Services\Dashboard\LeadService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Lead\StoreLeadNoteRequest;
+use App\Http\Resources\Dashboard\LeadNoteResource;
 
 /**
  * @OA\Tag(
@@ -127,9 +129,9 @@ class LeadController extends Controller
      */
     public function show(Lead $data): JsonResponse
     {
-        $this->authorize('view', $data);
+        // $this->authorize('view', $data);
         $res = $this->service->show($data);
-        return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'show'));
     }
 
     /**
@@ -202,6 +204,41 @@ class LeadController extends Controller
 
         return ResponseHelper::success(
             LeadResource::collection($res),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function detailSummary(Lead $data): JsonResponse
+    {
+        // $this->authorize('view', $data);
+        $res = $this->service->detailSummary($data);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'detail_summary'));
+    }
+
+    // ==================================== Lead Notes ==================================\\
+    public function listLeadNotes(Request $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->listLeadNotes($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(LeadNoteResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_lead_note')
+        );
+    }
+    public function storeLeadNote(StoreLeadNoteRequest $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->storeLeadNote($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_lead_note'));
+    }
+
+    public function destroyLeadNotes(Lead $data, DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Project::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyLeadNotes($data, $ids, $force);
+
+        return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }

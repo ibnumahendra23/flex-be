@@ -33,7 +33,6 @@ class LeadResource extends BaseResource
      */
     public function toArray(Request $request): array
     {
-        // dd(QuoteLead::where('lead_id', $this->id)->with('quote')->get()->sum('total_amount'));
         $status = null;
         if ($this->relationLoaded('companies') && $this->companies->isNotEmpty()) {
             $status = $this->companies[0]->pivot->status ?? null;

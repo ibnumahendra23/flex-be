@@ -330,6 +330,18 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     Route::apiResource('subscription', SubscriptionController::class)
         ->only(['index', 'show']);
     // Lead management (for marketing/sales, company-based)
+    Route::get('lead/{data}/summary', [LeadController::class, 'detailSummary']);
+
+    // Lead note management (CRUD)
+    Route::get('lead/{data}/notes', [LeadController::class, 'listLeadNotes']);
+    Route::post('lead/{data}/notes', [LeadController::class, 'storeLeadNote']);
+    Route::delete('lead/{data}/notes', [LeadController::class, 'destroyLeadNotes']);
+    
+    // Lead document management (CRUD)
+    // Route::get('lead/{data}/documents', [LeadController::class, 'listLeadDocuments']);
+    // Route::post('lead/{data}/documents', [LeadController::class, 'storeLeadDocument']);
+    // Route::delete('lead/{data}/documents', [LeadController::class, 'destroyLeadDocuments']);
+
     Route::apiResource('lead', LeadController::class)
         ->only(['index', 'show', 'store', 'update'])
         ->parameters(['lead' => 'data']);
