@@ -2,12 +2,14 @@
 
 namespace App\Repositories\Dashboard\Lead;
 
+use App\Helpers\FileHelper;
 use App\Models\Lead;
+use App\Models\LeadDocument;
 use App\Models\LeadNote;
 use Auth;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class LeadRepository implements LeadRepositoryInterface
 {
@@ -118,6 +120,67 @@ class LeadRepository implements LeadRepositoryInterface
     public function getLeadNoteByIds(array $ids): Collection
     {
         return LeadNote::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+
+    // ==================================== Lead Documents ==================================\\
+    public function listLeadDocuments(Lead $data, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+        $category = $request->input('category', 'all');
+
+        $query = LeadDocument::where('lead_id', $data->id);
+
+        if ($category !== 'all' && $category !== '' && $category !== null) {
+                $query->where('category', $category);
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    public function storeLeadDocument(Lead $data, array $input): Collection
+    {
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+        $collection = collect();
+        if (request()->hasFile('documents')) {
+            foreach (request()->file('documents') as $file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'lead_documents',
+                    'company',
+                    null
+                );
+
+                $collection->add(
+                    $data->documents()->create([
+                        'category' => $input['category'],
+                        'title' => $input['title'],
+                        'name' => $file->getClientOriginalName(),
+                        'url' => $attachmentData['url'],
+                        'path' => $attachmentData['path']
+                    ])
+                );
+            }
+        }
+        return $collection;
+    }
+
+    public function destroyLeadDocuments(LeadDocument $leadDocument, bool $force = false): LeadDocument
+    {
+        if ($force) {
+            $leadDocument->forceDelete();
+        } else {
+            $leadDocument->delete();
+        }
+
+        return $leadDocument;
+    }
+    public function getLeadDocumentByIds(array $ids): Collection
+    {
+        return LeadDocument::withTrashed()
         ->whereIn('id', $ids)
         ->get();
     }

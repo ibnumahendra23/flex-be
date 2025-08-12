@@ -3,11 +3,12 @@
 namespace App\Repositories\Dashboard\Lead;
 
 use App\Models\Lead;
+use App\Models\LeadDocument;
 use App\Models\LeadNote;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Collection;
 use App\Models\User;
+use Illuminate\Support\Collection;
 
 interface LeadRepositoryInterface
 {
@@ -24,4 +25,9 @@ interface LeadRepositoryInterface
     public function storeLeadNote(Lead $data, array $input): LeadNote;
     public function destroyLeadNotes(LeadNote $leadNote, bool $force = false): LeadNote;
     public function getLeadNoteByIds(array $ids): Collection;
+
+    public function listLeadDocuments(Lead $data, $request): LengthAwarePaginator;
+    public function storeLeadDocument(Lead $data, array $input): Collection;
+    public function destroyLeadDocuments(LeadDocument $leadDocument, bool $force = false): LeadDocument;
+    public function getLeadDocumentByIds(array $ids): Collection;
 }

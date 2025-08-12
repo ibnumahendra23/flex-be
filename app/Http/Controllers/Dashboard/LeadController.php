@@ -13,7 +13,9 @@ use App\Http\Requests\Dashboard\Lead\UpdateLeadRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Services\Dashboard\LeadService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Lead\StoreLeadDocumentRequest;
 use App\Http\Requests\Dashboard\Lead\StoreLeadNoteRequest;
+use App\Http\Resources\Dashboard\LeadDocumentResource;
 use App\Http\Resources\Dashboard\LeadNoteResource;
 
 /**
@@ -232,11 +234,39 @@ class LeadController extends Controller
 
     public function destroyLeadNotes(Lead $data, DeleteMultipleRequest $request): JsonResponse
     {
-        // $this->authorize('destroy', Project::class);
+        // $this->authorize('destroy', Lead::class);
 
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyLeadNotes($data, $ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    // ==================================== Lead Documents ==================================\\
+    public function listLeadDocuments(Request $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->listLeadDocuments($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(LeadDocumentResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_lead_document')
+        );
+    }
+    public function storeLeadDocument(StoreLeadDocumentRequest $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->storeLeadDocument($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_lead_document'));
+    }
+
+    public function destroyLeadDocuments(Lead $data, DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Lead::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyLeadDocuments($data, $ids, $force);
 
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')

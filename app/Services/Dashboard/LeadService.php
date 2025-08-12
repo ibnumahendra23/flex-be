@@ -6,12 +6,12 @@ use App\Models\Lead;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 use App\Repositories\Dashboard\Lead\LeadRepositoryInterface;
 use App\Repositories\Dashboard\LeadAddress\LeadAddressRepositoryInterface;
 use App\Enums\LeadStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Models\LeadNote;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class LeadService
@@ -109,6 +109,31 @@ class LeadService
         $leads = $this->leadRepository->getLeadNoteByIds($ids);
         foreach ($leads as $lead) {
             $this->leadRepository->destroyLeadNotes($lead, $force);
+        }
+        
+        return $leads;
+    }
+
+    // ==================================== Lead Documents ==================================\\
+    public function listLeadDocuments(Lead $data, $request): LengthAwarePaginator
+    {
+        return $this->leadRepository->listLeadDocuments($data, $request);
+    }
+
+    public function storeLeadDocument(Lead $data, array $input): Collection
+    {
+        return $this->leadRepository->storeLeadDocument($data, $input);
+    }
+    public function destroyLeadDocuments(Lead $data, array $ids, bool $force = false): Collection
+    {
+        $existLead = $this->leadRepository->show($data);
+
+        if(!$existLead) {
+            throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        }
+        $leads = $this->leadRepository->getLeadDocumentByIds($ids);
+        foreach ($leads as $lead) {
+            $this->leadRepository->destroyLeadDocuments($lead, $force);
         }
         
         return $leads;
