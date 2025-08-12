@@ -17,6 +17,7 @@ class StoreAgreementRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'appointment_id' => ['nullable', 'uuid', 'exists:appointments,id'],
             'leads' => ['nullable', 'array', 'min:1', 'exists:leads,id'],
             'leads.*' => ['uuid'],
 

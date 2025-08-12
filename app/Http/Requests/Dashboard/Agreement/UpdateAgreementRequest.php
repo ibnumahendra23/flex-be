@@ -17,6 +17,7 @@ class UpdateAgreementRequest extends BaseRequest
     public function rules(): array
     {
         return [
+            'appointment_id' => ['nullable', 'uuid', 'exists:appointments,id'],
             'leads' => ['nullable', 'array', 'exists:leads,id'],
             'leads.*' => ['uuid'],
 
