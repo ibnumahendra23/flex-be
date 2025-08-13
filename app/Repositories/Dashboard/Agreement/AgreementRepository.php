@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Str;
 
@@ -372,6 +373,12 @@ class AgreementRepository implements AgreementRepositoryInterface
 
         // 1. Generate the PDF
         $pdf = Pdf::loadView('pdf.agreement', ['content' => $data]);
+
+        // create folder tmp on storage
+        $path = storage_path('app/tmp');
+        if (!File::isDirectory($path)) { // Check if the directory already exists
+            File::makeDirectory($path, 0777, true, true); // Create the directory recursively with permissions
+        }
 
         // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
         $pdfFileName = 'agreement_' . $data->id . '_' . time() . '.pdf'; // Tambahkan timestamp agar unik

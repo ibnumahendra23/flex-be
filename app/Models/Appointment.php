@@ -18,6 +18,7 @@ class Appointment extends Model
     use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
+        'appointment_number',
         'company_id',
         'title',
         'description',
@@ -27,7 +28,8 @@ class Appointment extends Model
         'company_team_id',
         'date',
         'company_agenda_id',
-        'pipeline_id'
+        'pipeline_id',
+        'woz_warde'
     ];
 
     // protected $casts = [
@@ -209,6 +211,21 @@ class Appointment extends Model
     //     return $this->start_datetime->isPast();
     // }
 
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($quote) {
+            if (empty($quote->appointment_number)) {
+                $quote->appointment_number = self::generateAppointmentNumber();
+            }
+        });
+
+        // static::saved(function ($quote) {
+        //     $quote->calculateTotals();
+        // });
+    }
+
     /**
      * Check if appointment can be confirmed
      */
@@ -310,5 +327,19 @@ class Appointment extends Model
         }
 
         return $query;
+    }
+
+    public static function generateAppointmentNumber(): string
+    {
+        $year = now()->year;
+        $lastAppointment = self::where('appointment_number', 'like', "APP-{$year}-%")->withTrashed()->latest('id')->first();
+        if ($lastAppointment) {
+            $lastNumber = (int) substr($lastAppointment->appointment_number, -4);
+            $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $newNumber = '0001';
+        }
+
+        return "APP-{$year}-{$newNumber}";
     }
 }

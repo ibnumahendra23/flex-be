@@ -14,6 +14,7 @@ return new class extends Migration
     {
         Schema::create('appointments', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->string('appointment_number')->unique();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->uuid('company_team_id')->nullable();
             $table->uuid('assigned_user_id')->nullable();
@@ -24,6 +25,7 @@ return new class extends Migration
             $table->string('appointment_type');
             $table->date('date');
             $table->uuid('company_agenda_id');
+            $table->decimal('woz_warde')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

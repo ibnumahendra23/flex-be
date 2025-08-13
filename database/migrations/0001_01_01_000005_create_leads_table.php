@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('email')->nullable();
             $table->enum('status', LeadStatusEnum::values())->default(LeadStatusEnum::NEW_LEAD->value);
             $table->string('source')->nullable();
+            $table->decimal('woz_warde')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

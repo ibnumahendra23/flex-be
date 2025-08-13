@@ -340,6 +340,23 @@ class UserSeeder extends Seeder
                 'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
                 'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
             ],
+            [
+                'company_id' => $company->id,
+                'type' => 'review',
+                'subject' => 'Hoe was uw ervaring met Mijn Dakbedrijf?',
+                'content' => 'Beste Jan,
+
+Bedankt voor het kiezen van Mijn Dakbedrijf voor uw recente project. We hopen dat u tevreden bent met het resultaat.
+
+We zouden het zeer waarderen als u een moment neemt om uw ervaring met ons te delen. Uw feedback helpt ons onze service te verbeteren en helpt ook anderen bij het maken van een keuze.
+
+U kunt een review achterlaten via de volgende link: https://example.com/review/123
+
+Bedankt voor uw tijd en moeite!
+
+Met vriendelijke groet,
+Het team van [Bedrijfsnaam]',
+            ],
         ];
         $company->company_mail_template()->createMany($mailTemplates);
         $company->company_signature()->create([
