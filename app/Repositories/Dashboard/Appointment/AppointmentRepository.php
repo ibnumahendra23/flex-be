@@ -89,7 +89,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                         'appointment_type' => $appointment->appointment_type,
                         'created_at' => $appointment->created_at,
                         'updated_at' => $appointment->updated_at,
-                        'address' => $appointment->address->address ?? null,
+                        'address' => $appointment->address ?? null,
                     ]],
                 ];
             } else {
@@ -101,7 +101,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     'appointment_type' => $appointment->appointment_type,
                     'created_at' => $appointment->created_at,
                     'updated_at' => $appointment->updated_at,
-                    'address' => $appointment->address->address ?? null,
+                    'address' => $appointment->address ?? null,
                 ];
             }
         }
