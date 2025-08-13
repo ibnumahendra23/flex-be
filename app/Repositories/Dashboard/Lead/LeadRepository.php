@@ -2,10 +2,13 @@
 
 namespace App\Repositories\Dashboard\Lead;
 
+use App\Enums\InvoiceStatusEnum;
 use App\Helpers\FileHelper;
+use App\Models\Invoice;
 use App\Models\Lead;
 use App\Models\LeadDocument;
 use App\Models\LeadNote;
+use App\Models\Quote;
 use Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -82,11 +85,23 @@ class LeadRepository implements LeadRepositoryInterface
 
     public function detailSummary(Lead $lead): array
     {
-        return[
-            'total_value' => 0,
-            'paid' => 0,
-            'last_quote' => 'sent',
-            'last_invoice' => 'sent',
+        $invoices = Invoice::whereHas('leads', function ($q) use ($lead) {
+            $q->where('lead_id', $lead->id);
+        })->orderBy('created_at', 'desc')->get();
+
+        $lastQuote = Quote::whereHas('quoteLeads', function ($q) use ($lead) {
+            $q->where('lead_id', $lead->id);
+        })->orderBy('created_at', 'desc')->first();
+
+        $totalValue = $invoices->sum('total_amount');
+        $paid = $invoices->where('status', InvoiceStatusEnum::PAID->value)->sum('total_amount');
+        $lastInvoice = $invoices->first();
+
+        return [
+            'total_value' => $totalValue,
+            'paid' => $paid,
+            'last_quote' => $lastQuote ? $lastQuote->status : null,
+            'last_invoice' => $lastInvoice ? $lastInvoice->status : null,
         ];
     }
 
