@@ -25,7 +25,7 @@ return new class extends Migration
             $table->decimal('percentage', 15, 2)->default(0);
             $table->decimal('vat_amount', 15, 2)->default(0);
             $table->decimal('total_amount', 15, 2)->default(0);
-            $table->text('notes');
+            $table->text('notes')->nullable();
             $table->enum('status', CostStatusEnum::values())->default(CostStatusEnum::CONCEPT->value);
             $table->json('tags')->nullable();
             $table->timestamps();
