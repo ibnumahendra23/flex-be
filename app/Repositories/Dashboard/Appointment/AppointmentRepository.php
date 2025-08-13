@@ -114,6 +114,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator
     {
         $search  = $request->input('search');
+        $lead  = $request->input('lead');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
@@ -128,7 +129,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         ->where('company_team_id', $team->id)
         ->with('lead.address', 'time')
         ->filter($filters)
-        ->search($search);
+        ->search($search, $lead);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
