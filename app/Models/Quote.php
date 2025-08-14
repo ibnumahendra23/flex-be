@@ -36,7 +36,8 @@ class Quote extends Model
         'accepted_at',
         'rejected_at',
         'revised_at',
-        'signature_customer',
+        'customer_signature',
+        'reject_reason',
         'pipeline_id'
     ];
 

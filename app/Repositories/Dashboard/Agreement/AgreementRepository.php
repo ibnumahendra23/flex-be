@@ -451,8 +451,19 @@ class AgreementRepository implements AgreementRepositoryInterface
 
         if ($input['status'] === AgreementStatusEnum::ACCEPTED->value) {
             $query->accept();
+            $attachmentData = FileHelper::uploadFile(
+                    $input['customer_signature'],
+                    'lead',
+                    'agreement',
+                    'portal',
+                    null
+                );
+                $query->customer_signature = $attachmentData['url'];
+            $query->save();
         }else{
             $query->reject();
+            $query->reject_reason = $input['reject_reason'];
+            $query->save();
         }
         
         return $query;

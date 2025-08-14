@@ -6,7 +6,11 @@ use App\Http\Controllers\Dashboard\QuoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('portal')->group(function () {
+
+  // Route::get('lead/{data}', [LeadController::class, 'show']);
+
   //================================ Quotes =================================\\
+  // Route::get('lead/{lead_id}/quotes', [QuoteController::class, 'listPortalQuote']);
   Route::get('lead/{lead_id}/quote/{quote_id}', [QuoteController::class, 'portalQuote']);
   Route::get('lead/{lead_id}/quote/{quote_id}/download', [QuoteController::class, 'portalQuoteDownload']);
   Route::post('lead/{lead_id}/quote/{quote_id}/status', [QuoteController::class, 'portalQuoteStatus']); // accepted, rejected
@@ -24,6 +28,5 @@ Route::prefix('portal')->group(function () {
   Route::get('lead/{lead_id}/invoice/{invoice_id}', [InvoiceController::class, 'portalInvoice']);
   Route::get('lead/{lead_id}/invoice/{invoice_id}/download', [InvoiceController::class, 'portalInvoiceDownload']);
   Route::post('lead/{lead_id}/invoice/{invoice_id}/status', [InvoiceController::class, 'portalInvoiceStatus']); // accepted, rejected
-  Route::post('lead/{lead_id}/invoice/{invoice_id}/revision', [InvoiceController::class, 'portalInvoiceRevision']);
   
 });

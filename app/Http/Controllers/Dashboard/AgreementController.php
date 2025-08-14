@@ -115,6 +115,8 @@ class AgreementController extends Controller
     {
         $request = $request->validate([
             'status' => ['required', 'string', Rule::in([AgreementStatusEnum::ACCEPTED->value, AgreementStatusEnum::REJECTED->value])],
+            'reject_reason' => ['nullable', 'string', 'max:65535'],
+            'customer_signature' => ['nullable', 'file', 'max:2048', 'mimes:jpg,jpeg,png,webp'],
         ]);
         $res = $this->service->portalAgreementStatus($lead_id, $agreement_id, $request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_agreement'));

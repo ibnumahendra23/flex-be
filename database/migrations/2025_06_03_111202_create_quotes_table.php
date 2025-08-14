@@ -28,7 +28,8 @@ return new class extends Migration
             $table->enum('status', QuoteStatusEnum::values())->default(QuoteStatusEnum::DRAFT->value);
             $table->date('valid_until')->nullable();
             $table->text('notes')->nullable();
-            $table->string('signature_customer')->nullable();
+            $table->string('customer_signature')->nullable();
+            $table->text('reject_reason')->nullable();
             $table->timestamp('planned_start_date')->nullable();
             $table->timestamp('concept_at')->nullable();
             $table->timestamp('sent_at')->nullable();

@@ -82,4 +82,5 @@ interface QuoteRepositoryInterface
     public function portalQuote(string $lead, string $quote): Quote;
     public function portalQuoteStatus(string $lead, string $quote, array $input): Quote;
     public function portalQuoteRevision(string $lead, string $quote, array $input): Quote;
+    public function listPortalQuote(Lead $lead, Request $request) : LengthAwarePaginator;
 }

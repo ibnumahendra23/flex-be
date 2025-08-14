@@ -68,11 +68,6 @@ class QuoteController extends Controller
     {
         // $this->authorize('viewAny', Quote::class);
         
-        $filters = $request->only([
-            'status', 'lead_id', 'search', 'date_from', 'date_to', 
-            'amount_min', 'amount_max'
-        ]);
-        
         $res = $this->service->index($request);
         
         return ResponseHelper::success(
@@ -495,6 +490,8 @@ class QuoteController extends Controller
     {
         $request = $request->validate([
             'status' => ['required', 'string', Rule::in([QuoteStatusEnum::ACCEPTED->value, QuoteStatusEnum::REJECTED->value])],
+            'reject_reason' => ['nullable', 'string', 'max:65535'],
+            'customer_signature' => ['nullable', 'file', 'max:2048', 'mimes:jpg,jpeg,png,webp'],
         ]);
         $res = $this->service->portalQuoteStatus($lead_id, $quote_id, $request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_quote'));
@@ -507,5 +504,16 @@ class QuoteController extends Controller
         ]);
         $res = $this->service->portalQuoteRevision($lead_id, $quote_id, $request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'reject_quote'));
+    }
+
+    public function listPortalQuote(Lead $lead_id, Request $request): JsonResponse
+    {
+        dd($request->all());
+        $res = $this->service->listPortalQuote($lead_id, $request);
+        
+        return ResponseHelper::success(
+            paginate_with_resource(QuoteResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
     }
 }

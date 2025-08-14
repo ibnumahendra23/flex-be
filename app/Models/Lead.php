@@ -88,7 +88,6 @@ class Lead extends Model
 	}
 
 
-
 	/**
      * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
      */

@@ -19,5 +19,4 @@ interface InvoiceRepositoryInterface
     public function portalInvoice(string $lead, string $invoice): Invoice;
 
     public function portalInvoiceStatus(string $lead, string $invoice, array $input): Invoice;
-    public function portalInvoiceRevision(string $lead, string $invoice, array $input): Invoice;
 }

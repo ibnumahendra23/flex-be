@@ -461,8 +461,20 @@ class QuoteRepository implements QuoteRepositoryInterface
 
         if ($input['status'] === QuoteStatusEnum::ACCEPTED->value) {
             $query->accept();
+            $attachmentData = FileHelper::uploadFile(
+                    $input['customer_signature'],
+                    'lead',
+                    'quotes',
+                    'portal',
+                    null
+                );
+                $query->customer_signature = $attachmentData['url'];
+            $query->save();
+
         }else{
             $query->reject();
+            $query->reject_reason = $input['reject_reason'];
+            $query->save();
         }
         
         return $query;
@@ -484,5 +496,15 @@ class QuoteRepository implements QuoteRepositoryInterface
         ]);
 
         return $query;
+    }
+
+    public function listPortalQuote(Lead $lead, Request $request) : LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = Quote::with(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses'])
+            ->whereHas('quoteLeads', function ($q) use ($lead) {$q->where('lead_id', $lead);});
+   
+        return $query->paginate($perPage);
     }
 }

@@ -31,7 +31,8 @@ return new class extends Migration
             $table->decimal('total_inc_vat', 15, 2)->default(0);
             $table->decimal('total_amount', 15, 2);
             $table->text('general_term_conditions');
-            $table->string('signature_customer')->nullable();
+            $table->string('customer_signature')->nullable();
+            $table->text('reject_reason')->nullable();
             $table->timestamp('sent_at')->nullable();
             $table->timestamp('accepted_at')->nullable();
             $table->timestamp('rejected_at')->nullable();

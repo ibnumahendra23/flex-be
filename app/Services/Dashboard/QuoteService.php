@@ -147,4 +147,9 @@ class QuoteService
     {
         return $this->repository->portalQuoteRevision($lead, $quote, $input);
     }
+
+    public function listPortalQuote(Lead $lead, Request $request): LengthAwarePaginator
+    {
+        return $this->repository->listPortalQuote($lead, $request);
+    }
 }

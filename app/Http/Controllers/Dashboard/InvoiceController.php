@@ -142,13 +142,4 @@ class InvoiceController extends Controller
         $res = $this->service->portalInvoiceStatus($lead_id, $invoice_id, $request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_invoice'));
     }
-
-    public function portalInvoiceRevision($lead_id, $invoice_id, Request $request): JsonResponse
-    {
-        $request = $request->validate([
-            'revision_note' => ['required', 'string', 'max:65535'],
-        ]);
-        $res = $this->service->portalInvoiceRevision($lead_id, $invoice_id, $request);
-        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'reject_invoice'));
-    }
 }
