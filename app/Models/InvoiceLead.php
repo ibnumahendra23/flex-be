@@ -13,4 +13,9 @@ class InvoiceLead extends Model
         'invoice_id',
         'lead_id'
     ];
+
+    public function invoice()
+    {
+        return $this->belongsTo(Invoice::class);
+    }
 }
