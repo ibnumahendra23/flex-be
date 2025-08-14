@@ -14,6 +14,7 @@ use App\Http\Requests\Dashboard\Invoice\UpdateInvoiceRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\InvoiceResource;
 use App\Models\Invoice;
+use App\Models\Lead;
 use App\Services\Dashboard\InvoiceService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
@@ -141,5 +142,15 @@ class InvoiceController extends Controller
         ]);
         $res = $this->service->portalInvoiceStatus($lead_id, $invoice_id, $request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_invoice'));
+    }
+
+    public function listPortalInvoice(Lead $lead_id, Request $request): JsonResponse
+    {
+        $res = $this->service->listPortalInvoice($lead_id, $request);
+        
+        return ResponseHelper::success(
+            paginate_with_resource(InvoiceResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
     }
 }

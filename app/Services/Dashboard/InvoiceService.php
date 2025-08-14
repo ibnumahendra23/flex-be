@@ -3,6 +3,7 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Invoice;
+use App\Models\Lead;
 use App\Repositories\Dashboard\Invoice\InvoiceRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -79,5 +80,10 @@ class InvoiceService
     public function portalInvoiceStatus(string $lead, string $invoice, array $input): Invoice
     {
         return $this->repository->portalInvoiceStatus($lead, $invoice, $input);
+    }
+
+    public function listPortalInvoice(Lead $lead, $request): LengthAwarePaginator
+    {
+        return $this->repository->listPortalInvoice($lead, $request);
     }
 }

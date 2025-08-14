@@ -26,6 +26,7 @@ Route::prefix('portal')->group(function () {
 
 
   //================================ Invoice =================================\\
+  Route::get('lead/{lead_id}/invoices', [InvoiceController::class, 'listPortalInvoice']);
   Route::get('lead/{lead_id}/invoice/{invoice_id}', [InvoiceController::class, 'portalInvoice']);
   Route::get('lead/{lead_id}/invoice/{invoice_id}/download', [InvoiceController::class, 'portalInvoiceDownload']);
   Route::post('lead/{lead_id}/invoice/{invoice_id}/status', [InvoiceController::class, 'portalInvoiceStatus']); // accepted, rejected

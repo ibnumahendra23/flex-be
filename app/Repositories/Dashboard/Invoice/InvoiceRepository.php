@@ -7,8 +7,10 @@ use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Mail\Invoice\InvoiceSend;
 use App\Models\Invoice;
+use App\Models\Lead;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -319,5 +321,15 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         }
         
         return $query;
+    }
+
+    public function listPortalInvoice(Lead $lead, Request $request) : LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = Invoice::with(['leads'])
+            ->whereHas('leads', function ($q) use ($lead) {$q->where('lead_id', $lead->id);});
+   
+        return $query->paginate($perPage);
     }
 }
