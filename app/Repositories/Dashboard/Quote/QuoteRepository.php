@@ -503,7 +503,7 @@ class QuoteRepository implements QuoteRepositoryInterface
         $perPage = $request->input('per_page', 10);
 
         $query = Quote::with(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses'])
-            ->whereHas('quoteLeads', function ($q) use ($lead) {$q->where('lead_id', $lead);});
+            ->whereHas('quoteLeads', function ($q) use ($lead) {$q->where('lead_id', $lead->id);});
    
         return $query->paginate($perPage);
     }

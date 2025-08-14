@@ -508,7 +508,6 @@ class QuoteController extends Controller
 
     public function listPortalQuote(Lead $lead_id, Request $request): JsonResponse
     {
-        dd($request->all());
         $res = $this->service->listPortalQuote($lead_id, $request);
         
         return ResponseHelper::success(

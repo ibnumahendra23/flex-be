@@ -10,6 +10,7 @@ use App\Models\Agreement;
 use App\Models\AgreementLead;
 use App\Models\AgreementPaymentTerm;
 use App\Models\CompanyProductCategory;
+use App\Models\Lead;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DB;
 use Illuminate\Database\Eloquent\Collection;
@@ -485,6 +486,16 @@ class AgreementRepository implements AgreementRepositoryInterface
         ]);
 
         return $query;
+    }
+
+    public function listPortalAgreement(Lead $lead, Request $request) : LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = Agreement::with(['lead'])
+            ->whereHas('lead', function ($q) use ($lead) {$q->where('lead_id', $lead->id);});
+   
+        return $query->paginate($perPage);
     }
 
 }

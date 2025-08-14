@@ -10,7 +10,7 @@ Route::prefix('portal')->group(function () {
   // Route::get('lead/{data}', [LeadController::class, 'show']);
 
   //================================ Quotes =================================\\
-  // Route::get('lead/{lead_id}/quotes', [QuoteController::class, 'listPortalQuote']);
+  Route::get('lead/{lead_id}/quotes', [QuoteController::class, 'listPortalQuote']);
   Route::get('lead/{lead_id}/quote/{quote_id}', [QuoteController::class, 'portalQuote']);
   Route::get('lead/{lead_id}/quote/{quote_id}/download', [QuoteController::class, 'portalQuoteDownload']);
   Route::post('lead/{lead_id}/quote/{quote_id}/status', [QuoteController::class, 'portalQuoteStatus']); // accepted, rejected
@@ -18,6 +18,7 @@ Route::prefix('portal')->group(function () {
 
 
   //================================ Agreement =================================\\
+  Route::get('lead/{lead_id}/agreements', [AgreementController::class, 'listPortalAgreement']);
   Route::get('lead/{lead_id}/agreement/{agreement_id}', [AgreementController::class, 'portalAgreement']);
   Route::get('lead/{lead_id}/agreement/{agreement_id}/download', [AgreementController::class, 'portalAgreementDownload']);
   Route::post('lead/{lead_id}/agreement/{agreement_id}/status', [AgreementController::class, 'portalAgreementStatus']); // accepted, rejected

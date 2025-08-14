@@ -3,10 +3,12 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Agreement;
+use App\Models\Lead;
 use App\Models\Project;
 use App\Repositories\Dashboard\Agreement\AgreementRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Request;
 
 class AgreementService
 {
@@ -64,5 +66,9 @@ class AgreementService
     public function portalAgreementRevision(string $lead, string $agreement, array $input): Agreement
     {
         return $this->agremeentRepository->portalAgreementRevision($lead, $agreement, $input);
+    }
+    public function listPortalAgreement(Lead $lead, $request): LengthAwarePaginator
+    {
+        return $this->agremeentRepository->listPortalAgreement($lead, $request);
     }
 }

@@ -13,6 +13,7 @@ use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\AgreementDetailResource;
 use App\Http\Resources\AgreementResource;
 use App\Models\Agreement;
+use App\Models\Lead;
 use App\Services\Dashboard\AgreementService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -129,6 +130,16 @@ class AgreementController extends Controller
         ]);
         $res = $this->service->portalAgreementRevision($lead_id, $agreement_id, $request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'reject_agreement'));
+    }
+
+    public function listPortalAgreement(Lead $lead_id, Request $request): JsonResponse
+    {
+        $res = $this->service->listPortalAgreement($lead_id, $request);
+        
+        return ResponseHelper::success(
+            paginate_with_resource(AgreementResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
     }
     
 }
