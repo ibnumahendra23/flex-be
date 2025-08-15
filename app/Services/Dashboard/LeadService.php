@@ -11,6 +11,7 @@ use App\Repositories\Dashboard\LeadAddress\LeadAddressRepositoryInterface;
 use App\Enums\LeadStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Models\LeadNote;
+use App\Services\OpenAiLeadService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -18,7 +19,8 @@ class LeadService
 {
     public function __construct(
         protected LeadRepositoryInterface $leadRepository,
-        protected LeadAddressRepositoryInterface $addressRepository
+        protected LeadAddressRepositoryInterface $addressRepository,
+        protected OpenAiLeadService $openAiLeadService
     ) {}
 
     public function index(Request $request): LengthAwarePaginator
@@ -36,25 +38,16 @@ class LeadService
     public function store(array $input): Lead
     {
         $user = Auth::user();
-        $address = $input['address'] ?? [];
-        unset($input['address']);
 
+        $address = $input['address'] ?? [];
+
+        $wozWarde = $this->openAiLeadService->getAnalyzeOfLead($input['address']['postal_code'], $input['address']['house_number']);
+        $input['company_id'] = $user->mainCompany()->id;
+        $input['woz_warde'] = $wozWarde;
         $lead = $this->leadRepository->store($input);
 
         if (!empty($address)) {
             $this->addressRepository->create($lead, $address);
-        }
-
-        if ($user->companies()->exists()) {
-            $companyIds = $user->companies()->pluck('companies.id')->toArray();
-            foreach ($companyIds as $companyId) {
-                $lead->companies()->attach($companyId, [
-                    'id' => Str::uuid(), 
-                    'status' => LeadStatusEnum::NEW_LEAD->value,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
         }
 
         return $lead->fresh('address');
