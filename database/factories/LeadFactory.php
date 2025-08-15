@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Lead;
 use App\Models\LeadAddress;
 use App\Enums\LeadStatusEnum;
+use App\Models\Company;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class LeadFactory extends Factory
@@ -17,7 +18,8 @@ class LeadFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'phone' => fake()->phoneNumber(),
-            'source' => 'website'
+            'source' => 'website',
+            // 'company_id' => Company::pluck('id')->random(),
             // 'status' => fake()->randomElement(LeadStatusEnum::values()),
         ];
     }

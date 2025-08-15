@@ -3,12 +3,14 @@
 namespace App\Repositories\Dashboard\Appointment;
 
 use App\Exceptions\TranslatableException;
+use App\Mail\Appointment\AppointmentSend;
 use App\Models\Appointment;
 use App\Models\AppointmentDate;
 use App\Models\AppointmentNote;
 use App\Models\AppointmentTask;
 use App\Models\Company;
 use App\Models\CompanyAgenda;
+use App\Models\CompanyMailTemplate;
 use App\Models\CompanyTeam;
 use App\Models\Lead;
 use App\Models\User;
@@ -18,6 +20,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class AppointmentRepository implements AppointmentRepositoryInterface
 {
@@ -199,10 +202,15 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     $appointment->appointmentLeads()->createMany(
                         collect($data['leads'])->map(fn($leadId) => ['lead_id' => $leadId])
                     );
+
+                    $lead = Lead::where('id', $data['leads'][0])->with('company')->first();
+                    $mailTemplate = CompanyMailTemplate::where('type', 'appointment')->where('company_id', $companyId)->first();
+                    Mail::to($lead->email)->queue(new AppointmentSend($lead, $appointment, $mailTemplate));
                 }
 
                 return $appointment;
             });
+
 
             return $appointments->first()->load(['lead.address', 'address', 'time', 'team']);
         });

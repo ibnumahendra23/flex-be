@@ -126,13 +126,10 @@ class UserSeeder extends Seeder
         ]);
 
         // Leads
-        $leads = Lead::factory()->count(2)->create();
-        foreach ($leads as $lead) {
-            $company->leads()->attach($lead->id, [
-                'id' => fake()->uuid(),
-                'status' => fake()->randomElement(LeadStatusEnum::values()),
-            ]);
-        }
+        Lead::factory()->count(2)->create([
+            'company_id' => $company->id,
+            'status' => fake()->randomElement(LeadStatusEnum::values()),
+        ]);
 
         static $projectCounter = 0;
 
@@ -319,26 +316,53 @@ class UserSeeder extends Seeder
             [
                 'company_id' => $company->id,
                 'type' => 'agreement',
-                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
-                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+                'subject' => 'Werkovereenkomst [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],
+
+Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
+
+Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]',
             ],
             [
                 'company_id' => $company->id,
                 'type' => 'invoice',
-                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
-                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+                'subject' => 'Factuur [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],
+
+Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
+
+Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]',
             ],
             [
                 'company_id' => $company->id,
                 'type' => 'quotation',
                 'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
-                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+ 'content' => 'Beste [Naam],
+Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
+
+Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]',
             ],
             [
                 'company_id' => $company->id,
                 'type' => 'appointment',
-                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
-                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+                'subject' => 'Afspraak [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],
+
+Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
+
+Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]',
             ],
             [
                 'company_id' => $company->id,

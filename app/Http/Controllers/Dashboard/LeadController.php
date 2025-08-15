@@ -15,6 +15,7 @@ use App\Services\Dashboard\LeadService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Lead\StoreLeadDocumentRequest;
 use App\Http\Requests\Dashboard\Lead\StoreLeadNoteRequest;
+use App\Http\Resources\Dashboard\LeadDetailResource;
 use App\Http\Resources\Dashboard\LeadDocumentResource;
 use App\Http\Resources\Dashboard\LeadNoteResource;
 
@@ -133,7 +134,7 @@ class LeadController extends Controller
     {
         // $this->authorize('view', $data);
         $res = $this->service->show($data);
-        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'show'));
+        return ResponseHelper::success(new LeadDetailResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
 
     /**

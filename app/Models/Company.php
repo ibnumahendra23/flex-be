@@ -117,9 +117,7 @@ class Company extends Model
 
 	public function leads()
 	{
-		return $this->belongsToMany(Lead::class, 'company_leads')
-					->withPivot('id', 'status')
-					->withTimestamps();
+		return $this->hasMany(Lead::class);
 	}
 
 	public function package_items()

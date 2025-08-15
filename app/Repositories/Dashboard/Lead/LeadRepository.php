@@ -23,19 +23,9 @@ class LeadRepository implements LeadRepositoryInterface
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
-        $query = Lead::with(['address', 'companies' => function ($q) use ($filters) {
-            if (isset($filters['status']) && $filters['status'] !== 'all' && $filters['status'] !== '' && $filters['status'] !== null) {
-                $q->where('company_leads.status', $filters['status']);
-            }
-        }])
+        $query = Lead::with(['address'])
             ->filter($filters)
             ->search($search);
-
-        if (!empty($companyIds)) {
-            $query->whereHas('companies', fn ($q) =>
-                $q->whereIn('companies.id', $companyIds)
-            );
-        }
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -67,7 +57,7 @@ class LeadRepository implements LeadRepositoryInterface
 
     public function show(Lead $lead): Lead
     {
-        return $lead->load('address');
+        return $lead->load('address', 'company');
     }
 
     public function destroy(Lead $lead, bool $force = false): Lead

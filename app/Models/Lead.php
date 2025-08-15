@@ -44,14 +44,14 @@ class Lead extends Model
 		'phone',
 		'email',
         'status',
-        'source'
+        'source',
+        'woz_warde',
+        'company_id'
 	];
 
-	public function companies()
+	public function company()
 	{
-		return $this->belongsToMany(Company::class, 'company_leads')
-					->withPivot('id', 'status')
-					->withTimestamps();
+		return $this->belongsTo(Company::class);
 	}
 
 	public function address()
