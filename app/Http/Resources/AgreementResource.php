@@ -17,13 +17,15 @@ class AgreementResource extends JsonResource
         return [
             'id' => $this->id,
             'agreement_number' => $this->agreement_number,
-            'leads' => $this->lead,
             'start_date' => $this->start_date,
             'amount' => $this->total_amount,
             'description' => $this->description,
             'status' => $this->status,
             'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at
+            'updated_at' => $this->updated_at,
+            'leads' => $this->lead,
+            'leads' => $this->lead,
+            'address' => $this->agreementAddress,
         ];
     }
 }

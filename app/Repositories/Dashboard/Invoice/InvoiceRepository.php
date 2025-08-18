@@ -327,7 +327,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = Invoice::with(['leads'])
+        $query = Invoice::with(['lead', 'address'])
             ->whereHas('leads', function ($q) use ($lead) {$q->where('lead_id', $lead->id);});
    
         return $query->paginate($perPage);

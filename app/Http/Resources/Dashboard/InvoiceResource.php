@@ -38,7 +38,7 @@ class InvoiceResource extends BaseResource
                 'phone' => $lead->phone,
             ]),
         ),
-        'attachments' => $this->invoiceAttachments,
+        'attachments' => $this->whenLoaded('invoiceAttachments'),
         ];
     }
 }

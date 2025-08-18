@@ -13,4 +13,9 @@ class AgreementLead extends Model
         'agreement_id',
         'lead_id'
     ];
+
+    public function agreement()
+    {
+        return $this->belongsTo(Agreement::class);
+    }
 }

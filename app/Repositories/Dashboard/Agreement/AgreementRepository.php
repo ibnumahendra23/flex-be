@@ -492,7 +492,7 @@ class AgreementRepository implements AgreementRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = Agreement::with(['lead'])
+        $query = Agreement::with(['lead', 'agreementAddress'])
             ->whereHas('lead', function ($q) use ($lead) {$q->where('lead_id', $lead->id);});
    
         return $query->paginate($perPage);
