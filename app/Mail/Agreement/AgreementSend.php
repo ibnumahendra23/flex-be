@@ -61,8 +61,14 @@ class AgreementSend extends Mailable
      */
     public function attachments(): array
     {
-        return [
-            "Agreement" => $this->attachmentLink
-        ];
+        $agreement = Agreement::with('agremeentAttachments')->find($this->agreementId);
+
+        // ambil semua path dari relasi agremeentAttachments
+        $agremeentAttachments = $agreement->agremeentAttachments->pluck('url')->toArray();
+
+        // gabungkan dengan $this->attachmentLink (pastikan ini array juga)
+        $attachments = array_merge($agremeentAttachments, (array) $this->attachmentLink);
+
+        return $attachments;
     }
 }

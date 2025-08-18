@@ -61,8 +61,14 @@ class QuotationSend extends Mailable
      */
     public function attachments(): array
     {
-        return [
-            "Quotation" => $this->attachmentLink
-        ];
+        $quote = Quote::with('quoteAttachments')->find($this->quoteId);
+
+        // ambil semua path dari relasi quoteAttachments
+        $quoteAttachments = $quote->quoteAttachments->pluck('url')->toArray();
+
+        // gabungkan dengan $this->attachmentLink (pastikan ini array juga)
+        $attachments = array_merge($quoteAttachments, (array) $this->attachmentLink);
+
+        return $attachments;
     }
 }

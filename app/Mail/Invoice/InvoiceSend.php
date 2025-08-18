@@ -61,8 +61,14 @@ class InvoiceSend extends Mailable
      */
     public function attachments(): array
     {
-        return [
-            "Invoice" => $this->attachmentLink
-        ];
+        $invoice = Invoice::with('invoiceAttachments')->find($this->invoiceId);
+
+        // ambil semua path dari relasi invoiceAttachments
+        $invoiceAttachments = $invoice->invoiceAttachments->pluck('url')->toArray();
+
+        // gabungkan dengan $this->attachmentLink (pastikan ini array juga)
+        $attachments = array_merge($invoiceAttachments, (array) $this->attachmentLink);
+
+        return $attachments;
     }
 }
