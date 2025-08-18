@@ -105,6 +105,11 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             }
         }
 
+        $invoice->activities()->create([
+            'type' => 'invoice',
+            'lead_id' => $data['leads'][0]
+        ]);
+
         return $invoice->load(['address', 'project', 'items', 'lead', 'invoiceAttachments']);
     }
 

@@ -104,6 +104,11 @@ class Agreement extends Model
         return $this->hasMany(AgreementRevision::class);
     }
 
+    public function activities()
+    {
+        return $this->morphMany(LeadActivity::class, 'activityable');
+    }
+
     // Scopes
     public function scopeByStatus($query, AgreementStatusEnum $status)
     {

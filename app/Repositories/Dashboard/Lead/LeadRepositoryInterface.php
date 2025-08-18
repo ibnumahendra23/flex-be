@@ -20,6 +20,7 @@ interface LeadRepositoryInterface
     public function destroy(Lead $data, bool $force = false): Lead;
 
     public function detailSummary(Lead $lead): array;
+    public function listActivities(Lead $data, $request): LengthAwarePaginator;
     
     public function listLeadNotes(Lead $data, $request): LengthAwarePaginator;
     public function storeLeadNote(Lead $data, array $input): LeadNote;

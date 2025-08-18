@@ -12,8 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('lead_activities', function (Blueprint $table) {
-            $table->id();
-            $table->morphs('activityable');
+            $table->uuid('id')->primary();
+            $table->uuidMorphs('activityable');
+            $table->foreignUuid('lead_id')->constrained('leads')->onDelete('cascade');
             $table->string('type');
             $table->timestamps();
         });

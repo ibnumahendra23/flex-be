@@ -331,6 +331,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         ->only(['index', 'show']);
     // Lead management (for marketing/sales, company-based)
     Route::get('lead/{data}/summary', [LeadController::class, 'detailSummary']);
+    Route::get('lead/{data}/activities', [LeadController::class, 'listActivities']);
 
     // Lead note management (CRUD)
     Route::get('lead/{data}/notes', [LeadController::class, 'listLeadNotes']);

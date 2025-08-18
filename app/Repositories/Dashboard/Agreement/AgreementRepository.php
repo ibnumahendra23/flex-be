@@ -141,6 +141,11 @@ class AgreementRepository implements AgreementRepositoryInterface
                 }
             }
 
+            $agreement->activities()->create([
+                'type' => 'agreement',
+                'lead_id' => $data['leads'][0]
+            ]);
+
             return $agreement->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
         });
         

@@ -131,4 +131,9 @@ class LeadService
         
         return $leads;
     }
+
+    public function listActivities(Lead $data, $request): LengthAwarePaginator
+    {
+        return $this->leadRepository->listActivities($data, $request);
+    }
 }

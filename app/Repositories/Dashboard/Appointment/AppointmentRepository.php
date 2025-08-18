@@ -208,8 +208,13 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     Mail::to($lead->email)->queue(new AppointmentSend($lead, $appointment, $mailTemplate));
                 }
 
+                $appointment->activities()->create([
+                    'type' => 'appointment',
+                    'lead_id' => $data['leads'][0]
+                ]);
                 return $appointment;
             });
+
 
 
             return $appointments->first()->load(['lead.address', 'address', 'time', 'team']);

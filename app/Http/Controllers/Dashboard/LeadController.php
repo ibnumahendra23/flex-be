@@ -15,6 +15,7 @@ use App\Services\Dashboard\LeadService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Lead\StoreLeadDocumentRequest;
 use App\Http\Requests\Dashboard\Lead\StoreLeadNoteRequest;
+use App\Http\Resources\Dashboard\LeadActivityResource;
 use App\Http\Resources\Dashboard\LeadDetailResource;
 use App\Http\Resources\Dashboard\LeadDocumentResource;
 use App\Http\Resources\Dashboard\LeadNoteResource;
@@ -271,6 +272,15 @@ class LeadController extends Controller
 
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function listActivities(Request $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->listActivities($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(LeadActivityResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_lead_activity')
         );
     }
 }

@@ -117,6 +117,11 @@ class Appointment extends Model
         );
     }
 
+    public function activities()
+    {
+        return $this->morphMany(LeadActivity::class, 'activityable');
+    }
+
     /**
      * Scope: Filter by status
      */

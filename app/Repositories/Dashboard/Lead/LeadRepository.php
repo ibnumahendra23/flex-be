@@ -6,6 +6,7 @@ use App\Enums\InvoiceStatusEnum;
 use App\Helpers\FileHelper;
 use App\Models\Invoice;
 use App\Models\Lead;
+use App\Models\LeadActivity;
 use App\Models\LeadDocument;
 use App\Models\LeadNote;
 use App\Models\Quote;
@@ -188,5 +189,15 @@ class LeadRepository implements LeadRepositoryInterface
         return LeadDocument::withTrashed()
         ->whereIn('id', $ids)
         ->get();
+    }
+
+    public function listActivities(Lead $data, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+        $category = $request->input('category', 'all');
+
+        $query = LeadActivity::where('lead_id', $data->id);
+
+        return $query->paginate($perPage);
     }
 }

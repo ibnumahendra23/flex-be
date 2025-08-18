@@ -134,6 +134,11 @@ class Invoice extends Model
         return $this->hasMany(InvoiceRevision::class);
     }
 
+    public function activities()
+    {
+        return $this->morphMany(LeadActivity::class, 'activityable');
+    }
+
     // public function calculateTotals(): void
     // {
     //     $this->subtotal = $this->items->sum('total_price');

@@ -105,6 +105,11 @@ class QuoteRepository implements QuoteRepositoryInterface
             }
         }
 
+        $quote->activities()->create([
+            'type' => 'quote',
+            'lead_id' =>$data['leads'][0]
+        ]);
+
         return $quote->load(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses', 'quoteAttachments']);
     }
 

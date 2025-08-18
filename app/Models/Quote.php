@@ -80,6 +80,11 @@ class Quote extends Model
         return $this->hasMany(QuoteRevision::class);
     }
 
+    public function activities()
+    {
+        return $this->morphMany(LeadActivity::class, 'activityable');
+    }
+
     protected static function boot()
     {
         parent::boot();
