@@ -56,6 +56,13 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+        Schema::create('lead_reviews', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
+            $table->decimal('stars', 15, 2)->default(0);
+            $table->text('review');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -67,5 +74,6 @@ return new class extends Migration
         Schema::dropIfExists('leads');
         Schema::dropIfExists('lead_notes');
         Schema::dropIfExists('lead_documents');
+        Schema::dropIfExists('lead_reviews');
     }
 };
