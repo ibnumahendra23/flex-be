@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use App\Enums\LeadStatusEnum;
+use App\Enums\ReviewStatusEnum;
 
 return new class extends Migration
 {
@@ -59,8 +60,11 @@ return new class extends Migration
         Schema::create('lead_reviews', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
+            $table->uuid('invoice_id')->nullable();
+            $table->enum('status', ReviewStatusEnum::values())->default(ReviewStatusEnum::SENT->value);
             $table->decimal('stars', 15, 2)->default(0);
-            $table->text('review');
+            $table->text('review')->nullable();
+            $table->timestamp('reviewed_at')->nullable();
             $table->timestamps();
         });
     }

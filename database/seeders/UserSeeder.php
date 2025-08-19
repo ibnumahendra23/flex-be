@@ -17,6 +17,7 @@ use App\Models\CompanyAddress;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyLead;
 use App\Models\CompanyProductCategory;
+use App\Models\CompanyReputation;
 use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
@@ -458,6 +459,18 @@ Het team van [Bedrijfsnaam]',
         foreach ($pipelines as $value) {
             PipelineCard::create($value);
         }
+
+        CompanyReputation::create([
+            'company_id' => $company->id,
+            'delay' => 3,
+            'min_display_rating' => 3,
+            'mail_template' => 'Beste [Naam],
+
+Hartelijk dank voor uw feedback. We waarderen uw mening en nemen uw opmerkingen ter harte.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]'
+        ]);
     }
 }
 

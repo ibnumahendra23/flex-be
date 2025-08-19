@@ -19,6 +19,7 @@ use App\Http\Resources\Dashboard\LeadActivityResource;
 use App\Http\Resources\Dashboard\LeadDetailResource;
 use App\Http\Resources\Dashboard\LeadDocumentResource;
 use App\Http\Resources\Dashboard\LeadNoteResource;
+use App\Http\Resources\Dashboard\LeadReviewResource;
 
 /**
  * @OA\Tag(
@@ -281,6 +282,16 @@ class LeadController extends Controller
         return ResponseHelper::success(
             paginate_with_resource(LeadActivityResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index_lead_activity')
+        );
+    }
+
+    // ==================================== Lead Reviews ==================================\\
+    public function listReview(Lead $data, Request $request): JsonResponse
+    {
+        $res = $this->service->listReview($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(LeadReviewResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_lead_review')
         );
     }
 }

@@ -31,4 +31,6 @@ interface LeadRepositoryInterface
     public function storeLeadDocument(Lead $data, array $input): Collection;
     public function destroyLeadDocuments(LeadDocument $leadDocument, bool $force = false): LeadDocument;
     public function getLeadDocumentByIds(array $ids): Collection;
+
+    public function listReview(Lead $data, $request): LengthAwarePaginator;
 }

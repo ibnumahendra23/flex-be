@@ -4,16 +4,19 @@ namespace App\Repositories\Dashboard\Lead;
 
 use App\Enums\InvoiceStatusEnum;
 use App\Helpers\FileHelper;
+use App\Mail\Lead\LeadReviewSend;
 use App\Models\Invoice;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\LeadDocument;
 use App\Models\LeadNote;
+use App\Models\LeadReview;
 use App\Models\Quote;
 use Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Mail;
 
 class LeadRepository implements LeadRepositoryInterface
 {
@@ -197,6 +200,15 @@ class LeadRepository implements LeadRepositoryInterface
         $category = $request->input('category', 'all');
 
         $query = LeadActivity::where('lead_id', $data->id);
+
+        return $query->paginate($perPage);
+    }
+
+    public function listReview(Lead $data, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = LeadReview::where('lead_id', $data->id);
 
         return $query->paginate($perPage);
     }

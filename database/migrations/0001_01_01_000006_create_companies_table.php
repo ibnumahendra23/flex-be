@@ -136,6 +136,15 @@ return new class extends Migration
             $table->enum('status', ['invited', 'active', 'inactive'])->default('active');
             $table->timestamps();
         });
+        Schema::create('company_reputations', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->boolean('auto_sent_review')->default(true);
+            $table->integer('delay')->default(0);
+            $table->decimal('min_display_rating', 15, 2)->default(0);
+            $table->text('mail_template');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -151,5 +160,6 @@ return new class extends Migration
         Schema::dropIfExists('company_teams');
         Schema::dropIfExists('company_domains');
         Schema::dropIfExists('companies');
+        Schema::dropIfExists('company_reputations');
     }
 };

@@ -214,6 +214,11 @@ class Company extends Model
 		return $this->hasOne(CompanyMailTemplate::class);
 	}
 
+	public function company_reputation()
+	{
+		return $this->hasOne(CompanyReputation::class);
+	}
+
 	/**
      * Get the user's Stripe customer ID.
      *

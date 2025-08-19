@@ -29,6 +29,7 @@ use App\Enums\EmployeeStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Models\CompanyMailTemplate;
+use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\WorkAgreement;
 use App\Models\WorkAgreementExclusion;
@@ -815,6 +816,21 @@ class SettingRepository implements SettingRepositoryInterface
         ]);
     }
 
+    public function createDefaultReputation(Company $company): CompanyReputation
+    {
+        return $company->company_reputation()->create([
+            'company_id' => $company->id,
+            'delay' => 3,
+            'min_display_rating' => 3,
+            'mail_template' => 'Beste [Naam],
+
+Hartelijk dank voor uw feedback. We waarderen uw mening en nemen uw opmerkingen ter harte.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]'
+        ]);
+    }
+
     public function createDefaultWorkAgreement(Company $company): Collection
     {
         $WorkAgreement = WorkAgreement::create([
@@ -870,5 +886,17 @@ class SettingRepository implements SettingRepositoryInterface
         return $WorkAgreement;
     }
 
+    public function listReputation(Company $company): CompanyReputation
+    {
+        return $company->company_reputation()->first();
+    }
+
+    public function updateReputation(Company $company, array $input): CompanyReputation
+    {
+        $companyReputation = $company->company_reputation;
+        $companyReputation->update($input);
+
+        return $companyReputation;
+    }
 
 }

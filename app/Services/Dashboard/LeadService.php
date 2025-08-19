@@ -136,4 +136,11 @@ class LeadService
     {
         return $this->leadRepository->listActivities($data, $request);
     }
+
+    // ==================================== Lead Reviews ==================================\\
+
+    public function listReview(Lead $data, $request): LengthAwarePaginator
+    {
+        return $this->leadRepository->listReview($data, $request);
+    }
 }

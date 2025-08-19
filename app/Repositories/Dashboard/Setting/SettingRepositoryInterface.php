@@ -17,6 +17,7 @@ use App\Enums\CompanyInvitationStatusEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyMailTemplate;
+use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\WorkAgreement;
 use Illuminate\Http\Request;
@@ -78,4 +79,8 @@ interface SettingRepositoryInterface
     public function createDefaultSignature(Company $company): CompanySignature;
 
     public function createDefaultWorkAgreement(Company $company): Collection;
+    public function createDefaultReputation(Company $company): CompanyReputation;
+
+    public function listReputation(Company $company): CompanyReputation;
+    public function updateReputation(Company $company, array $input): CompanyReputation;
 }

@@ -10,13 +10,21 @@ class LeadReview extends Model
     use HasUuids;
 
     protected $fillable = [
-        'stars',
         'lead_id',
+        'invoice_id',
+        'status',
+        'stars',
         'review',
+        'reviewed_at'
     ];
 
     public function lead()
     {
         return $this->belongsTo(Lead::class);
+    }
+
+    public function invoice()
+    {
+        return $this->belongsTo(Invoice::class);
     }
 }

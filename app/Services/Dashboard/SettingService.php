@@ -31,6 +31,7 @@ use App\Models\CompanyAgendaColor;
 use App\Models\CompanyAgreementAttachment;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyMailTemplate;
+use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
@@ -232,6 +233,7 @@ class SettingService
         $this->repository->createDefaultWorkAgreement($company);
         $company->stripeCreateCustomer();
         $this->repository->assignDefaultRoleToCompanyUser($company);
+        $this->repository->createDefaultReputation($company);
 
         return $company->fresh(['company_addresses']);
     }
@@ -711,5 +713,36 @@ class SettingService
         }
 
         return $this->repository->updateSignature($company, $input);
+    }
+
+    public function listReputation(): CompanyReputation
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->listReputation($company);
+    }
+
+    public function updateReputation(array $input): CompanyReputation
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+
+        return $this->repository->updateReputation($company, $input);
     }
 }

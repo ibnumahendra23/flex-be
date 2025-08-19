@@ -317,6 +317,10 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/', [SettingController::class, 'listSignature']);
             Route::patch('/', [SettingController::class, 'updateSignature']);
         });
+        Route::prefix('/reputation')->group(function () {
+            Route::get('/', [SettingController::class, 'listReputation']);
+            Route::patch('/', [SettingController::class, 'updateReputation']);
+        });
     });
 
 // Employee List
@@ -347,6 +351,8 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         ->only(['index', 'show', 'store', 'update'])
         ->parameters(['lead' => 'data']);
     Route::delete('/lead', [LeadController::class, 'destroy']);
+
+    Route::get('/lead/{data}/review', [LeadController::class, 'listReview']);
 
     Route::prefix('admin')->middleware('admin')->group(function () {
 
