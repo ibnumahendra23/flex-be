@@ -20,7 +20,13 @@ class InvoiceSend extends Mailable
      *
      * @param Invoice $invoiceId
      */
-    public function __construct(private string $invoiceId, private string $attachmentLink, private mixed $mainCompany, private mixed $input) {}
+    public function __construct(
+        private string $invoiceId,
+        private string $attachmentLink,
+        private mixed $mainCompany,
+        private mixed $input,
+        private string $invoiceLink
+        ) {}
 
     /**
      * Get the message envelope.
@@ -51,6 +57,7 @@ class InvoiceSend extends Mailable
                         'invoice' => $invoice,
                         'mainCompany' => $this->mainCompany,
                         'portalUrl' => $portalUrl,
+                        'invoiceLink' => $this->invoiceLink,
                     ]);
     }
 

@@ -37,14 +37,15 @@ class LeadService
 
     public function store(array $input): Lead
     {
+        // $wozWarde = $this->openAiLeadService->getAnalyzeOfLead($input['address']['postal_code'], $input['address']['house_number']);
+        // dd($wozWarde);
         $user = Auth::user();
 
         $address = $input['address'] ?? [];
 
-        $wozWarde = $this->openAiLeadService->getAnalyzeOfLead($input['address']['postal_code'], $input['address']['house_number']);
         $input['company_id'] = $user->mainCompany()->id;
-        $input['woz_warde'] = $wozWarde;
         $lead = $this->leadRepository->store($input);
+
 
         if (!empty($address)) {
             $this->addressRepository->create($lead, $address);

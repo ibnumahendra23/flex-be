@@ -13,9 +13,11 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Checkout;
 
 class InvoiceRepository implements InvoiceRepositoryInterface
@@ -241,13 +243,60 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
 
+        $item = $data->first();
 
+        $dt = Carbon::parse($data['expiration_date'])->startOfDay(); 
+        $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
 
         // create invoice to stripe
-        // Checkout::guest()->create($data->invoice_number, [
-        //     'success_url' => route('create.invoice'),
-        //     'cancel_url' => route('your-cancel-route'),
-        // ]);
+        $stripe = Cashier::stripe();
+
+        //create cupon
+        if($data['discount_type'] == "percentage"){
+            $coupon = $stripe->coupons->create([
+                'duration' => 'once',
+                'percent_off' => $data['discount_amount'],
+            ]);
+        }else{
+            $coupon = $stripe->coupons->create([
+                'duration' => 'once',
+                'amount_off' => $data['discount_amount'],
+            ]);
+        }
+
+        // buat draft invoice dulu
+        $invoice = $stripe->invoices->create([
+            'customer' => $mainCompany->stripe_id,
+            'auto_advance' => false,
+            'collection_method' => 'send_invoice',
+            'days_until_due' => $dueDate, // ambil dari expiration date
+            'discounts' => [
+                ['coupon' => $coupon->id]
+            ]
+        ]);
+
+        // tambahkan item ke invoice
+        foreach ($item->items as $item) {
+            $taxRate = $stripe->taxRates->create([
+                'display_name' => 'BTW', // Nama yang akan terlihat di invoice
+                'percentage'   => $item['vat_amount'],
+                'inclusive'    => true, // Jika true, pajak sudah termasuk dalam harga
+            ]);
+            $taxRateId = $taxRate->id;
+            $stripe->invoiceItems->create([
+                'customer'    => $mainCompany->stripe_id,
+                'invoice'     => $invoice->id,
+                'unit_amount'  => (int) round($item['unit_price'] * 100), // harga per unit (cents)
+                'quantity'     => (int) $item['quantity'],
+                'currency'    => 'eur', // sesuaikan currency
+                'description' => $item['title'] . ' - ( Tax ' . $item['vat_amount'] . '% )',
+                'tax_rates'   => [$taxRateId],
+            ]);
+        }
+
+        // finalisasi & kirim invoice
+        $invoice = $stripe->invoices->finalizeInvoice($invoice->id, []);
+        $stripe->invoices->sendInvoice($invoice->id, []);
 
         // 1. Generate the PDF
         $pdf = Pdf::loadView('pdf.invoice', ['content' => $data]);
@@ -285,7 +334,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
         // 5. Kirim email untuk setiap penerima
         foreach ($input['emails'] as $to) {
-            Mail::to($to)->queue(new InvoiceSend($data->id, $attachmentLink, $mainCompany, $input)); // Kirim link S3 & path file lokal
+            Mail::to($to)->queue(new InvoiceSend($data->id, $attachmentLink, $mainCompany, $input, $invoice->hosted_invoice_url)); // Kirim link S3 & path file lokal
         }
 
         // 6. Hapus temporary file setelah selesai diupload dan dikirim

@@ -168,9 +168,9 @@ class Invoice extends Model
             if (empty($invoice->invoice_number)) {
                 $invoice->invoice_number = self::generateInvoiceNumber();
             }
-            if (empty($invoice->expiration_date)) {
-                $invoice->expiration_date = now()->addDays(30)->format('Y-m-d');
-            }
+            // if (empty($invoice->expiration_date)) {
+            //     $invoice->expiration_date = now()->addDays(30)->format('Y-m-d');
+            // }
         });
 
     }

@@ -67,6 +67,17 @@ return new class extends Migration
             $table->timestamp('reviewed_at')->nullable();
             $table->timestamps();
         });
+        Schema::create('lead_woz', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
+            $table->decimal('amount', 15, 2)->nullable();
+            $table->decimal('gross_salary', 15, 2)->nullable();
+            $table->string('type')->nullable();
+            $table->integer('year_construction')->nullable();
+            $table->decimal('area', 15, 2)->nullable();
+            $table->text('address')->nullable();
+            $table->timestamps();
+        });
     }
 
     /**
@@ -79,5 +90,6 @@ return new class extends Migration
         Schema::dropIfExists('lead_notes');
         Schema::dropIfExists('lead_documents');
         Schema::dropIfExists('lead_reviews');
+        Schema::dropIfExists('lead_woz');
     }
 };

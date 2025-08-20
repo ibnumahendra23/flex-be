@@ -13,7 +13,7 @@
 </div>
 
 <div style="text-align:center; margin-top:30px;">
-    <a href=""
+    <a href="{{$invoiceLink}}"
         style="padding:15px 30px; background-color:#4692e6; color:white; border-radius:6px; text-decoration:none; font-size:18px;">
         link ke stripe
     </a>
