@@ -275,6 +275,9 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             ]
         ]);
 
+        // update invoice id di invoice
+        $data->update(['stripe_invoice_id' => $invoice->id]);
+
         // tambahkan item ke invoice
         foreach ($item->items as $item) {
             $taxRate = $stripe->taxRates->create([

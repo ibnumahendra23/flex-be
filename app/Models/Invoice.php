@@ -75,7 +75,8 @@ class Invoice extends Model
         'accepted_at',
         'rejected_at',
         'revised_at',
-        'pipeline_id'
+        'pipeline_id',
+        'stripe_invoice_id'
     ];
 
     protected $casts = [
@@ -87,6 +88,10 @@ class Invoice extends Model
         'subtotal' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'total_inc_vat' => 'decimal:2',
+    ];
+
+    protected $hidden = [
+        'stripe_invoice_id'
     ];
 
     public function company(): BelongsTo

@@ -2,7 +2,9 @@
 
 namespace App\Services\Dashboard;
 
+use App\Enums\InvoiceStatusEnum;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Repositories\Dashboard\Payment\PaymentRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -81,6 +83,8 @@ class PaymentService
                 return $this->handlePaymentIntentSucceeded($event->data->object);
             case 'customer.subscription.created':
                 return $this->handleSubscriptionCompleted($event);
+            case 'invoice.payment_succeeded':
+                return $this->handlePaymentInvoice($event);
             default:
                 Log::info('Unhandled Stripe event type: ' . $event->type);
                 return response('Event type not handled', 200);
@@ -156,6 +160,18 @@ class PaymentService
             return response('Error during webhook handling', 500);
         }
 
+        return response('Webhook handled', 200);
+    }
+
+    public function handlePaymentInvoice($payload)
+    {
+        $invoiceStripeId = $payload->data->object->id;
+
+        Invoice::where('stripe_invoice_id', $invoiceStripeId)->update([
+            'status' => InvoiceStatusEnum::PAID->value,
+            'paid_at' => now(),
+        ]);
+        
         return response('Webhook handled', 200);
     }
 }

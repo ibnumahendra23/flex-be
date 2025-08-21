@@ -15,6 +15,7 @@ return new class extends Migration
         Schema::create('invoices', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('invoice_number')->unique();
+            $table->string('stripe_invoice_id')->nullable()->unique();
             $table->foreignUuid('project_id')->nullable()->constrained('projects')->nullOnDelete();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->uuid('pipeline_id')->nullable();
