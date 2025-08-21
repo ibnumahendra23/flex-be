@@ -4,9 +4,11 @@ namespace App\Services\Dashboard;
 
 use App\Models\Invoice;
 use App\Models\Lead;
+use App\Models\LeadReview;
 use App\Repositories\Dashboard\Invoice\InvoiceRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 
 class InvoiceService
 {
@@ -85,5 +87,10 @@ class InvoiceService
     public function listPortalInvoice(Lead $lead, $request): LengthAwarePaginator
     {
         return $this->repository->listPortalInvoice($lead, $request);
+    }
+
+    public function portalReview($lead_id, $review_id, $request): LeadReview
+    {
+        return $this->repository->portalReview($lead_id, $review_id, $request);
     }
 }

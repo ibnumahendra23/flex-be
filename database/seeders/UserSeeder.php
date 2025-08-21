@@ -464,6 +464,7 @@ Het team van [Bedrijfsnaam]',
             'company_id' => $company->id,
             'delay' => 3,
             'min_display_rating' => 3,
+            'subject' => 'Feedback',
             'mail_template' => 'Beste [Naam],
 
 Hartelijk dank voor uw feedback. We waarderen uw mening en nemen uw opmerkingen ter harte.

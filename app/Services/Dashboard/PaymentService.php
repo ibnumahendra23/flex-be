@@ -3,8 +3,12 @@
 namespace App\Services\Dashboard;
 
 use App\Enums\InvoiceStatusEnum;
+use App\Enums\ReviewStatusEnum;
+use App\Mail\Lead\LeadReviewSend;
 use App\Models\Company;
+use App\Models\CompanyMailTemplate;
 use App\Models\Invoice;
+use App\Models\LeadReview;
 use App\Repositories\Dashboard\Payment\PaymentRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +17,7 @@ use Stripe\Webhook;
 use Stripe\Stripe;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Service for handling payment logic for companies, including Stripe webhook events.
@@ -167,11 +172,31 @@ class PaymentService
     {
         $invoiceStripeId = $payload->data->object->id;
 
-        Invoice::where('stripe_invoice_id', $invoiceStripeId)->update([
+        $invoice = Invoice::where('stripe_invoice_id', $invoiceStripeId)->first();
+
+        if (!$invoice) {
+            Log::error('Stripe webhook: Invoice not found for stripe_invoice_id ' . $invoiceStripeId);
+            return response('Invoice not found', 404);
+        }
+
+        $invoice->update([
             'status' => InvoiceStatusEnum::PAID->value,
             'paid_at' => now(),
         ]);
-        
+
+        $review = new LeadReview([
+            'lead_id' => $invoice->lead[0]->id,
+            'company_id' => $invoice->company_id,
+            'status' => ReviewStatusEnum::SENT->value
+        ]);
+
+        $review->save();
+
+        $mail = CompanyMailTemplate::where('company_id', $invoice->company_id)->where('type', 'review')->first();
+        $linkReview = env('FRONTEND_URL') . '/lead/' . $invoice->lead[0]->id . '/review/' . $review->id ;
+
+        Mail::to($invoice->lead[0]->email)->queue(new LeadReviewSend($mail->subject, $mail->content, $linkReview));
+
         return response('Webhook handled', 200);
     }
 }

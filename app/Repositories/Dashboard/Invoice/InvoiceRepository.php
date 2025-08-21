@@ -6,8 +6,12 @@ use App\Enums\InvoiceStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Mail\Invoice\InvoiceSend;
+use App\Mail\Lead\LeadAfterReviewSend;
+use App\Models\Company;
+use App\Models\CompanyReputation;
 use App\Models\Invoice;
 use App\Models\Lead;
+use App\Models\LeadReview;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -380,7 +384,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         return $query;
     }
 
-    public function listPortalInvoice(Lead $lead, Request $request) : LengthAwarePaginator
+    public function listPortalInvoice(Lead $lead, Request $request): LengthAwarePaginator
     {
         $perPage = $request->input('per_page', 10);
 
@@ -388,5 +392,20 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             ->whereHas('leads', function ($q) use ($lead) {$q->where('lead_id', $lead->id);});
    
         return $query->paginate($perPage);
+    }
+
+    public function portalReview($lead_id, $review_id, $request): LeadReview
+    {
+        $review = LeadReview::where('lead_id', $lead_id)->where('id', $review_id)->update([
+            'stars' => $request['stars'],
+            'review' => $request['review']
+        ]);
+
+        $lead = Lead::find($lead_id);
+        $company = CompanyReputation::where('company_id', $lead->company_id)->first();
+
+        Mail::to($lead->email)->queue(new LeadAfterReviewSend($company->subject, $company->mail_template));
+
+        return $review;
     }
 }

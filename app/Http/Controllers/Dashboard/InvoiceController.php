@@ -153,4 +153,14 @@ class InvoiceController extends Controller
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
+    public function portalReview($lead_id, $review_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'stars' => ['required', 'integer', 'min:1', 'max:5'],
+            'review' => ['required', 'string'],
+        ]);
+        $res = $this->service->portalReview($lead_id, $review_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_invoice'));
+    }
+    
 }

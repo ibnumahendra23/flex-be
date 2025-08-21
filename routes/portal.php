@@ -30,5 +30,9 @@ Route::prefix('portal')->group(function () {
   Route::get('lead/{lead_id}/invoice/{invoice_id}', [InvoiceController::class, 'portalInvoice']);
   Route::get('lead/{lead_id}/invoice/{invoice_id}/download', [InvoiceController::class, 'portalInvoiceDownload']);
   Route::post('lead/{lead_id}/invoice/{invoice_id}/status', [InvoiceController::class, 'portalInvoiceStatus']); // accepted, rejected
+
+  Route::put('lead/{lead_id}/review/{review_id}', [InvoiceController::class, 'portalReview']); // accepted, rejected
+
+
   
 });

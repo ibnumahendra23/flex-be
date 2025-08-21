@@ -20,7 +20,7 @@ class LeadReviewSend extends Mailable
      *
      * @param Agreement $agreementId
      */
-    public function __construct(private string $subject, private string $body) {}
+    public function __construct(private string $subject, private string $body, private string $linkReview) {}
 
     /**
      * Get the message envelope.
@@ -38,6 +38,7 @@ class LeadReviewSend extends Mailable
                     ->view('emails.Lead.lead')
                     ->with([
                         'body' => $this->body,
+                        'linkReview' => $this->linkReview,
                     ]);
     }
 

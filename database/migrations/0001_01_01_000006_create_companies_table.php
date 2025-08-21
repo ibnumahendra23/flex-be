@@ -142,6 +142,7 @@ return new class extends Migration
             $table->boolean('auto_sent_review')->default(true);
             $table->integer('delay')->default(0);
             $table->decimal('min_display_rating', 15, 2)->default(0);
+            $table->text('subject');
             $table->text('mail_template');
             $table->timestamps();
         });

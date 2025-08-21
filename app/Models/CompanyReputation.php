@@ -16,6 +16,7 @@ class CompanyReputation extends Model
         'auto_sent_review',
         'delay',
         'min_display_rating',
-        'mail_template'
+        'mail_template',
+        'subject'
     ];
 }
