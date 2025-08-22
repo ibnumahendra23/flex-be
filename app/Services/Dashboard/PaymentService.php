@@ -173,6 +173,7 @@ class PaymentService
 
     public function handlePaymentInvoice($payload)
     {
+        Log::info('Stripe webhook', $payload);
         $invoiceStripeId = $payload->data->object->id;
 
         $invoice = Invoice::where('stripe_invoice_id', $invoiceStripeId)->first();

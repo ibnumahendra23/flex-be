@@ -280,7 +280,10 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         ]);
 
         // update invoice id di invoice
-        $data->update(['stripe_invoice_id' => $invoice->id]);
+        $data->update([
+            'stripe_invoice_id' => $invoice->id,
+            'hosted_invoice_url' => $invoice->hosted_invoice_url
+        ]);
 
         // tambahkan item ke invoice
         foreach ($item->items as $item) {
