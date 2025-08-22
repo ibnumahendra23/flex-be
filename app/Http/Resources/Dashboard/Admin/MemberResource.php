@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\Dashboard;
+namespace App\Http\Resources\Dashboard\Admin;
 
 use App\Http\Resources\BaseResource;
 use Illuminate\Http\Request;
@@ -11,13 +11,21 @@ class MemberResource extends BaseResource
     {
         return [
             'id' => $this->id,
-            'company' => $this->company,
             'name' => $this->name,
-            'package' => $this->package,
             'status' => $this->status,
-            'member_since' => $this->member_since,
+            // 'member_since' => $this->member_since,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'users' => $this->whenLoaded('users', function () {
+                return $this->users->map(function ($user) {
+                    return [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                    ];
+                });
+            }),
+            'package' => $this->whenLoaded('package_items'),
         ];
     }
 }

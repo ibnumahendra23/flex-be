@@ -10,12 +10,22 @@ class AdminService
 {
 
     public function __construct(
-        protected AdminRepositoryInterface $adminRepository
+        protected AdminRepositoryInterface $repository
     ) {}
 
     public function listMembers($request): LengthAwarePaginator
     {
-        return $this->adminRepository->listMembers($request);
+        return $this->repository->listMembers($request);
+    }
+
+    public function listSubscriptions($request): LengthAwarePaginator
+    {
+        return $this->repository->listSubscriptions($request);
+    }
+
+    public function listPackage($request): LengthAwarePaginator
+    {
+        return $this->repository->listPackage($request);
     }
 
 }

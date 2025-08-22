@@ -18,6 +18,7 @@
  * - See backend services/controllers for detailed logic and docblocks.
  */
 
+use App\Http\Controllers\Dashboard\AdminController;
 use App\Http\Controllers\Dashboard\AgreementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Dashboard\CompanyController;
@@ -357,9 +358,19 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     Route::prefix('admin')->middleware('admin')->group(function () {
 
         // Members
-        // Route::prefix('members')->group(function () {
-        //     Route::get('/', [AdminController::class, 'listMembers']);
-        // });
+        Route::prefix('members')->group(function () {
+            Route::get('/', [AdminController::class, 'listMembers']);
+        });
+
+        // Subscription
+        Route::prefix('subscription')->group(function () {
+            Route::get('/', [AdminController::class, 'listSubscriptions']);
+        });
+
+        // Package
+        Route::prefix('package')->group(function () {
+            Route::get('/', [AdminController::class, 'listPackage']);
+        });
     });
 });
 

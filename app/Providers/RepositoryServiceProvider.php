@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use App\Repositories\Auth\AuthRepository;
 use App\Repositories\Auth\AuthRepositoryInterface;
+use App\Repositories\Dashboard\Admin\AdminRepository;
+use App\Repositories\Dashboard\Admin\AdminRepositoryInterface;
 use App\Repositories\Dashboard\Agreement\AgreementRepository;
 use App\Repositories\Dashboard\Agreement\AgreementRepositoryInterface;
 use App\Repositories\Dashboard\Company\CompanyRepository;
@@ -67,6 +69,9 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(AgreementRepositoryInterface::class, AgreementRepository::class);
         $this->app->bind(CostRepositoryInterface::class, CostRepository::class);
         $this->app->bind(PipelineRepositoryInterface::class, PipelineRepository::class);
+        
+        // admin
+        $this->app->bind(AdminRepositoryInterface::class, AdminRepository::class);
     }
 
     public function boot()

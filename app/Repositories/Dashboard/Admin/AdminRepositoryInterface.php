@@ -9,4 +9,6 @@ use Illuminate\Http\Request;
 interface AdminRepositoryInterface
 {
     public function listMembers(Request $request): LengthAwarePaginator;
+    public function listSubscriptions(Request $request): LengthAwarePaginator;
+    public function listPackage(Request $request): LengthAwarePaginator;
 }
