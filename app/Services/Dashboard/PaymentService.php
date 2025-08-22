@@ -9,6 +9,7 @@ use App\Models\Company;
 use App\Models\CompanyMailTemplate;
 use App\Models\Invoice;
 use App\Models\LeadReview;
+use App\Models\Subscription;
 use App\Repositories\Dashboard\Payment\PaymentRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -88,6 +89,8 @@ class PaymentService
                 return $this->handlePaymentIntentSucceeded($event->data->object);
             case 'customer.subscription.created':
                 return $this->handleSubscriptionCompleted($event);
+            case 'customer.subscription.deleted':
+                return $this->handleSubscriptionDeleted($event);
             case 'invoice.payment_succeeded':
                 return $this->handlePaymentInvoice($event);
             default:
@@ -198,5 +201,17 @@ class PaymentService
         Mail::to($invoice->lead[0]->email)->queue(new LeadReviewSend($mail->subject, $mail->content, $linkReview));
 
         return response('Webhook handled', 200);
+    }
+
+    public function handleSubscriptionDeleted($payload)
+    {
+        $subscriptionStripeId = $payload;
+
+        $subscription = Subscription::where('stripe_id', $subscriptionStripeId)->first();
+        $subscription->stripe_status = $payload->data->object->status;
+
+        $subscription->save();
+
+        return response('Webhook handled', 200);    
     }
 }

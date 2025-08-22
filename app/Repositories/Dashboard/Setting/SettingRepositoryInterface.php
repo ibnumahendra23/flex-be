@@ -78,7 +78,7 @@ interface SettingRepositoryInterface
     public function updateSignature(Company $company, array $input): CompanySignature;
     public function createDefaultSignature(Company $company): CompanySignature;
 
-    public function createDefaultWorkAgreement(Company $company): Collection;
+    public function createDefaultWorkAgreement(Company $company): WorkAgreement;
     public function createDefaultReputation(Company $company): CompanyReputation;
 
     public function listReputation(Company $company): CompanyReputation;
