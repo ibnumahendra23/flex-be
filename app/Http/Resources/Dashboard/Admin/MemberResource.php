@@ -25,7 +25,9 @@ class MemberResource extends BaseResource
                     ];
                 });
             }),
-            'package' => $this->whenLoaded('package_items'),
+            'package' => $this->whenLoaded('package_items', function () {
+                return $this->package_items->first()->package;
+            }),
         ];
     }
 }

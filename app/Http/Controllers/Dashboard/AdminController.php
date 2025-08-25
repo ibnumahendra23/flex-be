@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Dashboard\Admin\MemberResource;
 use App\Http\Resources\Dashboard\Admin\PackageResource;
 use App\Http\Resources\Dashboard\Admin\SubscriptionResource;
+use App\Models\Company;
 use App\Services\Dashboard\AdminService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,30 @@ class AdminController extends Controller
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
+
+    public function statusMember(Company $company_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'status' => 'required|in:active,inactive,suspended'
+        ]);
+        $res = $this->service->statusMember($company_id, $request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+    public function memberAddPeriode(Company $company_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'month' => 'required|numeric|min:1',
+        ]);
+        $res = $this->service->memberAddPeriode($company_id, $request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+    
 
 
     // ================================== Subscription ==================================\\

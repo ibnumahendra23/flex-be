@@ -2,9 +2,11 @@
 
 namespace App\Services\Dashboard;
 
+use App\Models\Company;
 use App\Repositories\Dashboard\Admin\AdminRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Request;
 
 class AdminService
 {
@@ -13,16 +15,29 @@ class AdminService
         protected AdminRepositoryInterface $repository
     ) {}
 
+    // ================================== Member ==================================\\
     public function listMembers($request): LengthAwarePaginator
     {
         return $this->repository->listMembers($request);
     }
+    public function statusMember(Company $company_id, array $request): Company
+    {
+        return $this->repository->statusMember($company_id, $request);
+    }
 
+    public function memberAddPeriode(Company $company_id, array $request): Collection
+    {
+        return $this->repository->memberAddPeriode($company_id, $request);
+    }
+    
+
+    // ================================== Subscription ==================================\\
     public function listSubscriptions($request): LengthAwarePaginator
     {
         return $this->repository->listSubscriptions($request);
     }
 
+    // ================================== Package ==================================\\
     public function listPackage($request): LengthAwarePaginator
     {
         return $this->repository->listPackage($request);

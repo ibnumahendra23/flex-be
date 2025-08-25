@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Admin;
 
+use App\Models\Company;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -9,6 +10,9 @@ use Illuminate\Http\Request;
 interface AdminRepositoryInterface
 {
     public function listMembers(Request $request): LengthAwarePaginator;
+    public function statusMember(Company $company, array $request): Company;
+    public function memberAddPeriode(Company $company, array $request): Collection;
+    
     public function listSubscriptions(Request $request): LengthAwarePaginator;
     public function listPackage(Request $request): LengthAwarePaginator;
 }

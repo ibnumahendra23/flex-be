@@ -11,9 +11,11 @@ use DB;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 
 class AdminRepository implements AdminRepositoryInterface
 {
+    // ================================== Member ==================================\\
     public function listMembers(Request $request): LengthAwarePaginator
     {
         $search  = $request->input('search');
@@ -24,6 +26,9 @@ class AdminRepository implements AdminRepositoryInterface
         
         $query = Company::query()
         ->with('users', 'package_items.package')
+        ->whereHas('package_items', function ($q) {
+            return $q->where('is_active', true);
+        })
         ->filter($filters)
         ->search($search);
 
@@ -33,6 +38,21 @@ class AdminRepository implements AdminRepositoryInterface
             $query->orderBy('created_at', 'desc');
         }
         return $query->paginate($perPage);
+    }
+
+    public function statusMember(Company $company, array $request): Company
+    {
+        $company->update(['status' => $request['status']]);
+
+        return $company;
+    }
+
+    public function memberAddPeriode(Company $company, array $request): Collection
+    {
+        $subscription = Subscription::where('company_id', $company->id)->where('type', 'default')->first();
+        $subscription->trial_ends_at = Carbon::parse($subscription->trial_ends_at)->addMonths((int)$request['month']);
+        $subscription->save();
+        return $company->subscriptions;
     }
 
     public function listSubscriptions(Request $request): LengthAwarePaginator

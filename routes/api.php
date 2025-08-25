@@ -360,6 +360,8 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Members
         Route::prefix('members')->group(function () {
             Route::get('/', [AdminController::class, 'listMembers']);
+            Route::put('{company_id}/status', [AdminController::class, 'statusMember']); // active / inactive / suspended
+            Route::put('{company_id}/add-periode', [AdminController::class, 'memberAddPeriode']);
         });
 
         // Subscription
