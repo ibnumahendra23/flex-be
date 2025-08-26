@@ -372,6 +372,9 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Package
         Route::prefix('package')->group(function () {
             Route::get('/', [AdminController::class, 'listPackage']);
+            Route::get('features', [AdminController::class, 'listPackageFeatures']);
+            Route::get('features/category', [AdminController::class, 'listPackageFeaturesCategory']);
+            Route::post('features/status', [AdminController::class, 'updateFeatureStatus']);
         });
     });
 });

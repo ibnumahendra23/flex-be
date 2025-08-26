@@ -13,12 +13,6 @@ class PackageResource extends BaseResource
             'id' => $this->id,
             'name' => $this->name,
             'items' => $this->whenLoaded('package_items'),
-            // 'email' => $this->email,
-            // 'status' => $this->status,
-            // 'package' => $this->package,
-            // 'start_date' => $this->start_date,
-            // 'next_billing' => $this->next_billing,
-            // 'amount' => $this->amount,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

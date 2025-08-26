@@ -6,6 +6,7 @@ use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Dashboard\Admin\MemberResource;
+use App\Http\Resources\Dashboard\Admin\PackageFeatureResource;
 use App\Http\Resources\Dashboard\Admin\PackageResource;
 use App\Http\Resources\Dashboard\Admin\SubscriptionResource;
 use App\Models\Company;
@@ -66,7 +67,7 @@ class AdminController extends Controller
 
         return ResponseHelper::success(
             paginate_with_resource(SubscriptionResource::class, $res),
-            ModuleLangHelper::get($this->moduleName, 'index')
+            ModuleLangHelper::get($this->moduleName, 'subscriptions')
         );
     }
 
@@ -78,6 +79,39 @@ class AdminController extends Controller
         return ResponseHelper::success(
             paginate_with_resource(PackageResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+
+    public function listPackageFeatures(Request $request): JsonResponse
+    {
+        $res = $this->service->listPackageFeatures($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(PackageFeatureResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'package_features')
+        );
+    }
+
+    public function listPackageFeaturesCategory(): JsonResponse
+    {
+        $res = $this->service->listPackageFeaturesCategory();
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'package_features_category')
+        );
+    }
+    public function updateFeatureStatus(Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'package_id' => 'required|exists:packages,id',
+            'feature_id' => 'required|exists:features,id',
+            'active' => 'required|boolean',
+        ]);
+
+        $res = $this->service->updateFeatureStatus($request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'package_features_category')
         );
     }
 

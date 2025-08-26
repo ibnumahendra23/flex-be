@@ -5,6 +5,8 @@ namespace App\Repositories\Dashboard\Admin;
 use App\Helpers\FileHelper;
 use App\Models\Agreement;
 use App\Models\Company;
+use App\Models\Feature;
+use App\Models\FeaturePackage;
 use App\Models\Package;
 use App\Models\Subscription;
 use DB;
@@ -77,15 +79,12 @@ class AdminRepository implements AdminRepositoryInterface
 
     public function listPackage(Request $request): LengthAwarePaginator
     {
-        $search  = $request->input('search');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
         $query = Package::query()
         ->with('package_items');
-        // ->filter($filters)
-        // ->search($search);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -93,6 +92,40 @@ class AdminRepository implements AdminRepositoryInterface
             $query->orderBy('created_at', 'desc');
         }
         return $query->paginate($perPage);
+    }
+
+    public function listPackageFeatures(Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+
+        $query = Feature::query()
+            ->with('packages')
+            ->filter($filters);
+
+        return $query->paginate($perPage);
+    }
+
+    public function listPackageFeaturesCategory(): array
+    {
+
+        $query = Feature::select('category')->distinct()->get()->toArray();
+
+        return $query;
+    }
+
+    public function updateFeatureStatus($request): FeaturePackage
+    {
+        $featurePackage = FeaturePackage::firstOrCreate([
+            'feature_id' => $request['feature_id'],
+            'package_id' => $request['package_id'],
+        ]);
+
+        if ($request['active'] == false) {
+            $featurePackage->delete();
+        }
+
+        return $featurePackage;
     }
 
 }
