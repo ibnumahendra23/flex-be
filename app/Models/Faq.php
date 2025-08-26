@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
+
+class Faq extends Model
+{
+    protected $fillable = [
+        'question',
+        'answer',
+        'type',
+        'category',
+        'status',
+    ];
+
+    /**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+            if (is_array($value) && count($value) === 2 && $value[0] && $value[1]) {
+                $query->whereBetween($field, [$value[0], $value[1]]);
+            } else {
+                // Default: where biasa
+                $query->where($field, $value);
+            }
+        }
+
+        return $query;
+    }
+
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+        if (strlen(trim($search)) === 0) {
+            return $query;
+        }
+
+        $search  = str_replace(',', '.', $search);
+
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where(function ($q) use ($search) {
+                $q->Where('question', 'like', "%{$search}%")
+                  ->orWhere('answer', 'like', "%{$search}%");
+            });
+        });
+    }
+}

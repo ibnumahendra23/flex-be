@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('key')->unique();
             $table->string('name');
-            $table->string('category')->nullable();
+            $table->string('category');
             $table->timestamps();
         });
     }

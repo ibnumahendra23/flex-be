@@ -43,8 +43,7 @@ class FeatureSeeder extends Seeder
         foreach ($features as $feature) {
             Feature::firstOrCreate(
                 ['key' => $feature['key']],
-                ['name' => $feature['name']],
-                ['category' => $feature['category']],
+                ['name' => $feature['name'], 'category' => $feature['category']]
             );
         }
     }
