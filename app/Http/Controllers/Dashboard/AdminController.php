@@ -204,4 +204,13 @@ class AdminController extends Controller
         );
     }
 
+    // ================================== Overview ==================================\\
+    public function overviewMember(): JsonResponse
+    {
+        $res = $this->service->overviewMember();
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'overview_member')
+        );
+    }
 }

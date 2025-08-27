@@ -356,6 +356,10 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     Route::get('/lead/{data}/review', [LeadController::class, 'listReview']);
 
     Route::prefix('admin')->middleware('admin')->group(function () {
+        // Overview
+        Route::prefix('overview')->group(function () {
+            Route::get('/member', [AdminController::class, 'overviewMember']);
+        });
 
         // Members
         Route::prefix('members')->group(function () {

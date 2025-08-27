@@ -54,7 +54,8 @@ class Subscription extends CashierSubscription
 		'stripe_price',
 		'quantity',
 		'trial_ends_at',
-		'ends_at'
+		'ends_at',
+		'free_period'
 	];
 
 	public function company()

@@ -104,4 +104,10 @@ class AdminService
         
         return $categories;
     }
+
+    // ================================== Overview ==================================\\
+    public function overviewMember(): array
+    {
+        return $this->repository->overviewMember();
+    }
 }

@@ -34,4 +34,6 @@ interface AdminRepositoryInterface
     public function updateFaq(Faq $data, Request $request): Faq;
     public function getFaqByIds(array $ids): Collection;
     public function destroyFaq(Faq $categories, bool $force = false): Faq;
+
+    public function overviewMember(): array;
 }

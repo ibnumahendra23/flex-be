@@ -55,6 +55,7 @@ class AdminRepository implements AdminRepositoryInterface
     {
         $subscription = Subscription::where('company_id', $company->id)->where('type', 'default')->first();
         $subscription->trial_ends_at = Carbon::parse($subscription->trial_ends_at)->addMonths((int)$request['month']);
+        $subscription->free_period = (int)$request['month'];
         $subscription->save();
         return $company->subscriptions;
     }
@@ -257,4 +258,47 @@ class AdminRepository implements AdminRepositoryInterface
         return $categories;
     }
 
+    // ================================== Overview ==================================\\
+    public function overviewMember(): array
+    {
+        $subscription = Subscription::query();
+
+        $total_member = $subscription->count();
+        $member_thisMonth = $subscription->where('created_at', '>=', Carbon::now()->startOfMonth())->count();
+
+        $active_subscriptions = $subscription->where('stripe_status', 'active')->count();
+        $percentage_active_subscriptions = $total_member == 0 ? 0 : ($active_subscriptions / $total_member) * 100;
+        return [
+            [
+                'name' => 'total_member',
+                'total' => $total_member,
+                'value' => $member_thisMonth,
+            ],
+            [
+                'name' => 'active_subscriptions',
+                'total' => $active_subscriptions,
+                'value' => $percentage_active_subscriptions.'%',
+            ],
+            [
+                'name' => 'blocked_accounts',
+                'total' => 250,
+                'value' => '5% not yet',
+            ],
+            [
+                'name' => 'monthly_turnover',
+                'total' => 250,
+                'value' => '+€250 not yet',
+            ],
+            [
+                'name' => 'free_period',
+                'total' => 250,
+                'value' => 500000000,
+            ],
+            [
+                'name' => 'cancellations',
+                'total' => 250,
+                'value' => '5% not yet',
+            ],
+        ];
+    }
 }
