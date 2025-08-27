@@ -4,17 +4,29 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Schema;
 
 class Faq extends Model
 {
+    use HasUuids, SoftDeletes; 
+    
     protected $fillable = [
         'question',
         'answer',
         'type',
-        'category',
         'status',
+        'category_id',
+        'name',
+        'url',
+        'path'
     ];
+
+    public function category()
+    {
+        return $this->belongsTo(FaqCategory::class);
+    }
 
     /**
      * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].

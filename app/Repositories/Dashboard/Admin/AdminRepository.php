@@ -5,6 +5,8 @@ namespace App\Repositories\Dashboard\Admin;
 use App\Helpers\FileHelper;
 use App\Models\Agreement;
 use App\Models\Company;
+use App\Models\Faq;
+use App\Models\FaqCategory;
 use App\Models\Feature;
 use App\Models\FeaturePackage;
 use App\Models\Package;
@@ -126,6 +128,133 @@ class AdminRepository implements AdminRepositoryInterface
         }
 
         return $featurePackage;
+    }
+
+    // ================================== FAQ ==================================\\
+    public function listFaqCategory(Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = FaqCategory::query();
+
+        return $query->paginate($perPage);
+    }
+
+    public function storeFaqCategory($request): FaqCategory
+    {
+        $category = FaqCategory::create([
+            'name' => $request['name'],
+        ]);
+
+        return $category;
+    }
+
+    public function updateFaqCategory(FaqCategory $data, $request): FaqCategory
+    {
+        $data->update([
+            'name' => $request['name'],
+        ]);
+
+        return $data;
+    }
+    public function getFaqCategoryByIds(array $ids): Collection
+    {
+        return FaqCategory::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+
+    public function destroyFaqCategory(FaqCategory $categories, bool $force = false): FaqCategory
+    {
+        if ($force && $categories->trashed()) {
+            $categories->forceDelete();
+        } else {
+            $categories->delete();
+        }
+
+        return $categories;
+    }
+
+
+
+    public function listFaq(Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = Faq::query()->with('category');
+
+        return $query->paginate($perPage);
+    }
+
+    public function storeFaq(Request $request): Faq
+    {
+        $file = request()->file('attachment');
+        if($file){
+            $attachment = FileHelper::uploadFile(
+                        $file,
+                        'admin',
+                        'faq',
+                        'admin',
+                        null
+                    );
+        }
+        $faq = new Faq;
+        $faq->category_id = $request['category_id'];
+        $faq->question = $request['question'];
+        $faq->answer = $request['answer'] ?? null;
+        $faq->status = $request['status'];
+        $faq->type = $request['type'];
+
+        $faq->name = $file->getClientOriginalName() ?? null;
+        $faq->url = $attachment['url'] ?? null;
+        $faq->path = $attachment['path'] ?? null;
+        $faq->save();
+
+        return $faq;
+    }
+
+    public function updateFaq(Faq $data, Request $request): Faq
+    {
+        $file = request()->file('attachment');
+        if($file){
+            $attachment = FileHelper::uploadFile(
+                        $file,
+                        'admin',
+                        'faq',
+                        'admin',
+                        null
+                    );
+        }
+
+        $data->category_id = $request['category_id'];
+        $data->question = $request['question'];
+        $data->answer = $request['answer'] ?? null;
+        $data->status = $request['status'];
+        $data->type = $request['type'];
+
+        $data->name = $file->getClientOriginalName() ?? null;
+        $data->url = $attachment['url'] ?? null;
+        $data->path = $attachment['path'] ?? null;
+        $data->save();
+
+        return $data;
+    }
+    public function getFaqByIds(array $ids): Collection
+    {
+        return Faq::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+
+    public function destroyFaq(Faq $categories, bool $force = false): Faq
+    {
+        if ($force && $categories->trashed()) {
+            $categories->forceDelete();
+        } else {
+            $categories->delete();
+        }
+
+        return $categories;
     }
 
 }

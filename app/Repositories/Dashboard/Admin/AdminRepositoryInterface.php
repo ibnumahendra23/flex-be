@@ -3,6 +3,8 @@
 namespace App\Repositories\Dashboard\Admin;
 
 use App\Models\Company;
+use App\Models\Faq;
+use App\Models\FaqCategory;
 use App\Models\FeaturePackage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -20,4 +22,16 @@ interface AdminRepositoryInterface
     public function listPackageFeatures(Request $request): LengthAwarePaginator;
     public function listPackageFeaturesCategory(): array;
     public function updateFeatureStatus(Request $request): FeaturePackage;
+
+    public function listFaqCategory(Request $request): LengthAwarePaginator;
+    public function storeFaqCategory(Request $request): FaqCategory;
+    public function updateFaqCategory(FaqCategory $data, $request): FaqCategory;
+    public function getFaqCategoryByIds(array $ids): Collection;
+    public function destroyFaqCategory(FaqCategory $categories, bool $force = false): FaqCategory;
+
+    public function listFaq(Request $request): LengthAwarePaginator;
+    public function storeFaq(Request $request): Faq;
+    public function updateFaq(Faq $data, Request $request): Faq;
+    public function getFaqByIds(array $ids): Collection;
+    public function destroyFaq(Faq $categories, bool $force = false): Faq;
 }

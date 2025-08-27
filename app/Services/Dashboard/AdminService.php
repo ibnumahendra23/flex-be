@@ -3,6 +3,8 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Company;
+use App\Models\Faq;
+use App\Models\FaqCategory;
 use App\Models\FeaturePackage;
 use App\Repositories\Dashboard\Admin\AdminRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -58,4 +60,48 @@ class AdminService
         return $this->repository->updateFeatureStatus($request);
     }
 
+    // ================================== FAQ ==================================\\
+    public function listFaqCategory($request): LengthAwarePaginator
+    {
+        return $this->repository->listFaqCategory($request);
+    }
+    public function storeFaqCategory($request): FaqCategory
+    {
+        return $this->repository->storeFaqCategory($request);
+    }
+    public function updateFaqCategory(FaqCategory $data, $request): FaqCategory
+    {
+        return $this->repository->updateFaqCategory($data, $request);
+    }
+    public function destroyFaqCategory(array $ids, bool $force = false): Collection
+    {
+        $categories = $this->repository->getFaqCategoryByIds($ids);
+        foreach ($categories as $lead) {
+            $this->repository->destroyFaqCategory($lead, $force);
+        }
+        
+        return $categories;
+    }
+
+    public function listFaq($request): LengthAwarePaginator
+    {
+        return $this->repository->listFaq($request);
+    }
+    public function storeFaq(Request $request): Faq
+    {
+        return $this->repository->storeFaq($request);
+    }
+    public function updateFaq(Faq $data, Request $request): Faq
+    {
+        return $this->repository->updateFaq($data, $request);
+    }
+    public function destroyFaq(array $ids, bool $force = false): Collection
+    {
+        $categories = $this->repository->getFaqByIds($ids);
+        foreach ($categories as $lead) {
+            $this->repository->destroyFaq($lead, $force);
+        }
+        
+        return $categories;
+    }
 }

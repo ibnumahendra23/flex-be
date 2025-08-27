@@ -5,11 +5,17 @@ namespace App\Http\Controllers\Dashboard;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\FAQ\StoreFaqRequest;
+use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\Admin\FaqCategoryResource;
+use App\Http\Resources\Dashboard\Admin\FaqResource;
 use App\Http\Resources\Dashboard\Admin\MemberResource;
 use App\Http\Resources\Dashboard\Admin\PackageFeatureResource;
 use App\Http\Resources\Dashboard\Admin\PackageResource;
 use App\Http\Resources\Dashboard\Admin\SubscriptionResource;
 use App\Models\Company;
+use App\Models\Faq;
+use App\Models\FaqCategory;
 use App\Services\Dashboard\AdminService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -112,6 +118,89 @@ class AdminController extends Controller
 
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'package_features_category')
+        );
+    }
+
+    // ================================== FAQ ==================================\\
+    public function listFaqCategory(Request $request): JsonResponse
+    {
+        $res = $this->service->listFaqCategory($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(FaqCategoryResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'faq')
+        );
+    }
+    public function storeFaqCategory(Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'name' => 'required|string',
+        ]);
+
+        $res = $this->service->storeFaqCategory($request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'faq')
+        );
+    }
+    public function updateFaqCategory(FaqCategory $data,Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'name' => 'required|string',
+        ]);
+
+        $res = $this->service->updateFaqCategory($data, $request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'faq')
+        );
+    }
+    public function destroyFaqCategory(DeleteMultipleRequest $request): JsonResponse
+    {
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyFaqCategory($ids, $force);
+
+        return ResponseHelper::success(
+            FaqCategoryResource::collection($res),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function listFaq(Request $request): JsonResponse
+    {
+        $res = $this->service->listFaq($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(FaqResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'faq_category')
+        );
+    }
+    public function storeFaq(StoreFaqRequest $request): JsonResponse
+    {
+        $res = $this->service->storeFaq($request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'faq_category')
+        );
+    }
+    public function updateFaq(Faq $data,StoreFaqRequest $request): JsonResponse
+    {
+        $res = $this->service->updateFaq($data, $request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'faq_category')
+        );
+    }
+    public function destroyFaq(DeleteMultipleRequest $request): JsonResponse
+    {
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyFaq($ids, $force);
+
+        return ResponseHelper::success(
+            FaqResource ::collection($res),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
 
