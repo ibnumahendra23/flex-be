@@ -65,9 +65,13 @@ class AdminRepository implements AdminRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
         $sorts   = (array) $request->input('sorts', []);
+        $search  = $request->input('search');
+        $filters = (array) $request->input('filters', []);
 
         $query = Subscription::query()
-        ->with('company', 'items');
+                ->search($search)
+                ->filter($filters)
+                ->with('company', 'items');
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -277,6 +281,13 @@ class AdminRepository implements AdminRepositoryInterface
         $canceled_subscriptions = $subscription->where('stripe_status', 'canceled')->count();
         $percantage_canceled_subscriptions = $total_member == 0 ? 0 : ($canceled_subscriptions / $total_member) * 100;
 
+        $monthly_omset_now = $subscription->whereBetween('created_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
+            ->where('stripe_status', 'active')
+            ->sum('stripe_price');
+        $monthly_omset_last = $subscription->whereBetween('created_at', [Carbon::now()->subMonth()->startOfMonth(), Carbon::now()->subMonth()->endOfMonth()])
+            ->where('stripe_status', 'active')
+            ->sum('stripe_price');
+
         return [
             [
                 'name' => 'total_member',
@@ -295,8 +306,8 @@ class AdminRepository implements AdminRepositoryInterface
             ],
             [
                 'name' => 'monthly_turnover',
-                'total' => 250,
-                'value' => '+€250 not yet',
+                'total' => $monthly_omset_now,
+                'value' => $monthly_omset_now - $monthly_omset_last,
             ],
             [
                 'name' => 'free_period',
