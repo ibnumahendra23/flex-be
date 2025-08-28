@@ -56,21 +56,18 @@ class AdminRepository implements AdminRepositoryInterface
         $subscription = Subscription::where('company_id', $company->id)->where('type', 'default')->first();
         $subscription->trial_ends_at = Carbon::parse($subscription->trial_ends_at)->addMonths((int)$request['month']);
         $subscription->free_period = (int)$request['month'];
+        $subscription->free_period_at = Carbon::now();
         $subscription->save();
         return $company->subscriptions;
     }
 
     public function listSubscriptions(Request $request): LengthAwarePaginator
     {
-        $search  = $request->input('search');
         $perPage = $request->input('per_page', 10);
-        $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
         $query = Subscription::query()
         ->with('company', 'items');
-        // ->filter($filters)
-        // ->search($search);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -83,7 +80,6 @@ class AdminRepository implements AdminRepositoryInterface
     public function listPackage(Request $request): LengthAwarePaginator
     {
         $perPage = $request->input('per_page', 10);
-        $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
         $query = Package::query()
@@ -262,12 +258,25 @@ class AdminRepository implements AdminRepositoryInterface
     public function overviewMember(): array
     {
         $subscription = Subscription::query();
+        $company = Company::query();
 
-        $total_member = $subscription->count();
+        $total_member = $company->count();
         $member_thisMonth = $subscription->where('created_at', '>=', Carbon::now()->startOfMonth())->count();
 
         $active_subscriptions = $subscription->where('stripe_status', 'active')->count();
         $percentage_active_subscriptions = $total_member == 0 ? 0 : ($active_subscriptions / $total_member) * 100;
+
+        $blocked_accounts = $company->where('status', 'suspended')->count();
+        $pencentage_blocked = $total_member == 0 ? 0 : ($blocked_accounts / $total_member) * 100;
+
+        $total_free_period = $subscription->whereNotNull('free_period')->count();
+        $active_free_period = $subscription->whereNotNull('free_period')
+                            ->whereBetween('free_period_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
+                            ->count();
+
+        $canceled_subscriptions = $subscription->where('stripe_status', 'canceled')->count();
+        $percantage_canceled_subscriptions = $total_member == 0 ? 0 : ($canceled_subscriptions / $total_member) * 100;
+
         return [
             [
                 'name' => 'total_member',
@@ -281,8 +290,8 @@ class AdminRepository implements AdminRepositoryInterface
             ],
             [
                 'name' => 'blocked_accounts',
-                'total' => 250,
-                'value' => '5% not yet',
+                'total' => $blocked_accounts,
+                'value' => $pencentage_blocked.'%',
             ],
             [
                 'name' => 'monthly_turnover',
@@ -291,13 +300,13 @@ class AdminRepository implements AdminRepositoryInterface
             ],
             [
                 'name' => 'free_period',
-                'total' => 250,
-                'value' => 500000000,
+                'total' => $total_free_period,
+                'value' => $active_free_period,
             ],
             [
                 'name' => 'cancellations',
-                'total' => 250,
-                'value' => '5% not yet',
+                'total' => $canceled_subscriptions,
+                'value' => $percantage_canceled_subscriptions.'%',
             ],
         ];
     }
