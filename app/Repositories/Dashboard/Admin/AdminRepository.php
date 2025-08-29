@@ -10,6 +10,7 @@ use App\Models\FaqCategory;
 use App\Models\Feature;
 use App\Models\FeaturePackage;
 use App\Models\Package;
+use App\Models\Partner;
 use App\Models\Subscription;
 use DB;
 use Illuminate\Database\Eloquent\Collection;
@@ -320,5 +321,104 @@ class AdminRepository implements AdminRepositoryInterface
                 'value' => $percantage_canceled_subscriptions.'%',
             ],
         ];
+    }
+
+    // ================================== Partners ==================================\\
+    public function listPartners(Request $request): LengthAwarePaginator
+    {
+        $search  = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
+
+        $query = Partner::query()
+                ->search($search)
+                ->filter($filters);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        return $query->paginate($perPage);
+    }
+    public function showPartners(Partner $data): Partner
+    {
+        return $data->with('benefits')->first();
+    }
+
+    public function storePartners(Request $request): Partner
+    {
+        $file = request()->file('logo');
+        if($file){
+            $logo = FileHelper::uploadFile(
+                        $file,
+                        'partner',
+                        'logo',
+                        'admin',
+                        null
+                    );
+        }
+        $partner = new Partner;
+        $partner->name = $request['name'];
+        $partner->description = $request['description'] ?? null;
+        $partner->url = $request['url'];
+        $partner->status = $request['status'];
+        $partner->website = $request['website'];
+        $partner->phone = $request['phone'];
+        $partner->url = $logo['url'] ?? null;
+        $partner->path = $logo['path'] ?? null;
+        $partner->save();
+
+        $partner->benefits()->createMany($request['benefits']);
+
+        return $partner->load('benefits');
+    }
+
+    public function updatePartners(Partner $partner, Request $request): Partner
+    {
+        $file = request()->file('logo');
+        if($file){
+            $logo = FileHelper::uploadFile(
+                        $file,
+                        'partner',
+                        'logo',
+                        'admin',
+                        null
+                    );
+        }
+        $partner->name = $request['name'];
+        $partner->description = $request['description'] ?? null;
+        $partner->url = $request['url'];
+        $partner->status = $request['status'];
+        $partner->website = $request['website'];
+        $partner->phone = $request['phone'];
+
+        $partner->url = $logo['url'] ?? null;
+        $partner->path = $logo['path'] ?? null;
+        $partner->save();
+
+        $partner->benefits()->delete();
+        $partner->benefits()->createMany($request['benefits']);
+
+        return $partner->load('benefits');
+    }
+    public function getPartnerByIds(array $ids): Collection
+    {
+        return Partner::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+
+    public function destroyPartners(Partner $partner, bool $force = false): Partner
+    {
+        if ($force && $partner->trashed()) {
+            $partner->forceDelete();
+        } else {
+            $partner->delete();
+        }
+
+        return $partner;
     }
 }

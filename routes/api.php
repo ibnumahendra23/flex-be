@@ -396,6 +396,15 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::delete('categories', [AdminController::class, 'destroyFaqCategory']);
 
         });
+
+        // Partners
+        Route::prefix('partners')->group(function () {
+            Route::get('/', [AdminController::class, 'listPartners']);
+            Route::get('/{data}', [AdminController::class, 'showPartners']);
+            Route::post('/', [AdminController::class, 'storePartners']);
+            Route::patch('{data}', [AdminController::class, 'updatePartners']);
+            Route::delete('/', [AdminController::class, 'destroyPartners']);
+        });
     });
 });
 

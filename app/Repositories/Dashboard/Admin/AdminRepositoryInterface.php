@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\FeaturePackage;
+use App\Models\Partner;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -36,4 +37,11 @@ interface AdminRepositoryInterface
     public function destroyFaq(Faq $categories, bool $force = false): Faq;
 
     public function overviewMember(): array;
+
+    public function listPartners(Request $request): LengthAwarePaginator;
+    public function storePartners(Request $request): Partner;
+    public function updatePartners(Partner $partner, Request $request): Partner;
+    public function getPartnerByIds(array $ids): Collection;
+    public function destroyPartners(Partner $partner, bool $force = false): Partner;
+    public function showPartners(Partner $data): Partner;
 }

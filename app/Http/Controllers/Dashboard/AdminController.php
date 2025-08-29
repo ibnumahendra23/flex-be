@@ -6,16 +6,20 @@ use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\FAQ\StoreFaqRequest;
+use App\Http\Requests\Dashboard\Partner\StorePartnerRequest;
+use App\Http\Requests\Dashboard\Partner\UpdatePartnerRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\Admin\FaqCategoryResource;
 use App\Http\Resources\Dashboard\Admin\FaqResource;
 use App\Http\Resources\Dashboard\Admin\MemberResource;
 use App\Http\Resources\Dashboard\Admin\PackageFeatureResource;
 use App\Http\Resources\Dashboard\Admin\PackageResource;
+use App\Http\Resources\Dashboard\Admin\PartnerResource;
 use App\Http\Resources\Dashboard\Admin\SubscriptionResource;
 use App\Models\Company;
 use App\Models\Faq;
 use App\Models\FaqCategory;
+use App\Models\Partner;
 use App\Services\Dashboard\AdminService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -211,6 +215,52 @@ class AdminController extends Controller
 
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'overview_member')
+        );
+    }
+
+    // ================================== Partners ==================================\\
+    public function listPartners(Request $request): JsonResponse
+    {
+        $res = $this->service->listPartners($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(PartnerResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'partners')
+        );
+    }
+    public function showPartners(Partner $data): JsonResponse
+    {
+        $res = $this->service->showPartners($data);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'partners')
+        );
+    }
+    public function storePartners(StorePartnerRequest $request): JsonResponse
+    {
+        $res = $this->service->storePartners($request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'partners')
+        );
+    }
+    public function updatePartners(Partner $data, UpdatePartnerRequest $request): JsonResponse
+    {
+        $res = $this->service->updatePartners($data, $request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'partners')
+        );
+    }
+    public function destroyPartners(DeleteMultipleRequest $request): JsonResponse
+    {
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyPartners($ids, $force);
+
+        return ResponseHelper::success(
+            FaqResource ::collection($res),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
 }

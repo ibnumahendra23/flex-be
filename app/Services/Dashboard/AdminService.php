@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\FeaturePackage;
+use App\Models\Partner;
 use App\Repositories\Dashboard\Admin\AdminRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -109,5 +110,32 @@ class AdminService
     public function overviewMember(): array
     {
         return $this->repository->overviewMember();
+    }
+
+    // ================================== Partners ==================================\\
+    public function listPartners($request): LengthAwarePaginator
+    {
+        return $this->repository->listPartners($request);
+    }
+    public function showPartners(Partner $data): Partner
+    {
+        return $this->repository->showPartners($data);
+    }
+    public function storePartners(Request $request): Partner
+    {
+        return $this->repository->storePartners($request);
+    }
+    public function updatePartners(Partner $data, Request $request): Partner
+    {
+        return $this->repository->updatePartners($data, $request);
+    }
+    public function destroyPartners(array $ids, bool $force = false): Collection
+    {
+        $categories = $this->repository->getPartnerByIds($ids);
+        foreach ($categories as $lead) {
+            $this->repository->destroyPartners($lead, $force);
+        }
+        
+        return $categories;
     }
 }
