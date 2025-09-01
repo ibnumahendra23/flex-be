@@ -7,6 +7,7 @@ use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\FeaturePackage;
 use App\Models\Partner;
+use App\Models\Support;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -44,4 +45,9 @@ interface AdminRepositoryInterface
     public function getPartnerByIds(array $ids): Collection;
     public function destroyPartners(Partner $partner, bool $force = false): Partner;
     public function showPartners(Partner $data): Partner;
+
+    public function listTicket(Request $request): LengthAwarePaginator;
+    public function storeTicket(Request $request): Support;
+    public function getMessage(Support $support, Request $request): LengthAwarePaginator;
+    public function storeMessage(Support $support, array $request): Support;
 }

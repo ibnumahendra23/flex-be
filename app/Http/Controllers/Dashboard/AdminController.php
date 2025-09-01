@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\FAQ\StoreFaqRequest;
 use App\Http\Requests\Dashboard\Partner\StorePartnerRequest;
 use App\Http\Requests\Dashboard\Partner\UpdatePartnerRequest;
+use App\Http\Requests\Dashboard\Support\StoreSupportRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\Admin\FaqCategoryResource;
 use App\Http\Resources\Dashboard\Admin\FaqResource;
@@ -16,10 +17,13 @@ use App\Http\Resources\Dashboard\Admin\PackageFeatureResource;
 use App\Http\Resources\Dashboard\Admin\PackageResource;
 use App\Http\Resources\Dashboard\Admin\PartnerResource;
 use App\Http\Resources\Dashboard\Admin\SubscriptionResource;
+use App\Http\Resources\Dashboard\Admin\TicketMessageResource;
+use App\Http\Resources\Dashboard\Admin\TicketResource;
 use App\Models\Company;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\Partner;
+use App\Models\Support;
 use App\Services\Dashboard\AdminService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -261,6 +265,45 @@ class AdminController extends Controller
         return ResponseHelper::success(
             FaqResource ::collection($res),
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    // ================================== Supports ==================================\\
+    public function listTicket(Request $request): JsonResponse
+    {
+        $res = $this->service->listTicket($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(TicketResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'tickets')
+        );
+    }
+    public function storeTicket(StoreSupportRequest $request): JsonResponse
+    {
+        $res = $this->service->storeTicket($request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'partners')
+        );
+    }
+    public function getMessage(Support $support_id, Request $request): JsonResponse
+    {
+        $res = $this->service->getMessage($support_id, $request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(TicketMessageResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'ticket_message')
+        );
+    }
+    public function storeMessage(Support $support_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'message' => 'required|string|max:1000',
+        ]);
+        $res = $this->service->storeMessage($support_id, $request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'ticket_message')
         );
     }
 }

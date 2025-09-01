@@ -7,6 +7,7 @@ use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\FeaturePackage;
 use App\Models\Partner;
+use App\Models\Support;
 use App\Repositories\Dashboard\Admin\AdminRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -137,5 +138,23 @@ class AdminService
         }
         
         return $categories;
+    }
+
+    // ================================== Support ==================================\\
+    public function listTicket($request): LengthAwarePaginator
+    {
+        return $this->repository->listTicket($request);
+    }
+    public function storeTicket(Request $request): Support
+    {
+        return $this->repository->storeTicket($request);
+    }
+    public function getMessage(Support $support, Request $request): LengthAwarePaginator
+    {
+        return $this->repository->getMessage($support, $request);
+    }
+    public function storeMessage(Support $support, $request): Support
+    {
+        return $this->repository->storeMessage($support, $request);
     }
 }

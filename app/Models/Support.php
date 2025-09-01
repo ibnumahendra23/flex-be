@@ -4,20 +4,42 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 class Support extends Model
 {
-    use HasUuids, SoftDeletes;
+    use HasUuids;
 
     protected $fillable = [
         'ticket_number',
         'company_id',
-        'message',
+        'lead_id',
+        'subject',
         'status',
         'priority',
-        'assigned_to',
+        'category',
+        'tags',
     ];
+
+    protected $casts = [
+        'tags' => 'array',
+    ];
+
+    public function messages()
+    {
+        return $this->hasMany(SupportMessage::class);
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function lead()
+    {
+        return $this->belongsTo(Lead::class);
+    }
 
     protected static function boot()
     {
@@ -35,7 +57,7 @@ class Support extends Model
      */
     public static function generateTicketNumber(): string
     {
-        $lastTicket = self::withTrashed()->latest('id')->first();
+        $lastTicket = self::latest('id')->first();
         if ($lastTicket) {
             $lastNumber = (int) substr($lastTicket->ticket_number, 8);
             $newNumber = str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
@@ -44,5 +66,57 @@ class Support extends Model
         }
 
         return "#ticket-{$newNumber}";
+    }
+
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+
+        $search = str_replace(',', '.', $search);
+
+        $query->where(function (Builder $q) use ($search) {
+            $q->where('ticket_number', 'like', "%{$search}%")
+            ->orWhere('subject', 'like', "%{$search}%")
+            ->orWhere('status', 'like', "%{$search}%")
+            ->orWhere('priority', 'like', "%{$search}%")
+            ->orWhereHas('lead', function (Builder $leadQuery) use ($search) {
+                $leadQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+            })
+            ->orWhereHas('company', function (Builder $leadQuery) use ($search) {
+                $leadQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+            });
+        });
+
+        return $query;
+    }
+
+    public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+            if (Schema::hasColumn($this->getTable(), $field)) {
+                $query->where($field, $value);
+            }
+        }
+
+        return $query;
     }
 }

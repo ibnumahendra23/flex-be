@@ -12,6 +12,8 @@ use App\Models\FeaturePackage;
 use App\Models\Package;
 use App\Models\Partner;
 use App\Models\Subscription;
+use App\Models\Support;
+use Auth;
 use DB;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -420,5 +422,78 @@ class AdminRepository implements AdminRepositoryInterface
         }
 
         return $partner;
+    }
+
+    // ================================== Support ==================================\\
+    public function listTicket(Request $request): LengthAwarePaginator
+    {
+        $search  = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
+
+        $query = Support::query()
+                ->search($search)
+                ->filter($filters);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        return $query->paginate($perPage);
+    }
+    public function storeTicket(Request $request): Support
+{
+    return DB::transaction(function () use ($request) {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        $ticket = new Support([
+            'company_id' => $company->id,
+            'lead_id'    => $request->input('lead_id'),
+            'subject'    => $request->input('subject'),
+            'status'     => $request->input('status', 'open'),
+            'priority'   => $request->input('priority', 'low'),
+            'category'   => $request->input('category'),
+            'tags'       => $request->input('tags'),
+        ]);
+
+        $ticket->save();
+
+        $ticket->messages()->create([
+            'message'       => $request->input('message'),
+            'sender_id'     => $company->id ?? $user->id,
+            'sender_type'   => get_class($company), // polymorphic type
+        ]);
+
+        return $ticket->load(['messages.sender', 'company', 'lead']);
+    });
+}
+
+
+    public function getMessage(Support $support, Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        return $support->messages()
+            ->with('sender')
+            // ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+    }
+
+    public function storeMessage(Support $support, array $request): Support
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        $support->messages()->create([
+            'message'       => $request['message'],
+            'sender_id'     => $company ? $company->id : $user->id,
+            'sender_type'   => $company ? get_class($company) : get_class($user), // polymorphic type
+        ]);
+
+        return $support->load(['messages.sender']);
     }
 }
