@@ -7,8 +7,10 @@ use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\FeaturePackage;
 use App\Models\Partner;
+use App\Models\Subscription;
 use App\Models\Support;
 use App\Repositories\Dashboard\Admin\AdminRepositoryInterface;
+use App\Services\StripeService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -17,7 +19,8 @@ class AdminService
 {
 
     public function __construct(
-        protected AdminRepositoryInterface $repository
+        protected AdminRepositoryInterface $repository,
+        protected StripeService $stripeService
     ) {}
 
     // ================================== Member ==================================\\
@@ -30,9 +33,10 @@ class AdminService
         return $this->repository->statusMember($company_id, $request);
     }
 
-    public function memberAddPeriode(Company $company_id, array $request): Collection
+    public function memberAddPeriode(Company $company_id, array $request): Subscription
     {
-        return $this->repository->memberAddPeriode($company_id, $request);
+        $this->repository->memberAddPeriode($company_id, $request);
+        return $this->stripeService->addPeriodSubscription($company_id, $request['month']);
     }
     
 

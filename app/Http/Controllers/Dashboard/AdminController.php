@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Events\SupportEvent;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
@@ -311,6 +312,8 @@ class AdminController extends Controller
             'message' => 'required|string|max:1000',
         ]);
         $res = $this->service->storeMessage($support_id, $request);
+
+        broadcast(new SupportEvent($res))->toOthers();
 
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'ticket_message')

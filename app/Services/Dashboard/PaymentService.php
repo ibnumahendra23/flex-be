@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Enums\InvoiceStatusEnum;
 use App\Enums\ReviewStatusEnum;
 use App\Mail\Lead\LeadReviewSend;
+use App\Mail\Subscription\TrialEndingSoon;
 use App\Models\Company;
 use App\Models\CompanyMailTemplate;
 use App\Models\Invoice;
@@ -93,6 +94,8 @@ class PaymentService
                 return $this->handleSubscriptionDeleted($event);
             case 'invoice.payment_succeeded':
                 return $this->handlePaymentInvoice($event);
+            case 'customer.subscription.trial_will_end':
+                return $this->handleTrialWillEnd($event);
             default:
                 Log::info('Unhandled Stripe event type: ' . $event->type);
                 return response('Event type not handled', 200);
@@ -214,5 +217,21 @@ class PaymentService
         $subscription->save();
 
         return response('Webhook handled', 200);    
+    }
+
+    protected function handleTrialWillEnd($event)
+    {
+        $subscription = Subscription::where('stripe_id', $event->data->object->id)->first();
+
+        if (!$subscription) {
+            Log::error('Stripe webhook: Subscription not found for stripe_id ' . $event->data->object->id);
+            return response('Subscription not found', 404);
+        }
+
+        // Notify the user about the upcoming trial end
+        $company = Company::find($subscription->company_id)->with('package_items')->first();
+        Mail::to($company->email)->queue(new TrialEndingSoon($company));
+
+        return response('Webhook handled', 200);
     }
 }
