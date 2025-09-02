@@ -37,7 +37,7 @@ class SupportEvent implements ShouldBroadcast
 
     public function broadcastAs(): string
     {
-        return 'message.new'; // Nama event yang akan didengarkan di frontend
+        return 'support.' . $this->support->id; // Nama event yang akan didengarkan di frontend
     }
 
     public function broadcastWith(): array

@@ -149,6 +149,10 @@ class AdminService
     {
         return $this->repository->storeTicket($request);
     }
+    public function updateTicket(Support $support, Request $request): Support
+    {
+        return $this->repository->updateTicket($support, $request);
+    }
     public function getMessage(Support $support, Request $request): LengthAwarePaginator
     {
         return $this->repository->getMessage($support, $request);

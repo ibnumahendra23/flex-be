@@ -50,4 +50,5 @@ interface AdminRepositoryInterface
     public function storeTicket(Request $request): Support;
     public function getMessage(Support $support, Request $request): LengthAwarePaginator;
     public function storeMessage(Support $support, array $request): Support;
+    public function updateTicket(Support $support, $request): Support;
 }

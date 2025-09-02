@@ -445,32 +445,42 @@ class AdminRepository implements AdminRepositoryInterface
         return $query->paginate($perPage);
     }
     public function storeTicket(Request $request): Support
-{
-    return DB::transaction(function () use ($request) {
-        $user = Auth::user();
-        $company = $user->mainCompany();
+    {
+        return DB::transaction(function () use ($request) {
+            $user = Auth::user();
+            $company = $user->mainCompany();
 
-        $ticket = new Support([
-            'company_id' => $company->id,
-            'lead_id'    => $request->input('lead_id'),
-            'subject'    => $request->input('subject'),
-            'status'     => $request->input('status', 'open'),
-            'priority'   => $request->input('priority', 'low'),
-            'category'   => $request->input('category'),
-            'tags'       => $request->input('tags'),
-        ]);
+            $ticket = new Support([
+                'company_id' => $company->id,
+                'lead_id'    => $request->input('lead_id'),
+                'subject'    => $request->input('subject'),
+                'status'     => $request->input('status', 'open'),
+                'priority'   => $request->input('priority', 'low'),
+                'category'   => $request->input('category'),
+                'tags'       => $request->input('tags'),
+            ]);
 
-        $ticket->save();
+            $ticket->save();
 
-        $ticket->messages()->create([
-            'message'       => $request->input('message'),
-            'sender_id'     => $company->id ?? $user->id,
-            'sender_type'   => get_class($company), // polymorphic type
-        ]);
+            $ticket->messages()->create([
+                'message'       => $request->input('message'),
+                'sender_id'     => $company->id ?? $user->id,
+                'sender_type'   => get_class($company), // polymorphic type
+            ]);
 
-        return $ticket->load(['messages.sender', 'company', 'lead']);
-    });
-}
+            return $ticket->load(['messages.sender', 'company', 'lead']);
+        });
+    }
+
+    public function updateTicket(Support $support, $request): Support
+    {
+        $support->status = $request->input('status', $support->status);
+        $support->priority = $request->input('priority', $support->priority);
+        $support->category = $request->input('category', $support->category);
+        $support->save();
+
+        return $support;
+    }
 
 
     public function getMessage(Support $support, Request $request): LengthAwarePaginator

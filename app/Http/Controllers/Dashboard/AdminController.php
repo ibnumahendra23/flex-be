@@ -9,6 +9,7 @@ use App\Http\Requests\Dashboard\FAQ\StoreFaqRequest;
 use App\Http\Requests\Dashboard\Partner\StorePartnerRequest;
 use App\Http\Requests\Dashboard\Partner\UpdatePartnerRequest;
 use App\Http\Requests\Dashboard\Support\StoreSupportRequest;
+use App\Http\Requests\Dashboard\Support\UpdateSupportRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\Admin\FaqCategoryResource;
 use App\Http\Resources\Dashboard\Admin\FaqResource;
@@ -281,6 +282,15 @@ class AdminController extends Controller
     public function storeTicket(StoreSupportRequest $request): JsonResponse
     {
         $res = $this->service->storeTicket($request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'partners')
+        );
+    }
+    public function updateTicket(Support $support_id, UpdateSupportRequest $request): JsonResponse
+    {
+
+        $res = $this->service->updateTicket($support_id, $request);
 
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'partners')
