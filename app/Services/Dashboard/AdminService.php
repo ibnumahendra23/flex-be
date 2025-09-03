@@ -36,7 +36,7 @@ class AdminService
     public function memberAddPeriode(Company $company_id, array $request): Subscription
     {
         $this->repository->memberAddPeriode($company_id, $request);
-        return $this->stripeService->addPeriodSubscription($company_id, $request['month']);
+        return $this->stripeService->addPeriodSubscription($company_id);
     }
     
 

@@ -69,23 +69,17 @@ class StripeService
             ->create($company->defaultPaymentMethod()->id);
     }
 
-    public function addPeriodSubscription(Company $company, int $monthPeriode): Subscription
+    public function addPeriodSubscription(Company $company): Subscription
     {
         $subscription = $company->subscription();
         $stripe = new StripeClient(config('cashier.secret'));
-
+        
         // Ambil tanggal trial akhir sekarang
-        $currentTrialEnd = Carbon::parse($subscription->trial_ends_at);
-
-        // Tambahkan periode bulan yang diminta
-        $newEndDate = $currentTrialEnd->addMonths($monthPeriode)->endOfDay();
-
-        // Convert ke timestamp UNIX untuk Stripe
-        $newEndTimestamp = $newEndDate->timestamp;
+        $newEndDate = Carbon::parse($subscription->trial_ends_at);
 
         // Update trial_end di Stripe
         $stripe->subscriptions->update($subscription->stripe_id, [
-            'trial_end' => $newEndTimestamp,
+            'trial_end' => $newEndDate->timestamp,
         ]);
 
         // Update juga di database lokal (opsional biar sinkron dengan Stripe)

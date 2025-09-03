@@ -57,7 +57,7 @@ class AdminRepository implements AdminRepositoryInterface
     public function memberAddPeriode(Company $company, array $request): Collection
     {
         $subscription = Subscription::where('company_id', $company->id)->where('type', 'default')->first();
-        $subscription->trial_ends_at = Carbon::parse($subscription->trial_ends_at)->addMonths((int)$request['month']);
+        $subscription->trial_ends_at = Carbon::parse($subscription->trial_ends_at)->addDay((int)$request['month'] * 30);
         $subscription->free_period = (int)$request['month'];
         $subscription->free_period_at = Carbon::now();
         $subscription->save();
