@@ -29,6 +29,7 @@ class StoreSupportRequest extends FormRequest
             'subject' => ['required', 'string', 'max:1000'],
             'message' => ['required', 'string'],
             'category' => ['required', Rule::in(SupportCategoryEnum::values())],
+            'priority' => ['required', Rule::in(['low', 'middle', 'high'])],
             'tags' => ['nullable', 'array'],
         ];
     }

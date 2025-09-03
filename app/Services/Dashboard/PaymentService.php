@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Enums\InvoiceStatusEnum;
 use App\Enums\ReviewStatusEnum;
 use App\Mail\Lead\LeadReviewSend;
+use App\Mail\Subscription\InvoicePaymentFailed;
 use App\Mail\Subscription\TrialEndingSoon;
 use App\Models\Company;
 use App\Models\CompanyMailTemplate;
@@ -96,6 +97,8 @@ class PaymentService
                 return $this->handlePaymentInvoice($event);
             case 'customer.subscription.trial_will_end':
                 return $this->handleTrialWillEnd($event);
+            case 'invoice.payment_failed':
+                return $this->handleInvoicePaymentFailed($event);
             default:
                 Log::info('Unhandled Stripe event type: ' . $event->type);
                 return response('Event type not handled', 200);
@@ -176,7 +179,6 @@ class PaymentService
 
     public function handlePaymentInvoice($payload)
     {
-        Log::info('Stripe webhook', $payload);
         $invoiceStripeId = $payload->data->object->id;
 
         $invoice = Invoice::where('stripe_invoice_id', $invoiceStripeId)->first();
@@ -209,9 +211,7 @@ class PaymentService
 
     public function handleSubscriptionDeleted($payload)
     {
-        $subscriptionStripeId = $payload;
-
-        $subscription = Subscription::where('stripe_id', $subscriptionStripeId)->first();
+        $subscription = Subscription::where('stripe_id', $payload->id)->first();
         $subscription->stripe_status = $payload->data->object->status;
 
         $subscription->save();
@@ -221,16 +221,20 @@ class PaymentService
 
     protected function handleTrialWillEnd($event)
     {
+        Log::info('Handling trial will end event', $event);
         $subscription = Subscription::where('stripe_id', $event->data->object->id)->first();
-
-        if (!$subscription) {
-            Log::error('Stripe webhook: Subscription not found for stripe_id ' . $event->data->object->id);
-            return response('Subscription not found', 404);
-        }
 
         // Notify the user about the upcoming trial end
         $company = Company::find($subscription->company_id)->with('package_items')->first();
         Mail::to($company->email)->queue(new TrialEndingSoon($company));
+
+        return response('Webhook handled', 200);
+    }
+    protected function handleInvoicePaymentFailed($event)
+    {
+        // Notify the user about the invoice payment failed
+        $company = Company::where('stripe_id', $event->data->object->customer)->first();
+        Mail::to($company->email)->queue(new InvoicePaymentFailed($company));
 
         return response('Webhook handled', 200);
     }

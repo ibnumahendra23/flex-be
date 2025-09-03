@@ -455,7 +455,7 @@ class AdminRepository implements AdminRepositoryInterface
                 'lead_id'    => $request->input('lead_id'),
                 'subject'    => $request->input('subject'),
                 'status'     => $request->input('status', 'open'),
-                'priority'   => $request->input('priority', 'low'),
+                'priority'   => $request->input('priority'),
                 'category'   => $request->input('category'),
                 'tags'       => $request->input('tags'),
             ]);
