@@ -38,6 +38,7 @@ interface AdminRepositoryInterface
     public function destroyFaq(Faq $categories, bool $force = false): Faq;
 
     public function overviewMember(): array;
+    public function overviewProfit(Request $request): array;
 
     public function listPartners(Request $request): LengthAwarePaginator;
     public function storePartners(Request $request): Partner;

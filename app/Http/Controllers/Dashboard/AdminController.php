@@ -223,6 +223,14 @@ class AdminController extends Controller
             ModuleLangHelper::get($this->moduleName, 'overview_member')
         );
     }
+    public function overviewProfit(Request $request): JsonResponse
+    {
+        $res = $this->service->overviewProfit($request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'overview_profit')
+        );
+    }
 
     // ================================== Partners ==================================\\
     public function listPartners(Request $request): JsonResponse

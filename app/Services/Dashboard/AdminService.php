@@ -116,6 +116,10 @@ class AdminService
     {
         return $this->repository->overviewMember();
     }
+    public function overviewProfit(Request $request): array
+    {
+        return $this->repository->overviewProfit($request);
+    }
 
     // ================================== Partners ==================================\\
     public function listPartners($request): LengthAwarePaginator

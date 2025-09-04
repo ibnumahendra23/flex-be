@@ -71,6 +71,11 @@ class Subscription extends CashierSubscription
 		return $this->hasMany(SubscriptionItem::class);
 	}
 
+	public function packages()
+	{
+		return $this->belongsTo(PackageItem::class, 'stripe_price', 'stripe_price_id');
+	}
+
 	public function scopeSearch(Builder $query, ?string $search): Builder
     {
 			$search  = str_replace(',', '.', $search);

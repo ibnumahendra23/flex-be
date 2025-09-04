@@ -325,6 +325,99 @@ class AdminRepository implements AdminRepositoryInterface
         ];
     }
 
+    public function overviewProfit(Request $request): array
+    {
+        $filter = $request->query('filter', 'weekly'); // default yearly
+        $now = Carbon::now();
+
+        switch ($filter) {
+            case 'weekly':
+                $data = $this->getWeeklyData($now);
+                break;
+            case 'monthly':
+                $data = $this->getMonthlyData($now);
+                break;
+            case 'quarterly':
+                $data = $this->getQuarterlyData($now);
+                break;
+            case 'year':
+            default:
+                $data = $this->getYearlyData($now);
+                break;
+        }
+
+        return [
+            'filter' => $filter,
+            'data'   => $data
+        ];
+    }
+    private function getWeeklyData(Carbon $date)
+    {
+        $startOfMonth = $date->copy()->startOfMonth();
+        $endOfMonth   = $date->copy()->endOfMonth();
+
+        return DB::table('subscriptions')
+        ->join('subscription_items', 'subscriptions.id', '=', 'subscription_items.subscription_id')
+        ->join('package_items', 'subscription_items.stripe_price', '=', 'package_items.stripe_price_id')
+        ->select(
+            DB::raw("FLOOR((DAY(subscriptions.created_at) - 1) / 7) + 1 as label"),
+            DB::raw("SUM(package_items.unit_amount * subscription_items.quantity) as total")
+        )
+        ->whereBetween('subscriptions.created_at', [$startOfMonth, $endOfMonth])
+        ->groupBy('label')
+        ->orderBy('label')
+        ->get();
+    }
+    private function getMonthlyData(Carbon $date)
+    {
+        $startOfMonth = $date->copy()->startOfMonth();
+        $endOfMonth   = $date->copy()->endOfMonth();
+
+        return DB::table('subscriptions')
+            ->join('subscription_items', 'subscriptions.id', '=', 'subscription_items.subscription_id')
+            ->join('package_items', 'subscription_items.stripe_price', '=', 'package_items.stripe_price_id')
+            ->select(
+                DB::raw("DATE_FORMAT(subscriptions.created_at, '%M') as label"), // Nama bulan
+                DB::raw('SUM(package_items.unit_amount * subscription_items.quantity) as total')
+            )
+            ->whereBetween('subscriptions.created_at', [$startOfMonth, $endOfMonth])
+            ->groupBy('label')
+            ->orderBy('label')
+            ->get();
+    }
+
+    private function getQuarterlyData(Carbon $date)
+    {
+        $startOfYear = $date->copy()->startOfYear();
+        $endOfYear   = $date->copy()->endOfYear();
+
+        return DB::table('subscriptions')
+            ->join('subscription_items', 'subscriptions.id', '=', 'subscription_items.subscription_id')
+            ->join('package_items', 'subscription_items.stripe_price', '=', 'package_items.stripe_price_id')
+            ->select(
+                DB::raw('QUARTER(subscriptions.created_at) as label'),
+                DB::raw('SUM(package_items.unit_amount * subscription_items.quantity) as total')
+            )
+            ->whereBetween('subscriptions.created_at', [$startOfYear, $endOfYear])
+            ->groupBy('label')
+            ->orderBy('label')
+            ->get();
+    }
+
+    private function getYearlyData(Carbon $date)
+    {
+        return DB::table('subscriptions')
+        ->join('subscription_items', 'subscriptions.id', '=', 'subscription_items.subscription_id')
+        ->join('package_items', 'subscription_items.stripe_price', '=', 'package_items.stripe_price_id')
+        ->select(
+            DB::raw('YEAR(subscriptions.created_at) as label'),
+            DB::raw('SUM(package_items.unit_amount * subscription_items.quantity) as total')
+        )
+        ->groupBy('label')
+        ->orderBy('label')
+        ->get();
+    }
+
     // ================================== Partners ==================================\\
     public function listPartners(Request $request): LengthAwarePaginator
     {
