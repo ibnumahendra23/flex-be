@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ComunityTypeEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -11,32 +12,62 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::create('comunity_groups', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
         Schema::create('comunities', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
-            $table->enum('type', ['message', 'response'])->default('message');
-            $table->enum('role', ['Inappropriate', 'spam', 'Misleading'])->default('Inappropriate');
+            $table->uuid('reply_to')->nullable();
+            $table->foreignUuid('comunity_group_id')->constrained('comunity_groups')->onDelete('cascade');
+            $table->enum('type', ComunityTypeEnum::values())->default(ComunityTypeEnum::GENERAL->value);
+            $table->string('title');
             $table->longText('content');
-            $table->integer('number')->default(0);
-            $table->timestamp('approved_at')->nullable();
+            $table->longText('name')->nullable();
+            $table->longText('url')->nullable();
+            $table->longText('path')->nullable();
+            $table->integer('likes')->default(0);
+            $table->integer('dis_likes')->default(0);
+            $table->integer('comments')->default(0);
+            $table->integer('views')->default(0);
+            $table->timestamps();
+            $table->softDeletes();
+        });
+        Schema::create('comunity_likes', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('comunity_id')->constrained('comunities')->onDelete('cascade');
+            $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
+            $table->enum('type', ['like', 'dislike'])->default('like');
             $table->timestamps();
             $table->softDeletes();
         });
         Schema::create('comunity_rules', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            // $table->foreignUuid('comunity_id')->constrained('comunities')->onDelete('cascade');
             $table->string('title');
             $table->text('description');
             $table->boolean('status')->default(true);
             $table->timestamps();
             $table->softDeletes();
         });
-        Schema::create('comunity_users', function (Blueprint $table) {
+        Schema::create('comunity_moderators', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            // $table->foreignUuid('comunity_id')->constrained('comunities')->onDelete('cascade');
             $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
-            $table->enum('role', ['administrator', 'moderator', 'member'])->default('member');
+            $table->enum('role', ['administrator', 'moderator'])->default('moderator');
             $table->enum('status', ['active', 'inactive', 'blocked'])->default('active');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+        Schema::create('comunity_user_blocks', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignUuid('blocked_by')->constrained('users')->onDelete('cascade');
+            $table->integer('duration')->default(0);
+            $table->enum('duration_type', ['daily', 'weekly', 'monthly', 'yearly', 'permanent'])->default('daily');
+            $table->text('reason')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -47,6 +78,11 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('comunity_groups');
         Schema::dropIfExists('comunities');
+        Schema::dropIfExists('comunity_rules');
+        Schema::dropIfExists('comunity_moderators');
+        Schema::dropIfExists('comunity_user_blocks');
+        Schema::dropIfExists('comunity_likes');
     }
 };

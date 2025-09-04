@@ -12,9 +12,17 @@ class Comunity extends Model
 
     protected $fillable = [
         'user_id',
+        'reply_to',
+        'comunity_group_id',
         'type',
-        'role',
+        'title',
         'content',
-        'number',
+        'name',
+        'url',
+        'path',
+        'likes',
+        'dis_likes',
+        'comments',
+        'views',
     ];
 }
