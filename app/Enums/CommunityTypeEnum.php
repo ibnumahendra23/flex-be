@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum ComunityTypeEnum: string
+enum CommunityTypeEnum: string
 {
     case GENERAL = 'general';
     case STAFF_WANTED = 'staff wanted';
@@ -18,6 +18,6 @@ enum ComunityTypeEnum: string
 
     public function label(): string
     {
-        return __('module.comunity.type.' . $this->value);
+        return __('module.community.type.' . $this->value);
     }
 }

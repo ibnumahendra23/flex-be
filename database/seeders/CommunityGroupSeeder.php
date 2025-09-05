@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\ComunityGroup;
-use App\Models\ComunityRule;
+use App\Models\CommunityGroup;
+use App\Models\CommunityRule;
 use Illuminate\Database\Seeder;
 
-class ComunityGroupSeeder extends Seeder
+class CommunityGroupSeeder extends Seeder
 {
     public function run(): void
     {
@@ -38,7 +38,7 @@ class ComunityGroupSeeder extends Seeder
         ];
 
         foreach ($comunityGroup as $group) {
-            ComunityGroup::create($group);
+            CommunityGroup::create($group);
         }
 
         $comunityRule = [
@@ -65,7 +65,7 @@ class ComunityGroupSeeder extends Seeder
         ];
 
         foreach ($comunityRule as $rule) {
-            ComunityRule::create($rule);
+            CommunityRule::create($rule);
         }
     }
 }

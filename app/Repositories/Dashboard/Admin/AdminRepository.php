@@ -4,6 +4,7 @@ namespace App\Repositories\Dashboard\Admin;
 
 use App\Helpers\FileHelper;
 use App\Models\Agreement;
+use App\Models\CommunityGroup;
 use App\Models\Company;
 use App\Models\Faq;
 use App\Models\FaqCategory;
@@ -598,5 +599,24 @@ class AdminRepository implements AdminRepositoryInterface
         ]);
 
         return $support->load(['messages.sender']);
+    }
+
+    // ================================== Community ==================================\\
+    public function listGroup(Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+        // $search  = $request->input('search');
+        // $filters = (array) $request->input('filters', []);
+        // $sorts   = (array) $request->input('sorts', []);
+
+        $query = CommunityGroup::query();
+
+        // if (!empty($sorts)) {
+        //     $query->sorts($sorts);
+        // } else {
+            $query->orderBy('created_at', 'desc');
+        // }
+
+        return $query->paginate($perPage);
     }
 }

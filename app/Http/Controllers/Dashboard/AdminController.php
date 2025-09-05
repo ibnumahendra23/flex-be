@@ -21,6 +21,7 @@ use App\Http\Resources\Dashboard\Admin\PartnerResource;
 use App\Http\Resources\Dashboard\Admin\SubscriptionResource;
 use App\Http\Resources\Dashboard\Admin\TicketMessageResource;
 use App\Http\Resources\Dashboard\Admin\TicketResource;
+use App\Http\Resources\Dashboard\CommunityGroupResource;
 use App\Models\Company;
 use App\Models\Faq;
 use App\Models\FaqCategory;
@@ -327,4 +328,24 @@ class AdminController extends Controller
             ModuleLangHelper::get($this->moduleName, 'ticket_message')
         );
     }
+
+    // ================================== Community ==================================\\
+    public function listGroup(Request $request): JsonResponse
+    {
+        $res = $this->service->listGroup($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(CommunityGroupResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'groups')
+        );
+    }
+    // public function listPostsCommunity(Request $request): JsonResponse
+    // {
+    //     $res = $this->service->listPostsCommunity($request);
+
+    //     return ResponseHelper::success(
+    //         paginate_with_resource(CommunityPostResource::class, $res),
+    //         ModuleLangHelper::get($this->moduleName, 'groups')
+    //     );
+    // }
 }

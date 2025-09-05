@@ -377,6 +377,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Package
         Route::prefix('package')->group(function () {
             Route::get('/', [AdminController::class, 'listPackage']);
+            // Route::patch('/', [AdminController::class, 'updatePackage']);
             Route::get('features', [AdminController::class, 'listPackageFeatures']);
             Route::get('features/category', [AdminController::class, 'listPackageFeaturesCategory']);
             Route::post('features/status', [AdminController::class, 'updateFeatureStatus']);
@@ -414,6 +415,19 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::put('/{support_id}', [AdminController::class, 'updateTicket']);
         Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
         Route::post('/{support_id}/messages', [AdminController::class, 'storeMessage']);
+    });
+
+    Route::prefix('community')->group(function () {
+        
+        Route::prefix('posts')->group(function () {
+            Route::get('/', [AdminController::class, 'listPostsCommunity']);
+            Route::get('/{community_id}', [AdminController::class, 'showPostsCommunity']);
+            Route::post('/', [AdminController::class, 'storePostsCommunity']);
+        });
+
+        Route::prefix('group')->group(function () {
+            Route::get('/', [AdminController::class, 'listGroup']);
+        });
     });
 
 });

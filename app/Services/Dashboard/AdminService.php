@@ -169,4 +169,10 @@ class AdminService
     {
         return $this->repository->storeMessage($support, $request);
     }
+
+    // ================================== Community ==================================\\
+    public function listGroup($request): LengthAwarePaginator
+    {
+        return $this->repository->listGroup($request);
+    }
 }

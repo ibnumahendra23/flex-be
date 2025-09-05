@@ -6,12 +6,15 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class ComunityGroup extends Model
+class CommunityUserBlock extends Model
 {
     use HasUuids, SoftDeletes;
 
     protected $fillable = [
-        'name',
-        'description',
+        'user_id',
+        'blocked_by',
+        'duration',
+        'duration_type',
+        'reason',
     ];
 }
