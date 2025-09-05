@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\FeaturePackage;
+use App\Models\Package;
 use App\Models\Partner;
 use App\Models\Subscription;
 use App\Models\Support;
@@ -50,6 +51,10 @@ class AdminService
     public function listPackage($request): LengthAwarePaginator
     {
         return $this->repository->listPackage($request);
+    }
+    public function updatePackage($request): Package
+    {
+        return $this->repository->updatePackage($request);
     }
     public function listPackageFeatures($request): LengthAwarePaginator
     {

@@ -6,6 +6,7 @@ use App\Events\SupportEvent;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\AdminPackage\UpdateAdminPackageRequest;
 use App\Http\Requests\Dashboard\FAQ\StoreFaqRequest;
 use App\Http\Requests\Dashboard\Partner\StorePartnerRequest;
 use App\Http\Requests\Dashboard\Partner\UpdatePartnerRequest;
@@ -96,6 +97,14 @@ class AdminController extends Controller
         return ResponseHelper::success(
             paginate_with_resource(PackageResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+    public function updatePackage(UpdateAdminPackageRequest $request): JsonResponse
+    {
+        $res = $this->service->updatePackage($request);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'packages')
         );
     }
 

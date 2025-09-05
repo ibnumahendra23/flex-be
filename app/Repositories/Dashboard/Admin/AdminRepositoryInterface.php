@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\FeaturePackage;
+use App\Models\Package;
 use App\Models\Partner;
 use App\Models\Support;
 use Illuminate\Database\Eloquent\Collection;
@@ -21,6 +22,7 @@ interface AdminRepositoryInterface
     public function listSubscriptions(Request $request): LengthAwarePaginator;
 
     public function listPackage(Request $request): LengthAwarePaginator;
+    public function updatePackage($request) : Package;
     public function listPackageFeatures(Request $request): LengthAwarePaginator;
     public function listPackageFeaturesCategory(): array;
     public function updateFeatureStatus(Request $request): FeaturePackage;

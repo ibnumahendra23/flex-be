@@ -101,6 +101,28 @@ class AdminRepository implements AdminRepositoryInterface
         return $query->paginate($perPage);
     }
 
+    public function updatePackage($request) : Package
+    {
+        foreach ($request['packages'] as $packageData) {
+            $package = Package::findOrFail($packageData['package_id']);
+
+            foreach ($packageData['items'] as $itemData) {
+                $packageItem = $package->package_items()->where('id', $itemData['item_id'])->first();
+
+                if ($packageItem) {
+                    $packageItem->update([
+                        'unit_amount' => $itemData['data']['unit_amount'] ?? null,
+                        'trial_period' => $itemData['data']['trial_period'] ?? null,
+                        'discount_amount' => $itemData['data']['discount_amount'] ?? null,
+                        'discount_valid_at' => isset($itemData['data']['discount_valid_at']) ? Carbon::now()->addDays($itemData['data']['discount_valid_at']) : null,
+                    ]);
+                }
+            }
+        }
+
+        return $package->load('package_items');
+    }
+
     public function listPackageFeatures(Request $request): LengthAwarePaginator
     {
         $perPage = $request->input('per_page', 10);
