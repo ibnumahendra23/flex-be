@@ -33,6 +33,7 @@ use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use App\Http\Controllers\Dashboard\AppointmentController;
 use App\Http\Controllers\Dashboard\CostController;
+use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\PipelineCardController;
 use App\Http\Controllers\Dashboard\PipelineController;
 use App\Http\Controllers\Dashboard\ProductController;
@@ -428,6 +429,17 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::prefix('group')->group(function () {
             Route::get('/', [AdminController::class, 'listGroup']);
         });
+    });
+
+    Route::prefix('overview')->group(function () {
+        Route::get('/agreement', [DashboardController::class, 'overviewAgreement']);
+        Route::get('/total-profit', [DashboardController::class, 'totalProfit']);
+        Route::get('/total-quote', [DashboardController::class, 'totalQuote']);
+        Route::get('/customer-review', [DashboardController::class, 'customerReviews']);
+        Route::get('/best-selling-services', [DashboardController::class, 'bestSellingService']);
+        Route::get('/conversion-rate', [DashboardController::class, 'conversionRate']);
+        Route::get('/reviews', [DashboardController::class, 'reviews']);
+        Route::get('/upcoming-appointment', [DashboardController::class, 'upcomingAppointment']);
     });
 
 });

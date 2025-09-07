@@ -87,6 +87,11 @@ class Lead extends Model
 		return $this->hasMany(LeadDocument::class);
 	}
 
+    public function reviews()
+    {
+        return $this->hasMany(LeadReview::class);
+    }
+
 
 	/**
      * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
