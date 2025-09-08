@@ -32,11 +32,13 @@ use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use App\Http\Controllers\Dashboard\AppointmentController;
+use App\Http\Controllers\Dashboard\CalculatorController;
 use App\Http\Controllers\Dashboard\CostController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\PipelineCardController;
 use App\Http\Controllers\Dashboard\PipelineController;
 use App\Http\Controllers\Dashboard\ProductController;
+use App\Http\Controllers\Dashboard\RequestFeatureController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -440,6 +442,20 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('/conversion-rate', [DashboardController::class, 'conversionRate']);
         Route::get('/reviews', [DashboardController::class, 'reviews']);
         Route::get('/upcoming-appointment', [DashboardController::class, 'upcomingAppointment']);
+    });
+    Route::prefix('calculator')->group(function () {
+        Route::get('/', [CalculatorController::class, 'listCalculators']);
+        Route::get('/{calculator_id}', [CalculatorController::class, 'showCalculator']);
+        // Route::post('/', [CalculatorController::class, 'store']);
+        // Route::put('/{data}', [CalculatorController::class, 'update']);
+        // Route::delete('/', [CalculatorController::class, 'destroy']);
+    });
+    Route::prefix('request-feature')->group(function () {
+        Route::get('/', [RequestFeatureController::class, 'index']);
+        // Route::get('/{data}', [RequestFeatureController::class, 'show']);
+        // Route::post('/', [RequestFeatureController::class, 'store']);
+        // Route::put('/{data}', [RequestFeatureController::class, 'update']);
+        // Route::delete('/', [RequestFeatureController::class, 'destroy']);
     });
 
 });

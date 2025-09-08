@@ -37,6 +37,8 @@ use App\Repositories\Dashboard\Quote\QuoteRepository;
 use App\Repositories\Dashboard\Quote\QuoteRepositoryInterface;
 use App\Repositories\Dashboard\Appointment\AppointmentRepository;
 use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
+use App\Repositories\Dashboard\Calculator\CalculatorRepository;
+use App\Repositories\Dashboard\Calculator\CalculatorRepositoryInterface;
 use App\Repositories\Dashboard\Cost\CostRepository;
 use App\Repositories\Dashboard\Cost\CostRepositoryInterface;
 use App\Repositories\Dashboard\Pipeline\PipelineRepository;
@@ -69,6 +71,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(AgreementRepositoryInterface::class, AgreementRepository::class);
         $this->app->bind(CostRepositoryInterface::class, CostRepository::class);
         $this->app->bind(PipelineRepositoryInterface::class, PipelineRepository::class);
+        $this->app->bind(CalculatorRepositoryInterface::class, CalculatorRepository::class);
         
         // admin
         $this->app->bind(AdminRepositoryInterface::class, AdminRepository::class);
