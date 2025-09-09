@@ -410,15 +410,18 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::patch('{data}', [AdminController::class, 'updatePartners']);
             Route::delete('/', [AdminController::class, 'destroyPartners']);
         });
+
+        // Support
+        Route::prefix('supports')->group(function () {
+            Route::get('/', [AdminController::class, 'listTicket']);
+            Route::post('/', [AdminController::class, 'storeTicket']);
+            Route::put('/{support_id}', [AdminController::class, 'updateTicket']);
+            Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
+            Route::post('/{support_id}/messages', [AdminController::class, 'storeMessage']);
+        });
     });
 
-    Route::prefix('supports')->group(function () {
-        Route::get('/', [AdminController::class, 'listTicket']);
-        Route::post('/', [AdminController::class, 'storeTicket']);
-        Route::put('/{support_id}', [AdminController::class, 'updateTicket']);
-        Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
-        Route::post('/{support_id}/messages', [AdminController::class, 'storeMessage']);
-    });
+    
 
     Route::prefix('community')->group(function () {
         
