@@ -445,10 +445,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     });
     Route::prefix('calculator')->group(function () {
         Route::get('/', [CalculatorController::class, 'listCalculators']);
+        Route::get('/{calculator_id}/tabs', [CalculatorController::class, 'tabsCalculator']);
         Route::get('/{calculator_id}', [CalculatorController::class, 'showCalculator']);
-        // Route::post('/', [CalculatorController::class, 'store']);
-        // Route::put('/{data}', [CalculatorController::class, 'update']);
-        // Route::delete('/', [CalculatorController::class, 'destroy']);
+        Route::post('/', [CalculatorController::class, 'storeCalculator']);
+        Route::put('/{calculator_id}', [CalculatorController::class, 'updateCalculator']);
+        Route::delete('/', [CalculatorController::class, 'destroyCalculator']);
     });
     Route::prefix('request-feature')->group(function () {
         Route::get('/', [RequestFeatureController::class, 'index']);
