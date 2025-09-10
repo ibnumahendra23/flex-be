@@ -256,28 +256,39 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $stripe = Cashier::stripe();
 
         //create cupon
-        if($data['discount_type'] == "percentage"){
-            $coupon = $stripe->coupons->create([
-                'duration' => 'once',
-                'percent_off' => $data['discount_amount'],
-            ]);
-        }else{
-            $coupon = $stripe->coupons->create([
-                'duration' => 'once',
-                'amount_off' => $data['discount_amount'],
-            ]);
+        if ($data['discount_amount'] > 0) {
+            if($data['discount_type'] == "percentage"){
+                $coupon = $stripe->coupons->create([
+                    'duration' => 'once',
+                    'percent_off' => $data['discount_amount'],
+                ]);
+            }else{
+                $coupon = $stripe->coupons->create([
+                    'duration' => 'once',
+                    'amount_off' => $data['discount_amount'],
+                ]);
+            }
         }
 
         // buat draft invoice dulu
-        $invoice = $stripe->invoices->create([
-            'customer' => $mainCompany->stripe_id,
-            'auto_advance' => false,
-            'collection_method' => 'send_invoice',
-            'days_until_due' => $dueDate, // ambil dari expiration date
-            'discounts' => [
-                ['coupon' => $coupon->id]
-            ]
-        ]);
+        if ($data['discount_amount'] > 0) {
+            $invoice = $stripe->invoices->create([
+                'customer' => $mainCompany->stripe_id,
+                'auto_advance' => false,
+                'collection_method' => 'send_invoice',
+                'days_until_due' => $dueDate, // ambil dari expiration date
+                'discounts' => [
+                    ['coupon' => $coupon->id]
+                ]
+            ]);
+        }else{
+            $invoice = $stripe->invoices->create([
+                'customer' => $mainCompany->stripe_id,
+                'auto_advance' => false,
+                'collection_method' => 'send_invoice',
+                'days_until_due' => $dueDate, // ambil dari expiration date
+            ]);
+        }
 
         // update invoice id di invoice
         $data->update([
