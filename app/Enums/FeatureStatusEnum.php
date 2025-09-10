@@ -9,6 +9,7 @@ enum FeatureStatusEnum: string
     case IN_DEVELOPMENT = 'in_development';
     case BETA = 'beta';
     case ROLLOUT = 'rollout';
+    case REJECTED = 'rejected';
 
     public static function values(): array
     {

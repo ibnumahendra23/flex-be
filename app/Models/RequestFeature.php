@@ -13,12 +13,29 @@ class RequestFeature extends Model
     use HasUuids, SoftDeletes;
 
     protected $fillable = [
-        'repply_to',
         'title',
         'description',
         'status',
         'created_by',
+        'likes',
+        'dislikes',
+        'comments',
     ];
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function reactions()
+    {
+        return $this->hasMany(RequestFeatureReaction::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(RequestFeatureComment::class);
+    }
 
     public function scopeFilter(Builder $query, array $filters): Builder
     {

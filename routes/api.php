@@ -39,6 +39,7 @@ use App\Http\Controllers\Dashboard\PipelineCardController;
 use App\Http\Controllers\Dashboard\PipelineController;
 use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\RequestFeatureController;
+use App\Http\Controllers\Dashboard\StaffController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -419,6 +420,14 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
             Route::post('/{support_id}/messages', [AdminController::class, 'storeMessage']);
         });
+
+        // Request Feature
+        Route::prefix('request-feature')->group(function () {
+            Route::get('/', [StaffController::class, 'listRequestFeatures']);
+            Route::get('/{data}/comments', [StaffController::class, 'listRequestFeatureComments']);
+            Route::put('/{data}', [StaffController::class, 'updateStatusRequestFeature']);
+            Route::delete('/', [StaffController::class, 'destroyRequestFeature']);
+        });
     });
 
     
@@ -454,12 +463,19 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::put('/{calculator_id}', [CalculatorController::class, 'updateCalculator']);
         Route::delete('/', [CalculatorController::class, 'destroyCalculator']);
     });
-    Route::prefix('request-feature')->group(function () {
-        Route::get('/', [RequestFeatureController::class, 'index']);
-        // Route::get('/{data}', [RequestFeatureController::class, 'show']);
-        // Route::post('/', [RequestFeatureController::class, 'store']);
-        // Route::put('/{data}', [RequestFeatureController::class, 'update']);
-        // Route::delete('/', [RequestFeatureController::class, 'destroy']);
+
+    Route::prefix('staff')->group(function () {
+
+        Route::prefix('request-feature')->group(function () {
+            Route::get('/', [StaffController::class, 'listRequestFeatures']);
+            Route::get('/{data}/comments', [StaffController::class, 'listRequestFeatureComments']);
+            Route::post('/{data}/comments', [StaffController::class, 'storeRequestFeatureComments']);
+            Route::get('/{data}', [StaffController::class, 'showRequestFeature']);
+            Route::post('/{data}', [StaffController::class, 'reactionRequestFeature']);
+            Route::post('/', [StaffController::class, 'storeRequestFeature']);
+            Route::put('/{data}', [StaffController::class, 'updateRequestFeature']);
+        });
+
     });
 
 });
