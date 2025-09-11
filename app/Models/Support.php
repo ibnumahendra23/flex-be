@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Auth;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,7 +58,10 @@ class Support extends Model
      */
     public static function generateTicketNumber(): string
     {
-        $lastTicket = self::latest('id')->first();
+        $authUser = Auth::user();
+        $company = $authUser->mainCompany();
+
+        $lastTicket = self::where('company_id', $company->id)->latest('id')->first();
         if ($lastTicket) {
             $lastNumber = (int) substr($lastTicket->ticket_number, 8);
             $newNumber = str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);

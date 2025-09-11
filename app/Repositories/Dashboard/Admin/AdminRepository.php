@@ -216,14 +216,21 @@ class AdminRepository implements AdminRepositoryInterface
     public function storeFaq(Request $request): Faq
     {
         $file = request()->file('attachment');
-        if($file){
+        $name = null;
+        $url = null;
+        $path = null;
+        if ($file) {
             $attachment = FileHelper::uploadFile(
-                        $file,
-                        'admin',
-                        'faq',
-                        'admin',
-                        null
-                    );
+                $file,
+                'admin',
+                'faq',
+                'admin',
+                null
+            );
+
+            $name = $file->getClientOriginalName();
+            $url = $attachment['url'];
+            $path = $attachment['path'];
         }
         $faq = new Faq;
         $faq->category_id = $request['category_id'];
@@ -232,9 +239,9 @@ class AdminRepository implements AdminRepositoryInterface
         $faq->status = $request['status'];
         $faq->type = $request['type'];
 
-        $faq->name = $file->getClientOriginalName() ?? null;
-        $faq->url = $attachment['url'] ?? null;
-        $faq->path = $attachment['path'] ?? null;
+        $faq->name = $name;
+        $faq->url = $url;
+        $faq->path = $path;
         $faq->save();
 
         return $faq;

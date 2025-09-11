@@ -466,6 +466,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
     Route::prefix('staff')->group(function () {
 
+        // Feature Request
         Route::prefix('request-feature')->group(function () {
             Route::get('/', [StaffController::class, 'listRequestFeatures']);
             Route::get('/{data}/comments', [StaffController::class, 'listRequestFeatureComments']);
@@ -474,6 +475,17 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::post('/{data}', [StaffController::class, 'reactionRequestFeature']);
             Route::post('/', [StaffController::class, 'storeRequestFeature']);
             Route::put('/{data}', [StaffController::class, 'updateRequestFeature']);
+        });
+
+        // FAQ
+        Route::get('faq', [AdminController::class, 'listFaq']);
+
+        // Support
+        Route::prefix('supports')->group(function () {
+            Route::get('/', [AdminController::class, 'listTicket']);
+            Route::post('/', [AdminController::class, 'storeTicket']);
+            Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
+            Route::post('/{support_id}/messages', [AdminController::class, 'storeMessage']);
         });
 
     });
