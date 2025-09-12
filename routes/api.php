@@ -118,6 +118,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show', 'store', 'update']);
         Route::delete('invoices', [InvoiceController::class, 'destroy']);
         Route::post('invoices/{id}/send', [InvoiceController::class, 'sendInvoice']);
+        Route::post('invoices/open-ai', [InvoiceController::class, 'createInvoiceFromAi']);
         Route::put('invoices/{id}/status', [InvoiceController::class, 'updateStatus']);
         
         // Quote management (CRUD)

@@ -34,6 +34,11 @@ class InvoiceService
         return $this->repository->store($data);
     }
 
+    public function createInvoiceFromAi($responseFromAi, $request): Invoice
+    {
+        return $this->repository->createInvoiceFromAi($responseFromAi, $request);
+    }
+
     public function update(Invoice $invoice, array $data): Invoice
     {
         return $this->repository->update($invoice, $data);

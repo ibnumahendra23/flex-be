@@ -19,6 +19,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Cashier\Cashier;
@@ -55,6 +56,57 @@ class InvoiceRepository implements InvoiceRepositoryInterface
     public function show($id): Invoice
     {
         return Invoice::with(['company', 'project', 'items.product', 'lead'])->findOrFail($id);
+    }
+
+    public function createInvoiceFromAi($responseFromAi, $request): Invoice
+    {
+        $data = json_decode($responseFromAi, true);
+        $user = Auth::user();
+        $mainCompany = $user->mainCompany();
+        $data['company_id'] = $mainCompany->id;
+
+        return DB::transaction(function () use ($data, $request, $mainCompany, &$invoice) {
+
+            $invoice = Invoice::create($data);
+    
+            if (isset($data['items'])) {
+                foreach ($data['items'] as $itemData) {
+                    $invoice->items()->create($itemData);
+                }
+            }
+    
+            $invoice->save();
+    
+            if (!empty($request['leads'])) {
+                $invoice->leads()->create([
+                    'lead_id' => $request['leads']
+                ]);
+            }
+            // create quote attachments
+            $file =request()->file('attachments');
+            if ($file) {
+                    $attachmentData = FileHelper::uploadFile(
+                        $file,
+                        $mainCompany->id,
+                        'invoice',
+                        'company',
+                        null
+                    );
+    
+                    $invoice->invoiceAttachments()->create([
+                        'name' => $file->getClientOriginalName(),
+                        'url' => $attachmentData['url'],
+                        'path' => $attachmentData['path']
+                    ]);
+            }
+    
+            $invoice->activities()->create([
+                'type' => 'invoice',
+                'lead_id' => $request['leads']
+            ]);
+    
+            return $invoice->load(['items', 'lead', 'invoiceAttachments']);
+        });
     }
 
     public function store(array $data): Invoice

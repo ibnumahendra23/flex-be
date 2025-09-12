@@ -26,4 +26,5 @@ interface InvoiceRepositoryInterface
     public function listPortalInvoice(Lead $lead, Request $request): LengthAwarePaginator;
 
     public function portalReview($lead_id, $review_id, $request): LeadReview;
+    public function createInvoiceFromAi($responseFromAi, $request): Invoice;
 }

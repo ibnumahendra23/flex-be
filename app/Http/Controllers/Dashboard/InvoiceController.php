@@ -16,6 +16,7 @@ use App\Http\Resources\Dashboard\InvoiceResource;
 use App\Models\Invoice;
 use App\Models\Lead;
 use App\Services\Dashboard\InvoiceService;
+use App\Services\OpenAiInvoiceService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
@@ -23,11 +24,13 @@ use Illuminate\Validation\Rule;
 class InvoiceController extends Controller
 {
     protected $service;
+    protected $openAiService;
     protected string $moduleName = 'invoice';
 
-    public function __construct(InvoiceService $service)
+    public function __construct(InvoiceService $service, OpenAiInvoiceService $openAiService)
     {
         $this->service = $service;
+        $this->openAiService = $openAiService;
     }
 
     public function index(Request $request): JsonResponse
@@ -44,6 +47,26 @@ class InvoiceController extends Controller
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(
             new InvoiceResource($res),
+            ModuleLangHelper::get($this->moduleName, 'store')
+        );
+    }
+    public function createInvoiceFromAi(Request $request): JsonResponse
+    {
+        // 1. Validasi request
+        $request->validate([
+            'attachments' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:5120', // Max 5MB
+            'leads' => ['required', 'uuid', 'exists:leads,id'],
+        ]);
+        $file = $request->file('attachments');
+
+        // 2. Encode file menjadi base64 untuk dikirim ke OpenAI
+        $base64Image = base64_encode($file->get());
+        $mimeType = $file->getMimeType();
+
+        $response = $this->openAiService->createInvoiceFromAi($base64Image, $mimeType);
+
+        $res = $this->service->createInvoiceFromAi($response, $request->all());
+        return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'store')
         );
     }
