@@ -67,13 +67,13 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::post('/', [ProjectController::class, 'store']);
             Route::delete('/', [ProjectController::class, 'destroy']);
             Route::put('/{data}', [ProjectController::class, 'update']);
-            
+
             Route::get('/overview/{data}', [ProjectController::class, 'overviewProject']);
             Route::get('/detail-summary/{data}', [ProjectController::class, 'detailSummary']);
 
             Route::post('/create/{data}/notes', [ProjectController::class, 'storeProjectNote']);
             Route::get('/list/{data}/notes', [ProjectController::class, 'listProjectNote']);
-            
+
             // Task
             Route::get('/list/{data}/tasks', [ProjectController::class, 'listProjectTasks']);
             Route::post('/create/{data}/tasks', [ProjectController::class, 'storeProjectTasks']);
@@ -120,7 +120,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('invoices/{id}/send', [InvoiceController::class, 'sendInvoice']);
         Route::post('invoices/open-ai', [InvoiceController::class, 'createInvoiceFromAi']);
         Route::put('invoices/{id}/status', [InvoiceController::class, 'updateStatus']);
-        
+
         // Quote management (CRUD)
         Route::get('quotes/statistics', [QuoteController::class, 'statistics']);
         Route::get('quotes/by-status', [QuoteController::class, 'byStatus']);
@@ -131,7 +131,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('quotes/{data}/send', [QuoteController::class, 'send']);
         Route::put('quotes/{data}/status', [QuoteController::class, 'updateStatus']);
         Route::post('quotes/{id}/convert', [QuoteController::class, 'convertToInvoice']);
-        
+
         // Appointment management (CRUD)
         Route::get('appointments/calendar', [AppointmentController::class, 'calendar']);
         Route::get('appointments/dashboard', [AppointmentController::class, 'dashboard']);
@@ -160,7 +160,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::delete('appointments', [AppointmentController::class, 'destroy']);
         Route::post('appointments/{appointment}/confirm', [AppointmentController::class, 'confirm']);
         Route::post('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule']);
-        
+
         // Team management (CRUD, under settings, add team)
         Route::prefix('setting')->group(function () {
             Route::post('/team', [SettingController::class, 'storeTeam']);
@@ -183,17 +183,17 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
             // Category Management (CRUD)
             Route::prefix('/category')->group(function () {
-            Route::get('/list', [ProductController::class, 'listCategoryProduct']);
-            Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
-            Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
-            Route::delete('/delete', [ProductController::class, 'destroyCategoryProduct']);
+                Route::get('/list', [ProductController::class, 'listCategoryProduct']);
+                Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
+                Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
+                Route::delete('/delete', [ProductController::class, 'destroyCategoryProduct']);
             });
         });
 
         // Agreement management (CRUD)
         Route::prefix('agreements')->group(function () {
             Route::get('/', [AgreementController::class, 'listAgreements']);
-            Route::post('/', [AgreementController::class, 'storeAgreement']); 
+            Route::post('/', [AgreementController::class, 'storeAgreement']);
             Route::get('/{data}', [AgreementController::class, 'showAgreement']);
             Route::patch('/{data}', [AgreementController::class, 'updateAgreement']);
             Route::delete('/', [AgreementController::class, 'destroyAgreement']);
@@ -273,7 +273,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('/company/exist-email', [SettingController::class, 'existEmail']);   // check email is exist on company
         Route::post('/company/exist-phone', [SettingController::class, 'existPhone']);   // check phone is exist on company
         Route::get('/company/work-days', [SettingController::class, 'listWorkDayEmployee']);   // list work days
-        
+
         // Employee invitation management (invite, accept, reject, resend, cancel)
         Route::prefix('/company')->group(function () {
             Route::get('/roles', [SettingController::class, 'listRoleEmployee']);   // list roles employee
@@ -329,10 +329,10 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         });
     });
 
-// Employee List
-// Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
-// Route::put('/update', [SettingController::class, 'updateEmployeeUser']);
-// Route::delete('/delete/{data}', [SettingController::class, 'deleteEmployeeUser']);
+    // Employee List
+    // Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
+    // Route::put('/update', [SettingController::class, 'updateEmployeeUser']);
+    // Route::delete('/delete/{data}', [SettingController::class, 'deleteEmployeeUser']);
     // ----------------------
     // Subscription and lead management
     // ----------------------
@@ -347,7 +347,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     Route::get('lead/{data}/notes', [LeadController::class, 'listLeadNotes']);
     Route::post('lead/{data}/notes', [LeadController::class, 'storeLeadNote']);
     Route::delete('lead/{data}/notes', [LeadController::class, 'destroyLeadNotes']);
-    
+
     // Lead document management (CRUD)
     Route::get('lead/{data}/documents', [LeadController::class, 'listLeadDocuments']);
     Route::post('lead/{data}/documents', [LeadController::class, 'storeLeadDocument']);
@@ -401,7 +401,6 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::post('categories', [AdminController::class, 'storeFaqCategory']);
             Route::put('categories/{data}', [AdminController::class, 'updateFaqCategory']);
             Route::delete('categories', [AdminController::class, 'destroyFaqCategory']);
-
         });
 
         // Partners
@@ -431,10 +430,10 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         });
     });
 
-    
+
 
     Route::prefix('community')->group(function () {
-        
+
         Route::prefix('posts')->group(function () {
             Route::get('/', [AdminController::class, 'listPostsCommunity']);
             Route::get('/{community_id}', [AdminController::class, 'showPostsCommunity']);
@@ -488,9 +487,9 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
             Route::post('/{support_id}/messages', [AdminController::class, 'storeMessage']);
         });
-
     });
 
+    Route::get('partners', [AdminController::class, 'listPartners']);
 });
 
 // ----------------------

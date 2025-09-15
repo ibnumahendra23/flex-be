@@ -74,7 +74,7 @@ class LeadService
         foreach ($leads as $lead) {
             $this->leadRepository->destroy($lead, $force);
         }
-        
+
         return $leads;
     }
 
@@ -97,14 +97,14 @@ class LeadService
     {
         $existLead = $this->leadRepository->show($data);
 
-        if(!$existLead) {
+        if (!$existLead) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
         $leads = $this->leadRepository->getLeadNoteByIds($ids);
         foreach ($leads as $lead) {
             $this->leadRepository->destroyLeadNotes($lead, $force);
         }
-        
+
         return $leads;
     }
 
@@ -122,14 +122,14 @@ class LeadService
     {
         $existLead = $this->leadRepository->show($data);
 
-        if(!$existLead) {
+        if (!$existLead) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
         $leads = $this->leadRepository->getLeadDocumentByIds($ids);
         foreach ($leads as $lead) {
             $this->leadRepository->destroyLeadDocuments($lead, $force);
         }
-        
+
         return $leads;
     }
 
