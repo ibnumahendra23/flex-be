@@ -34,8 +34,8 @@ class AgreementRepository implements AgreementRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $query = Agreement::where('company_id', $mainCompany->id)->with('lead')
-        ->filter($filters)
-        ->search($search, $lead);
+            ->filter($filters)
+            ->search($search, $lead);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -53,7 +53,7 @@ class AgreementRepository implements AgreementRepositoryInterface
 
         return DB::transaction(function () use ($data, $mainCompany) {
             $agreement = Agreement::create($data);
-            
+
             // create agreement leads
             if (!empty($data['leads'])) {
                 foreach ($data['leads'] as $value) {
@@ -107,7 +107,7 @@ class AgreementRepository implements AgreementRepositoryInterface
                             'status' => $value['status'],
                             'percentage' => $value['percentage'],
                             'total_price' => $value['total_price']
-                            
+
                         ]);
                     }
                 }
@@ -146,30 +146,28 @@ class AgreementRepository implements AgreementRepositoryInterface
                 'lead_id' => $data['leads'][0]
             ]);
 
-            return $agreement->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
+            return $agreement->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
         });
-        
     }
 
     public function showAgreement(Agreement $data): Agreement
     {
         return $data->load([
-        'lead.address',
-        'quote',
-        'agreementItems.product',
-        'agremeentExclusions',
-        'agremeentAttachments',
-        'agremeentPayment.terms',
-        'agreementAddress',
-    ]);
-        
+            'lead.address',
+            'quote',
+            'agreementItems.product',
+            'agremeentExclusions',
+            'agremeentAttachments',
+            'agremeentPayment.terms',
+            'agreementAddress',
+        ]);
     }
 
     public function getByIds(array $ids): Collection
     {
         return Agreement::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroyAgreement(Agreement $agreement, bool $force = false): Agreement
@@ -221,7 +219,7 @@ class AgreementRepository implements AgreementRepositoryInterface
                 $existingActivityIds = $agreement->agreementItems->pluck('id')->toArray();
                 $updatedActivityIds = [];
                 foreach ($input['items'] as $itemData) {
-                if (!empty($itemData['id'])) {
+                    if (!empty($itemData['id'])) {
                         // Update existing item
                         $item = $agreement->agreementItems()->find($itemData['id']);
                         if ($item) {
@@ -279,7 +277,7 @@ class AgreementRepository implements AgreementRepositoryInterface
                     $existingTermIds = AgreementPaymentTerm::where('payment_id', $payment->id)->get()->pluck('id')->toArray();
                     $updatedTermIds = [];
                     foreach ($input['payment']['terms'] as $itemData) {
-                    if (!empty($itemData['id'])) {
+                        if (!empty($itemData['id'])) {
                             // Update existing item
                             $item = AgreementPaymentTerm::find($itemData['id']);
                             if ($item) {
@@ -309,7 +307,7 @@ class AgreementRepository implements AgreementRepositoryInterface
                 $existingExclusionIds = $agreement->agremeentExclusions->pluck('id')->toArray();
                 $updatedExclusionsIds = [];
                 foreach ($input['exclusions'] as $itemData) {
-                if (!empty($itemData['id'])) {
+                    if (!empty($itemData['id'])) {
                         // Update existing item
                         $item = $agreement->agremeentExclusions()->find($itemData['id']);
                         if ($item) {
@@ -334,7 +332,7 @@ class AgreementRepository implements AgreementRepositoryInterface
             // update agreement attachments
             $allAttachments = $input['urls'] ?? [];
             if (!empty($input['attachments']) && request()->hasFile('attachments')) {
-                
+
                 $user = auth()->user();
                 $mainCompany = $user->mainCompany();
                 foreach (request()->file('attachments') as $file) {
@@ -359,14 +357,15 @@ class AgreementRepository implements AgreementRepositoryInterface
             $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
             $agreement->agremeentAttachments()->whereIn('url', $attachmentTodelete)->delete();
 
-            return $agreement->load(['lead.address', 'quote','agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
+            return $agreement->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
         });
     }
 
     public function send(Agreement $data, array $input): Agreement
     {
         $data->send();
-        $data->with(['lead.address',
+        $data->with([
+            'lead.address',
             'quote',
             'agreementItems.product',
             'agremeentExclusions',
@@ -425,22 +424,23 @@ class AgreementRepository implements AgreementRepositoryInterface
     public function portalAgreement(string $lead, string $agreement): Agreement
     {
         $query = Agreement::where('id', $agreement)
-        ->with([
-            'lead.address',
-            'quote',
-            'agreementItems.product',
-            'agremeentExclusions',
-            'agremeentAttachments',
-            'agremeentPayment.terms',
-            'agreementAddress',
-        ])
+            ->with([
+                'lead.address',
+                'quote',
+                'agreementItems.product',
+                'agremeentExclusions',
+                'agremeentAttachments',
+                'agremeentPayment.terms',
+                'agreementAddress',
+                'company'
+            ])
             ->whereHas('agreementLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
         if (!$query) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
-        
+
         return $query;
     }
 
@@ -450,7 +450,7 @@ class AgreementRepository implements AgreementRepositoryInterface
             ->whereHas('agreementLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
-        
+
         if (!$query) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
@@ -458,20 +458,20 @@ class AgreementRepository implements AgreementRepositoryInterface
         if ($input['status'] === AgreementStatusEnum::ACCEPTED->value) {
             $query->accept();
             $attachmentData = FileHelper::uploadFile(
-                    $input['customer_signature'],
-                    'lead',
-                    'agreement',
-                    'portal',
-                    null
-                );
-                $query->customer_signature = $attachmentData['url'];
+                $input['customer_signature'],
+                'lead',
+                'agreement',
+                'portal',
+                null
+            );
+            $query->customer_signature = $attachmentData['url'];
             $query->save();
-        }else{
+        } else {
             $query->reject();
             $query->reject_reason = $input['reject_reason'];
             $query->save();
         }
-        
+
         return $query;
     }
 
@@ -481,7 +481,7 @@ class AgreementRepository implements AgreementRepositoryInterface
             ->whereHas('agreementLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
-        
+
         if (!$query) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
@@ -493,14 +493,15 @@ class AgreementRepository implements AgreementRepositoryInterface
         return $query;
     }
 
-    public function listPortalAgreement(Lead $lead, Request $request) : LengthAwarePaginator
+    public function listPortalAgreement(Lead $lead, Request $request): LengthAwarePaginator
     {
         $perPage = $request->input('per_page', 10);
 
         $query = Agreement::with(['lead', 'agreementAddress'])
-            ->whereHas('lead', function ($q) use ($lead) {$q->where('lead_id', $lead->id);});
-   
+            ->whereHas('lead', function ($q) use ($lead) {
+                $q->where('lead_id', $lead->id);
+            });
+
         return $query->paginate($perPage);
     }
-
 }

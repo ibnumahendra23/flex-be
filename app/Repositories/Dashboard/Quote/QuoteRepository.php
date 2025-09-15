@@ -36,7 +36,7 @@ class QuoteRepository implements QuoteRepositoryInterface
             ->filter($filters)
             ->search($search, $lead)
             ->where('company_id', $mainCompany->id);
-            
+
         if (!empty($sorts)) {
             $query->sorts($sorts);
         } else {
@@ -57,13 +57,13 @@ class QuoteRepository implements QuoteRepositoryInterface
         // dd($data['items']);
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        
+
         if (!$mainCompany) {
             throw new \Exception('User does not have a main company.');
         }
-        
+
         $data['company_id'] = $mainCompany->id;
-        
+
         $quote = Quote::create($data);
 
         // create quote leads
@@ -107,7 +107,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
         $quote->activities()->create([
             'type' => 'quote',
-            'lead_id' =>$data['leads'][0]
+            'lead_id' => $data['leads'][0]
         ]);
 
         return $quote->load(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses', 'quoteAttachments']);
@@ -116,7 +116,7 @@ class QuoteRepository implements QuoteRepositoryInterface
     public function update(Quote $quote, array $data): Quote
     {
         $quote->update($data);
-        
+
         // update leads
         if (!empty($data['leads'])) {
             $existingLeadIds = $quote->quoteLeads->pluck('lead_id')->toArray();
@@ -162,11 +162,11 @@ class QuoteRepository implements QuoteRepositoryInterface
                 $quote->quoteItems()->whereIn('id', $itemsToDelete)->delete();
             }
         }
-        
+
         // update quote attachments
         $allAttachments = $data['urls'] ?? [];
         if (!empty($data['attachments']) && request()->hasFile('attachments')) {
-            
+
             $user = auth()->user();
             $mainCompany = $user->mainCompany();
             foreach (request()->file('attachments') as $file) {
@@ -263,7 +263,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
     public function updateStatus(Quote $quote, QuoteStatusEnum $status): Quote
     {
-        
+
         switch ($status) {
             case QuoteStatusEnum::ACCEPTED:
                 $quote->accept();
@@ -294,11 +294,11 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        
+
         if (!$mainCompany) {
             return collect();
         }
-        
+
         return Quote::with(['lead', 'quoteItems'])
             ->where('company_id', $mainCompany->id)
             ->where('status', $status->value)
@@ -309,11 +309,11 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        
+
         if (!$mainCompany) {
             return collect();
         }
-        
+
         return Quote::with(['lead', 'quoteItems'])
             ->where('company_id', $mainCompany->id)
             ->expired()
@@ -324,21 +324,21 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        
+
         if (!$mainCompany) {
             return collect();
         }
-        
+
         return Quote::with(['lead', 'quoteItems'])
             ->where('company_id', $mainCompany->id)
             ->where(function ($q) use ($query) {
                 $q->where('quote_number', 'like', "%{$query}%")
-                  ->orWhere('title', 'like', "%{$query}%")
-                  ->orWhere('description', 'like', "%{$query}%")
-                  ->orWhereHas('lead', function ($leadQuery) use ($query) {
-                      $leadQuery->where('name', 'like', "%{$query}%")
-                               ->orWhere('email', 'like', "%{$query}%");
-                  });
+                    ->orWhere('title', 'like', "%{$query}%")
+                    ->orWhere('description', 'like', "%{$query}%")
+                    ->orWhereHas('lead', function ($leadQuery) use ($query) {
+                        $leadQuery->where('name', 'like', "%{$query}%")
+                            ->orWhere('email', 'like', "%{$query}%");
+                    });
             })
             ->get();
     }
@@ -347,7 +347,7 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        
+
         if (!$mainCompany) {
             return [
                 'counts' => [
@@ -366,9 +366,9 @@ class QuoteRepository implements QuoteRepositoryInterface
                 'conversion_rate' => 0,
             ];
         }
-        
+
         $companyId = $mainCompany->id;
-        
+
         $total = Quote::where('company_id', $companyId)->count();
         $draft = Quote::where('company_id', $companyId)->byStatus(QuoteStatusEnum::DRAFT)->count();
         $sent = Quote::where('company_id', $companyId)->byStatus(QuoteStatusEnum::SENT)->count();
@@ -406,8 +406,8 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $expiredQuotes = Quote::where('valid_until', '<', now()->format('Y-m-d'))
             ->whereNotIn('status', [
-                QuoteStatusEnum::ACCEPTED->value, 
-                QuoteStatusEnum::CONVERTED->value, 
+                QuoteStatusEnum::ACCEPTED->value,
+                QuoteStatusEnum::CONVERTED->value,
                 QuoteStatusEnum::EXPIRED->value
             ])
             ->get();
@@ -426,7 +426,7 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        
+
         if (!$mainCompany || $quote->company_id !== $mainCompany->id) {
             throw new \Exception('Unauthorized access to quote.');
         }
@@ -435,21 +435,21 @@ class QuoteRepository implements QuoteRepositoryInterface
     public function getByIds(array $ids): Collection
     {
         return Quote::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function portalQuote(string $lead, string $quote): Quote
     {
         $query = Quote::where('id', $quote)
-        ->with(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses'])
+            ->with(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses', 'company'])
             ->whereHas('quoteLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
         if (!$query) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
-        
+
         return $query;
     }
 
@@ -459,7 +459,7 @@ class QuoteRepository implements QuoteRepositoryInterface
             ->whereHas('quoteLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
-        
+
         if (!$query) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
@@ -467,21 +467,20 @@ class QuoteRepository implements QuoteRepositoryInterface
         if ($input['status'] === QuoteStatusEnum::ACCEPTED->value) {
             $query->accept();
             $attachmentData = FileHelper::uploadFile(
-                    $input['customer_signature'],
-                    'lead',
-                    'quotes',
-                    'portal',
-                    null
-                );
-                $query->customer_signature = $attachmentData['url'];
+                $input['customer_signature'],
+                'lead',
+                'quotes',
+                'portal',
+                null
+            );
+            $query->customer_signature = $attachmentData['url'];
             $query->save();
-
-        }else{
+        } else {
             $query->reject();
             $query->reject_reason = $input['reject_reason'];
             $query->save();
         }
-        
+
         return $query;
     }
 
@@ -491,7 +490,7 @@ class QuoteRepository implements QuoteRepositoryInterface
             ->whereHas('quoteLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
-        
+
         if (!$query) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
@@ -503,13 +502,15 @@ class QuoteRepository implements QuoteRepositoryInterface
         return $query;
     }
 
-    public function listPortalQuote(Lead $lead, Request $request) : LengthAwarePaginator
+    public function listPortalQuote(Lead $lead, Request $request): LengthAwarePaginator
     {
         $perPage = $request->input('per_page', 10);
 
         $query = Quote::with(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses'])
-            ->whereHas('quoteLeads', function ($q) use ($lead) {$q->where('lead_id', $lead->id);});
-   
+            ->whereHas('quoteLeads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead->id);
+            });
+
         return $query->paginate($perPage);
     }
 }

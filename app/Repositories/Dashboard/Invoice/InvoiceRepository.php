@@ -44,13 +44,13 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             ->search($search, $lead)
             ->where('company_id', $mainCompany->id);
 
-            if (!empty($sorts)) {
-                $query->sorts($sorts);
-            } else {
-                $query->orderBy('created_at', 'desc');
-            }
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
 
-            return $query->paginate($perPage);
+        return $query->paginate($perPage);
     }
 
     public function show($id): Invoice
@@ -68,43 +68,43 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         return DB::transaction(function () use ($data, $request, $mainCompany, &$invoice) {
 
             $invoice = Invoice::create($data);
-    
+
             if (isset($data['items'])) {
                 foreach ($data['items'] as $itemData) {
                     $invoice->items()->create($itemData);
                 }
             }
-    
+
             $invoice->save();
-    
+
             if (!empty($request['leads'])) {
                 $invoice->leads()->create([
                     'lead_id' => $request['leads']
                 ]);
             }
             // create quote attachments
-            $file =request()->file('attachments');
+            $file = request()->file('attachments');
             if ($file) {
-                    $attachmentData = FileHelper::uploadFile(
-                        $file,
-                        $mainCompany->id,
-                        'invoice',
-                        'company',
-                        null
-                    );
-    
-                    $invoice->invoiceAttachments()->create([
-                        'name' => $file->getClientOriginalName(),
-                        'url' => $attachmentData['url'],
-                        'path' => $attachmentData['path']
-                    ]);
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'invoice',
+                    'company',
+                    null
+                );
+
+                $invoice->invoiceAttachments()->create([
+                    'name' => $file->getClientOriginalName(),
+                    'url' => $attachmentData['url'],
+                    'path' => $attachmentData['path']
+                ]);
             }
-    
+
             $invoice->activities()->create([
                 'type' => 'invoice',
                 'lead_id' => $request['leads']
             ]);
-    
+
             return $invoice->load(['items', 'lead', 'invoiceAttachments']);
         });
     }
@@ -224,7 +224,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         // update invoice attachments
         $allAttachments = $data['urls'] ?? [];
         if (!empty($data['attachments']) && request()->hasFile('attachments')) {
-            
+
             $user = auth()->user();
             $mainCompany = $user->mainCompany();
             foreach (request()->file('attachments') as $file) {
@@ -249,7 +249,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
         $invoice->invoiceAttachments()->whereIn('url', $attachmentTodelete)->delete();
 
-        
+
 
         return $invoice->fresh(['address', 'project', 'items', 'leads', 'invoiceAttachments']);
     }
@@ -257,8 +257,8 @@ class InvoiceRepository implements InvoiceRepositoryInterface
     public function getByIds(array $ids): Collection
     {
         return Invoice::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroy(Invoice $invoice, bool $force = false): Invoice
@@ -283,8 +283,8 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $total = (clone $invoice)->sum('total_amount');
         $paid = (clone $invoice)->where('status', InvoiceStatusEnum::PAID->value)->sum('total_amount');
         $open = (clone $invoice)->where('status', InvoiceStatusEnum::SENT->value)
-        ->orWhere('status', InvoiceStatusEnum::EXPIRED->value)->sum('total_amount');
-        
+            ->orWhere('status', InvoiceStatusEnum::EXPIRED->value)->sum('total_amount');
+
         return [
             'total_amount' => $total,
             'total_paid' => $paid,
@@ -301,7 +301,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
         $item = $data->first();
 
-        $dt = Carbon::parse($data['expiration_date'])->startOfDay(); 
+        $dt = Carbon::parse($data['expiration_date'])->startOfDay();
         $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
 
         // create invoice to stripe
@@ -309,12 +309,12 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
         //create cupon
         if ($data['discount_amount'] > 0) {
-            if($data['discount_type'] == "percentage"){
+            if ($data['discount_type'] == "percentage") {
                 $coupon = $stripe->coupons->create([
                     'duration' => 'once',
                     'percent_off' => $data['discount_amount'],
                 ]);
-            }else{
+            } else {
                 $coupon = $stripe->coupons->create([
                     'duration' => 'once',
                     'amount_off' => $data['discount_amount'],
@@ -333,7 +333,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
                     ['coupon' => $coupon->id]
                 ]
             ]);
-        }else{
+        } else {
             $invoice = $stripe->invoices->create([
                 'customer' => $mainCompany->stripe_id,
                 'auto_advance' => false,
@@ -419,14 +419,14 @@ class InvoiceRepository implements InvoiceRepositoryInterface
     public function portalInvoice(string $lead, string $invoice): Invoice
     {
         $query = Invoice::where('id', $invoice)
-        ->with(['company', 'project', 'items.product', 'lead'])
+            ->with(['company', 'project', 'items.product', 'lead', 'invoiceAttachments'])
             ->whereHas('leads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
         if (!$query) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
-        
+
         return $query;
     }
 
@@ -436,17 +436,17 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             ->whereHas('leads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
-        
+
         if (!$query) {
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
 
         if ($input['status'] === InvoiceStatusEnum::ACCEPTED->value) {
             $query->accept();
-        }else{
+        } else {
             $query->reject();
         }
-        
+
         return $query;
     }
 
@@ -455,8 +455,10 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $perPage = $request->input('per_page', 10);
 
         $query = Invoice::with(['lead', 'address'])
-            ->whereHas('leads', function ($q) use ($lead) {$q->where('lead_id', $lead->id);});
-   
+            ->whereHas('leads', function ($q) use ($lead) {
+                $q->where('lead_id', $lead->id);
+            });
+
         return $query->paginate($perPage);
     }
 

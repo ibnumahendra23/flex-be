@@ -13,6 +13,7 @@ use App\Http\Requests\Dashboard\Invoice\StoreInvoiceRequest;
 use App\Http\Requests\Dashboard\Invoice\UpdateInvoiceRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\InvoiceResource;
+use App\Http\Resources\Dashboard\PortalInvoiceResource;
 use App\Models\Invoice;
 use App\Models\Lead;
 use App\Services\Dashboard\InvoiceService;
@@ -66,7 +67,8 @@ class InvoiceController extends Controller
         $response = $this->openAiService->createInvoiceFromAi($base64Image, $mimeType);
 
         $res = $this->service->createInvoiceFromAi($response, $request->all());
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'store')
         );
     }
@@ -128,7 +130,8 @@ class InvoiceController extends Controller
     public function summary(): JsonResponse
     {
         $res = $this->service->summary();
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'summary')
         );
     }
@@ -136,18 +139,18 @@ class InvoiceController extends Controller
     public function portalInvoice($lead_id, $invoice_id): JsonResponse
     {
         $res = $this->service->portalInvoice($lead_id, $invoice_id);
-        return ResponseHelper::success(new InvoiceResource($res), ModuleLangHelper::get($this->moduleName, 'portal_invoice'));
+        return ResponseHelper::success(new PortalInvoiceResource($res), ModuleLangHelper::get($this->moduleName, 'portal_invoice'));
     }
 
     public function portalInvoiceDownload($lead_id, $invoice_id): Response
     {
         $query = Invoice::where('id', $invoice_id)
-        ->with('company', 'project', 'items.product', 'lead.address')
+            ->with('company', 'project', 'items.product', 'lead.address')
             ->whereHas('lead', function ($q) use ($lead_id) {
                 $q->where('lead_id', $lead_id);
             })->first();
 
-        if(!$query) {
+        if (!$query) {
             throw new TranslatableException(
                 404,
                 'api.ERROR.INVOICE.NOT_FOUND',
@@ -170,7 +173,7 @@ class InvoiceController extends Controller
     public function listPortalInvoice(Lead $lead_id, Request $request): JsonResponse
     {
         $res = $this->service->listPortalInvoice($lead_id, $request);
-        
+
         return ResponseHelper::success(
             paginate_with_resource(InvoiceResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')
@@ -185,5 +188,4 @@ class InvoiceController extends Controller
         $res = $this->service->portalReview($lead_id, $review_id, $request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_invoice'));
     }
-    
 }

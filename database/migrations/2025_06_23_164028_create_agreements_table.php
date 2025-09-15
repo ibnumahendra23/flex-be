@@ -79,7 +79,7 @@ return new class extends Migration
             $table->foreignUuid('payment_id')->constrained('agreement_payments')->onDelete('cascade');
             $table->string('description');
             $table->enum('status', AgreementPaymentStatusEnum::values())->default(AgreementPaymentStatusEnum::BY_ORDER->value);
-            $table->integer('percentage')->default(0);
+            $table->decimal('percentage', 15, 2)->default(0);
             $table->decimal('total_price', 15, 2);
             $table->timestamps();
         });

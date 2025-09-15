@@ -29,16 +29,23 @@ class InvoiceResource extends BaseResource
             'status' => $this->status,
             'items' => QuoteItemResource::collection($this->whenLoaded('items')),
             'address' => $this->address,
-            
-            'leads' => $this->whenLoaded('lead', fn () =>
-            $this->lead->map(fn ($lead) => [
-                'id' => $lead->id,
-                'name' => $lead->name,
-                'email' => $lead->email,
-                'phone' => $lead->phone,
+
+            'leads' => $this->whenLoaded(
+                'lead',
+                fn() =>
+                $this->lead->map(fn($lead) => [
+                    'id' => $lead->id,
+                    'name' => $lead->name,
+                    'email' => $lead->email,
+                    'phone' => $lead->phone,
+                ]),
+            ),
+            'attachments' => $this->whenLoaded('invoiceAttachments'),
+            'company' => $this->whenLoaded('company', fn() => [
+                'id' => $this->company->id,
+                'name' => $this->company->name,
+                'address' => $this->company->latest_address
             ]),
-        ),
-        'attachments' => $this->whenLoaded('invoiceAttachments'),
         ];
     }
 }

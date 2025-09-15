@@ -14,6 +14,7 @@ use App\Exceptions\TranslatableException;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\PortalQuoteResource;
 use App\Models\Lead;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -67,9 +68,9 @@ class QuoteController extends Controller
     public function index(Request $request): JsonResponse
     {
         // $this->authorize('viewAny', Quote::class);
-        
+
         $res = $this->service->index($request);
-        
+
         return ResponseHelper::success(
             paginate_with_resource(QuoteResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')
@@ -272,10 +273,10 @@ class QuoteController extends Controller
         ]);
 
         // $this->authorize('update', $data);
-        
+
         $status = QuoteStatusEnum::from($request->status);
         $res = $this->service->updateStatus($data, $status);
-        
+
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'update_status'));
     }
 
@@ -464,18 +465,18 @@ class QuoteController extends Controller
     public function portalQuote($lead_id, $quote_id): JsonResponse
     {
         $res = $this->service->portalQuote($lead_id, $quote_id);
-        return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'portal_quote'));
+        return ResponseHelper::success(new PortalQuoteResource($res), ModuleLangHelper::get($this->moduleName, 'portal_quote'));
     }
 
     public function portalQuoteDownload($lead_id, $quote_id): Response
     {
         $query = Quote::where('id', $quote_id)
-        ->with(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses'])
+            ->with(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses'])
             ->whereHas('quoteLeads', function ($q) use ($lead_id) {
                 $q->where('lead_id', $lead_id);
             })->first();
 
-        if(!$query) {
+        if (!$query) {
             throw new TranslatableException(
                 404,
                 'api.ERROR.QUOTE.NOT_FOUND',
@@ -509,7 +510,7 @@ class QuoteController extends Controller
     public function listPortalQuote(Lead $lead_id, Request $request): JsonResponse
     {
         $res = $this->service->listPortalQuote($lead_id, $request);
-        
+
         return ResponseHelper::success(
             paginate_with_resource(QuoteResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')

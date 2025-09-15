@@ -43,7 +43,7 @@ class StoreAgreementRequest extends FormRequest
             'payment.terms' => ['nullable', 'array'],
             'payment.terms.*.description' => ['required_with:payment.terms', 'string', 'max:255'],
             'payment.terms.*.status' => ['required_with:payment.terms', 'string', 'max:50'],
-            'payment.terms.*.percentage' => ['required_with:payment.terms', 'integer', 'min:0'],
+            'payment.terms.*.percentage' => ['required_with:payment.terms', 'numeric', 'min:0'],
             'payment.terms.*.total_price' => ['required_with:payment.terms', 'numeric', 'min:0'],
 
             'items' => ['required', 'array', 'min:1'],

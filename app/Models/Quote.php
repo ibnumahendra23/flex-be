@@ -129,7 +129,7 @@ class Quote extends Model
     public function calculateTotals(): void
     {
         $items = $this->quoteItems;
-        
+
         $subtotal = $items->sum('total');
         $taxAmount = $subtotal * ($this->tax_rate / 100);
         $totalAmount = $subtotal + $taxAmount - $this->discount_amount;
@@ -271,7 +271,7 @@ class Quote extends Model
     public function scopeExpired($query)
     {
         return $query->where('valid_until', '<', now()->format('Y-m-d'))
-                    ->whereNotIn('status', [QuoteStatusEnum::ACCEPTED, QuoteStatusEnum::CONVERTED]);
+            ->whereNotIn('status', [QuoteStatusEnum::ACCEPTED, QuoteStatusEnum::CONVERTED]);
     }
 
     public function scopeActive($query)
@@ -293,13 +293,13 @@ class Quote extends Model
 
             $query->where(function (Builder $q) use ($search) {
                 $q->where('quote_number', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%")
-                ->orWhere('planned_start_date', 'like', "%{$search}%")
-                ->orWhere('total_amount', 'like', "%{$search}%")
-                ->orWhereHas('leads', function (Builder $leadQuery) use ($search) {
-                    $leadQuery->where('name', 'like', "%{$search}%")
-                                ->orWhere('email', 'like', "%{$search}%");
-                });
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('planned_start_date', 'like', "%{$search}%")
+                    ->orWhere('total_amount', 'like', "%{$search}%")
+                    ->orWhereHas('leads', function (Builder $leadQuery) use ($search) {
+                        $leadQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -336,21 +336,21 @@ class Quote extends Model
             }
 
             // switch ($field) {
-                // case 'planned_start_date':
-                //     $query->whereDate('planned_start_date', $value);
-                //     break;
+            // case 'planned_start_date':
+            //     $query->whereDate('planned_start_date', $value);
+            //     break;
 
-                // if you later need a date-range filter:
-                // case 'start_date':
-                // case 'end_date':
-                //     // parse & apply date filters here
-                //     break;
+            // if you later need a date-range filter:
+            // case 'start_date':
+            // case 'end_date':
+            //     // parse & apply date filters here
+            //     break;
 
-                // default:
-                    // only apply if the column actually exists
-                    if (Schema::hasColumn($this->getTable(), $field)) {
-                        $query->where($field, $value);
-                    }
+            // default:
+            // only apply if the column actually exists
+            if (Schema::hasColumn($this->getTable(), $field)) {
+                $query->where($field, $value);
+            }
             // }
         }
 
