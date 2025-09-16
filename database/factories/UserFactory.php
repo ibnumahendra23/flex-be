@@ -34,6 +34,7 @@ class UserFactory extends Factory
             'phone' => '+31 ' . ltrim($faker->unique()->numerify('6########'), '0'),
             'password' => static::$password ??= Hash::make('Password123_'),
             'remember_token' => Str::random(10),
+            'language' => 'nl',
         ];
     }
 
