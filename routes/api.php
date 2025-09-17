@@ -120,6 +120,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('invoices/{id}/send', [InvoiceController::class, 'sendInvoice']);
         Route::post('invoices/open-ai', [InvoiceController::class, 'createInvoiceFromAi']);
         Route::put('invoices/{id}/status', [InvoiceController::class, 'updateStatus']);
+        Route::post('invoices/{id}/create-stripe-invoice', [InvoiceController::class, 'createStripeInvoice']);
 
         // Quote management (CRUD)
         Route::get('quotes/statistics', [QuoteController::class, 'statistics']);

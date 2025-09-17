@@ -21,6 +21,7 @@ interface InvoiceRepositoryInterface
     public function summary(): array;
     public function sendInvoice(Invoice $data, array $input): Invoice;
     public function portalInvoice(string $lead, string $invoice): Invoice;
+    public function createStripeInvoice(Invoice $data): Invoice;
 
     public function portalInvoiceStatus(string $lead, string $invoice, array $input): Invoice;
     public function listPortalInvoice(Lead $lead, Request $request): LengthAwarePaginator;

@@ -292,6 +292,84 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         ];
     }
 
+    public function createStripeInvoice(Invoice $data): Invoice
+    {
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+
+        $dt = Carbon::parse($data['expiration_date'])->startOfDay();
+        $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
+
+        // create invoice to stripe
+        $stripe = Cashier::stripe();
+
+        //create cupon
+        if ($data['discount_amount'] > 0) {
+            if ($data['discount_type'] == "percentage") {
+                $coupon = $stripe->coupons->create([
+                    'duration' => 'once',
+                    'percent_off' => $data['discount_amount'],
+                ]);
+            } else {
+                $coupon = $stripe->coupons->create([
+                    'duration' => 'once',
+                    'amount_off' => $data['discount_amount'],
+                ]);
+            }
+        }
+
+        // buat draft invoice dulu
+        if ($data['discount_amount'] > 0) {
+            $invoice = $stripe->invoices->create([
+                'customer' => $mainCompany->stripe_id,
+                'auto_advance' => false,
+                'collection_method' => 'send_invoice',
+                'days_until_due' => $dueDate, // ambil dari expiration date
+                'discounts' => [
+                    ['coupon' => $coupon->id]
+                ]
+            ]);
+        } else {
+            $invoice = $stripe->invoices->create([
+                'customer' => $mainCompany->stripe_id,
+                'auto_advance' => false,
+                'collection_method' => 'send_invoice',
+                'days_until_due' => $dueDate, // ambil dari expiration date
+            ]);
+        }
+
+        // tambahkan item ke invoice
+        foreach ($data->items as $item) {
+            $taxRate = $stripe->taxRates->create([
+                'display_name' => 'BTW', // Nama yang akan terlihat di invoice
+                'percentage'   => $item['vat_amount'],
+                'inclusive'    => true, // Jika true, pajak sudah termasuk dalam harga
+            ]);
+            $taxRateId = $taxRate->id;
+            $stripe->invoiceItems->create([
+                'customer'    => $mainCompany->stripe_id,
+                'invoice'     => $invoice->id,
+                'unit_amount'  => (int) round($item['unit_price'] * 100), // harga per unit (cents)
+                'quantity'     => (int) $item['quantity'],
+                'currency'    => 'eur', // sesuaikan currency
+                'description' => $item['title'] . ' - ( Tax ' . $item['vat_amount'] . '% )',
+                'tax_rates'   => [$taxRateId],
+            ]);
+        }
+
+        // finalisasi & kirim invoice
+        $invoice = $stripe->invoices->finalizeInvoice($invoice->id, []);
+        $stripe->invoices->sendInvoice($invoice->id, []);
+
+        // update invoice id di invoice
+        $data->update([
+            'stripe_invoice_id' => $invoice->id,
+            'hosted_invoice_url' => $invoice->hosted_invoice_url
+        ]);
+
+        return $data;
+    }
+
     public function sendInvoice(Invoice $data, array $input): Invoice
     {
         $data->send();
@@ -342,11 +420,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             ]);
         }
 
-        // update invoice id di invoice
-        $data->update([
-            'stripe_invoice_id' => $invoice->id,
-            'hosted_invoice_url' => $invoice->hosted_invoice_url
-        ]);
+
 
         // tambahkan item ke invoice
         foreach ($item->items as $item) {
@@ -370,6 +444,12 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         // finalisasi & kirim invoice
         $invoice = $stripe->invoices->finalizeInvoice($invoice->id, []);
         $stripe->invoices->sendInvoice($invoice->id, []);
+
+        // update invoice id di invoice
+        $data->update([
+            'stripe_invoice_id' => $invoice->id,
+            'hosted_invoice_url' => $invoice->hosted_invoice_url
+        ]);
 
         // 1. Generate the PDF
         $pdf = Pdf::loadView('pdf.invoice', ['content' => $data]);

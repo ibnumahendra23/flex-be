@@ -19,6 +19,7 @@ class InvoiceResource extends BaseResource
             'payment_date' => $this->payment_date?->format('Y-m-d'),
             'notes' => $this->notes,
             'description' => $this->description,
+            'hosted_invoice_url' => $this->hosted_invoice_url,
 
             'subtotal' => $this->subtotal,
             'vat_amount' => $this->vat_amount,

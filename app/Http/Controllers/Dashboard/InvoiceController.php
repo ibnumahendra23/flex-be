@@ -90,6 +90,15 @@ class InvoiceController extends Controller
             ModuleLangHelper::get($this->moduleName, 'update')
         );
     }
+    public function createStripeInvoice(Invoice $id): JsonResponse
+    {
+        $res = $this->service->createStripeInvoice($id);
+        return ResponseHelper::success(
+            new InvoiceResource($res),
+            ModuleLangHelper::get($this->moduleName, 'create_stripe_invoice')
+        );
+    }
+
 
     public function destroy(DeleteMultipleRequest $request): JsonResponse
     {

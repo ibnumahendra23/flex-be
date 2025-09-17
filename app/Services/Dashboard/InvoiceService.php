@@ -29,6 +29,11 @@ class InvoiceService
         return $this->repository->show($id);
     }
 
+    public function createStripeInvoice($id): Invoice
+    {
+        return $this->repository->createStripeInvoice($id);
+    }
+
     public function store(array $data): Invoice
     {
         return $this->repository->store($data);
@@ -50,7 +55,7 @@ class InvoiceService
         foreach ($invoices as $invoice) {
             $this->repository->destroy($invoice, $force);
         }
-        
+
         return $invoices;
     }
 
@@ -62,9 +67,9 @@ class InvoiceService
     public function updateStatus($id, string $status): Invoice
     {
         $invoice = $this->repository->show($id);
-        
+
         $updateData = ['status' => $status];
-        
+
         if ($status === 'paid') {
             $updateData['paid_at'] = now();
         }
