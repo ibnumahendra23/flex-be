@@ -39,10 +39,11 @@ class LeadDetailResource extends BaseResource
             'email' => $this->email ?? '-',
             'phone' => $this->phone ?? '-',
             'source' => $this->source ?? '-',
-            'address' => $this->whenLoaded('address'),
             'company' => new CompanyResource($this->whenLoaded('company')),
             'created_at' => $this->created_at?->toDateTimeString(),
             'updated_at' => $this->updated_at?->toDateTimeString(),
+            'address' => $this->whenLoaded('address'),
+            'woz' => $this->whenLoaded('woz_warde'),
         ];
     }
 }

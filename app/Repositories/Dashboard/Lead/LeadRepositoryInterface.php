@@ -15,13 +15,13 @@ interface LeadRepositoryInterface
     public function index(Request $request): LengthAwarePaginator;
     public function getByIds(array $ids): Collection;
     public function show(Lead $data): Lead;
-    public function store(array $input): Lead;
+    public function store(array $input, array $wozWarde): Lead;
     public function update(Lead $data, array $input): Lead;
     public function destroy(Lead $data, bool $force = false): Lead;
 
     public function detailSummary(Lead $lead): array;
     public function listActivities(Lead $data, $request): LengthAwarePaginator;
-    
+
     public function listLeadNotes(Lead $data, $request): LengthAwarePaginator;
     public function storeLeadNote(Lead $data, array $input): LeadNote;
     public function destroyLeadNotes(LeadNote $leadNote, bool $force = false): LeadNote;

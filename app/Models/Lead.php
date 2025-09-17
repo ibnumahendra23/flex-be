@@ -33,67 +33,71 @@ use Illuminate\Support\Facades\Schema;
  */
 class Lead extends Model
 {
-	use SoftDeletes;
-	use HasFactory;
-	use HasUuids;
-	protected $table = 'leads';
-	public $incrementing = false;
+    use SoftDeletes;
+    use HasFactory;
+    use HasUuids;
+    protected $table = 'leads';
+    public $incrementing = false;
 
-	protected $fillable = [
-		'name',
-		'phone',
-		'email',
+    protected $fillable = [
+        'name',
+        'phone',
+        'email',
         'status',
         'source',
         'woz_warde',
         'company_id'
-	];
+    ];
 
-	public function company()
-	{
-		return $this->belongsTo(Company::class);
-	}
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
 
-	public function address()
-	{
-		return $this->hasOne(LeadAddress::class);
-	}
+    public function address()
+    {
+        return $this->hasOne(LeadAddress::class);
+    }
 
-	public function appointments()
-	{
-		return $this->hasMany(Appointment::class);
-	}
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class);
+    }
 
-	public function quotes()
-	{
-		return $this->hasMany(Quote::class);
-	}
+    public function quotes()
+    {
+        return $this->hasMany(Quote::class);
+    }
 
     public function agreements()
-	{
-		return $this->hasMany(Agreement::class);
-	}
+    {
+        return $this->hasMany(Agreement::class);
+    }
     public function invoices()
-	{
-		return $this->hasMany(Invoice::class);
-	}
+    {
+        return $this->hasMany(Invoice::class);
+    }
 
     public function notes()
-	{
-		return $this->hasMany(LeadNote::class);
-	}
+    {
+        return $this->hasMany(LeadNote::class);
+    }
     public function documents()
-	{
-		return $this->hasMany(LeadDocument::class);
-	}
+    {
+        return $this->hasMany(LeadDocument::class);
+    }
 
     public function reviews()
     {
         return $this->hasMany(LeadReview::class);
     }
+    public function woz_warde()
+    {
+        return $this->hasOne(LeadWoz::class);
+    }
 
 
-	/**
+    /**
      * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
      */
     public function scopeFilter(Builder $query, array $filters): Builder
@@ -168,5 +172,4 @@ class Lead extends Model
 
         return $query;
     }
-
 }

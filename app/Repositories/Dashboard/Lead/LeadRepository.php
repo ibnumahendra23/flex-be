@@ -40,9 +40,20 @@ class LeadRepository implements LeadRepositoryInterface
         return $query->paginate($perPage);
     }
 
-    public function store(array $input): Lead
+    public function store(array $input, array $wozWarde): Lead
     {
-        return Lead::create($input);
+        $lead = Lead::create($input);
+
+        $lead->woz_warde()->create([
+            'woz_value' => $wozWarde['woz_value'] ?? 0,
+            'gross_salary' => $wozWarde['gross_annual_salary'] ?? 0,
+            'property_type' => $wozWarde['property_type'] ?? 0,
+            'construction_year' => $wozWarde['construction_year'] ?? 0,
+            'property_size' => $wozWarde['property_size'] ?? 0,
+            'address' => $wozWarde['address'] ?? '-',
+        ]);
+
+        return $lead;
     }
 
     public function update(Lead $lead, array $input): Lead
@@ -54,19 +65,19 @@ class LeadRepository implements LeadRepositoryInterface
     public function getByIds(array $ids): Collection
     {
         return Lead::withTrashed()
-        ->with(['address' => fn ($q) => $q->withTrashed()])
-        ->whereIn('id', $ids)
-        ->get();
+            ->with(['address' => fn($q) => $q->withTrashed()])
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function show(Lead $lead): Lead
     {
-        return $lead->load('address', 'company');
+        return $lead->load('address', 'company', 'woz_warde');
     }
 
     public function destroy(Lead $lead, bool $force = false): Lead
     {
-        $lead->loadMissing(['address' => fn ($q) => $q->withTrashed()]);
+        $lead->loadMissing(['address' => fn($q) => $q->withTrashed()]);
 
         if ($force && $lead->trashed()) {
             $lead->forceDelete();
@@ -129,8 +140,8 @@ class LeadRepository implements LeadRepositoryInterface
     public function getLeadNoteByIds(array $ids): Collection
     {
         return LeadNote::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     // ==================================== Lead Documents ==================================\\
@@ -142,7 +153,7 @@ class LeadRepository implements LeadRepositoryInterface
         $query = LeadDocument::where('lead_id', $data->id);
 
         if ($category !== 'all' && $category !== '' && $category !== null) {
-                $query->where('category', $category);
+            $query->where('category', $category);
         }
 
         return $query->paginate($perPage);
@@ -190,8 +201,8 @@ class LeadRepository implements LeadRepositoryInterface
     public function getLeadDocumentByIds(array $ids): Collection
     {
         return LeadDocument::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function listActivities(Lead $data, $request): LengthAwarePaginator

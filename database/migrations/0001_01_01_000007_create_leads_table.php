@@ -67,14 +67,14 @@ return new class extends Migration
             $table->timestamp('reviewed_at')->nullable();
             $table->timestamps();
         });
-        Schema::create('lead_woz', function (Blueprint $table) {
+        Schema::create('lead_wozs', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('lead_id')->constrained('leads')->cascadeOnDelete();
-            $table->decimal('amount', 15, 2)->nullable();
+            $table->decimal('woz_value', 15, 2)->nullable();
             $table->decimal('gross_salary', 15, 2)->nullable();
-            $table->string('type')->nullable();
-            $table->integer('year_construction')->nullable();
-            $table->decimal('area', 15, 2)->nullable();
+            $table->string('property_type')->nullable();
+            $table->integer('construction_year')->nullable();
+            $table->decimal('property_size', 15, 2)->nullable();
             $table->text('address')->nullable();
             $table->timestamps();
         });
