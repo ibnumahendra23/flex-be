@@ -19,6 +19,8 @@ use App\Http\Requests\Dashboard\Project\StoreProjectTaskRequest;
 use App\Http\Requests\Dashboard\Project\StoreProjectUserRequest;
 use App\Http\Requests\Dashboard\Project\UpdateProjectRequest;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\AgreementResource;
+use App\Http\Resources\Dashboard\InvoiceResource;
 use App\Http\Resources\Dashboard\ProjectAppoinmentResource;
 use App\Http\Resources\Dashboard\ProjectCostResource;
 use App\Http\Resources\Dashboard\ProjectDocumentResource;
@@ -29,6 +31,7 @@ use App\Http\Resources\Dashboard\ProjectPhotoResource;
 use App\Http\Resources\Dashboard\ProjectResource;
 use App\Http\Resources\Dashboard\ProjectTaskResource;
 use App\Http\Resources\Dashboard\ProjectUserResource;
+use App\Http\Resources\Dashboard\QuoteResource;
 use App\Models\Project;
 use App\Models\ProjectNote;
 use App\Services\Dashboard\ProjectService;
@@ -86,10 +89,23 @@ class ProjectController extends Controller
         );
     }
 
+    public function listSells(Project $data, Request $request): JsonResponse
+    {
+        $type = $request->query('type', 'quote');
+
+        $res = $this->service->listSells($data, $request);
+
+        return match ($type) {
+            'quote' => ResponseHelper::success(paginate_with_resource(QuoteResource::class, $res), ModuleLangHelper::get($this->moduleName, 'index')),
+            'invoice' => ResponseHelper::success(paginate_with_resource(InvoiceResource::class, $res), ModuleLangHelper::get($this->moduleName, 'index')),
+            'agreement' => ResponseHelper::success(paginate_with_resource(AgreementResource::class, $res), ModuleLangHelper::get($this->moduleName, 'index')),
+        };
+    }
+
     public function listSummary()
     {
-      $res = $this->service->listSummary();
-      return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'listSummary'));  
+        $res = $this->service->listSummary();
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'listSummary'));
     }
 
     /**
@@ -219,7 +235,8 @@ class ProjectController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroy($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -277,7 +294,8 @@ class ProjectController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyProjectTasks($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -305,7 +323,8 @@ class ProjectController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyProjectUsers($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -334,7 +353,8 @@ class ProjectController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyProjectPhotos($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -362,7 +382,8 @@ class ProjectController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyProjectDocuments($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -390,7 +411,8 @@ class ProjectController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyProjectAppointments($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -418,7 +440,8 @@ class ProjectController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyProjectCosts($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -446,7 +469,8 @@ class ProjectController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyProjectLeads($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }

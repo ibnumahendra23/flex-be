@@ -67,6 +67,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::post('/', [ProjectController::class, 'store']);
             Route::delete('/', [ProjectController::class, 'destroy']);
             Route::put('/{data}', [ProjectController::class, 'update']);
+            Route::get('/{data}/lists/sells', [ProjectController::class, 'listSells']);
 
             Route::get('/overview/{data}', [ProjectController::class, 'overviewProject']);
             Route::get('/detail-summary/{data}', [ProjectController::class, 'detailSummary']);

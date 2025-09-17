@@ -168,7 +168,6 @@ class PaymentService
                 'stripe_status' => $subscription->status,
                 'ends_at' => $subscription->current_period_end ? Carbon::createFromTimestamp($subscription->current_period_end) : null,
             ]);
-
         } catch (\Exception $e) {
             Log::error('Stripe webhook: Error handling subscription completed: ' . $e->getMessage());
             return response('Error during webhook handling', 500);
@@ -202,7 +201,7 @@ class PaymentService
         $review->save();
 
         $mail = CompanyMailTemplate::where('company_id', $invoice->company_id)->where('type', 'review')->first();
-        $linkReview = env('FRONTEND_URL') . '/lead/' . $invoice->lead[0]->id . '/review/' . $review->id ;
+        $linkReview = env('FRONTEND_URL') . '/lead/' . $invoice->lead[0]->id . '/review/' . $review->id;
 
         Mail::to($invoice->lead[0]->email)->queue(new LeadReviewSend($mail->subject, $mail->content, $linkReview));
 
@@ -216,7 +215,7 @@ class PaymentService
 
         $subscription->save();
 
-        return response('Webhook handled', 200);    
+        return response('Webhook handled', 200);
     }
 
     protected function handleTrialWillEnd($event)

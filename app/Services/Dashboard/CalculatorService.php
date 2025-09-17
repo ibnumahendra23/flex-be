@@ -29,6 +29,7 @@ class CalculatorService
     public function tabsCalculator($calculator, $request): LengthAwarePaginator
     {
         $tabs = $request->query('tab', 'materials');
+        $perPage = $request->input('per_page', 10);
         $calculator = $this->repository->getCalculatorByIds([$calculator->id]);
         if (!$calculator) {
             throw new TranslatableException(
@@ -39,10 +40,10 @@ class CalculatorService
         }
 
         return match ($tabs) {
-            'materials' => $calculator->first()->materials()->paginate(10),
-            'material_rates' => $calculator->first()->materialRates()->paginate(10),
-            'others' => $calculator->first()->others()->paginate(10),
-            default => $calculator->first()->materials()->paginate(10),
+            'materials' => $calculator->first()->materials()->paginate($perPage),
+            'material_rates' => $calculator->first()->materialRates()->paginate($perPage),
+            'others' => $calculator->first()->others()->paginate($perPage),
+            default => $calculator->first()->materials()->paginate($perPage),
         };
     }
 
@@ -62,8 +63,7 @@ class CalculatorService
         foreach ($calculators as $lead) {
             $this->repository->destroyCalculator($lead, $force);
         }
-        
+
         return $calculators;
     }
-
 }
