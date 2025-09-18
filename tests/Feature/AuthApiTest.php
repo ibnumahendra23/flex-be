@@ -30,6 +30,8 @@ class AuthApiTest extends TestCase
         $response->assertStatus(200);
     }
 
+
+
     public function test_login_with_valid_data()
     {
         $user = User::latest()->first();
@@ -52,6 +54,20 @@ class AuthApiTest extends TestCase
         ]);
 
         $response->assertStatus(401);
+    }
+
+    public function test_verify_email()
+    {
+        $token = $this->authenticate();
+        $user = User::latest()->first();
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->putJson('/api/profile/email', [
+            'email_verification_code' => $user->email_verification_code
+        ]);
+
+        $response->assertStatus(200);
     }
 
     public function test_create_company_with_valid_data()

@@ -23,4 +23,16 @@ abstract class TestCase extends BaseTestCase
 
         return $response->json('result.token');
     }
+
+    public function create_intent_stripe()
+    {
+        $token = $this->authenticate();
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->postJson('/api/setting/intent', []);
+
+        $response->assertStatus(200);
+        return $response->json('result.client_secret');
+    }
 }
