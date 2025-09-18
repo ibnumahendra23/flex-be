@@ -212,6 +212,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::delete('/', [CostController::class, 'destroy']);
             Route::put('/remove-project/{data}', [CostController::class, 'removeProject']);
             Route::post('/attachments/{data}', [CostController::class, 'attachments']);
+            Route::post('/create-by-ai', [CostController::class, 'storeCostByAi']);
             Route::get('/attachments/{data}', [CostController::class, 'listAttachments']);
         });
 

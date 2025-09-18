@@ -17,6 +17,7 @@ class LeadWoz extends Model
         'construction_year',
         'property_size',
         'address',
+        'status'
     ];
 
     public function lead()

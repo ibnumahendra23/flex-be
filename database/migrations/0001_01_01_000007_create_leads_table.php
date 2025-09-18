@@ -76,6 +76,7 @@ return new class extends Migration
             $table->integer('construction_year')->nullable();
             $table->decimal('property_size', 15, 2)->nullable();
             $table->text('address')->nullable();
+            $table->enum('status', ['pending', 'in_progress', 'completed', 'failed'])->default('pending');
             $table->timestamps();
         });
     }

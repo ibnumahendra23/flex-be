@@ -24,6 +24,11 @@ class CostService
         return $this->costRepository->show($data);
     }
 
+    public function storeCostByAi($responseByAi, $request): Cost
+    {
+        return $this->costRepository->storeCostByAi($responseByAi, $request);
+    }
+
     public function store(array $data): Cost
     {
         return $this->costRepository->store($data);
@@ -40,7 +45,7 @@ class CostService
         foreach ($leads as $lead) {
             $this->costRepository->destroy($lead, $force);
         }
-        
+
         return $leads;
     }
 
