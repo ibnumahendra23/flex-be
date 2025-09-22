@@ -260,7 +260,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     // ----------------------
     // Company settings, payment, and subscription endpoints
     // ----------------------
-    Route::prefix('setting')->group(function () {
+    Route::middleware('owner-company')->prefix('setting')->group(function () {
         // Stripe payment method setup and trial activation
         Route::post('/intent', [SettingController::class, 'createIntent']); // Create Stripe SetupIntent for payment method
         Route::put('/package', [SettingController::class, 'updatePackage']); // Update company subscription package
