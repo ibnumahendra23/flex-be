@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Cost;
 
+use App\Enums\CostStatusEnum;
 use App\Helpers\FileHelper;
 use App\Models\Cost;
 use App\Models\CostAttachment;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CostRepository implements CostRepositoryInterface
@@ -24,8 +26,8 @@ class CostRepository implements CostRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $query = Cost::where('company_id', $mainCompany->id)->with('project')
-        ->filter($filters)
-        ->search($search);
+            ->filter($filters)
+            ->search($search);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -35,17 +37,65 @@ class CostRepository implements CostRepositoryInterface
         return $query->paginate($perPage);
     }
 
+    public function storeCostByAi($responseByAi, $request): Cost
+    {
+        return DB::transaction(function () use ($responseByAi, $request) {
+            $user = Auth::user();
+            $mainCompany = $user->mainCompany();
+
+            $payload = json_decode($responseByAi, true);
+
+            $costPayload = [
+                'company_id' => $mainCompany->id,
+                'project_id' => $request['project_id'] ?? null,
+                'company' => $payload['company'] ?? null,
+                'due_date' => $payload['due_date'] ?? null,
+                'description' => $payload['description'] ?? null,
+                'amount' => $payload['amount'] ?? null,
+                'percentage' => $payload['percentage'] ?? 0,
+                'vat_amount' => $payload['vat_amount'] ?? 0,
+                'total_amount' => $payload['total_amount'] ?? 0,
+                'notes' => $payload['notes'] ?? null,
+                'status' => CostStatusEnum::CONCEPT->value,
+                'tags' => $payload['tags'] ?? null,
+            ];
+            $cost = Cost::create($costPayload);
+            $cost->save();
+
+            $file = request()->file('attachments');
+            if ($file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'attachments',
+                    'costs',
+                    null
+                );
+                $request['url'] = $attachmentData['url'];
+                $request['path'] = $attachmentData['path'];
+
+                $cost->costAttachments()->create([
+                    'name' => $file->getClientOriginalName(),
+                    'url' => $attachmentData['url'],
+                    'path' => $attachmentData['path']
+                ]);
+            }
+
+            return $cost;
+        });
+    }
+
     public function store(array $data): Cost
     {
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        
+
         if (!$mainCompany) {
             throw new \Exception('User does not have a main company.');
         }
-        
+
         $data['company_id'] = $mainCompany->id;
-        
+
         $cost = Cost::create($data);
 
         return $cost;
@@ -59,8 +109,8 @@ class CostRepository implements CostRepositoryInterface
     public function getByIds(array $ids): Collection
     {
         return Cost::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroy(Cost $cost, bool $force = false): Cost
@@ -85,31 +135,31 @@ class CostRepository implements CostRepositoryInterface
     public function attachments(Cost $cost, array $input): Cost
     {
         $allAttachments = $input['urls'] ?? [];
-            if (!empty($input['attachments']) && request()->hasFile('attachments')) {
-                
-                $user = auth()->user();
-                $mainCompany = $user->mainCompany();
-                foreach (request()->file('attachments') as $file) {
-                    $attachmentData = FileHelper::uploadFile(
-                        $file,
-                        $mainCompany->id,
-                        'attachments',
-                        'costs',
-                        null
-                    );
+        if (!empty($input['attachments']) && request()->hasFile('attachments')) {
 
-                    $cost->costAttachments()->create([
-                        'name' => $file->getClientOriginalName(),
-                        'url' => $attachmentData['url'],
-                        'path' => $attachmentData['path']
-                    ]);
-                    $allAttachments[] = $attachmentData['url'];
-                }
+            $user = auth()->user();
+            $mainCompany = $user->mainCompany();
+            foreach (request()->file('attachments') as $file) {
+                $attachmentData = FileHelper::uploadFile(
+                    $file,
+                    $mainCompany->id,
+                    'attachments',
+                    'costs',
+                    null
+                );
+
+                $cost->costAttachments()->create([
+                    'name' => $file->getClientOriginalName(),
+                    'url' => $attachmentData['url'],
+                    'path' => $attachmentData['path']
+                ]);
+                $allAttachments[] = $attachmentData['url'];
             }
-            // delete cost attachments
-            $existingAttachmentUrl = $cost->costAttachments->pluck('url')->toArray();
-            $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
-            $cost->costAttachments()->whereIn('url', $attachmentTodelete)->delete();
+        }
+        // delete cost attachments
+        $existingAttachmentUrl = $cost->costAttachments->pluck('url')->toArray();
+        $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
+        $cost->costAttachments()->whereIn('url', $attachmentTodelete)->delete();
 
         return $cost;
     }
@@ -126,5 +176,4 @@ class CostRepository implements CostRepositoryInterface
         }
         return $query->paginate($perPage);
     }
-
 }

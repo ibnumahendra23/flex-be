@@ -29,11 +29,13 @@ use App\Enums\EmployeeStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Models\CompanyMailTemplate;
+use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\WorkAgreement;
 use App\Models\WorkAgreementExclusion;
 use App\Models\WorkAgreementPayment;
 use App\Models\WorkAgreementPaymentTerm;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
@@ -312,11 +314,22 @@ class SettingRepository implements SettingRepositoryInterface
         return $user;
     }
 
-    public function deleteEmployeeUser(User $user): User
+    public function removeTeamEmployee(CompanyTeamUser $companyTeamUser, bool $force = false): CompanyTeamUser
     {
-        $user->delete();
+        if ($force && $companyTeamUser->trashed()) {
+            $companyTeamUser->forceDelete();
+        } else {
+            $companyTeamUser->delete();
+        }
 
-        return $user;
+        return $companyTeamUser;
+    }
+
+    public function getCompanyTeamUserByIds(array $ids): Collection
+    {
+        return CompanyTeamUser::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
     }
 
     public function listCompanyAgenda(Request $request, Company $company): LengthAwarePaginator
@@ -757,7 +770,7 @@ class SettingRepository implements SettingRepositoryInterface
             'path' => $attachmentData['path']
         ]);
         }
-
+        $signature->signature_name = $input['signature_name'];
         $signature->mail_signature = $input['mail_signature'];
         $signature->save();
 
@@ -799,11 +812,28 @@ class SettingRepository implements SettingRepositoryInterface
     {
         return $company->company_signature()->create([
             'mail_signature' => 'Yours sincerely,<br><br>[Name]<br><br>[Function]<br><br>[Company Name]<br>T: [Phone number]<br>E: [Email address]<br>W: [Website]',
+            'signature_name' => $company->name,
             'company_id' => $company->id,
         ]);
     }
 
-    public function createDefaultWorkAgreement(Company $company): Collection
+    public function createDefaultReputation(Company $company): CompanyReputation
+    {
+        return $company->company_reputation()->create([
+            'company_id' => $company->id,
+            'delay' => 3,
+            'min_display_rating' => 3,
+            'subject' => 'Bedankt voor uw feedback',
+            'mail_template' => 'Beste [Naam],
+
+Hartelijk dank voor uw feedback. We waarderen uw mening en nemen uw opmerkingen ter harte.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]'
+        ]);
+    }
+
+    public function createDefaultWorkAgreement(Company $company): WorkAgreement
     {
         $WorkAgreement = WorkAgreement::create([
             'company_id' => $company->id,
@@ -823,7 +853,7 @@ class SettingRepository implements SettingRepositoryInterface
                 'description' => $value
             ]);
         };
-        $wotkPayment = WorkAgreementPayment::create([
+        $workPayment = WorkAgreementPayment::create([
             'company_id' => $company->id,
             'work_agreement_id' => $WorkAgreement->id,
             'payment_method' => AgreementPaymentMethodEnum::BANK_TRANSFER->value,
@@ -832,31 +862,43 @@ class SettingRepository implements SettingRepositoryInterface
 
         $paymentTerms = [
             [
-                'payment_id' => $wotkPayment->id,
+                'payment_id' => $workPayment->id,
                 'description' => 'When work starts',
                 'status' => AgreementPaymentStatusEnum::AT_THE_START->value,
                 'percentage' => 40,
-                'total_price' => $wotkPayment->total_cash * 0.3,
+                'total_price' => $workPayment->total_cash * 0.3,
             ],
             [
-                'payment_id' => $wotkPayment->id,
+                'payment_id' => $workPayment->id,
                 'description' => 'During work',
                 'status' => AgreementPaymentStatusEnum::DURING_WORK->value,
                 'percentage' => 50,
-                'total_price' => $wotkPayment->total_cash * 0.7,
+                'total_price' => $workPayment->total_cash * 0.7,
             ],
             [
-                'payment_id' => $wotkPayment->id,
+                'payment_id' => $workPayment->id,
                 'description' => 'Upon delivery',
                 'status' => AgreementPaymentStatusEnum::UPON_DELIVERY->value,
                 'percentage' => 10,
-                'total_price' => $wotkPayment->total_cash * 0.7,
+                'total_price' => $workPayment->total_cash * 0.7,
             ],
         ];
-        $wotkPayment->terms()->createMany($paymentTerms);
+        $workPayment->terms()->createMany($paymentTerms);
 
         return $WorkAgreement;
     }
 
+    public function listReputation(Company $company): CompanyReputation
+    {
+        return $company->company_reputation()->first();
+    }
+
+    public function updateReputation(Company $company, array $input): CompanyReputation
+    {
+        $companyReputation = $company->company_reputation;
+        $companyReputation->update($input);
+
+        return $companyReputation;
+    }
 
 }

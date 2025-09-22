@@ -16,6 +16,8 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('quote_number')->unique();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->uuid('pipeline_id')->nullable();
+            $table->uuid('appointment_id')->nullable();
             $table->text('description')->nullable();
             $table->decimal('subtotal', 15, 2)->default(0);
             $table->decimal('vat_amount', 15, 2)->default(0);
@@ -26,6 +28,8 @@ return new class extends Migration
             $table->enum('status', QuoteStatusEnum::values())->default(QuoteStatusEnum::DRAFT->value);
             $table->date('valid_until')->nullable();
             $table->text('notes')->nullable();
+            $table->string('customer_signature')->nullable();
+            $table->text('reject_reason')->nullable();
             $table->timestamp('planned_start_date')->nullable();
             $table->timestamp('concept_at')->nullable();
             $table->timestamp('sent_at')->nullable();
@@ -44,6 +48,12 @@ return new class extends Migration
             $table->longText('path');
             $table->timestamps();
         });
+        Schema::create('quote_revisions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('quote_id')->constrained('quotes')->onDelete('cascade');
+            $table->longText('note');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -53,5 +63,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('quotes');
         Schema::dropIfExists('quote_attachments');
+        Schema::dropIfExists('quote_revisions');
     }
 };

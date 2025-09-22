@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Cashier\Billable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Class Company
@@ -117,9 +119,7 @@ class Company extends Model
 
 	public function leads()
 	{
-		return $this->belongsToMany(Lead::class, 'company_leads')
-					->withPivot('id', 'status')
-					->withTimestamps();
+		return $this->hasMany(Lead::class);
 	}
 
 	public function package_items()
@@ -216,6 +216,11 @@ class Company extends Model
 		return $this->hasOne(CompanyMailTemplate::class);
 	}
 
+	public function company_reputation()
+	{
+		return $this->hasOne(CompanyReputation::class);
+	}
+
 	/**
      * Get the user's Stripe customer ID.
      *
@@ -232,5 +237,57 @@ class Company extends Model
             ],
             'description' => 'Initial Stripe customer for company: ' . $this->name,
         ]);
+    }
+
+		/**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+            if (is_array($value) && count($value) === 2 && $value[0] && $value[1]) {
+                $query->whereBetween($field, [$value[0], $value[1]]);
+            } else {
+                // Default: where biasa
+                $query->where($field, $value);
+            }
+        }
+
+        return $query;
+    }
+
+    public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+			$search  = str_replace(',', '.', $search);
+
+			$query->where(function (Builder $q) use ($search) {
+					$q->where(function ($q) use ($search) {
+							$q->where('name', 'like', "%{$search}%")
+							->orWhereHas('users', function ($leadQuery) use ($search) {
+									$leadQuery->where('name', 'like', "%{$search}%")
+													->orWhere('email', 'like', "%{$search}%");
+							})
+							->orWhereHas('package_items.package', function ($leadQuery) use ($search) {
+									$leadQuery->where('name', 'like', "%{$search}%");
+							});
+					});
+			});
+
+      return $query;
+    }
+
+		public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
     }
 }

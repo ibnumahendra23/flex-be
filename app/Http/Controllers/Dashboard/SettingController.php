@@ -423,9 +423,9 @@ class SettingController extends Controller
         ModuleLangHelper::get($this->moduleName, 'add_team_employee'));
     }
 
-    public function deleteEmployeeUser(User $data): JsonResponse
+    public function removeTeamEmployee(CompanyTeam $data, DeleteMultipleRequest $request): JsonResponse
     {
-        $res = $this->service->deleteEmployeeUser($data);
+        $res = $this->service->removeTeamEmployee($data, $request->validated());
         return ResponseHelper::success($res,
         ModuleLangHelper::get($this->moduleName, 'delete_employee_user'));
     }
@@ -517,11 +517,31 @@ class SettingController extends Controller
     {
         $res = $this->service->listSignature($request);
         return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'list_company_mail_templates'));
+        ModuleLangHelper::get($this->moduleName, 'list_company_signature'));
     }
     public function updateSignature(UpdateSignatureRequest $request): JsonResponse
     {
         $res = $this->service->updateSignature($request->validated());
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'store_company_signature')
+        );
+    }
+
+    public function listReputation(): JsonResponse
+    {
+        $res = $this->service->listReputation();
+        return ResponseHelper::success($res, 
+        ModuleLangHelper::get($this->moduleName, 'list_company_reputation'));
+    }
+    public function updateReputation(Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'auto_sent_review' => ['required', 'boolean'],
+            'delay' => ['required', 'numeric'],
+            'min_display_rating' => ['required', 'numeric'],
+            'mail_template' => ['required', 'string'],
+        ]);
+        $res = $this->service->updateReputation($request);
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'store_company_mail_templates')
         );

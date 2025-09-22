@@ -13,6 +13,13 @@ use App\Http\Requests\Dashboard\Lead\UpdateLeadRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Services\Dashboard\LeadService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Lead\StoreLeadDocumentRequest;
+use App\Http\Requests\Dashboard\Lead\StoreLeadNoteRequest;
+use App\Http\Resources\Dashboard\LeadActivityResource;
+use App\Http\Resources\Dashboard\LeadDetailResource;
+use App\Http\Resources\Dashboard\LeadDocumentResource;
+use App\Http\Resources\Dashboard\LeadNoteResource;
+use App\Http\Resources\Dashboard\LeadReviewResource;
 
 /**
  * @OA\Tag(
@@ -96,7 +103,7 @@ class LeadController extends Controller
      */
     public function store(StoreLeadRequest $request): JsonResponse
     {
-        $this->authorize('create', Lead::class);
+        // $this->authorize('create', Lead::class);
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
@@ -127,9 +134,9 @@ class LeadController extends Controller
      */
     public function show(Lead $data): JsonResponse
     {
-        $this->authorize('view', $data);
+        // $this->authorize('view', $data);
         $res = $this->service->show($data);
-        return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
+        return ResponseHelper::success(new LeadDetailResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
 
     /**
@@ -203,6 +210,88 @@ class LeadController extends Controller
         return ResponseHelper::success(
             LeadResource::collection($res),
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function detailSummary(Lead $data): JsonResponse
+    {
+        // $this->authorize('view', $data);
+        $res = $this->service->detailSummary($data);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'detail_summary'));
+    }
+
+    // ==================================== Lead Notes ==================================\\
+    public function listLeadNotes(Request $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->listLeadNotes($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(LeadNoteResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_lead_note')
+        );
+    }
+    public function storeLeadNote(StoreLeadNoteRequest $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->storeLeadNote($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_lead_note'));
+    }
+
+    public function destroyLeadNotes(Lead $data, DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Lead::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyLeadNotes($data, $ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    // ==================================== Lead Documents ==================================\\
+    public function listLeadDocuments(Request $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->listLeadDocuments($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(LeadDocumentResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_lead_document')
+        );
+    }
+    public function storeLeadDocument(StoreLeadDocumentRequest $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->storeLeadDocument($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_lead_document'));
+    }
+
+    public function destroyLeadDocuments(Lead $data, DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Lead::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyLeadDocuments($data, $ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function listActivities(Request $request, Lead $data): JsonResponse
+    {
+        $res = $this->service->listActivities($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(LeadActivityResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_lead_activity')
+        );
+    }
+
+    // ==================================== Lead Reviews ==================================\\
+    public function listReview(Lead $data, Request $request): JsonResponse
+    {
+        $res = $this->service->listReview($data, $request);
+        return ResponseHelper::success(
+            paginate_with_resource(LeadReviewResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_lead_review')
         );
     }
 }

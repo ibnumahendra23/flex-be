@@ -42,11 +42,19 @@ class AgreementDetailResource extends JsonResource
                     'terms' => $this->agremeentPayment->terms,
                 ];
             }),
-            'attachments' => $this->whenLoaded('agremeentAttachments'),
+            'attachments' => array_merge(
+                $this->company->agreement_attachments->toArray(),
+                $this->agremeentAttachments->toArray()
+            ),
             'quotes' => $this->whenLoaded('quote'),
             'leads' => $this->whenLoaded('lead'),
-            'items' => QuoteItemResource::collection($this->whenLoaded('agremeentItems')),
+            'items' => QuoteItemResource::collection($this->whenLoaded('agreementItems')),
             'address' => $this->whenLoaded('agreementAddress'),
+            'company' => $this->whenLoaded('company', fn() => [
+                'id' => $this->company->id,
+                'name' => $this->company->name,
+                'address' => $this->company->latest_address
+            ]),
         ];
     }
 }

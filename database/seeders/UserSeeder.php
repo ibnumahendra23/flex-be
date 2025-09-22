@@ -17,10 +17,12 @@ use App\Models\CompanyAddress;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyLead;
 use App\Models\CompanyProductCategory;
+use App\Models\CompanyReputation;
 use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
 use App\Models\Lead;
+use App\Models\PipelineCard;
 use App\Models\Project;
 use App\Models\WorkAgreement;
 use App\Models\WorkAgreementExclusion;
@@ -125,13 +127,10 @@ class UserSeeder extends Seeder
         ]);
 
         // Leads
-        $leads = Lead::factory()->count(2)->create();
-        foreach ($leads as $lead) {
-            $company->leads()->attach($lead->id, [
-                'id' => fake()->uuid(),
-                'status' => fake()->randomElement(LeadStatusEnum::values()),
-            ]);
-        }
+        Lead::factory()->count(2)->create([
+            'company_id' => $company->id,
+            'status' => fake()->randomElement(LeadStatusEnum::values()),
+        ]);
 
         static $projectCounter = 0;
 
@@ -149,6 +148,34 @@ class UserSeeder extends Seeder
         $project->project_number = $projectNumber;
         $project->save();
     });
+
+        $agendas = [
+            [
+                'company_id' => $company->id,
+                'title' => 'morning',
+                'start_time' => '08:00:00',
+                'end_time' => '12:00:00',
+                'sales_appointment' => '3',
+                'executor_appointment' => '2',
+            ],
+            [
+                'company_id' => $company->id,
+                'title' => 'Dinner',
+                'start_time' => '13:00:00',
+                'end_time' => '18:00:00',
+                'sales_appointment' => '3',
+                'executor_appointment' => '2',
+            ],
+            [
+                'company_id' => $company->id,
+                'title' => 'Evening',
+                'start_time' => '19:00:00',
+                'end_time' => '24:00:00',
+                'sales_appointment' => '3',
+                'executor_appointment' => '2',
+            ]
+            ];
+        $company->company_agendas()->createMany($agendas);
 
         $agendaColors = [
             [
@@ -290,34 +317,161 @@ class UserSeeder extends Seeder
             [
                 'company_id' => $company->id,
                 'type' => 'agreement',
-                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
-                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+                'subject' => 'Werkovereenkomst [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],
+
+Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
+
+Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]',
             ],
             [
                 'company_id' => $company->id,
                 'type' => 'invoice',
-                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
-                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+                'subject' => 'Factuur [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],
+
+Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
+
+Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]',
             ],
             [
                 'company_id' => $company->id,
                 'type' => 'quotation',
                 'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
-                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+ 'content' => 'Beste [Naam],
+Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
+
+Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]',
             ],
             [
                 'company_id' => $company->id,
                 'type' => 'appointment',
-                'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
-                'content' => 'Beste [Naam],<br><br>Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.<br><br>Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.<br><br>Met vriendelijke groet,<br><br>[Bedrijfsnaam]',
+                'subject' => 'Afspraak [Referentie] - [Bedrijfsnaam]',
+                'content' => 'Beste [Naam],
+
+Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
+
+Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]',
+            ],
+            [
+                'company_id' => $company->id,
+                'type' => 'review',
+                'subject' => 'Hoe was uw ervaring met Mijn Dakbedrijf?',
+                'content' => 'Beste Jan,
+
+Bedankt voor het kiezen van Mijn Dakbedrijf voor uw recente project. We hopen dat u tevreden bent met het resultaat.
+
+We zouden het zeer waarderen als u een moment neemt om uw ervaring met ons te delen. Uw feedback helpt ons onze service te verbeteren en helpt ook anderen bij het maken van een keuze.
+
+U kunt een review achterlaten via de volgende link: https://example.com/review/123
+
+Bedankt voor uw tijd en moeite!
+
+Met vriendelijke groet,
+Het team van [Bedrijfsnaam]',
             ],
         ];
         $company->company_mail_template()->createMany($mailTemplates);
         $company->company_signature()->create([
             'mail_signature' => 'Yours sincerely,<br><br>[Name]<br><br>[Function]<br><br>[Company Name]<br>T: [Phone number]<br>E: [Email address]<br>W: [Website]',
             'company_id' => $company->id,
+            'signature_name' => 'admin'
         ]);
 
+        $pipelines = [
+            [
+                'company_id' => $company->id,
+                'color' => '#3b82f6',
+                'title' => 'Still to call',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '1x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '2x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '3x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '4x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '5x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '6x GGH',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => 'Scheduled',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => 'Fallen',
+                'send_email_automatic' => true,
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+
+        ];
+        foreach ($pipelines as $value) {
+            PipelineCard::create($value);
+        }
+
+        CompanyReputation::create([
+            'company_id' => $company->id,
+            'delay' => 3,
+            'min_display_rating' => 3,
+            'subject' => 'Feedback',
+            'mail_template' => 'Beste [Naam],
+
+Hartelijk dank voor uw feedback. We waarderen uw mening en nemen uw opmerkingen ter harte.
+
+Met vriendelijke groet,
+[Bedrijfsnaam]'
+        ]);
     }
 }
 

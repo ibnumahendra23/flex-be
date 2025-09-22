@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Helpers\ModuleLangHelper;
+use App\Helpers\ResponseHelper;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Calculator\StoreCalculatorRequest;
+use App\Http\Requests\Dashboard\Calculator\UpdateCalculatorRequest;
+use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\Dashboard\CalculatorMaterialsRatesResource;
+use App\Http\Resources\Dashboard\CalculatorMaterialsResource;
+use App\Http\Resources\Dashboard\CalculatorOtherResource;
+use App\Http\Resources\Dashboard\CalculatorResource;
+use App\Models\Calculator;
+use App\Services\Dashboard\CalculatorService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class CalculatorController extends Controller
+{
+    protected $service;
+    protected string $moduleName = 'calculator';
+
+    public function __construct(CalculatorService $calculatorService)
+    {
+        $this->service = $calculatorService;
+    }
+
+    public function listCalculators(Request $request): JsonResponse
+    {
+        $res = $this->service->listCalculators($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(CalculatorResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'list')
+        );
+    }
+
+    public function showCalculator(Calculator $calculator_id): JsonResponse
+    {
+        $res = $this->service->showCalculator($calculator_id);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'show'));
+    }
+
+    public function tabsCalculator(Calculator $calculator_id, Request $request): JsonResponse
+    {
+        $tabs = $request->query('tab', 'materials');
+        $res = $this->service->tabsCalculator($calculator_id, $request);
+
+        return match ($tabs) {
+            'materials' => ResponseHelper::success(paginate_with_resource(CalculatorMaterialsResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
+            'material_rates' => ResponseHelper::success(paginate_with_resource(CalculatorMaterialsRatesResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
+            'others' => ResponseHelper::success(paginate_with_resource(CalculatorOtherResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
+            default => ResponseHelper::success(paginate_with_resource(CalculatorMaterialsResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
+        };
+    }
+
+    public function storeCalculator(StoreCalculatorRequest $request): JsonResponse
+    {
+        $res = $this->service->storeCalculator($request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
+    }
+
+    public function updateCalculator(Calculator $calculator_id, UpdateCalculatorRequest $request): JsonResponse
+    {
+        $res = $this->service->updateCalculator($calculator_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update'));
+    }
+    public function destroyCalculator(DeleteMultipleRequest $request): JsonResponse
+    {
+        // $this->authorize('destroy', Agreement::class);
+
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyCalculator($ids, $force);
+
+        return ResponseHelper::success(
+            CalculatorResource::collection($res),
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+    
+}

@@ -8,6 +8,7 @@ enum CompanyMailEnum: string
     case INVOICE = 'invoice';
     case AGREEMENT = 'agreement';
     case APPOINTMENT = 'appointment';
+    case REVIEW = 'review';
 
     public static function values(): array
     {

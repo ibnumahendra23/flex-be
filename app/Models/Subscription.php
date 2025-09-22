@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Cashier\Subscription as CashierSubscription;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
+
 
 /**
  * Class Subscription
@@ -54,7 +57,8 @@ class Subscription extends CashierSubscription
 		'stripe_price',
 		'quantity',
 		'trial_ends_at',
-		'ends_at'
+		'ends_at',
+		'free_period'
 	];
 
 	public function company()
@@ -66,4 +70,59 @@ class Subscription extends CashierSubscription
 	{
 		return $this->hasMany(SubscriptionItem::class);
 	}
+
+	public function packages()
+	{
+		return $this->belongsTo(PackageItem::class, 'stripe_price', 'stripe_price_id');
+	}
+
+	public function scopeSearch(Builder $query, ?string $search): Builder
+    {
+			$search  = str_replace(',', '.', $search);
+
+			// Kalau ada search
+			$search = str_replace(',', '.', $search);
+
+			$query->where(function (Builder $q) use ($search) {
+					$q->where('stripe_price', 'like', "%{$search}%")
+					->orWhere('stripe_status', 'like', "%{$search}%")
+					->orWhereHas('company', function (Builder $leadQuery) use ($search) {
+							$leadQuery->where('name', 'like', "%{$search}%")
+													->orWhere('email', 'like', "%{$search}%");
+					});
+			});
+
+			return $query;
+    }
+
+    public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        foreach ($filters as $field => $value) {
+            if ($value === null || $value === '' || $value === 'all') {
+                continue;
+            }
+
+						// only apply if the column actually exists
+						if (Schema::hasColumn($this->getTable(), $field)) {
+								$query->where($field, $value);
+						}
+        }
+
+        return $query;
+    }
 }

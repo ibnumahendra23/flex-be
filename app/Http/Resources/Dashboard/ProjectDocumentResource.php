@@ -37,6 +37,9 @@ class ProjectDocumentResource extends BaseResource
             'path' => $this->path,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'quoteAttachments' => $this->whenLoaded('quoteAttachments'),
+            'agreementAttachments' => $this->whenLoaded('agreementAttachments'),
+            'invoiceAttachments' => $this->whenLoaded('invoiceAttachments'),
         ];
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\AgreementStatusEnum;
+use App\Exceptions\TranslatableException;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
@@ -11,9 +13,13 @@ use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\AgreementDetailResource;
 use App\Http\Resources\AgreementResource;
 use App\Models\Agreement;
+use App\Models\Lead;
 use App\Services\Dashboard\AgreementService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 class AgreementController extends Controller
 {
@@ -67,4 +73,73 @@ class AgreementController extends Controller
         $res = $this->service->updateAgreement($data, $request->validated());
         return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
+
+    public function send(Agreement $data, Request $request): JsonResponse
+    {
+        // $this->authorize('update', $data);
+        $res = $this->service->send($data, $request->all());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'send'));
+    }
+
+    public function portalAgreement($lead_id, $agreement_id): JsonResponse
+    {
+        $res = $this->service->portalAgreement($lead_id, $agreement_id);
+        return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'portal_agreement'));
+    }
+
+    public function portalAgreementDownload($lead_id, $agreement_id): Response
+    {
+        $query = Agreement::where('id', $agreement_id)
+        ->with(['lead.address',
+            'quote',
+            'agreementItems.product',
+            'agremeentExclusions',
+            'agremeentPayment.terms',
+            'agreementAddress'
+            ])
+            ->whereHas('lead', function ($q) use ($lead_id) {
+                $q->where('lead_id', $lead_id);
+            })->first();
+
+        if(!$query) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.AGREEMENT.NOT_FOUND',
+                'api.ERROR.AGREEMENT.NOT_FOUND'
+            );
+        }
+        $pdf = Pdf::loadView('pdf.agreement', ['content' => $query]);
+        return $pdf->download('agreement.pdf');
+    }
+
+    public function portalAgreementStatus($lead_id, $agreement_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'status' => ['required', 'string', Rule::in([AgreementStatusEnum::ACCEPTED->value, AgreementStatusEnum::REJECTED->value])],
+            'reject_reason' => ['nullable', 'string', 'max:65535'],
+            'customer_signature' => ['nullable', 'file', 'max:2048', 'mimes:jpg,jpeg,png,webp'],
+        ]);
+        $res = $this->service->portalAgreementStatus($lead_id, $agreement_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_agreement'));
+    }
+
+    public function portalAgreementRevision($lead_id, $agreement_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'revision_note' => ['required', 'string', 'max:65535'],
+        ]);
+        $res = $this->service->portalAgreementRevision($lead_id, $agreement_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'reject_agreement'));
+    }
+
+    public function listPortalAgreement(Lead $lead_id, Request $request): JsonResponse
+    {
+        $res = $this->service->listPortalAgreement($lead_id, $request);
+        
+        return ResponseHelper::success(
+            paginate_with_resource(AgreementResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+    
 }

@@ -20,4 +20,9 @@ class ProjectInvoice extends Model
     {
         return $this->belongsTo(Project::class);
     }
+
+    public function invoice()
+    {
+        return $this->belongsTo(Invoice::class);
+    }
 }

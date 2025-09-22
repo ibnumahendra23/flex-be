@@ -14,6 +14,7 @@ enum QuoteStatusEnum: string
     case CONVERTED = 'converted';
     case CONCEPT = 'concept';
     case UPDATED = 'updated';
+    case CREATED = 'created';
 
     public static function values(): array
     {

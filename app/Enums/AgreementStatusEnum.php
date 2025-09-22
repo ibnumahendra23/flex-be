@@ -6,12 +6,16 @@ enum AgreementStatusEnum: string
 {
     case CONCEPT = 'concept';
     case SENT = 'sent';
-    case REVISION = 'revision';
+    // case REVISION = 'revision';
     case SIGNED = 'signed';
     case REFUSED = 'refused';
     case EXPIRED = 'expired';
-    case COMPLETED = 'completed';
-    case CANCELLED = 'cancelled';
+    // case COMPLETED = 'completed';
+    // case CANCELLED = 'cancelled';
+    case CREATED = 'created';
+    case ACCEPTED = 'accepted';
+    case REJECTED = 'rejected';
+    case REVISED = 'revised';
     
     public static function values(): array
     {

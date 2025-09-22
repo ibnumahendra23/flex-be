@@ -18,6 +18,7 @@
  * - See backend services/controllers for detailed logic and docblocks.
  */
 
+use App\Http\Controllers\Dashboard\AdminController;
 use App\Http\Controllers\Dashboard\AgreementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Dashboard\CompanyController;
@@ -31,8 +32,14 @@ use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use App\Http\Controllers\Dashboard\AppointmentController;
+use App\Http\Controllers\Dashboard\CalculatorController;
 use App\Http\Controllers\Dashboard\CostController;
+use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Dashboard\PipelineCardController;
+use App\Http\Controllers\Dashboard\PipelineController;
 use App\Http\Controllers\Dashboard\ProductController;
+use App\Http\Controllers\Dashboard\RequestFeatureController;
+use App\Http\Controllers\Dashboard\StaffController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -60,13 +67,14 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::post('/', [ProjectController::class, 'store']);
             Route::delete('/', [ProjectController::class, 'destroy']);
             Route::put('/{data}', [ProjectController::class, 'update']);
-            
+            Route::get('/{data}/lists/sells', [ProjectController::class, 'listSells']);
+
             Route::get('/overview/{data}', [ProjectController::class, 'overviewProject']);
             Route::get('/detail-summary/{data}', [ProjectController::class, 'detailSummary']);
 
             Route::post('/create/{data}/notes', [ProjectController::class, 'storeProjectNote']);
             Route::get('/list/{data}/notes', [ProjectController::class, 'listProjectNote']);
-            
+
             // Task
             Route::get('/list/{data}/tasks', [ProjectController::class, 'listProjectTasks']);
             Route::post('/create/{data}/tasks', [ProjectController::class, 'storeProjectTasks']);
@@ -93,6 +101,16 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::post('/create/{data}/appointments', [ProjectController::class, 'storeProjectAppointments']);
             Route::delete('/destroy/{data}/appointments', [ProjectController::class, 'destroyProjectAppointments']);
 
+            // Cost
+            Route::get('/list/{data}/costs', [ProjectController::class, 'listProjectCosts']);
+            Route::post('/create/{data}/costs', [ProjectController::class, 'storeProjectCosts']);
+            Route::delete('/destroy/{data}/costs', [ProjectController::class, 'destroyProjectCosts']);
+
+            // Lead
+            Route::get('/list/{data}/leads', [ProjectController::class, 'listProjectLeads']);
+            Route::post('/create/{data}/leads', [ProjectController::class, 'storeProjectLeads']);
+            Route::delete('/destroy/{data}/leads', [ProjectController::class, 'destroyProjectLeads']);
+
             // Profit Calculation
             Route::get('/profit-calculation/{data}', [ProjectController::class, 'profitCalculation']);
         });
@@ -101,8 +119,10 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show', 'store', 'update']);
         Route::delete('invoices', [InvoiceController::class, 'destroy']);
         Route::post('invoices/{id}/send', [InvoiceController::class, 'sendInvoice']);
+        Route::post('invoices/open-ai', [InvoiceController::class, 'createInvoiceFromAi']);
         Route::put('invoices/{id}/status', [InvoiceController::class, 'updateStatus']);
-        
+        Route::post('invoices/{id}/create-stripe-invoice', [InvoiceController::class, 'createStripeInvoice']);
+
         // Quote management (CRUD)
         Route::get('quotes/statistics', [QuoteController::class, 'statistics']);
         Route::get('quotes/by-status', [QuoteController::class, 'byStatus']);
@@ -110,31 +130,39 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('quotes/search', [QuoteController::class, 'search']);
         Route::apiResource('quotes', QuoteController::class)->only(['index', 'show', 'store', 'update']);
         Route::delete('quotes', [QuoteController::class, 'destroy']);
-        Route::post('quotes/{id}/send', [QuoteController::class, 'send']);
-        Route::put('quotes/{id}/status', [QuoteController::class, 'updateStatus']);
+        Route::post('quotes/{data}/send', [QuoteController::class, 'send']);
+        Route::put('quotes/{data}/status', [QuoteController::class, 'updateStatus']);
         Route::post('quotes/{id}/convert', [QuoteController::class, 'convertToInvoice']);
-        
+
         // Appointment management (CRUD)
         Route::get('appointments/calendar', [AppointmentController::class, 'calendar']);
         Route::get('appointments/dashboard', [AppointmentController::class, 'dashboard']);
         Route::get('appointments/team-availability', [AppointmentController::class, 'teamAvailability']);
         Route::post('appointments/optimize-route', [AppointmentController::class, 'optimizeRoute']);
-        Route::post('appointments/bulk-update', [AppointmentController::class, 'bulkUpdate']);
+        Route::get('appointments/list-day', [AppointmentController::class, 'listAppointmentDays']);
 
         // Appointment Task management (CRUD)
         Route::get('appointments/{team_id}/task', [AppointmentController::class, 'listAppointmentTasks']);
         Route::post('appointments/{team_id}/task', [AppointmentController::class, 'storeAppointmentTasks']);
         Route::patch('appointments/{team_id}/task', [AppointmentController::class, 'updateAppointmentTasks']);
         Route::delete('appointments/{team_id}/task', [AppointmentController::class, 'destroyAppointmentTasks']);
+        Route::get('appointments/{team_id}/download-pdf', [AppointmentController::class, 'downloadPdf']);
 
         // Appointment Team management
         Route::get('appointment-team/{team_id}/list', [AppointmentController::class, 'listAppointmentTeams']);
+
+        // Appointment Note management (CRUD)
+        Route::get('appointments/{data}/notes', [AppointmentController::class, 'listAppointmentNotes']);
+        Route::post('appointments/{data}/notes', [AppointmentController::class, 'storeAppointmentNote']);
+        Route::delete('appointments/{data}/notes', [AppointmentController::class, 'destroyAppointmentNotes']);
+
+        Route::get('appointments/auto-assign', [AppointmentController::class, 'appointmentAutoAssign']);
 
         Route::apiResource('appointments', AppointmentController::class)->only(['index', 'show', 'store', 'update']);
         Route::delete('appointments', [AppointmentController::class, 'destroy']);
         Route::post('appointments/{appointment}/confirm', [AppointmentController::class, 'confirm']);
         Route::post('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule']);
-        
+
         // Team management (CRUD, under settings, add team)
         Route::prefix('setting')->group(function () {
             Route::post('/team', [SettingController::class, 'storeTeam']);
@@ -143,6 +171,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::put('/team/{data}', [SettingController::class, 'updateTeam']);
             Route::delete('/team/{data}', [SettingController::class, 'destroyTeam']);
             Route::post('/team/employee', [SettingController::class, 'addTeamEmployee']);
+            Route::delete('/team/{data}/employee', [SettingController::class, 'removeTeamEmployee']);
         });
 
         // Product management (CRUD)
@@ -156,20 +185,21 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
             // Category Management (CRUD)
             Route::prefix('/category')->group(function () {
-            Route::get('/list', [ProductController::class, 'listCategoryProduct']);
-            Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
-            Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
-            Route::delete('/delete', [ProductController::class, 'destroyCategoryProduct']);
+                Route::get('/list', [ProductController::class, 'listCategoryProduct']);
+                Route::post('/create', [ProductController::class, 'storeCategoryProduct']);
+                Route::patch('/update/{data}', [ProductController::class, 'updateCategoryProduct']);
+                Route::delete('/delete', [ProductController::class, 'destroyCategoryProduct']);
             });
         });
 
         // Agreement management (CRUD)
         Route::prefix('agreements')->group(function () {
             Route::get('/', [AgreementController::class, 'listAgreements']);
-            Route::post('/', [AgreementController::class, 'storeAgreement']); 
+            Route::post('/', [AgreementController::class, 'storeAgreement']);
             Route::get('/{data}', [AgreementController::class, 'showAgreement']);
             Route::patch('/{data}', [AgreementController::class, 'updateAgreement']);
             Route::delete('/', [AgreementController::class, 'destroyAgreement']);
+            Route::post('/{data}/send', [AgreementController::class, 'send']);
         });
 
         // Cost management (CRUD)
@@ -182,7 +212,37 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::delete('/', [CostController::class, 'destroy']);
             Route::put('/remove-project/{data}', [CostController::class, 'removeProject']);
             Route::post('/attachments/{data}', [CostController::class, 'attachments']);
+            Route::post('/create-by-ai', [CostController::class, 'storeCostByAi']);
             Route::get('/attachments/{data}', [CostController::class, 'listAttachments']);
+        });
+
+        // Pipeline card management (CRUD)
+        Route::prefix('pipeline-cards')->group(function () {
+            Route::get('/', [PipelineController::class, 'listPipelineCard']);
+            Route::post('/', [PipelineController::class, 'storePipelineCard']);
+            Route::put('/{data}', [PipelineController::class, 'updatePipelineCard']);
+            Route::delete('/', [PipelineController::class, 'destroyPipelineCard']);
+        });
+
+        // Pipeline management (CRUD)
+        Route::prefix('pipelines')->group(function () {
+
+            // Pipeline Note management (CRUD)
+            Route::get('/{data}/notes', [PipelineController::class, 'listNotesPipelines']);
+            Route::post('/{data}/notes', [PipelineController::class, 'storeNotesPipelines']);
+            Route::delete('/{data}/notes', [PipelineController::class, 'destroyNotesPipelines']);
+
+            // Pipeline Document management (CRUD)
+            Route::get('/{data}/documents', [PipelineController::class, 'listDocumentsPipelines']);
+            Route::post('/{data}/documents', [PipelineController::class, 'storeDocumentsPipelines']);
+            Route::delete('/{data}/documents', [PipelineController::class, 'destroyDocumentsPipelines']);
+
+
+            Route::get('/{data}', [PipelineController::class, 'showPipelines']);
+            Route::get('/card/{data}', [PipelineController::class, 'listPipelines']);
+            Route::post('/', [PipelineController::class, 'storePipelines']);
+            Route::put('/{data}', [PipelineController::class, 'updatePipelines']);
+            Route::delete('/', [PipelineController::class, 'destroyPipelines']);
         });
     });
 
@@ -200,7 +260,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     // ----------------------
     // Company settings, payment, and subscription endpoints
     // ----------------------
-    Route::prefix('setting')->group(function () {
+    Route::middleware('owner-company')->prefix('setting')->group(function () {
         // Stripe payment method setup and trial activation
         Route::post('/intent', [SettingController::class, 'createIntent']); // Create Stripe SetupIntent for payment method
         Route::put('/package', [SettingController::class, 'updatePackage']); // Update company subscription package
@@ -216,7 +276,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('/company/exist-email', [SettingController::class, 'existEmail']);   // check email is exist on company
         Route::post('/company/exist-phone', [SettingController::class, 'existPhone']);   // check phone is exist on company
         Route::get('/company/work-days', [SettingController::class, 'listWorkDayEmployee']);   // list work days
-        
+
         // Employee invitation management (invite, accept, reject, resend, cancel)
         Route::prefix('/company')->group(function () {
             Route::get('/roles', [SettingController::class, 'listRoleEmployee']);   // list roles employee
@@ -266,12 +326,16 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/', [SettingController::class, 'listSignature']);
             Route::patch('/', [SettingController::class, 'updateSignature']);
         });
+        Route::prefix('/reputation')->group(function () {
+            Route::get('/', [SettingController::class, 'listReputation']);
+            Route::patch('/', [SettingController::class, 'updateReputation']);
+        });
     });
 
-// Employee List
-// Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
-// Route::put('/update', [SettingController::class, 'updateEmployeeUser']);
-// Route::delete('/delete/{data}', [SettingController::class, 'deleteEmployeeUser']);
+    // Employee List
+    // Route::post('/accept', [SettingController::class, 'acceptEmployeeInvitation']);
+    // Route::put('/update', [SettingController::class, 'updateEmployeeUser']);
+    // Route::delete('/delete/{data}', [SettingController::class, 'deleteEmployeeUser']);
     // ----------------------
     // Subscription and lead management
     // ----------------------
@@ -279,15 +343,160 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     Route::apiResource('subscription', SubscriptionController::class)
         ->only(['index', 'show']);
     // Lead management (for marketing/sales, company-based)
+    Route::get('lead/{data}/summary', [LeadController::class, 'detailSummary']);
+    Route::get('lead/{data}/activities', [LeadController::class, 'listActivities']);
+
+    // Lead note management (CRUD)
+    Route::get('lead/{data}/notes', [LeadController::class, 'listLeadNotes']);
+    Route::post('lead/{data}/notes', [LeadController::class, 'storeLeadNote']);
+    Route::delete('lead/{data}/notes', [LeadController::class, 'destroyLeadNotes']);
+
+    // Lead document management (CRUD)
+    Route::get('lead/{data}/documents', [LeadController::class, 'listLeadDocuments']);
+    Route::post('lead/{data}/documents', [LeadController::class, 'storeLeadDocument']);
+    Route::delete('lead/{data}/documents', [LeadController::class, 'destroyLeadDocuments']);
+
     Route::apiResource('lead', LeadController::class)
         ->only(['index', 'show', 'store', 'update'])
         ->parameters(['lead' => 'data']);
     Route::delete('/lead', [LeadController::class, 'destroy']);
 
+    Route::get('/lead/{data}/review', [LeadController::class, 'listReview']);
 
+    Route::prefix('admin')->middleware('admin')->group(function () {
+        // Overview
+        Route::prefix('overview')->group(function () {
+            Route::get('/member', [AdminController::class, 'overviewMember']);
+            Route::get('/profit', [AdminController::class, 'overviewProfit']);
+        });
+
+        // Members
+        Route::prefix('members')->group(function () {
+            Route::get('/', [AdminController::class, 'listMembers']);
+            Route::put('{company_id}/status', [AdminController::class, 'statusMember']); // active / inactive / suspended
+            Route::put('{company_id}/add-periode', [AdminController::class, 'memberAddPeriode']);
+        });
+
+        // Subscription
+        Route::prefix('subscription')->group(function () {
+            Route::get('/', [AdminController::class, 'listSubscriptions']);
+        });
+
+        // Package
+        Route::prefix('package')->group(function () {
+            Route::get('/', [AdminController::class, 'listPackage']);
+            Route::patch('/', [AdminController::class, 'updatePackage']);
+            Route::get('features', [AdminController::class, 'listPackageFeatures']);
+            Route::get('features/category', [AdminController::class, 'listPackageFeaturesCategory']);
+            Route::post('features/status', [AdminController::class, 'updateFeatureStatus']);
+        });
+
+        // FAQ
+        Route::prefix('faq')->group(function () {
+            // FAQ
+            Route::get('/', [AdminController::class, 'listFaq']);
+            Route::post('/', [AdminController::class, 'storeFaq']);
+            Route::patch('/{data}', [AdminController::class, 'updateFaq']);
+            Route::delete('/', [AdminController::class, 'destroyFaq']);
+
+            // Category
+            Route::get('/categories', [AdminController::class, 'listFaqCategory']);
+            Route::post('categories', [AdminController::class, 'storeFaqCategory']);
+            Route::put('categories/{data}', [AdminController::class, 'updateFaqCategory']);
+            Route::delete('categories', [AdminController::class, 'destroyFaqCategory']);
+        });
+
+        // Partners
+        Route::prefix('partners')->group(function () {
+            Route::get('/', [AdminController::class, 'listPartners']);
+            Route::get('/{data}', [AdminController::class, 'showPartners']);
+            Route::post('/', [AdminController::class, 'storePartners']);
+            Route::patch('{data}', [AdminController::class, 'updatePartners']);
+            Route::delete('/', [AdminController::class, 'destroyPartners']);
+        });
+
+        // Support
+        Route::prefix('supports')->group(function () {
+            Route::get('/', [AdminController::class, 'listTicket']);
+            Route::post('/', [AdminController::class, 'storeTicket']);
+            Route::put('/{support_id}', [AdminController::class, 'updateTicket']);
+            Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
+            Route::post('/{support_id}/messages', [AdminController::class, 'storeMessage']);
+        });
+
+        // Request Feature
+        Route::prefix('request-feature')->group(function () {
+            Route::get('/', [StaffController::class, 'listRequestFeatures']);
+            Route::get('/{data}/comments', [StaffController::class, 'listRequestFeatureComments']);
+            Route::put('/{data}', [StaffController::class, 'updateStatusRequestFeature']);
+            Route::delete('/', [StaffController::class, 'destroyRequestFeature']);
+        });
+    });
+
+
+
+    Route::prefix('community')->group(function () {
+
+        Route::prefix('posts')->group(function () {
+            Route::get('/', [AdminController::class, 'listPostsCommunity']);
+            Route::get('/{community_id}', [AdminController::class, 'showPostsCommunity']);
+            Route::post('/', [AdminController::class, 'storePostsCommunity']);
+        });
+
+        Route::prefix('group')->group(function () {
+            Route::get('/', [AdminController::class, 'listGroup']);
+        });
+    });
+
+    Route::prefix('overview')->group(function () {
+        Route::get('/agreement', [DashboardController::class, 'overviewAgreement']);
+        Route::get('/total-profit', [DashboardController::class, 'totalProfit']);
+        Route::get('/total-quote', [DashboardController::class, 'totalQuote']);
+        Route::get('/customer-review', [DashboardController::class, 'customerReviews']);
+        Route::get('/best-selling-services', [DashboardController::class, 'bestSellingService']);
+        Route::get('/conversion-rate', [DashboardController::class, 'conversionRate']);
+        Route::get('/reviews', [DashboardController::class, 'reviews']);
+        Route::get('/upcoming-appointment', [DashboardController::class, 'upcomingAppointment']);
+    });
+    Route::prefix('calculator')->group(function () {
+        Route::get('/', [CalculatorController::class, 'listCalculators']);
+        Route::get('/{calculator_id}/tabs', [CalculatorController::class, 'tabsCalculator']);
+        Route::get('/{calculator_id}', [CalculatorController::class, 'showCalculator']);
+        Route::post('/', [CalculatorController::class, 'storeCalculator']);
+        Route::put('/{calculator_id}', [CalculatorController::class, 'updateCalculator']);
+        Route::delete('/', [CalculatorController::class, 'destroyCalculator']);
+    });
+
+    Route::prefix('staff')->group(function () {
+
+        // Feature Request
+        Route::prefix('request-feature')->group(function () {
+            Route::get('/', [StaffController::class, 'listRequestFeatures']);
+            Route::get('/{data}/comments', [StaffController::class, 'listRequestFeatureComments']);
+            Route::post('/{data}/comments', [StaffController::class, 'storeRequestFeatureComments']);
+            Route::get('/{data}', [StaffController::class, 'showRequestFeature']);
+            Route::post('/{data}', [StaffController::class, 'reactionRequestFeature']);
+            Route::post('/', [StaffController::class, 'storeRequestFeature']);
+            Route::put('/{data}', [StaffController::class, 'updateRequestFeature']);
+        });
+
+        // FAQ
+        Route::get('faq', [AdminController::class, 'listFaq']);
+
+        // Support
+        Route::prefix('supports')->group(function () {
+            Route::get('/', [AdminController::class, 'listTicket']);
+            Route::post('/', [AdminController::class, 'storeTicket']);
+            Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
+            Route::post('/{support_id}/messages', [AdminController::class, 'storeMessage']);
+        });
+    });
+
+    Route::get('partners', [AdminController::class, 'listPartners']);
 });
 
 // ----------------------
 // Authentication routes (register, login, etc.)
 // ----------------------
 require __DIR__ . '/auth.php';
+require __DIR__ . '/portal.php';

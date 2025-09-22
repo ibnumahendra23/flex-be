@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Schema;
 
 class Appointment extends Model
@@ -16,14 +18,18 @@ class Appointment extends Model
     use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
+        'appointment_number',
         'company_id',
         'title',
         'description',
         'status',
         'appointment_type',
         'assigned_user_id',
-        'priority',
-        'estimated_duration',
+        'company_team_id',
+        'date',
+        'company_agenda_id',
+        'pipeline_id',
+        'woz_warde'
     ];
 
     // protected $casts = [
@@ -46,6 +52,10 @@ class Appointment extends Model
     //     'deleted_at',
     // ];
 
+    public function address(): HasOne
+    {
+        return $this->hasOne(AppointmentAddress::class);   
+    }
     public function appointmentLeads()
     {
         return $this->hasMany(AppointmentLead::class);
@@ -58,17 +68,12 @@ class Appointment extends Model
         return $this->belongsToMany(Lead::class, 'appointment_leads', 'appointment_id', 'lead_id');
     }
 
-    public function appointmentDates()
-    {
-        return $this->hasMany(AppointmentDate::class);
-    }
-
     /**
      * Get the company team assigned to the appointment.
      */
     public function team(): BelongsTo
     {
-        return $this->belongsTo(CompanyTeam::class, 'team_id');
+        return $this->belongsTo(CompanyTeam::class, 'company_team_id');
     }
 
     /**
@@ -87,6 +92,16 @@ class Appointment extends Model
         return $this->belongsTo(User::class, 'confirmed_by');
     }
 
+    public function time(): BelongsTo
+    {
+        return $this->belongsTo(CompanyAgenda::class, 'company_agenda_id');
+    }
+
+    public function notes(): HasMany
+    {
+        return $this->hasMany(AppointmentNote::class);
+    }
+
     /**
      * Get the company through the lead relationship.
      */
@@ -100,6 +115,11 @@ class Appointment extends Model
             'lead_id', // Local key on Appointment model
             'company_id' // Local key on Lead model
         );
+    }
+
+    public function activities()
+    {
+        return $this->morphMany(LeadActivity::class, 'activityable');
     }
 
     /**
@@ -196,6 +216,21 @@ class Appointment extends Model
     //     return $this->start_datetime->isPast();
     // }
 
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($quote) {
+            if (empty($quote->appointment_number)) {
+                $quote->appointment_number = self::generateAppointmentNumber();
+            }
+        });
+
+        // static::saved(function ($quote) {
+        //     $quote->calculateTotals();
+        // });
+    }
+
     /**
      * Check if appointment can be confirmed
      */
@@ -238,27 +273,10 @@ class Appointment extends Model
             if ($value === null || $value === '' || $value === 'all') {
                 continue;
             }
-
-            if (is_array($value)) {
-                // Date range filter (example: filters[dates][date][0] = start, [1] = end)
-                if ($field === 'dates' && isset($value['date']) && is_array($value['date'])) {
-                    $query->whereHas('appointmentDates', function ($q) use ($value) {
-                        if (isset($value['date'][0])) {
-                            $q->where('date', '>=', $value['date'][0]);
-                        }
-                        if (isset($value['date'][1])) {
-                            $q->where('date', '<=', $value['date'][1]);
-                        }
-                    });
-                    continue;
-                }
-                
-                // You can add other nested filter types here
-                continue;
-            }
-
-            // only apply if the column actually exists
-            if (Schema::hasColumn($this->getTable(), $field)) {
+            if (is_array($value) && count($value) === 2 && $value[0] && $value[1]) {
+                $query->whereBetween($field, [$value[0], $value[1]]);
+            } else {
+                // Default: where biasa
                 $query->where($field, $value);
             }
         }
@@ -269,25 +287,36 @@ class Appointment extends Model
     /**
      * Apply a free-text search across name/email/phone.
      */
-    public function scopeSearch(Builder $query, ?string $search): Builder
+    public function scopeSearch(Builder $query, ?string $search, ?string $leadId): Builder
     {
         if (strlen(trim($search)) === 0) {
             return $query;
         }
 
-        $search  = str_replace(',', '.', $search);
+        // Kalau ada search
+        if ($search !== '') {
+            $search  = str_replace(',', '.', $search);
 
-        return $query->where(function (Builder $q) use ($search) {
-            $q->where('description', 'like', "%{$search}%")
-                ->orWhereHas('lead', function ($qa) use ($search) {
-                    $qa->where('name', 'like', "%{$search}%");
-                    $qa->where('phone', 'like', "%{$search}%");
-                    $qa->orWhereHas('address', function ($qaa) use ($search) {
-                        $qaa->orWhere('street', 'like', "%{$search}%")
-                            ->orWhere('city', 'like', "%{$search}%");
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('description', 'like', "%{$search}%")
+                    ->orWhereHas('lead', function ($qa) use ($search) {
+                        $qa->orWhere('name', 'like', "%{$search}%");
+                        $qa->orWhere('phone', 'like', "%{$search}%");
+                        $qa->orWhereHas('address', function ($qaa) use ($search) {
+                            $qaa->orWhere('street', 'like', "%{$search}%")
+                                ->orWhere('city', 'like', "%{$search}%");
+                        });
                     });
-                });
-        });
+            });
+        }
+        // Kalau ada leadId
+        if (!is_null($leadId)) {
+            $query->whereHas('leads', function (Builder $leadQuery) use ($leadId) {
+                $leadQuery->where('leads.id', '=', $leadId);
+            });
+        }
+
+        return $query;
     }
 
     /**
@@ -303,5 +332,19 @@ class Appointment extends Model
         }
 
         return $query;
+    }
+
+    public static function generateAppointmentNumber(): string
+    {
+        $year = now()->year;
+        $lastAppointment = self::where('appointment_number', 'like', "APP-{$year}-%")->withTrashed()->latest('id')->first();
+        if ($lastAppointment) {
+            $lastNumber = (int) substr($lastAppointment->appointment_number, -4);
+            $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $newNumber = '0001';
+        }
+
+        return "APP-{$year}-{$newNumber}";
     }
 }

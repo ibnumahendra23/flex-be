@@ -17,11 +17,22 @@ class ProjectTask extends Model
         'created_by',
         'assign_to',
         'description',
-        'expiration_date',
+        'start_date',
+        'end_date',
     ];
 
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function assignTo()
+    {
+        return $this->belongsTo(Lead::class, 'assign_to');  
     }
 }

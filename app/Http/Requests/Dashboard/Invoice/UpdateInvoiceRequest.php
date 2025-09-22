@@ -15,7 +15,8 @@ class UpdateInvoiceRequest extends BaseRequest
     public function rules(): array
     {
         return [
-            'leads' => ['required', 'array', 'min:1'],
+            'appointment_id' => ['nullable', 'uuid', 'exists:appointments,id'],
+            'leads' => ['required', 'array', 'min:1', 'exists:leads,id'],
             'project_id' => 'nullable|uuid|exists:projects,id',
             'description' => 'required|string',
             'notes' => 'nullable|string',

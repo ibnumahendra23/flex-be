@@ -19,6 +19,7 @@ class InvoiceResource extends BaseResource
             'payment_date' => $this->payment_date?->format('Y-m-d'),
             'notes' => $this->notes,
             'description' => $this->description,
+            'hosted_invoice_url' => $this->hosted_invoice_url,
 
             'subtotal' => $this->subtotal,
             'vat_amount' => $this->vat_amount,
@@ -27,18 +28,25 @@ class InvoiceResource extends BaseResource
             'total_amount' => $this->total_amount,
 
             'status' => $this->status,
-            'items' => $this->items,
+            'items' => QuoteItemResource::collection($this->whenLoaded('items')),
             'address' => $this->address,
-            
-            'leads' => $this->whenLoaded('lead', fn () =>
-            $this->lead->map(fn ($lead) => [
-                'id' => $lead->id,
-                'name' => $lead->name,
-                'email' => $lead->email,
-                'phone' => $lead->phone,
+
+            'leads' => $this->whenLoaded(
+                'lead',
+                fn() =>
+                $this->lead->map(fn($lead) => [
+                    'id' => $lead->id,
+                    'name' => $lead->name,
+                    'email' => $lead->email,
+                    'phone' => $lead->phone,
+                ]),
+            ),
+            'attachments' => $this->whenLoaded('invoiceAttachments'),
+            'company' => $this->whenLoaded('company', fn() => [
+                'id' => $this->company->id,
+                'name' => $this->company->name,
+                'address' => $this->company->latest_address
             ]),
-        ),
-        'attachments' => $this->invoiceAttachments,
         ];
     }
 }

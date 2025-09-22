@@ -43,7 +43,6 @@ class ProjectOverviewResource extends BaseResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             "address" => $this->address ?? null,
-            "project_leads" => $this->project_leads ?? null,
         ];
     }
 }

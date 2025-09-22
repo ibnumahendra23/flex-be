@@ -17,6 +17,7 @@ use App\Enums\CompanyInvitationStatusEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyMailTemplate;
+use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\WorkAgreement;
 use Illuminate\Http\Request;
@@ -35,7 +36,8 @@ interface SettingRepositoryInterface
     public function destroyTeam(CompanyTeam $data): CompanyTeam;
     public function addTeamEmployee(array $input): CompanyTeamUser;
     public function updateEmployeeUser(array $input): User;
-    public function deleteEmployeeUser(User $user): User;
+    public function removeTeamEmployee(CompanyTeamUser $companyTeamUser, bool $force = false): CompanyTeamUser;
+    public function getCompanyTeamUserByIds(array $ids): Collection;
 
     public function inviteEmployee(Company $company, User $user, array $input, array $validWorkDays): CompanyInvitation;
     public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator;
@@ -76,5 +78,9 @@ interface SettingRepositoryInterface
     public function updateSignature(Company $company, array $input): CompanySignature;
     public function createDefaultSignature(Company $company): CompanySignature;
 
-    public function createDefaultWorkAgreement(Company $company): Collection;
+    public function createDefaultWorkAgreement(Company $company): WorkAgreement;
+    public function createDefaultReputation(Company $company): CompanyReputation;
+
+    public function listReputation(Company $company): CompanyReputation;
+    public function updateReputation(Company $company, array $input): CompanyReputation;
 }

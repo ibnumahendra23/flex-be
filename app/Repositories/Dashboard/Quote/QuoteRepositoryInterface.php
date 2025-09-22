@@ -5,6 +5,7 @@ namespace App\Repositories\Dashboard\Quote;
 use App\Models\Quote;
 use App\Models\Invoice;
 use App\Enums\QuoteStatusEnum;
+use App\Models\Lead;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -41,12 +42,12 @@ interface QuoteRepositoryInterface
     /**
      * Send quote
      */
-    public function send(string $id): Quote;
+    public function send(Quote $data, array $input): Quote;
     
     /**
      * Update quote status
      */
-    public function updateStatus(string $id, QuoteStatusEnum $status): Quote;
+    public function updateStatus(Quote $quote, QuoteStatusEnum $status): Quote;
     
     /**
      * Convert quote to invoice
@@ -77,4 +78,9 @@ interface QuoteRepositoryInterface
      * Mark expired quotes
      */
     public function markExpired(): int;
+
+    public function portalQuote(string $lead, string $quote): Quote;
+    public function portalQuoteStatus(string $lead, string $quote, array $input): Quote;
+    public function portalQuoteRevision(string $lead, string $quote, array $input): Quote;
+    public function listPortalQuote(Lead $lead, Request $request) : LengthAwarePaginator;
 }

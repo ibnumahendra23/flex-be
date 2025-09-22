@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 class ProjectQuote extends Model
 {
     use HasFactory;
-	use HasUuids;
-    
+    use HasUuids;
+
     protected $fillable = [
         'project_id',
         'quote_id',

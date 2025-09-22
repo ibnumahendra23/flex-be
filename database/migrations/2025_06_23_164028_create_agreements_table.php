@@ -18,6 +18,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('agreement_number')->unique();
             $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
+            $table->uuid('appointment_id')->nullable();
             $table->string('description');
             $table->string('description_work')->nullable();
             $table->integer('warranty')->default(0);
@@ -30,6 +31,12 @@ return new class extends Migration
             $table->decimal('total_inc_vat', 15, 2)->default(0);
             $table->decimal('total_amount', 15, 2);
             $table->text('general_term_conditions');
+            $table->string('customer_signature')->nullable();
+            $table->text('reject_reason')->nullable();
+            $table->timestamp('sent_at')->nullable();
+            $table->timestamp('accepted_at')->nullable();
+            $table->timestamp('rejected_at')->nullable();
+            $table->timestamp('revised_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -49,6 +56,7 @@ return new class extends Migration
         Schema::create('agreement_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
+            $table->uuid('quote_id')->nullable();
             $table->decimal('quantity', 8, 2)->default(1);
             $table->string('product_id')->nullable();
             $table->string('unit')->nullable();
@@ -71,7 +79,7 @@ return new class extends Migration
             $table->foreignUuid('payment_id')->constrained('agreement_payments')->onDelete('cascade');
             $table->string('description');
             $table->enum('status', AgreementPaymentStatusEnum::values())->default(AgreementPaymentStatusEnum::BY_ORDER->value);
-            $table->integer('percentage')->default(0);
+            $table->decimal('percentage', 15, 2)->default(0);
             $table->decimal('total_price', 15, 2);
             $table->timestamps();
         });
@@ -89,6 +97,13 @@ return new class extends Migration
             $table->longText('path');
             $table->timestamps();
         });
+
+        Schema::create('agreement_revisions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('agreement_id')->constrained('agreements')->onDelete('cascade');
+            $table->longText('note');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -104,5 +119,6 @@ return new class extends Migration
         Schema::dropIfExists('agreement_payment_term');
         Schema::dropIfExists('agreement_exclusions');
         Schema::dropIfExists('agreement_attachments');
+        Schema::dropIfExists('agreement_revisions');
     }
 };

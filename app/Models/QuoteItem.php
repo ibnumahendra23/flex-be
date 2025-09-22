@@ -63,4 +63,10 @@ class QuoteItem extends Model
     {
         return $this->belongsTo(Quote::class);
     }
+
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(CompanyProduct::class);
+    }
 }

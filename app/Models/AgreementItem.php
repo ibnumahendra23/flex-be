@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
+
 class AgreementItem extends Model
 {
     use HasUuids;
@@ -18,6 +19,13 @@ class AgreementItem extends Model
         'description',
         'unit_price',
         'vat_amount',
-        'total'
+        'total',
+        'quote_id',
     ];
+
+
+    public function product()
+    {
+        return $this->belongsTo(CompanyProduct::class);
+    }
 }

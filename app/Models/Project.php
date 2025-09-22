@@ -132,6 +132,18 @@ class Project extends Model
 	{
 		return $this->hasMany(ProjectAppointment::class);
 	}
+	public function appointments()
+	{
+		return $this->belongsToMany(Appointment::class, 'project_appointments', 'project_id', 'appointment_id');
+	}
+	public function projectCosts()
+	{
+		return $this->hasMany(ProjectCost::class);
+	}
+	public function costs()
+	{
+		return $this->belongsToMany(Cost::class, 'project_costs', 'project_id', 'cost_id');
+	}
 	
 	protected static function boot()
 	{
@@ -193,26 +205,37 @@ class Project extends Model
         return $query;
     }
 
-    public function scopeSearch(Builder $query, ?string $search): Builder
+    public function scopeSearch(Builder $query, ?string $search, ?string $leadId): Builder
     {
         if (strlen(trim($search)) === 0) {
             return $query;
         }
 
-        $search  = str_replace(',', '.', $search);
+				// Kalau ada search
+        if ($search !== '') {
+					$search  = str_replace(',', '.', $search);
 
-        return $query->where(function (Builder $q) use ($search) {
-            $q->where(function ($q) use ($search) {
-                $q->Where('name', 'like', "%{$search}%")
-                  ->orWhere('status', 'like', "%{$search}%")
-                  ->orWhere('start_date', 'like', "%{$search}%")
-                  ->orWhere('budget', 'like', "%{$search}%")
-                  ->orWhere('profit', 'like', "%{$search}%")
-                  ->orWhereHas('address', function ($leadQuery) use ($search) {
-                      $leadQuery->where('street', 'like', "%{$search}%")
-                               ->orWhere('city', 'like', "%{$search}%");
-                  });
+					$query->where(function (Builder $q) use ($search) {
+							$q->where(function ($q) use ($search) {
+									$q->Where('name', 'like', "%{$search}%")
+										->orWhere('status', 'like', "%{$search}%")
+										->orWhere('start_date', 'like', "%{$search}%")
+										->orWhere('budget', 'like', "%{$search}%")
+										->orWhere('profit', 'like', "%{$search}%")
+										->orWhereHas('address', function ($leadQuery) use ($search) {
+												$leadQuery->where('street', 'like', "%{$search}%")
+																->orWhere('city', 'like', "%{$search}%");
+										});
+							});
+					});
+			}
+			// Kalau ada leadId
+        if (!is_null($leadId)) {
+            $query->whereHas('leads', function (Builder $leadQuery) use ($leadId) {
+                $leadQuery->where('leads.id', '=', $leadId);
             });
-        });
+        }
+
+        return $query;
     }
 }

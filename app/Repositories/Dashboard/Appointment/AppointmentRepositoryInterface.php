@@ -3,6 +3,7 @@
 namespace App\Repositories\Dashboard\Appointment;
 
 use App\Models\Appointment;
+use App\Models\AppointmentNote;
 use App\Models\AppointmentTask;
 use App\Models\CompanyTeam;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -14,7 +15,8 @@ interface AppointmentRepositoryInterface
     /**
      * Get paginated appointments with optional filters
      */
-    public function index(Request $request): LengthAwarePaginator;
+    public function index(Request $request): array;
+    public function listAppointmentDays(Request $request): LengthAwarePaginator;
 
     /**
      * Get appointment by ID
@@ -29,7 +31,7 @@ interface AppointmentRepositoryInterface
     /**
      * Update appointment
      */
-    public function update($id, array $data): Appointment;
+    public function update(Appointment $appointment, array $data): Appointment;
 
     /**
      * Delete appointment
@@ -70,8 +72,6 @@ interface AppointmentRepositoryInterface
     /**
      * Bulk update appointments
      */
-    public function bulkUpdate(array $appointments): Collection;
-
     public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator;
     public function storeAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask;
     public function updateAppointmentTasks(CompanyTeam $team_id, array $input): AppointmentTask;
@@ -79,4 +79,11 @@ interface AppointmentRepositoryInterface
     public function getAppointmentTaskByIds(array $ids): Collection;
 
     public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator;
+
+    public function listAppointmentNotes(Appointment $appointment, $request): LengthAwarePaginator;
+    public function storeAppointmentNote(Appointment $appointment, array $input): AppointmentNote;
+    public function destroyAppointmentNotes(AppointmentNote $note, bool $force = false): AppointmentNote;
+    public function getAppointmentNoteByIds(array $ids): Collection;
+
+    public function appointmentAutoAssign(array $input): Collection;
 }

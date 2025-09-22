@@ -2,22 +2,30 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Exceptions\TranslatableException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AppointmentResource;
 use App\Models\Appointment;
 use App\Services\Dashboard\AppointmentService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
+use App\Http\Requests\Dashboard\Appointment\StoreAppointmentNoteRequest;
 use App\Http\Requests\Dashboard\Appointment\StoreAppointmentRequest;
 use App\Http\Requests\Dashboard\Appointment\StoreAppointmentTaskRequest;
 use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentRequest;
 use App\Http\Requests\Dashboard\Appointment\UpdateAppointmentTaskRequest;
 use App\Http\Requests\DeleteMultipleRequest;
+use App\Http\Resources\AppointmentDetailResource;
+use App\Http\Resources\AppointmentNoteResource;
 use App\Http\Resources\AppointmentTaskResource;
 use App\Http\Resources\AppointmentTeamResource;
 use App\Models\CompanyTeam;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Spatie\Holidays\Holidays;
 
 /**
  * @OA\Tag(
@@ -64,17 +72,16 @@ class AppointmentController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $this->authorize('viewAny', Appointment::class);
+        // $this->authorize('viewAny', Appointment::class);
         
-        $filters = $request->only([
-            'status', 'team_type', 'team_id', 'assigned_user_id', 
-            'start_date', 'end_date', 'priority', 'is_confirmed'
-        ]);
+        // $filters = $request->only([
+        //     'status', 'team_type', 'team_id', 'assigned_user_id', 
+        //     'start_date', 'end_date', 'priority', 'is_confirmed'
+        // ]);
 
         $res = $this->service->index($request);
 
-        return ResponseHelper::success(
-            paginate_with_resource(AppointmentResource::class, $res),
+        return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
@@ -85,6 +92,16 @@ class AppointmentController extends Controller
 
         return ResponseHelper::success(
             paginate_with_resource(AppointmentTeamResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+
+    public function listAppointmentDays(Request $request): JsonResponse
+    {
+        $res = $this->service->listAppointmentDays($request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(AppointmentDetailResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
@@ -144,7 +161,7 @@ class AppointmentController extends Controller
      */
     public function show(Appointment $appointment): JsonResponse
     {
-        $this->authorize('view', $appointment);
+        // $this->authorize('view', $appointment);
         $res = $this->service->show($appointment->id);
         return ResponseHelper::success(new AppointmentResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
@@ -175,7 +192,7 @@ class AppointmentController extends Controller
     public function update(UpdateAppointmentRequest $request, Appointment $appointment): JsonResponse
     {
         // $this->authorize('update', $appointment);
-        $res = $this->service->update($appointment->id, $request->validated());
+        $res = $this->service->update($appointment, $request->validated());
         return ResponseHelper::success(new AppointmentResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
 
@@ -490,34 +507,7 @@ class AppointmentController extends Controller
      *         )
      *     )
      * )
-     */
-    public function bulkUpdate(Request $request): JsonResponse
-    {
-        $request->validate([
-            'appointment_ids' => 'required|array',
-            'appointment_ids.*' => 'uuid|exists:appointments,id',
-            'updates' => 'required|array',
-            'updates.status' => 'nullable|in:scheduled,completed,quote_request,warranty,new_assignment,extra_assignment,canceled,rescheduled',
-            'updates.team_id' => 'nullable|uuid|exists:company_teams,id',
-            'updates.assigned_user_id' => 'nullable|uuid|exists:users,id',
-            'updates.priority' => 'nullable|integer|min:1|max:5'
-        ]);
-
-        $this->authorize('viewAny', Appointment::class);
-        $company = $request->user()->mainCompany();
-        
-        $updatedAppointments = $this->service->bulkUpdate(
-            $company->id,
-            $request->appointment_ids,
-            $request->updates
-        );
-
-        return ResponseHelper::success(
-            AppointmentResource::collection($updatedAppointments),
-            ModuleLangHelper::get($this->moduleName, 'bulk_update')
-        );
-    }
-
+     */  
     public function listAppointmentTasks(Request $request, CompanyTeam $team_id): JsonResponse
     {
         $res = $this->service->listAppointmentTasks($team_id, $request);
@@ -546,5 +536,52 @@ class AppointmentController extends Controller
         return ResponseHelper::success($res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
+    }
+
+    public function downloadPdf(CompanyTeam $team_id): Response
+    {
+        if(!$team_id) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.TEAM.NOT_FOUND',
+                'api.ERROR.TEAM.NOT_FOUND'
+            );
+        }
+        $data = ['title' => 'Appointment', 'content' => 'This is the report content.'];
+        $pdf = Pdf::loadView('pdf.appointment', $data); // Assuming 'pdf.report' is your Blade view
+        return $pdf->download('appointment.pdf'); // This triggers the download
+    }
+
+    public function listAppointmentNotes(Appointment $data,  Request $request): JsonResponse
+    {
+        $res = $this->service->listAppointmentNotes($data, $request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(AppointmentNoteResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index_note')
+        );
+    }
+
+    public function storeAppointmentNote(StoreAppointmentNoteRequest $request, Appointment $data): JsonResponse
+    {
+        $res = $this->service->storeAppointmentNote($data, $request->validated());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_appointment_note'));
+    }
+
+    public function destroyAppointmentNotes(DeleteMultipleRequest $request, Appointment $data): JsonResponse
+    {
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->destroyAppointmentNotes($data, $ids, $force);
+
+        return ResponseHelper::success($res,
+            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
+        );
+    }
+
+    public function appointmentAutoAssign(Request $request): JsonResponse
+    {
+        $res = $this->service->appointmentAutoAssign($request->all());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'auto_assign'));
     }
 }

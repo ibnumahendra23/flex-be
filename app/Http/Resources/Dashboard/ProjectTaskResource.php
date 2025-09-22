@@ -30,8 +30,8 @@ class ProjectTaskResource extends BaseResource
     {
         return [
             'id' => $this->id,
-            'created_by' => $this->created_by,
-            'assign_to' => $this->assign_to,
+            'created_by' => $this->createdBy,
+            'assign_to' => $this->assignTo,
             'description' => $this->description,
             'expiration_date' => $this->expiration_date,
             'created_at' => $this->created_at,

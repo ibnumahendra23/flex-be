@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Resources\Dashboard;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class PortalQuoteResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'quote_number' => $this->quote_number,
+            'company_id' => $this->company_id,
+            'description' => $this->description ?? '',
+            'address' => $this->quoteAddresses,
+            'planned_start_date' => $this->planned_start_date->format('Y-m-d'),
+            'status' => $this->status,
+            'notes' => $this->notes,
+
+            'subtotal' => $this->subtotal,
+            'vat_amount' => $this->vat_amount,
+            'discount_amount' => $this->discount_amount,
+            'discount_type' => $this->discount_type,
+            'total_amount' => $this->total_amount,
+
+            'valid_until' => $this->valid_until?->format('Y-m-d'),
+            'sent_at' => $this->sent_at?->toISOString(),
+            'accepted_at' => $this->accepted_at?->toISOString(),
+            'rejected_at' => $this->rejected_at?->toISOString(),
+            'revised_at' => $this->revised_at?->toISOString(),
+            'is_expired' => $this->isExpired(),
+
+            'created_at' => $this->created_at?->toISOString(),
+            'updated_at' => $this->updated_at?->toISOString(),
+
+            'company' => $this->whenLoaded('company', fn() => [
+                'id' => $this->company->id,
+                'name' => $this->company->name,
+                'address' => $this->company->latest_address
+            ]),
+            'leads' => $this->whenLoaded(
+                'leads',
+                fn() =>
+                $this->leads->map(fn($lead) => [
+                    'id' => $lead->id,
+                    'name' => $lead->name,
+                    'email' => $lead->email,
+                    'phone' => $lead->phone,
+                ])
+            ),
+            'items' => QuoteItemResource::collection($this->whenLoaded('quoteItems')),
+            'attachments' => array_merge(
+                $this->company->quotation_attachments->toArray(),
+                $this->quoteAttachments->toArray()
+            ),
+        ];
+    }
+}

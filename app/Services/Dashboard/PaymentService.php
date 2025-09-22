@@ -2,6 +2,16 @@
 
 namespace App\Services\Dashboard;
 
+use App\Enums\InvoiceStatusEnum;
+use App\Enums\ReviewStatusEnum;
+use App\Mail\Lead\LeadReviewSend;
+use App\Mail\Subscription\InvoicePaymentFailed;
+use App\Mail\Subscription\TrialEndingSoon;
+use App\Models\Company;
+use App\Models\CompanyMailTemplate;
+use App\Models\Invoice;
+use App\Models\LeadReview;
+use App\Models\Subscription;
 use App\Repositories\Dashboard\Payment\PaymentRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -9,6 +19,8 @@ use Illuminate\Support\Facades\Log;
 use Stripe\Webhook;
 use Stripe\Stripe;
 use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Service for handling payment logic for companies, including Stripe webhook events.
@@ -77,6 +89,16 @@ class PaymentService
                 return $this->handleSetupIntentSucceeded($event->data->object);
             case 'payment_intent.succeeded':
                 return $this->handlePaymentIntentSucceeded($event->data->object);
+            case 'customer.subscription.created':
+                return $this->handleSubscriptionCompleted($event);
+            case 'customer.subscription.deleted':
+                return $this->handleSubscriptionDeleted($event);
+            case 'invoice.payment_succeeded':
+                return $this->handlePaymentInvoice($event);
+            case 'customer.subscription.trial_will_end':
+                return $this->handleTrialWillEnd($event);
+            case 'invoice.payment_failed':
+                return $this->handleInvoicePaymentFailed($event);
             default:
                 Log::info('Unhandled Stripe event type: ' . $event->type);
                 return response('Event type not handled', 200);
@@ -127,6 +149,92 @@ class PaymentService
     protected function handlePaymentIntentSucceeded($intent)
     {
         // You can implement invoice/receipt logic here if needed
+        return response('Webhook handled', 200);
+    }
+
+    public function handleSubscriptionCompleted($event)
+    {
+        $subscription = $event->data->object;
+        $company = Company::where('stripe_id', $subscription->customer)->first();
+
+        if (!$company) {
+            Log::error('Stripe webhook: Company not found for customer ' . $subscription->customer);
+            return response('Company not found', 404);
+        }
+
+        try {
+            // Update subscription status in the database
+            $company->subscriptions()->where('stripe_id', $subscription->id)->update([
+                'stripe_status' => $subscription->status,
+                'ends_at' => $subscription->current_period_end ? Carbon::createFromTimestamp($subscription->current_period_end) : null,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Stripe webhook: Error handling subscription completed: ' . $e->getMessage());
+            return response('Error during webhook handling', 500);
+        }
+
+        return response('Webhook handled', 200);
+    }
+
+    public function handlePaymentInvoice($payload)
+    {
+        $invoiceStripeId = $payload->data->object->id;
+
+        $invoice = Invoice::where('stripe_invoice_id', $invoiceStripeId)->first();
+
+        if (!$invoice) {
+            Log::error('Stripe webhook: Invoice not found for stripe_invoice_id ' . $invoiceStripeId);
+            return response('Invoice not found', 404);
+        }
+
+        $invoice->update([
+            'status' => InvoiceStatusEnum::PAID->value,
+            'paid_at' => now(),
+        ]);
+
+        $review = new LeadReview([
+            'lead_id' => $invoice->lead[0]->id,
+            'company_id' => $invoice->company_id,
+            'status' => ReviewStatusEnum::SENT->value
+        ]);
+
+        $review->save();
+
+        $mail = CompanyMailTemplate::where('company_id', $invoice->company_id)->where('type', 'review')->first();
+        $linkReview = env('FRONTEND_URL') . '/lead/' . $invoice->lead[0]->id . '/review/' . $review->id;
+
+        Mail::to($invoice->lead[0]->email)->queue(new LeadReviewSend($mail->subject, $mail->content, $linkReview));
+
+        return response('Webhook handled', 200);
+    }
+
+    public function handleSubscriptionDeleted($payload)
+    {
+        $subscription = Subscription::where('stripe_id', $payload->id)->first();
+        $subscription->stripe_status = $payload->data->object->status;
+
+        $subscription->save();
+
+        return response('Webhook handled', 200);
+    }
+
+    protected function handleTrialWillEnd($event)
+    {
+        Log::info('Handling trial will end event', $event);
+        $subscription = Subscription::where('stripe_id', $event->data->object->id)->first();
+
+        // Notify the user about the upcoming trial end
+        $company = Company::find($subscription->company_id)->with('package_items')->first();
+        Mail::to($company->email)->queue(new TrialEndingSoon($company));
+
+        return response('Webhook handled', 200);
+    }
+    protected function handleInvoicePaymentFailed($event)
+    {
+        // Notify the user about the invoice payment failed
+        $company = Company::where('stripe_id', $event->data->object->customer)->first();
+        Mail::to($company->email)->queue(new InvoicePaymentFailed($company));
+
         return response('Webhook handled', 200);
     }
 }

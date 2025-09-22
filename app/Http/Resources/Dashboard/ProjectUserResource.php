@@ -30,9 +30,11 @@ class ProjectUserResource extends BaseResource
         return [
             'id' => $this->id,
             'name' => $this->employee->user->name ?? '-',
+            'email' => $this->employee->user->email ?? '-',
+            'phone' => $this->employee->user->phone ?? '-',
             'role' => $this->employee->company_user_role->name ?? '-',
             'day_rate' => $this->employee->day_rate,
-            'number_of_day' => null,
+            'workdays' => $this->employee->work_days ?? '-',
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

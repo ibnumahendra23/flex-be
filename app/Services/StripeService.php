@@ -9,6 +9,7 @@ use Laravel\Cashier\PaymentMethod;
 use Laravel\Cashier\Subscription;
 use Stripe\SetupIntent;
 use App\Exceptions\TranslatableException;
+use Carbon\Carbon;
 
 /**
  * Service for handling Stripe payment and subscription logic for companies.
@@ -66,6 +67,26 @@ class StripeService
         return $company->newSubscription('default', $packageItem->stripe_price_id)
             ->trialDays($packageItem->trial_period)
             ->create($company->defaultPaymentMethod()->id);
+    }
+
+    public function addPeriodSubscription(Company $company): Subscription
+    {
+        $subscription = $company->subscription();
+        $stripe = new StripeClient(config('cashier.secret'));
+        
+        // Ambil tanggal trial akhir sekarang
+        $newEndDate = Carbon::parse($subscription->trial_ends_at);
+
+        // Update trial_end di Stripe
+        $stripe->subscriptions->update($subscription->stripe_id, [
+            'trial_end' => $newEndDate->timestamp,
+        ]);
+
+        // Update juga di database lokal (opsional biar sinkron dengan Stripe)
+        $subscription->trial_ends_at = $newEndDate;
+        $subscription->save();
+
+        return $subscription;
     }
 
     public function getStatusSubscription(Company $company): Subscription

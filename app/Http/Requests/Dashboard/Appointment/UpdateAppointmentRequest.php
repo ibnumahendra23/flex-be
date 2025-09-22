@@ -24,20 +24,24 @@ class UpdateAppointmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'leads' => ['required', 'array', 'min:1'],
+            'leads' => ['nullable', 'array', 'min:1', 'exists:leads,id'],
             'leads.*' => ['uuid'],
-            'dates.*' => ['required', 'array', 'min:1'],
-            'dates.*.date' => 'required|date',
-            'dates.*.time' => 'required|date_format:H:i:s',
+            'date' => 'nullable|date',
+            'company_agenda_id' => ['nullable', 'uuid'],
+            'company_team_id' => ['nullable', 'uuid'],
 
-            'team_id' => ['nullable', 'uuid'],
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'status' => ['required', Rule::enum(AppointmentStatusEnum::class)],
-            'appointment_type' => ['required', 'string', 'max:255'],
-            'assigned_user_id' => ['nullable', 'uuid'],
-            'priority' => ['nullable', 'integer', 'min:1', 'max:5'],
-            'estimated_duration' => ['nullable', 'numeric', 'min:0.5', 'max:24'],
+            'status' => ['nullable', Rule::enum(AppointmentStatusEnum::class)],
+            'appointment_type' => ['nullable', 'string', 'max:255'],
+            'pipeline_id' => ['nullable', 'uuid'],
+
+            'address.street' => ['nullable', 'string', 'max:255'],
+            'address.postal_code' => ['nullable', 'string', 'max:10'],
+            'address.house_number' => ['nullable', 'string', 'max:10'],
+            'address.house_number_addition' => ['nullable', 'string', 'max:10'],
+            'address.city' => ['nullable', 'string', 'max:255'],
+            'address.province' => ['nullable', 'string', 'max:255'],
         ];
     }
 

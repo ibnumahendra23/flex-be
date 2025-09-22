@@ -90,6 +90,7 @@ return new class extends Migration
             $table->decimal('day_rate', 15, 2)->nullable();
             $table->timestamp('joined_at')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('company_team_users', function (Blueprint $table) {
@@ -97,6 +98,7 @@ return new class extends Migration
             $table->foreignUuid('company_team_id')->constrained('company_teams')->cascadeOnDelete();
             $table->foreignUuid('company_user_id')->constrained('company_users')->cascadeOnDelete();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('company_user_permissions', function (Blueprint $table) {
@@ -134,6 +136,16 @@ return new class extends Migration
             $table->enum('status', ['invited', 'active', 'inactive'])->default('active');
             $table->timestamps();
         });
+        Schema::create('company_reputations', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->boolean('auto_sent_review')->default(true);
+            $table->integer('delay')->default(0);
+            $table->decimal('min_display_rating', 15, 2)->default(0);
+            $table->text('subject');
+            $table->text('mail_template');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -149,5 +161,6 @@ return new class extends Migration
         Schema::dropIfExists('company_teams');
         Schema::dropIfExists('company_domains');
         Schema::dropIfExists('companies');
+        Schema::dropIfExists('company_reputations');
     }
 };

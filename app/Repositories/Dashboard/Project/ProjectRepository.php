@@ -2,12 +2,16 @@
 
 namespace App\Repositories\Dashboard\Project;
 
+use App\Enums\InvoiceStatusEnum;
 use App\Enums\ProjectStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Models\Project;
 use App\Models\ProjectAppointment;
+use App\Models\ProjectCost;
 use App\Models\ProjectDocument;
+use App\Models\ProjectInvoice;
+use App\Models\ProjectLead;
 use App\Models\ProjectPhoto;
 use App\Models\ProjectStaff;
 use App\Models\ProjectTask;
@@ -21,6 +25,7 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function index($request): LengthAwarePaginator
     {
         $search  = $request->input('search');
+        $lead  = $request->input('lead');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
@@ -29,7 +34,7 @@ class ProjectRepository implements ProjectRepositoryInterface
         $mainCompany = $user->mainCompany();
         $query = Project::where('company_id', $mainCompany->id)->with('address', 'company')
         ->filter($filters)
-        ->search($search);
+        ->search($search, $lead);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -148,54 +153,26 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function createOrUpdateLeads(Project $project, array $input)
     {
-        $existingIds = $project->projectLeads->pluck('lead_id')->toArray();
-        $idTodelete = array_diff($existingIds, $input['leads']);
-        if (!empty($idTodelete)) {
-            $project->projectLeads()->whereIn('lead_id', $idTodelete)->delete();
-        }
         foreach ($input['leads'] as $itemId) {
-            if (!in_array($itemId, $existingIds)) {
-                $project->projectLeads()->create(['lead_id' => $itemId]);
-            }
+            $project->projectLeads()->create(['lead_id' => $itemId]);
         }
     }
     public function createOrUpdateQuotes(Project $project, array $input)
     {
-        $existingIds = $project->projectQuotes->pluck('quote_id')->toArray();
-        $idTodelete = array_diff($existingIds, $input['quotes']);
-        if (!empty($idTodelete)) {
-            $project->projectQuotes()->whereIn('quote_id', $idTodelete)->delete();
-        }
         foreach ($input['quotes'] as $itemId) {
-            if (!in_array($itemId, $existingIds)) {
-                $project->projectQuotes()->create(['quote_id' => $itemId]);
-            }
+            $project->projectQuotes()->create(['quote_id' => $itemId]);
         }
     }
     public function createOrUpdateAgreement(Project $project, array $input)
     {
-        $existingIds = $project->projectAgreements->pluck('agreement_id')->toArray();
-        $idTodelete = array_diff($existingIds, $input['agreements']);
-        if (!empty($idTodelete)) {
-            $project->projectAgreements()->whereIn('agreement_id', $idTodelete)->delete();
-        }
         foreach ($input['agreements'] as $itemId) {
-            if (!in_array($itemId, $existingIds)) {
-                $project->projectAgreements()->create(['agreement_id' => $itemId]);
-            }
+            $project->projectAgreements()->create(['agreement_id' => $itemId]);
         }
     }
     public function createOrUpdateInvoice(Project $project, array $input)
     {
-        $existingIds = $project->projectInvoices->pluck('invoice_id')->toArray();
-        $idTodelete = array_diff($existingIds, $input['invoices']);
-        if (!empty($idTodelete)) {
-            $project->projectInvoices()->whereIn('invoice_id', $idTodelete)->delete();
-        }
         foreach ($input['invoices'] as $itemId) {
-            if (!in_array($itemId, $existingIds)) {
-                $project->projectInvoices()->create(['invoice_id' => $itemId]);
-            }
+            $project->projectInvoices()->create(['invoice_id' => $itemId]);
         }
     }
     public function createOrUpdateStaffs(Project $project, array $input)
@@ -273,7 +250,7 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = $project->projectNotes();
+        $query = $project->projectNotes()->with('createdBy', 'assignTo');
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -296,7 +273,7 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function overviewProject(Project $project): Project
     {
-        $query = $project->load('address', 'project_leads.address');
+        $query = $project->load('address');
 
         $query->total_document_quote = $query->project_quotes->sum(function ($quote) {
             return $quote->quoteAttachments->count();
@@ -311,13 +288,27 @@ class ProjectRepository implements ProjectRepositoryInterface
 
         return $query;
     }
+
     public function detailSummary(Project $project): array
     {
+        $budget = $project->budget;
+
+        $totalRevenue =  $project->projectInvoices()->with('invoice')
+            ->whereHas('invoice', function ($query) {
+                $query->whereIn('status', [
+                    InvoiceStatusEnum::PAID->value,
+                    InvoiceStatusEnum::SENT->value
+                ]);
+            })->get()
+            ->sum('invoice.total_amount');
+
+        $totalCost = $project->costs()->sum('amount');
+
         return [
-            'budget' => $project->budget,
-            'income' => 0,
-            'costs' => 0,
-            'profit' => $project->profit,
+            'budget' => $budget,
+            'revenue' => $totalRevenue,
+            'costs' => (int) $totalCost,
+            'profit' => $totalRevenue - $totalCost,
         ];
     }
 
@@ -325,7 +316,7 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = $project->projectTasks();
+        $query = $project->projectTasks()->with('createdBy', 'assignTo');
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -388,7 +379,16 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function storeProjectUsers(Project $project, array $input): Collection
     {
-        return $project->projectStaffs()->createMany($input['staffs']);
+        foreach ($input['staffs'] as $value) {
+            $isAlreadyExists = $project->projectStaffs()->where('company_users_id', $value)->exists();
+            if ($isAlreadyExists) {
+                continue;
+            }
+            $project->projectStaffs()->create([
+                'company_users_id' => $value
+            ]);
+        };
+        return $project->fresh()->projectStaffs;
     }
     public function getUserByIds(array $ids): Collection
     {
@@ -470,12 +470,26 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = ProjectDocument::where('project_id', $project->id)->where('type', $request->type);
+        $query = ProjectDocument::where('project_id', $project->id);
+
+        if ($request->type === 'quote') {
+            $query->with('quoteAttachments');
+        }
+
+        if ($request->type === 'agreement') {
+            $query->with('agreementAttachments');
+        }
+
+        if ($request->type === 'invoice') {
+            $query->with('invoiceAttachments');
+        }
+
         if (!empty($sorts)) {
             $query->sorts($sorts);
         } else {
             $query->orderBy('created_at', 'desc');
         }
+
         return $query->paginate($perPage);
     }
 
@@ -537,7 +551,7 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = ProjectAppointment::where('project_id', $project->id);
+        $query = ProjectAppointment::where('project_id', $project->id)->with('appointment');
         if (!empty($sorts)) {
             $query->sorts($sorts);
         } else {
@@ -548,7 +562,16 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function storeProjectAppointments(Project $project, array $input): Collection
     {
-        return $project->projectAppointments()->createMany($input['appointments']);
+        foreach ($input['appointments'] as $value) {
+            $isAlreadyExists = $project->projectAppointments()->where('appointment_id', $value)->exists();
+            if ($isAlreadyExists) {
+                continue;
+            }
+            $project->projectAppointments()->create([
+                'appointment_id' => $value
+            ]);
+        };
+        return $project->fresh()->projectAppointments;
     }
     public function getAppoinmentByIds(array $ids): Collection
     {
@@ -567,12 +590,109 @@ class ProjectRepository implements ProjectRepositoryInterface
         return $project;
     }
 
+    public function listProjectCosts(Project $project, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = ProjectCost::where('project_id', $project->id)->with('cost');
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function storeProjectCosts(Project $project, array $input): Collection
+    {
+        foreach ($input['costs'] as $value) {
+            $isAlreadyExists = $project->projectCosts()->where('cost_id', $value)->exists();
+            if ($isAlreadyExists) {
+                continue;
+            }
+            $project->projectCosts()->create([
+                'cost_id' => $value
+            ]);
+        };
+        return $project->fresh()->projectCosts;
+    }
+    public function getCostByIds(array $ids): Collection
+    {
+        return ProjectCost::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyProjectCosts(ProjectCost $project, bool $force = false): ProjectCost
+    {
+        if ($force) {
+            $project->forceDelete();
+        } else {
+            $project->delete();
+        }
+
+        return $project;
+    }
+
+    public function listProjectLeads(Project $project, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        $query = ProjectLead::where('project_id', $project->id)->with('lead.address');
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function storeProjectLeads(Project $project, array $input): Collection
+    {
+        foreach ($input['leads'] as $value) {
+            $isAlreadyExists = $project->projectLeads()->where('lead_id', $value)->exists();
+            if ($isAlreadyExists) {
+                continue;
+            }
+            $project->projectLeads()->create([
+                'lead_id' => $value
+            ]);
+        };
+        return $project->fresh()->projectLeads;
+    }
+    public function getLeadByIds(array $ids): Collection
+    {
+        return ProjectLead::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyProjectLeads(ProjectLead $project, bool $force = false): ProjectLead
+    {
+        if ($force) {
+            $project->forceDelete();
+        } else {
+            $project->delete();
+        }
+
+        return $project;
+    }
+
     public function profitCalculation(Project $project): array
     {
+        $totalRevenue =  $project->projectInvoices()->with('invoice')
+            ->whereHas('invoice', function ($query) {
+                $query->whereIn('status', [
+                    InvoiceStatusEnum::PAID->value,
+                    InvoiceStatusEnum::SENT->value
+                ]);
+            })->get()
+            ->sum('invoice.total_amount');
+
+        $totalCost = $project->costs()->sum('amount');
+
         return [
-            'income' => 0,
-            'cost' => 0,
-            'profit' => 0,
+            'revenue' => $totalRevenue,
+            'costs' => (int) $totalCost,
+            'profit' => $totalRevenue - $totalCost,
             'financial_overview' => [],
             'cost_specification' => [],
         ];

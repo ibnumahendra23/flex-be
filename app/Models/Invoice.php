@@ -70,7 +70,14 @@ class Invoice extends Model
         'total_inc_vat',
         'sent_at',
         'paid_at',
-        'total_amount'
+        'total_amount',
+        'signature_customer',
+        'accepted_at',
+        'rejected_at',
+        'revised_at',
+        'pipeline_id',
+        'stripe_invoice_id',
+        'hosted_invoice_url'
     ];
 
     protected $casts = [
@@ -82,6 +89,10 @@ class Invoice extends Model
         'subtotal' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'total_inc_vat' => 'decimal:2',
+    ];
+
+    protected $hidden = [
+        'stripe_invoice_id'
     ];
 
     public function company(): BelongsTo
@@ -124,6 +135,16 @@ class Invoice extends Model
         return $this->hasMany(InvoiceAttachment::class);
     }
 
+    public function invoiceRevisions(): HasMany
+    {
+        return $this->hasMany(InvoiceRevision::class);
+    }
+
+    public function activities()
+    {
+        return $this->morphMany(LeadActivity::class, 'activityable');
+    }
+
     // public function calculateTotals(): void
     // {
     //     $this->subtotal = $this->items->sum('total_price');
@@ -153,9 +174,9 @@ class Invoice extends Model
             if (empty($invoice->invoice_number)) {
                 $invoice->invoice_number = self::generateInvoiceNumber();
             }
-            if (empty($invoice->expiration_date)) {
-                $invoice->expiration_date = now()->addDays(30)->format('Y-m-d');
-            }
+            // if (empty($invoice->expiration_date)) {
+            //     $invoice->expiration_date = now()->addDays(30)->format('Y-m-d');
+            // }
         });
 
     }
@@ -192,25 +213,68 @@ class Invoice extends Model
         return $query;
     }
 
-    public function scopeSearch(Builder $query, ?string $search): Builder
+    public function scopeSearch(Builder $query, ?string $search, ?string $leadId): Builder
     {
         if (strlen(trim($search)) === 0) {
             return $query;
         }
 
-        $search  = str_replace(',', '.', $search);
+        // Kalau ada search
+        if ($search !== '') {
+            $search  = str_replace(',', '.', $search);
 
-        return $query->where(function (Builder $q) use ($search) {
-            $q->where(function ($q) use ($search) {
-                $q->where('invoice_number', 'like', "%{$search}%")
-                  ->orWhere('total_inc_vat', 'like', "%{$search}%")
-                  ->orWhere('payment_date', 'like', "%{$search}%")
-                  ->orWhere('expiration_date', 'like', "%{$search}%")
-                  ->orWhereHas('lead', function ($leadQuery) use ($search) {
-                      $leadQuery->where('name', 'like', "%{$search}%")
-                               ->orWhere('email', 'like', "%{$search}%");
-                  });
+            $query->where(function (Builder $q) use ($search) {
+                $q->where(function ($q) use ($search) {
+                    $q->where('invoice_number', 'like', "%{$search}%")
+                    ->orWhere('total_inc_vat', 'like', "%{$search}%")
+                    ->orWhere('payment_date', 'like', "%{$search}%")
+                    ->orWhere('expiration_date', 'like', "%{$search}%")
+                    ->orWhereHas('lead', function ($leadQuery) use ($search) {
+                        $leadQuery->where('name', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%")
+                                ->orWhere('leads.id',"{$search}");
+                    });
+                });
             });
-        });
+        }
+        // Kalau ada leadId
+        if (!is_null($leadId)) {
+            $query->whereHas('leads', function (Builder $leadQuery) use ($leadId) {
+                $leadQuery->where('leads.id', '=', $leadId);
+            });
+        }
+
+        return $query;
+    }
+
+    public function send(): void
+    {
+        $this->update([
+            'status' => InvoiceStatusEnum::SENT,
+            'sent_at' => now(),
+        ]);
+    }
+    public function accept(): void
+    {
+        $this->update([
+            'status' => InvoiceStatusEnum::ACCEPTED,
+            'accepted_at' => now(),
+        ]);
+    }
+
+    public function reject(): void
+    {
+        $this->update([
+            'status' => InvoiceStatusEnum::REJECTED,
+            'rejected_at' => now(),
+        ]);
+    }
+    
+    public function revise(): void
+    {
+        $this->update([
+            'status' => InvoiceStatusEnum::REVISED,
+            'revised_at' => now(),
+        ]);
     }
 }

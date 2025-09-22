@@ -3,9 +3,14 @@
 namespace App\Repositories\Dashboard\Appointment;
 
 use App\Exceptions\TranslatableException;
+use App\Mail\Appointment\AppointmentSend;
 use App\Models\Appointment;
+use App\Models\AppointmentDate;
+use App\Models\AppointmentNote;
 use App\Models\AppointmentTask;
 use App\Models\Company;
+use App\Models\CompanyAgenda;
+use App\Models\CompanyMailTemplate;
 use App\Models\CompanyTeam;
 use App\Models\Lead;
 use App\Models\User;
@@ -15,79 +20,104 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class AppointmentRepository implements AppointmentRepositoryInterface
 {
     /**
      * Get paginated appointments with filters
      */
-    public function index(Request $request): LengthAwarePaginator
+    public function index(Request $request): array
     {
+        $type = $request->input('type');
+        $lead  = $request->input('lead');
+        $filters = (array) $request->input('filters', []);
+        $search = $request->input('search');
         $user = Auth::user();
-        $companyId = $user->company_id;
-        
-        $query = Appointment::query()
-            ->whereHas('lead', function ($query) use ($companyId) {
-                $query->where('company_id', $companyId);
+        $company = $user->mainCompany();
+
+        // Ambil data appointment dengan relasi team
+        $appointments = Appointment::where('company_id', $company->id)
+            ->with(['team', 'address', 'time'])
+            ->whereHas('team', function ($q) use ($type) {
+                $q->where('type', $type);
             })
-            ->with(['lead', 'team', 'assignedUser', 'confirmedBy']);
+            ->filter($filters)
+            ->search($search, $lead)
+            ->get();
 
-        // Apply filters
-        $filters = $request->all();
-        
-        if (!empty($filters['status'])) {
-            $query->byStatus($filters['status']);
-        }
+        $result = [];
 
-        if (!empty($filters['team_type'])) {
-            $query->byTeamType($filters['team_type']);
-        }
+        foreach ($appointments as $appointment) {
+            $team = $appointment->team;
+            $teamId = $team->id;
+            $date = $appointment->date;
+            $time = $appointment->time;
 
-        if (!empty($filters['team_id'])) {
-            $query->byTeam($filters['team_id']);
-        }
+            if (!isset($result[$teamId])) {
+                $result[$teamId] = [
+                    'team_id' => $teamId,
+                    'team_name' => $team->name,
+                    'team_color' => $team->color ?? '#cccccc',
+                    'slot_date' => [],
+                    'created_at' => $team->created_at,
+                    'updated_at' => $team->updated_at,
+                ];
+            }
 
-        if (!empty($filters['assigned_user_id'])) {
-            $query->byAssignedUser($filters['assigned_user_id']);
-        }
+            // Inisialisasi slot tanggal
+            $slotIndex = collect($result[$teamId]['slot_date'])->search(fn ($s) => $s['date'] === $date);
 
-        if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
-            $query->byDateRange($filters['start_date'], $filters['end_date']);
-        }
+            if ($slotIndex === false) {
+                $result[$teamId]['slot_date'][] = [
+                    'date' => $date,
+                    'slot_times' => [],
+                ];
+                $slotIndex = count($result[$teamId]['slot_date']) - 1;
+            }
 
-        if (isset($filters['is_confirmed'])) {
-            if ($filters['is_confirmed']) {
-                $query->confirmed();
+            $slotItems =& $result[$teamId]['slot_date'][$slotIndex]['slot_times'];
+
+            // Cek apakah waktu ini sudah ada
+            $timeIndex = collect($slotItems)->search(fn ($s) => $s['time'] === $time);
+
+            if ($timeIndex === false) {
+                $slotItems[] = [
+                    'time' => $time,
+                    'appointments' => [[
+                        'id' => $appointment->id,
+                        'title' => $appointment->title,
+                        'description' => $appointment->description,
+                        'status' => $appointment->status,
+                        'appointment_type' => $appointment->appointment_type,
+                        'created_at' => $appointment->created_at,
+                        'updated_at' => $appointment->updated_at,
+                        'address' => $appointment->address ?? null,
+                    ]],
+                ];
             } else {
-                $query->unconfirmed();
+                $slotItems[$timeIndex]['appointments'][] = [
+                    'id' => $appointment->id,
+                    'title' => $appointment->title,
+                    'description' => $appointment->description,
+                    'status' => $appointment->status,
+                    'appointment_type' => $appointment->appointment_type,
+                    'created_at' => $appointment->created_at,
+                    'updated_at' => $appointment->updated_at,
+                    'address' => $appointment->address ?? null,
+                ];
             }
         }
 
-        if (!empty($filters['priority'])) {
-            $query->where('priority', $filters['priority']);
-        }
-
-        if (!empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('lead', function ($leadQuery) use ($search) {
-                    $leadQuery->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%");
-                })
-                ->orWhere('notes', 'like', "%{$search}%")
-                ->orWhere('title', 'like', "%{$search}%");
-            });
-        }
-
-        return $query->orderBy('date', 'asc')
-                    ->orderBy('start_time', 'asc')
-                    ->paginate($request->input('per_page', 20));
+        return array_values($result);
     }
+
+
 
     public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator
     {
         $search  = $request->input('search');
+        $lead  = $request->input('lead');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
@@ -98,10 +128,11 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
-        // dd($team->id);
-        $query = Appointment::where('company_id', $mainCompany->id)->where('company_team_id', $team->id)->with('lead.address', 'appointmentDates')
+        $query = Appointment::where('company_id', $mainCompany->id)
+        ->where('company_team_id', $team->id)
+        ->with('lead.address', 'time')
         ->filter($filters)
-        ->search($search);
+        ->search($search, $lead);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -111,12 +142,33 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         return $query->paginate($perPage);
     }
 
+    public function listAppointmentDays(Request $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+        $teamId = $request->input('company_team_id');
+        $date = $request->input('date');
+        
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+        $query = Appointment::where('company_id', $mainCompany->id)
+        ->with(['lead.address', 'address', 'time', 'team'])
+        ->whereDate('date', $date);
+
+        if (!empty($teamId)) {
+            $query->where('company_team_id', $teamId);
+        }else{
+            $query->whereNull('company_team_id');
+        };
+
+        return $query->paginate($perPage);
+    }
+
     /**
      * Get appointment by ID
      */
     public function show($id): Appointment
     {
-        return Appointment::with(['lead.address', 'appointmentDates'])
+        return Appointment::with(['lead.address', 'address', 'time', 'team'])
             ->findOrFail($id);
     }
 
@@ -128,51 +180,57 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         $user = Auth::user();
         $companyId = $user->mainCompany()->id;
 
-        
-        // Check for scheduling conflicts
-        // $this->checkSchedulingConflicts($data);
-
         return DB::transaction(function () use ($data, $companyId) {
-            $data['company_id'] = $companyId;
-            
-            $appointment = Appointment::create($data);
+            $appointments = collect($data['dates'])->map(function ($value) use ($data, $companyId) {
+                $appointment = Appointment::create([
+                    'company_id' => $companyId,
+                    'title' => $data['title'],
+                    'description' => $data['description'] ?? null,
+                    'status' => $data['status'],
+                    'appointment_type' => $data['appointment_type'],
+                    'assigned_user_id' => $data['assigned_user_id'] ?? null,
+                    'company_team_id' => $value['company_team_id'] ?? null,
+                    'date' => Carbon::parse($value['date'])->format('Y-m-d'),
+                    'company_agenda_id' => $value['company_agenda_id'] ?? null
+                ]);
 
-            if (!empty($data['leads'])) {
-                foreach ($data['leads'] as $value) {
-                    $appointment->appointmentLeads()->create([
-                        'lead_id' => $value
-                    ]);
-                };
-            }
-
-            foreach ($data['dates'] as $value) {
-                if (!empty($value['date']) && !empty($value['time'])) {
-                    // dd(Carbon::parse($value['time'])->format('H:i:s'));
-                    $appointment->appointmentDates()->create([
-                        'company_team_id' => $value['team_id'],
-                        'date' => Carbon::parse($value['date'])->format('Y-m-d'),
-                        'time' => Carbon::parse($value['time'])->format('H:i:s'),
-                    ]);
+                if (!empty($data['address'])) {
+                    $appointment->address()->create($data['address']);
                 }
-            }
+
+                if (!empty($data['leads'])) {
+                    $appointment->appointmentLeads()->createMany(
+                        collect($data['leads'])->map(fn($leadId) => ['lead_id' => $leadId])
+                    );
+
+                    $lead = Lead::where('id', $data['leads'][0])->with('company')->first();
+                    $mailTemplate = CompanyMailTemplate::where('type', 'appointment')->where('company_id', $companyId)->first();
+                    Mail::to($lead->email)->queue(new AppointmentSend($lead, $appointment, $mailTemplate));
+                }
+
+                $appointment->activities()->create([
+                    'type' => 'appointment',
+                    'lead_id' => $data['leads'][0]
+                ]);
+                return $appointment;
+            });
 
 
-            
-            return $appointment->load(['lead.address', 'appointmentDates']);
+
+            return $appointments->first()->load(['lead.address', 'address', 'time', 'team']);
         });
     }
 
     /**
      * Update appointment
      */
-    public function update($id, array $data): Appointment
+    public function update(Appointment $appointment, array $data): Appointment
     {
-        $appointment = $this->show($id);
         
         // Check for scheduling conflicts if time/date changed
-        if (isset($data['date']) || isset($data['start_time']) || isset($data['end_time'])) {
-            $this->checkSchedulingConflicts($data, $appointment->id);
-        }
+        // if (isset($data['date']) || isset($data['start_time']) || isset($data['end_time'])) {
+        //     $this->checkSchedulingConflicts($data, $appointment->id);
+        // }
 
         $appointment->update($data);
 
@@ -190,19 +248,24 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             }
         }
 
-        // update appointment dates
-        if (!empty($data['dates'])) {
-            $appointment->appointmentDates()->delete();
-            foreach ($data['dates'] as $value) {
-                $appointment->appointmentDates()->create([
-                    'company_team_id' => $value['team_id'],
-                    'date' => Carbon::parse($value['date'])->format('Y-m-d'),
-                    'time' => Carbon::parse($value['time'])->format('H:i:s'),
-                ]);
+        // update appointment address
+            if (!empty($data['address']['street']) && !empty($data['address']['postal_code']) && !empty($data['address']['house_number']) && !empty($data['address']['city'])) {
+                $agreementAddress = $appointment->address()->first();
+                if (!$agreementAddress) {
+                    $appointment->address()->create([
+                        'street' => $data['address']['street'],
+                        'postal_code' => $data['address']['postal_code'],
+                        'house_number' => $data['address']['house_number'],
+                        'house_number_addition' => $data['address']['house_number_addition'] ?? null,
+                        'city' => $data['address']['city'],
+                        'province' => $data['address']['province'] ?? null,
+                    ]);
+                } else {
+                    $agreementAddress->update($data['address']);
+                }
             }
-        }
         
-        return $appointment->fresh(['lead', 'appointmentDates']);
+        return $appointment->first()->load(['lead.address', 'address', 'time', 'team']);
     }
 
     public function getByIds(array $ids): Collection
@@ -428,24 +491,6 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     }
 
     /**
-     * Bulk update appointments
-     */
-    public function bulkUpdate(array $appointments): Collection
-    {
-        $updatedAppointments = collect();
-
-        DB::transaction(function () use ($appointments, &$updatedAppointments) {
-            foreach ($appointments as $appointmentData) {
-                $appointment = $this->show($appointmentData['id']);
-                $this->update($appointment->id, $appointmentData);
-                $updatedAppointments->push($appointment->fresh());
-            }
-        });
-
-        return $updatedAppointments;
-    }
-
-    /**
      * Check for scheduling conflicts
      */
     private function checkSchedulingConflicts(array $data, $excludeId = null): void
@@ -614,5 +659,98 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         return AppointmentTask::withTrashed()
         ->whereIn('id', $ids)
         ->get();
+    }
+
+    public function listAppointmentNotes(Appointment $appointment, $request): LengthAwarePaginator
+    {
+        $perPage = $request->input('per_page', 10);
+
+        if (!Appointment::where('id', $appointment->id)->exists()) {
+            throw new \Exception('Team not found');
+        }
+
+        $query = AppointmentNote::where('appointment_id', $appointment->id);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+    public function storeAppointmentNote(Appointment $appointment, array $input): AppointmentNote
+    {
+        if (!Appointment::where('id', $appointment->id)->exists()) {
+            throw new \Exception('Appointment not found');
+        }
+
+        $input['appointment_id'] = $appointment->id;
+        $input['created_by'] = Auth::user()->id;
+        return AppointmentNote::create($input);
+    }
+    public function getAppointmentNoteByIds(array $ids): Collection
+    {
+        return AppointmentNote::withTrashed()
+        ->whereIn('id', $ids)
+        ->get();
+    }
+    public function destroyAppointmentNotes(AppointmentNote $note, bool $force = false): AppointmentNote
+    {
+        
+        if ($force) {
+            $note->forceDelete();
+        } else {
+            $note->delete();
+        }
+
+        return $note;
+    }
+
+    public function appointmentAutoAssign(array $input): Collection
+    {
+        $user = Auth::user();
+        $companyId = $user->mainCompany()->id;
+        return DB::transaction(function () use($companyId, $input){
+            // Step 1: Get all unassigned appointments
+            $unassignedAppointments = Appointment::where('company_id', $companyId)
+                ->whereDate('date', $input['date'])
+                ->whereNull('company_team_id')
+                ->get();
+
+            // Step 2: Get all teams
+            $teams = CompanyTeam::where('company_id', $companyId)->get();
+
+            if ($teams->isEmpty()) {
+                throw new \Exception("Tidak ada team yang tersedia.");
+            }
+
+            // Step 3: Create a mapping of appointments count per team
+            $teamLoad = Appointment::select('company_team_id', DB::raw('count(*) as total'))
+                ->whereNotNull('company_team_id')
+                ->groupBy('company_team_id')
+                ->pluck('total', 'company_team_id')
+                ->toArray();
+
+            // Add teams without appointments to the array
+            foreach ($teams as $team) {
+                if (!isset($teamLoad[$team->id])) {
+                    $teamLoad[$team->id] = 0;
+                }
+            }
+
+            // Step 4: Loop through appointments and assign to the team with the smallest load
+            foreach ($unassignedAppointments as $appointment) {
+                // Get the team with the least number of appointments
+                $teamId = collect($teamLoad)->sort()->keys()->first();
+
+                // Assign the appointment to that team
+                $appointment->update(['company_team_id' => $teamId]);
+
+                // Update the team's load count
+                $teamLoad[$teamId]++;
+            }
+
+            return $unassignedAppointments;
+        });
     }
 }

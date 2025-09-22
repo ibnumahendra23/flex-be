@@ -36,7 +36,7 @@ class CompanyTeamResource extends BaseResource
             'type' => $this->type,
             'company_users' => $this->whenLoaded('company_team_users', function () {
                 return $this->company_team_users->pluck('company_user')->map(function ($companyUser) {
-                    return $companyUser;
+                    return $companyUser->user;
                 });
             }),
             'created_at' => $this->created_at,

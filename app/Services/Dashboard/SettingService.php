@@ -31,12 +31,14 @@ use App\Models\CompanyAgendaColor;
 use App\Models\CompanyAgreementAttachment;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyMailTemplate;
+use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
 use App\Models\Role;
 use App\Models\WorkAgreement;
 use App\Models\WorkDay;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -231,6 +233,7 @@ class SettingService
         $this->repository->createDefaultWorkAgreement($company);
         $company->stripeCreateCustomer();
         $this->repository->assignDefaultRoleToCompanyUser($company);
+        $this->repository->createDefaultReputation($company);
 
         return $company->fresh(['company_addresses']);
     }
@@ -486,9 +489,21 @@ class SettingService
         return $this->repository->updateEmployeeUser($input);
     }
 
-    public function deleteEmployeeUser(User $user): User
+    public function removeTeamEmployee(CompanyTeam $data, array $ids, bool $force = false): Collection
     {
-        return $this->repository->deleteEmployeeUser($user);
+        if (!$data) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.TEAM.NOT_FOUND',
+                'api.ERROR.TEAM.NOT_FOUND',
+            );
+        }
+        $leads = $this->repository->getCompanyTeamUserByIds($ids);
+        foreach ($leads as $lead) {
+            $this->repository->removeTeamEmployee($lead, $force);
+        }
+        
+        return $leads;
     }
 
     public function listCompanyAgenda(Request $request): LengthAwarePaginator
@@ -698,5 +713,36 @@ class SettingService
         }
 
         return $this->repository->updateSignature($company, $input);
+    }
+
+    public function listReputation(): CompanyReputation
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->listReputation($company);
+    }
+
+    public function updateReputation(array $input): CompanyReputation
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+
+        return $this->repository->updateReputation($company, $input);
     }
 }

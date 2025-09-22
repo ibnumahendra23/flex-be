@@ -57,6 +57,7 @@ class UpdateLeadRequest extends BaseRequest
             'address.city' => ['required', 'string', 'max:255'],
             'address.province' => ['required', 'string', 'max:255'],
             'status' => ['nullable', Rule::enum(LeadStatusEnum::class)],
+            'source' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

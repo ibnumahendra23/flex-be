@@ -2,6 +2,8 @@
 
 use App\Exceptions\TranslatableException;
 use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\IsAdmin;
+use App\Http\Middleware\IsOwnerCompany;
 use App\Http\Middleware\Localize;
 use Bepsvpt\SecureHeaders\SecureHeadersMiddleware;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -24,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__ . '/../routes/web.php',
         api: __DIR__ . '/../routes/api.php',
         commands: __DIR__ . '/../routes/console.php',
+        channels: __DIR__ . '/../routes/channels.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
@@ -71,6 +74,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // 'block-in-production' => BlockInProduction::class,
             'verified'            => EnsureEmailIsVerified::class,
             'localize' => Localize::class,
+            'admin' => IsAdmin::class,
+            'owner-company' => IsOwnerCompany::class,
             // 'throttle_login'      => ThrottleLogin::class,
         ]);
     })

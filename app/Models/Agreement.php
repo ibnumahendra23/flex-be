@@ -30,7 +30,13 @@ class Agreement extends Model
         'discount_type',
         'total_inc_vat',
         'total_amount',
-        'general_term_conditions'
+        'general_term_conditions',
+        'customer_signature',
+        'reject_reason',
+        'accepted_at',
+        'rejected_at',
+        'revised_at',
+        'sent_at'
     ];
 
     protected $casts = [
@@ -48,7 +54,7 @@ class Agreement extends Model
         return $this->belongsTo(Company::class);
     }
 
-    public function agremeentLeads(): HasMany
+    public function agreementLeads(): HasMany
     {
         return $this->hasMany(AgreementLead::class);
     }
@@ -68,7 +74,7 @@ class Agreement extends Model
         return $this->belongsToMany(Quote::class, 'agreement_quotes', 'agreement_id', 'quote_id');
     }
 
-    public function agremeentItems(): HasMany
+    public function agreementItems(): HasMany
     {
         return $this->hasMany(AgreementItem::class);
     }
@@ -91,6 +97,16 @@ class Agreement extends Model
     public function agreementAddress(): HasOne
     {
         return $this->hasOne(AgreementAddress::class);
+    }
+
+    public function agreementRevisions(): HasMany
+    {
+        return $this->hasMany(AgreementRevision::class);
+    }
+
+    public function activities()
+    {
+        return $this->morphMany(LeadActivity::class, 'activityable');
     }
 
     // Scopes
@@ -136,7 +152,7 @@ class Agreement extends Model
      */
     public function calculateTotals(): void
     {
-        $items = $this->agremeentItems;
+        $items = $this->agreementItems;
         
         $subtotal = $items->sum('total');
         $taxAmount = $subtotal * ($this->tax_rate / 100);
@@ -187,24 +203,35 @@ class Agreement extends Model
     /**
      * Apply a free-text search across name/email/phone.
      */
-    public function scopeSearch(Builder $query, ?string $search): Builder
+    public function scopeSearch(Builder $query, ?string $search, ?string $leadId): Builder
     {
         if (strlen(trim($search)) === 0) {
             return $query;
         }
 
-        $search  = str_replace(',', '.', $search);
+        // Kalau ada search
+        if ($search !== '') {
+            $search  = str_replace(',', '.', $search);
 
-        return $query->where(function (Builder $q) use ($search) {
-            $q->where('agreement_number', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%")
-                ->orWhere('start_date', 'like', "%{$search}%")
-                ->orWhere('total_inc_vat', 'like', "%{$search}%")
-                ->orWhere('subtotal', 'like', "%{$search}%")
-                ->orWhereHas('lead', function ($qa) use ($search) {
-                    $qa->where('name', 'like', "%{$search}%");
-                });
-        });
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('agreement_number', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('start_date', 'like', "%{$search}%")
+                    ->orWhere('total_inc_vat', 'like', "%{$search}%")
+                    ->orWhere('subtotal', 'like', "%{$search}%")
+                    ->orWhereHas('lead', function ($qa) use ($search) {
+                        $qa->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+        // Kalau ada leadId
+        if (!is_null($leadId)) {
+            $query->whereHas('leads', function (Builder $leadQuery) use ($leadId) {
+                $leadQuery->where('leads.id', '=', $leadId);
+            });
+        }
+
+        return $query;
     }
 
     /**
@@ -220,5 +247,37 @@ class Agreement extends Model
         }
 
         return $query;
+    }
+
+    public function send(): void
+    {
+        $this->update([
+            'status' => AgreementStatusEnum::SENT,
+            'sent_at' => now(),
+        ]);
+    }
+
+    public function accept(): void
+    {
+        $this->update([
+            'status' => AgreementStatusEnum::ACCEPTED,
+            'accepted_at' => now(),
+        ]);
+    }
+
+    public function reject(): void
+    {
+        $this->update([
+            'status' => AgreementStatusEnum::REJECTED,
+            'rejected_at' => now(),
+        ]);
+    }
+    
+    public function revise(): void
+    {
+        $this->update([
+            'status' => AgreementStatusEnum::REVISED,
+            'revised_at' => now(),
+        ]);
     }
 }

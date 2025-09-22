@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Models\Quote;
 use App\Models\Invoice;
 use App\Enums\QuoteStatusEnum;
+use App\Models\Lead;
 use App\Repositories\Dashboard\Quote\QuoteRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -71,17 +72,17 @@ class QuoteService
     /**
      * Send quote
      */
-    public function send($id): Quote
+    public function send(Quote $data, array $input): Quote
     {
-        return $this->repository->send($id);
+        return $this->repository->send($data, $input);
     }
 
     /**
      * Update quote status
      */
-    public function updateStatus($id, QuoteStatusEnum $status): Quote
+    public function updateStatus(Quote $data, QuoteStatusEnum $status): Quote
     {
-        return $this->repository->updateStatus($id, $status);
+        return $this->repository->updateStatus($data, $status);
     }
 
     /**
@@ -130,5 +131,25 @@ class QuoteService
     public function markExpired(): int
     {
         return $this->repository->markExpired();
+    }
+
+    public function portalQuote(string $lead, string $quote): Quote
+    {
+        return $this->repository->portalQuote($lead, $quote);
+    }
+
+    public function portalQuoteStatus(string $lead, string $quote, array $input): Quote
+    {
+        return $this->repository->portalQuoteStatus($lead, $quote, $input);
+    }
+
+    public function portalQuoteRevision(string $lead, string $quote, array $input): Quote
+    {
+        return $this->repository->portalQuoteRevision($lead, $quote, $input);
+    }
+
+    public function listPortalQuote(Lead $lead, Request $request): LengthAwarePaginator
+    {
+        return $this->repository->listPortalQuote($lead, $request);
     }
 }

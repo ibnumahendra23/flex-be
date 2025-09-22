@@ -15,8 +15,12 @@ return new class extends Migration
         Schema::create('invoices', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('invoice_number')->unique();
+            $table->string('stripe_invoice_id')->nullable()->unique();
+            $table->string('hosted_invoice_url')->nullable();
             $table->foreignUuid('project_id')->nullable()->constrained('projects')->nullOnDelete();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->uuid('pipeline_id')->nullable();
+            $table->uuid('appointment_id')->nullable();
             $table->text('description')->nullable();
             $table->date('payment_date')->nullable();
             $table->date('expiration_date')->nullable();
@@ -29,9 +33,13 @@ return new class extends Migration
             $table->enum('discount_type', ['percentage', 'fixed'])->default('percentage');
             $table->decimal('total_inc_vat', 15, 2)->default(0);
             $table->decimal('total_amount', 15, 2)->default(0);
+            $table->string('signature_customer')->nullable();
 
             $table->timestamp('sent_at')->nullable();
             $table->timestamp('paid_at')->nullable();
+            $table->timestamp('accepted_at')->nullable();
+            $table->timestamp('rejected_at')->nullable();
+            $table->timestamp('revised_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -62,6 +70,13 @@ return new class extends Migration
             $table->longText('path');
             $table->timestamps();
         });
+
+        Schema::create('invoice_revisions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('invoice_id')->constrained('invoices')->onDelete('cascade');
+            $table->longText('note');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -73,5 +88,6 @@ return new class extends Migration
         Schema::dropIfExists('invoice_addresses');
         Schema::dropIfExists('invoice_leads');
         Schema::dropIfExists('invoice_attachments');
+        Schema::dropIfExists('invoice_revisions');
     }
 };

@@ -3,6 +3,8 @@
 namespace App\Services\Dashboard;
 
 use App\Models\Appointment;
+use App\Models\AppointmentDate;
+use App\Models\AppointmentNote;
 use App\Models\AppointmentTask;
 use App\Models\CompanyTeam;
 use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
@@ -23,7 +25,7 @@ class AppointmentService
     /**
      * Get paginated appointments
      */
-    public function index(Request $request): LengthAwarePaginator
+    public function index(Request $request): array
     {
         return $this->repository->index($request);
     }
@@ -31,6 +33,11 @@ class AppointmentService
     public function listAppointmentTeams(CompanyTeam $team, Request $request): LengthAwarePaginator
     {
         return $this->repository->listAppointmentTeams($team, $request);
+    }
+
+    public function listAppointmentDays(Request $request): LengthAwarePaginator
+    {
+        return $this->repository->listAppointmentDays($request);
     }
 
     /**
@@ -52,9 +59,9 @@ class AppointmentService
     /**
      * Update appointment
      */
-    public function update($id, array $data): Appointment
+    public function update(Appointment $appointment, array $data): Appointment
     {
-        return $this->repository->update($id, $data);
+        return $this->repository->update($appointment, $data);
     }
 
     /**
@@ -122,11 +129,6 @@ class AppointmentService
     /**
      * Bulk update appointments
      */
-    public function bulkUpdate(array $appointments): Collection
-    {
-        return $this->repository->bulkUpdate($appointments);
-    }
-
     public function listAppointmentTasks(CompanyTeam $team_id, $request): LengthAwarePaginator
     {
         return $this->repository->listAppointmentTasks($team_id, $request);
@@ -152,5 +154,33 @@ class AppointmentService
         }
         
         return $tasks;
+    }
+
+    public function listAppointmentNotes(Appointment $data, $request): LengthAwarePaginator
+    {
+        return $this->repository->listAppointmentNotes($data, $request);
+    }
+
+    public function storeAppointmentNote(Appointment $data, array $input): AppointmentNote
+    {
+        return $this->repository->storeAppointmentNote($data, $input);
+    }
+    public function destroyAppointmentNotes(Appointment $data, array $ids, bool $force = false): Collection
+    {
+        if (!Appointment::where('id', $data->id)->exists()) {
+            throw new \Exception('Appointment not found');
+        }
+
+        $notes = $this->repository->getAppointmentNoteByIds($ids);
+        foreach ($notes as $note) {
+            $this->repository->destroyAppointmentNotes($note, $force);
+        }
+        
+        return $notes;
+    }
+
+    public function appointmentAutoAssign(array $input): Collection
+    {
+        return $this->repository->appointmentAutoAssign($input);
     }
 }

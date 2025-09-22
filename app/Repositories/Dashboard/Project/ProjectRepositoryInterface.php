@@ -5,7 +5,9 @@ namespace App\Repositories\Dashboard\Project;
 use App\Models\Project;
 use App\Models\ProjectAppoinment;
 use App\Models\ProjectAppointment;
+use App\Models\ProjectCost;
 use App\Models\ProjectDocument;
+use App\Models\ProjectLead;
 use App\Models\ProjectPhoto;
 use App\Models\ProjectStaff;
 use App\Models\ProjectTask;
@@ -53,4 +55,16 @@ interface ProjectRepositoryInterface
     public function storeProjectAppointments(Project $project, array $input): Collection;
     public function getAppoinmentByIds(array $ids): Collection;
     public function destroyProjectAppointments(ProjectAppointment $project, bool $force = false): ProjectAppointment;
+
+    public function listProjectCosts(Project $project, $request): LengthAwarePaginator;
+    public function storeProjectCosts(Project $project, array $input): Collection;
+    public function getCostByIds(array $ids): Collection;
+    public function destroyProjectCosts(ProjectCost $project, bool $force = false): ProjectCost;
+
+    public function listProjectLeads(Project $project, $request): LengthAwarePaginator;
+    public function storeProjectLeads(Project $project, array $input): Collection;
+    public function getLeadByIds(array $ids): Collection;
+    public function destroyProjectLeads(ProjectLead $project, bool $force = false): ProjectLead;
+
+    public function profitCalculation(Project $project): array;
 }

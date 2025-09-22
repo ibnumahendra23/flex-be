@@ -13,6 +13,7 @@ use App\Http\Resources\Dashboard\CostAttachmentResource;
 use App\Http\Resources\Dashboard\CostResource;
 use App\Models\Cost;
 use App\Services\Dashboard\CostService;
+use App\Services\OpenAiCostService;
 use Illuminate\Auth\Events\Validated;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,11 +22,13 @@ use Maatwebsite\Excel\Facades\Excel;
 class CostController extends Controller
 {
     protected $service;
+    protected $openAiCostService;
     protected string $moduleName = 'cost';
 
-    public function __construct(CostService $costService)
+    public function __construct(CostService $costService, OpenAiCostService $openAiCostService)
     {
         $this->service = $costService;
+        $this->openAiCostService = $openAiCostService;
     }
 
     /**
@@ -48,7 +51,30 @@ class CostController extends Controller
     {
         $res = $this->service->store($request->validated());
 
-        return ResponseHelper::success(new CostResource($res),
+        return ResponseHelper::success(
+            new CostResource($res),
+            ModuleLangHelper::get($this->moduleName, 'store')
+        );
+    }
+
+    public function storeCostByAi(Request $request): JsonResponse
+    {
+        $request->validate([
+            'project_id' => 'nullable|uuid',
+            'attachments' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:5120',
+        ]);
+        $file = $request->file('attachments');
+
+        // 2. Encode file menjadi base64 untuk dikirim ke OpenAI
+        $base64Image = base64_encode($file->get());
+        $mimeType = $file->getMimeType();
+
+        $responseByAi = $this->openAiCostService->createCostFromAi($base64Image, $mimeType);
+
+        $res = $this->service->storeCostByAi($responseByAi, $request->all());
+
+        return ResponseHelper::success(
+            new CostResource($res),
             ModuleLangHelper::get($this->moduleName, 'store')
         );
     }
@@ -60,7 +86,8 @@ class CostController extends Controller
     {
         $res = $this->service->show($data);
 
-        return ResponseHelper::success(new CostResource($res),
+        return ResponseHelper::success(
+            new CostResource($res),
             ModuleLangHelper::get($this->moduleName, 'show')
         );
     }
@@ -72,7 +99,8 @@ class CostController extends Controller
     {
         $res = $this->service->update($data, $request->validated());
 
-        return ResponseHelper::success(new CostResource($res),
+        return ResponseHelper::success(
+            new CostResource($res),
             ModuleLangHelper::get($this->moduleName, 'update')
         );
     }
@@ -98,7 +126,8 @@ class CostController extends Controller
     {
         $res = $this->service->update($data, ['project_id' => null]);
 
-        return ResponseHelper::success(new CostResource($res),
+        return ResponseHelper::success(
+            new CostResource($res),
             ModuleLangHelper::get($this->moduleName, 'removeProject')
         );
     }
@@ -112,7 +141,8 @@ class CostController extends Controller
         ]);
         $res = $this->service->attachments($data, $validated);
 
-        return ResponseHelper::success(new CostResource($res),
+        return ResponseHelper::success(
+            new CostResource($res),
             ModuleLangHelper::get($this->moduleName, 'attachments')
         );
     }

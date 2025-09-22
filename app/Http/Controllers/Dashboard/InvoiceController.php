@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\InvoiceStatusEnum;
+use App\Exceptions\TranslatableException;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Helpers\ModuleLangHelper;
@@ -11,17 +13,25 @@ use App\Http\Requests\Dashboard\Invoice\StoreInvoiceRequest;
 use App\Http\Requests\Dashboard\Invoice\UpdateInvoiceRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\InvoiceResource;
+use App\Http\Resources\Dashboard\PortalInvoiceResource;
 use App\Models\Invoice;
+use App\Models\Lead;
 use App\Services\Dashboard\InvoiceService;
+use App\Services\OpenAiInvoiceService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 class InvoiceController extends Controller
 {
     protected $service;
+    protected $openAiService;
     protected string $moduleName = 'invoice';
 
-    public function __construct(InvoiceService $service)
+    public function __construct(InvoiceService $service, OpenAiInvoiceService $openAiService)
     {
         $this->service = $service;
+        $this->openAiService = $openAiService;
     }
 
     public function index(Request $request): JsonResponse
@@ -38,6 +48,27 @@ class InvoiceController extends Controller
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(
             new InvoiceResource($res),
+            ModuleLangHelper::get($this->moduleName, 'store')
+        );
+    }
+    public function createInvoiceFromAi(Request $request): JsonResponse
+    {
+        // 1. Validasi request
+        $request->validate([
+            'attachments' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:5120', // Max 5MB
+            'leads' => ['required', 'uuid', 'exists:leads,id'],
+        ]);
+        $file = $request->file('attachments');
+
+        // 2. Encode file menjadi base64 untuk dikirim ke OpenAI
+        $base64Image = base64_encode($file->get());
+        $mimeType = $file->getMimeType();
+
+        $response = $this->openAiService->createInvoiceFromAi($base64Image, $mimeType);
+
+        $res = $this->service->createInvoiceFromAi($response, $request->all());
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'store')
         );
     }
@@ -59,6 +90,15 @@ class InvoiceController extends Controller
             ModuleLangHelper::get($this->moduleName, 'update')
         );
     }
+    public function createStripeInvoice(Invoice $id): JsonResponse
+    {
+        $res = $this->service->createStripeInvoice($id);
+        return ResponseHelper::success(
+            new InvoiceResource($res),
+            ModuleLangHelper::get($this->moduleName, 'create_stripe_invoice')
+        );
+    }
+
 
     public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
@@ -74,9 +114,9 @@ class InvoiceController extends Controller
         );
     }
 
-    public function sendInvoice(string $id): JsonResponse
+    public function sendInvoice(Invoice $id, Request $request): JsonResponse
     {
-        $res = $this->service->sendInvoice($id);
+        $res = $this->service->sendInvoice($id, $request->all());
         return ResponseHelper::success(
             new InvoiceResource($res),
             ModuleLangHelper::get($this->moduleName, 'send')
@@ -99,8 +139,62 @@ class InvoiceController extends Controller
     public function summary(): JsonResponse
     {
         $res = $this->service->summary();
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'summary')
         );
+    }
+
+    public function portalInvoice($lead_id, $invoice_id): JsonResponse
+    {
+        $res = $this->service->portalInvoice($lead_id, $invoice_id);
+        return ResponseHelper::success(new PortalInvoiceResource($res), ModuleLangHelper::get($this->moduleName, 'portal_invoice'));
+    }
+
+    public function portalInvoiceDownload($lead_id, $invoice_id): Response
+    {
+        $query = Invoice::where('id', $invoice_id)
+            ->with('company', 'project', 'items.product', 'lead.address')
+            ->whereHas('lead', function ($q) use ($lead_id) {
+                $q->where('lead_id', $lead_id);
+            })->first();
+
+        if (!$query) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.INVOICE.NOT_FOUND',
+                'api.ERROR.INVOICE.NOT_FOUND'
+            );
+        }
+        $pdf = Pdf::loadView('pdf.invoice', ['content' => $query]);
+        return $pdf->download('invoice.pdf');
+    }
+
+    public function portalInvoiceStatus($lead_id, $invoice_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'status' => ['required', 'string', Rule::in([InvoiceStatusEnum::ACCEPTED->value, InvoiceStatusEnum::REJECTED->value])],
+        ]);
+        $res = $this->service->portalInvoiceStatus($lead_id, $invoice_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_invoice'));
+    }
+
+    public function listPortalInvoice(Lead $lead_id, Request $request): JsonResponse
+    {
+        $res = $this->service->listPortalInvoice($lead_id, $request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(InvoiceResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'index')
+        );
+    }
+    public function portalReview($lead_id, $review_id, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'stars' => ['required', 'integer', 'min:1', 'max:5'],
+            'review' => ['required', 'string'],
+        ]);
+        $res = $this->service->portalReview($lead_id, $review_id, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'status_invoice'));
     }
 }

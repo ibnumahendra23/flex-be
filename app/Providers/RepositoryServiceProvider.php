@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use App\Repositories\Auth\AuthRepository;
 use App\Repositories\Auth\AuthRepositoryInterface;
+use App\Repositories\Dashboard\Admin\AdminRepository;
+use App\Repositories\Dashboard\Admin\AdminRepositoryInterface;
 use App\Repositories\Dashboard\Agreement\AgreementRepository;
 use App\Repositories\Dashboard\Agreement\AgreementRepositoryInterface;
 use App\Repositories\Dashboard\Company\CompanyRepository;
@@ -35,10 +37,17 @@ use App\Repositories\Dashboard\Quote\QuoteRepository;
 use App\Repositories\Dashboard\Quote\QuoteRepositoryInterface;
 use App\Repositories\Dashboard\Appointment\AppointmentRepository;
 use App\Repositories\Dashboard\Appointment\AppointmentRepositoryInterface;
+use App\Repositories\Dashboard\Calculator\CalculatorRepository;
+use App\Repositories\Dashboard\Calculator\CalculatorRepositoryInterface;
 use App\Repositories\Dashboard\Cost\CostRepository;
 use App\Repositories\Dashboard\Cost\CostRepositoryInterface;
+use App\Repositories\Dashboard\Pipeline\PipelineRepository;
+use App\Repositories\Dashboard\Pipeline\PipelineRepositoryInterface;
 use App\Repositories\Dashboard\Product\ProductRepository;
 use App\Repositories\Dashboard\Product\ProductRepositoryInterface;
+use App\Repositories\Dashboard\Staff\StaffRepository;
+use App\Repositories\Dashboard\Staff\StaffRepositoryInterface;
+use Illuminate\Process\Pipe;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -63,6 +72,12 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
         $this->app->bind(AgreementRepositoryInterface::class, AgreementRepository::class);
         $this->app->bind(CostRepositoryInterface::class, CostRepository::class);
+        $this->app->bind(PipelineRepositoryInterface::class, PipelineRepository::class);
+        $this->app->bind(CalculatorRepositoryInterface::class, CalculatorRepository::class);
+        $this->app->bind(StaffRepositoryInterface::class, StaffRepository::class);
+        
+        // admin
+        $this->app->bind(AdminRepositoryInterface::class, AdminRepository::class);
     }
 
     public function boot()

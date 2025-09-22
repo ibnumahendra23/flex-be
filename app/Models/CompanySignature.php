@@ -16,5 +16,6 @@ class CompanySignature extends Model
         'url',
         'path',
         'mail_signature',
+        'signature_name'
     ];
 }

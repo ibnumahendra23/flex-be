@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Class CompanyTeamUser
@@ -29,6 +30,7 @@ class CompanyTeamUser extends Model
 {
 	use HasFactory;
 	use HasUuids;
+	use SoftDeletes;
 	protected $table = 'company_team_users';
 	public $incrementing = false;
 

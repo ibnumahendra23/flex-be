@@ -23,7 +23,7 @@ class StoreAppointmentTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'description' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:255'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],
             'status' => ['required', Rule::in(['open', 'in_progress', 'completed', 'cancelled'])],

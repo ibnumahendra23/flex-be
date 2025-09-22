@@ -25,6 +25,7 @@ class UpdateSignatureRequest extends FormRequest
         return [
             'attachments' => ['nullable','file', 'max:2048', 'mimes:jpg,jpeg,png,webp'],
             'mail_signature' => 'required|string',
+            'signature_name' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

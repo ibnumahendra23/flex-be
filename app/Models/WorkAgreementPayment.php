@@ -11,6 +11,7 @@ class WorkAgreementPayment extends Model
     
     protected $fillable = [
         'company_id',
+        'work_agreement_id',
         'agreement_id',
         'payment_method',
         'total_cash',

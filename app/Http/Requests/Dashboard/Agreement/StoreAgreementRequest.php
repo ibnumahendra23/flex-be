@@ -17,7 +17,8 @@ class StoreAgreementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'leads' => ['nullable', 'array', 'min:1'],
+            'appointment_id' => ['nullable', 'uuid', 'exists:appointments,id'],
+            'leads' => ['nullable', 'array', 'min:1', 'exists:leads,id'],
             'leads.*' => ['uuid'],
 
             'quotes' => ['nullable', 'array', 'min:1'],
@@ -42,7 +43,7 @@ class StoreAgreementRequest extends FormRequest
             'payment.terms' => ['nullable', 'array'],
             'payment.terms.*.description' => ['required_with:payment.terms', 'string', 'max:255'],
             'payment.terms.*.status' => ['required_with:payment.terms', 'string', 'max:50'],
-            'payment.terms.*.percentage' => ['required_with:payment.terms', 'integer', 'min:0'],
+            'payment.terms.*.percentage' => ['required_with:payment.terms', 'numeric', 'min:0'],
             'payment.terms.*.total_price' => ['required_with:payment.terms', 'numeric', 'min:0'],
 
             'items' => ['required', 'array', 'min:1'],
@@ -54,6 +55,7 @@ class StoreAgreementRequest extends FormRequest
             'items.*.vat_amount' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'items.*.total' => ['required', 'numeric'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.quote_id' => ['nullable', 'uuid', 'exists:quotes,id'],
 
             'address.street' => ['required', 'string', 'max:255'],
             'address.postal_code' => ['required', 'string', 'max:10'],

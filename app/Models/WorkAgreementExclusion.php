@@ -11,6 +11,7 @@ class WorkAgreementExclusion extends Model
     
     protected $fillable = [
         'company_id',
+        'work_agreement_id',
         'agreement_id',
         'description',
     ];
