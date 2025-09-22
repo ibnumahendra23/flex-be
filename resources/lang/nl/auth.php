@@ -19,4 +19,5 @@ return [
     'password_reset_failed' => 'Het verzenden van de link voor het opnieuw instellen van je wachtwoord is mislukt. Probeer het opnieuw.',
     'password_reset_success' => 'Je wachtwoord is succesvol opnieuw ingesteld.',
     'password_reset_token_invalid' => 'De token voor het opnieuw instellen van je wachtwoord is ongeldig of is verlopen.',
+    'not_owner_company' => 'Je bent geen eigenaar van bedrijf.',
 ];

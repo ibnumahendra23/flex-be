@@ -13,9 +13,9 @@ class CalculatorMaterial extends Model
         'calculator_id',
         'material',
         'unit',
-        'price_per_unit',
-        'quantity',
-        'total_price',
+        'category',
+        'type',
+        'cogs',
     ];
 
     public function calculator()
