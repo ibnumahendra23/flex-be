@@ -38,6 +38,7 @@ return new class extends Migration
             $table->enum('type', CalculatorMaterialTypeEnum::values())->default(CalculatorMaterialTypeEnum::CERAMIC_ROOF_TILES->value);
             $table->decimal('cogs', 15, 2)->default(0);
             $table->timestamps();
+            $table->softDeletes();
         });
         Schema::create('calculator_receipts', function (Blueprint $table) {
             $table->uuid('id')->primary();

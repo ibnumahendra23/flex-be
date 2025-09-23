@@ -4,6 +4,7 @@ namespace App\Services\Dashboard;
 
 use App\Exceptions\TranslatableException;
 use App\Models\Calculator;
+use App\Models\CalculatorMaterial;
 use App\Repositories\Dashboard\Calculator\CalculatorRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -45,5 +46,51 @@ class CalculatorService
         }
 
         return $calculators;
+    }
+
+    // =================================== Material ===================================\\
+    public function listMaterials(Calculator $calculator, Request $request): LengthAwarePaginator
+    {
+        if ($this->repository->getCalculatorByIds([$calculator->id])->isEmpty()) {
+            return throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        };
+        return $this->repository->listMaterials($calculator, $request);
+    }
+
+    public function showMaterial($calculator, $material): Collection
+    {
+        if ($this->repository->getCalculatorByIds([$calculator->id])->isEmpty()) {
+            return throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        };
+        return $this->repository->getCalculatorMaterialByIds([$material->id]);
+    }
+
+    public function storeMaterial($calculator, $request): CalculatorMaterial
+    {
+        if ($this->repository->getCalculatorByIds([$calculator->id])->isEmpty()) {
+            return throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        };
+        return $this->repository->storeMaterial($calculator, $request);
+    }
+
+    public function updateMaterial($calculator, $material, $request): CalculatorMaterial
+    {
+        if ($this->repository->getCalculatorByIds([$calculator->id])->isEmpty()) {
+            return throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        };
+        return $this->repository->updateMaterial($material, $request);
+    }
+
+    public function destroyMaterial($calculator, array $ids, bool $force = false): Collection
+    {
+        if ($this->repository->getCalculatorByIds([$calculator->id])->isEmpty()) {
+            return throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        };
+        $materials = $this->repository->getCalculatorMaterialByIds($ids);
+        foreach ($materials as $material) {
+            $this->repository->destroyMaterial($material, $force);
+        }
+
+        return $materials;
     }
 }
