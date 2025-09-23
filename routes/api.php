@@ -460,7 +460,6 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     });
     Route::prefix('calculator')->group(function () {
         Route::get('/', [CalculatorController::class, 'listCalculators']);
-        Route::get('/{calculator_id}/tabs', [CalculatorController::class, 'tabsCalculator']);
         Route::get('/{calculator_id}', [CalculatorController::class, 'showCalculator']);
         Route::post('/', [CalculatorController::class, 'storeCalculator']);
         Route::put('/{calculator_id}', [CalculatorController::class, 'updateCalculator']);

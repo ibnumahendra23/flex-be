@@ -27,6 +27,7 @@ class CalculatorController extends Controller
         $this->service = $calculatorService;
     }
 
+    // =================================== Calculator ===================================\\
     public function listCalculators(Request $request): JsonResponse
     {
         $res = $this->service->listCalculators($request);
@@ -43,28 +44,15 @@ class CalculatorController extends Controller
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'show'));
     }
 
-    public function tabsCalculator(Calculator $calculator_id, Request $request): JsonResponse
-    {
-        $tabs = $request->query('tab', 'materials');
-        $res = $this->service->tabsCalculator($calculator_id, $request);
-
-        return match ($tabs) {
-            'materials' => ResponseHelper::success(paginate_with_resource(CalculatorMaterialsResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
-            'material_rates' => ResponseHelper::success(paginate_with_resource(CalculatorMaterialsRatesResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
-            'others' => ResponseHelper::success(paginate_with_resource(CalculatorOtherResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
-            default => ResponseHelper::success(paginate_with_resource(CalculatorMaterialsResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
-        };
-    }
-
     public function storeCalculator(StoreCalculatorRequest $request): JsonResponse
     {
-        $res = $this->service->storeCalculator($request);
+        $res = $this->service->storeCalculator($request->all());
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
     public function updateCalculator(Calculator $calculator_id, UpdateCalculatorRequest $request): JsonResponse
     {
-        $res = $this->service->updateCalculator($calculator_id, $request);
+        $res = $this->service->updateCalculator($calculator_id, $request->all());
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update'));
     }
     public function destroyCalculator(DeleteMultipleRequest $request): JsonResponse
@@ -80,5 +68,4 @@ class CalculatorController extends Controller
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
-    
 }
