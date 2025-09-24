@@ -5,6 +5,7 @@ namespace App\Repositories\Dashboard\Calculator;
 
 use App\Models\Calculator;
 use App\Models\CalculatorMaterial;
+use App\Models\CalculatorReceipt;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -133,5 +134,50 @@ class CalculatorRepository implements CalculatorRepositoryInterface
         }
 
         return $material;
+    }
+
+    // =================================== Receipt ===================================\\
+    public function listCalculatorReceipt(Calculator $calculator_id, Request $request): LengthAwarePaginator
+    {
+        $search  = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+
+        $query = CalculatorReceipt::where('calculator_id', $calculator_id->id)->with('sections.materials', 'product');
+
+        return $query->paginate($perPage);
+    }
+    public function updateCalculatorReceipt($calculator, $request): CalculatorReceipt
+    {
+        return DB::transaction(function () use ($calculator, $request) {
+            // Hapus data lama
+            $receiptExists = CalculatorReceipt::where('company_product_id', $request['company_product_id'])->first();
+            if ($receiptExists) {
+                $receiptExists->delete();
+            }
+
+            // Buat receipt baru
+            $receipt = $calculator->receipts()->create([
+                'company_product_id' => $request['company_product_id'],
+            ]);
+
+            // Buat section receipts
+            foreach ($request['sections'] as $sectionData) {
+                $section = $receipt->sections()->create([
+                    'calculator_id'   => $calculator->id, // kalau nullable
+                    'name' => $sectionData['name'],
+                ]);
+
+                // Buat section materials
+                foreach ($sectionData['materials'] as $materialData) {
+                    $section->materials()->create([
+                        'calculator_section_id' => $section->id,
+                        'calculator_material_id' => $materialData['material_id'],
+                        'quantity'    => $materialData['quantity'],
+                    ]);
+                }
+            }
+
+            return $receipt->load('sections.materials');
+        });
     }
 }

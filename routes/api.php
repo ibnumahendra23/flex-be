@@ -467,6 +467,9 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::delete('/', [CalculatorController::class, 'destroyMaterial']);
         });
 
+        Route::get('/{calculator_id}/receipt/list', [CalculatorController::class, 'listCalculatorReceipt']);
+        Route::put('/{calculator_id}/receipt', [CalculatorController::class, 'updateCalculatorReceipt']);
+
         Route::get('/', [CalculatorController::class, 'listCalculators']);
         Route::get('/{calculator_id}', [CalculatorController::class, 'showCalculator']);
         Route::post('/', [CalculatorController::class, 'storeCalculator']);

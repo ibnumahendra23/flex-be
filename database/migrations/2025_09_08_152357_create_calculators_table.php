@@ -48,15 +48,15 @@ return new class extends Migration
         });
         Schema::create('calculator_sections', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('receipt_id')->constrained('calculator_receipts')->onDelete('cascade');
+            $table->foreignUuid('calculator_receipt_id')->constrained('calculator_receipts')->onDelete('cascade');
             $table->foreignUuid('calculator_id')->constrained('calculators')->onDelete('cascade');
             $table->string('name');
             $table->timestamps();
         });
         Schema::create('calculator_material_sections', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('section_id')->constrained('calculator_sections')->onDelete('cascade');
-            $table->foreignUuid('material_id')->constrained('calculator_materials')->onDelete('cascade');
+            $table->foreignUuid('calculator_section_id')->constrained('calculator_sections')->onDelete('cascade');
+            $table->foreignUuid('calculator_material_id')->constrained('calculator_materials')->onDelete('cascade');
             $table->integer('quantity')->default(0);
             $table->timestamps();
         });

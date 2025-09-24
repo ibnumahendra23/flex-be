@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Exceptions\TranslatableException;
 use App\Models\Calculator;
 use App\Models\CalculatorMaterial;
+use App\Models\CalculatorReceipt;
 use App\Repositories\Dashboard\Calculator\CalculatorRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -92,5 +93,21 @@ class CalculatorService
         }
 
         return $materials;
+    }
+
+    // =================================== Receipt ===================================\\
+    public function listCalculatorReceipt(Calculator $calculator, Request $request): LengthAwarePaginator
+    {
+        if ($this->repository->getCalculatorByIds([$calculator->id])->isEmpty()) {
+            return throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        };
+        return $this->repository->listCalculatorReceipt($calculator, $request);
+    }
+    public function updateCalculatorReceipt($calculator, $request): CalculatorReceipt
+    {
+        if ($this->repository->getCalculatorByIds([$calculator->id])->isEmpty()) {
+            return throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
+        };
+        return $this->repository->updateCalculatorReceipt($calculator, $request);
     }
 }

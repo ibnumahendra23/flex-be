@@ -14,6 +14,7 @@ use App\Http\Resources\Dashboard\CalculatorMaterialResource;
 use App\Http\Resources\Dashboard\CalculatorMaterialsRatesResource;
 use App\Http\Resources\Dashboard\CalculatorMaterialsResource;
 use App\Http\Resources\Dashboard\CalculatorOtherResource;
+use App\Http\Resources\Dashboard\CalculatorReceiptResource;
 use App\Http\Resources\Dashboard\CalculatorResource;
 use App\Models\Calculator;
 use App\Models\CalculatorMaterial;
@@ -113,5 +114,33 @@ class CalculatorController extends Controller
             $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
+    }
+
+    // =================================== Receipt ===================================\\
+    public function listCalculatorReceipt(Calculator $calculator_id, Request $request): JsonResponse
+    {
+        $res = $this->service->listCalculatorReceipt($calculator_id, $request);
+
+        return ResponseHelper::success(
+            paginate_with_resource(CalculatorReceiptResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'receipt.list')
+        );
+    }
+    public function updateCalculatorReceipt(Calculator $calculator_id, Request $request): JsonResponse
+    {
+        $request->validate([
+            'company_product_id' => ['required', 'uuid', 'exists:company_products,id'],
+
+            'sections' => ['required', 'array'],
+            'sections.*.id' => ['nullable', 'uuid'],
+            'sections.*.name' => ['required', 'string'],
+
+            'sections.*.materials' => ['required', 'array'],
+            'sections.*.materials.*.material_id' => ['required', 'uuid'],
+            'sections.*.materials.*.quantity' => ['required', 'string'],
+        ]);
+
+        $res = $this->service->updateCalculatorReceipt($calculator_id, $request->all());
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'receipt.update'));
     }
 }

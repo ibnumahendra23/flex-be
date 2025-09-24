@@ -190,7 +190,7 @@ class CompanyController extends Controller
      */
     public function update(UpdateCompanyRequest $request, $id): JsonResponse
     {
-        dd($request->validated());
+        // dd($request->validated());
         $res = $this->service->update($id, $request->validated());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }

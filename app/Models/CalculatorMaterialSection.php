@@ -10,13 +10,13 @@ class CalculatorMaterialSection extends Model
     use HasUuids;
 
     protected $fillable = [
-        'section_id',
-        'material_id',
+        'calculator_section_id',
+        'calculator_material_id',
         'quantity',
     ];
 
     public function material()
     {
-        return $this->hasMany(CalculatorMaterial::class);
+        return $this->belongsTo(CalculatorMaterial::class, 'calculator_material_id', 'id');
     }
 }
