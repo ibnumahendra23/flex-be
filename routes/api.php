@@ -266,6 +266,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::put('/package', [SettingController::class, 'updatePackage']); // Update company subscription package
         Route::put('/payment', [SettingController::class, 'updatePayment']); // Add or update payment method (Stripe)
         Route::post('/trial', [SettingController::class, 'createTrial']); // Activate free trial (only once per company, enforced in backend)
+        Route::get('/package', [AdminController::class, 'listPackage']);
 
         // Company setup and management (for onboarding and settings)
         // Route::get('/', [SettingController::class, 'listUserCompany']);   // list roles employee
