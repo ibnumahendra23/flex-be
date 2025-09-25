@@ -19,6 +19,7 @@ use App\Models\CompanyAgendaColor;
 use App\Models\CompanyMailTemplate;
 use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
+use App\Models\Feature;
 use App\Models\WorkAgreement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -41,17 +42,17 @@ interface SettingRepositoryInterface
 
     public function inviteEmployee(Company $company, User $user, array $input, array $validWorkDays): CompanyInvitation;
     public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator;
-    public function cancelEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
-    public function resendEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
-    
+    public function cancelEmployeeInvitation(CompanyInvitation $data): CompanyInvitation;
+    public function resendEmployeeInvitation(CompanyInvitation $data): CompanyInvitation;
+
     public function listEmployee(Request $request, Company $data): LengthAwarePaginator;
     public function showEmployee(CompanyUser $data): CompanyUser;
     public function updateEmployee(CompanyUser $data, array $input): CompanyUser;
     public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser;
-    
-    
-    public function listWorkDayEmployee(Request $request):LengthAwarePaginator;
-    public function listRoleEmployee(Request $request, Company $data):LengthAwarePaginator;
+
+
+    public function listWorkDayEmployee(Request $request): LengthAwarePaginator;
+    public function listRoleEmployee(Request $request, Company $data): LengthAwarePaginator;
 
     public function listCompanyAgenda(Request $request, Company $data): LengthAwarePaginator;
     public function storeCompanyAgenda(Company $data, array $input): Collection;
@@ -59,7 +60,7 @@ interface SettingRepositoryInterface
     public function createDefaultAgendaColor(Company $company): Collection;
     public function listCompanyAgendaColor(Request $request, Company $company): LengthAwarePaginator;
     public function updateCompanyAgendaColor(Company $company, array $input): LengthAwarePaginator;
-    
+
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;
 
@@ -83,4 +84,6 @@ interface SettingRepositoryInterface
 
     public function listReputation(Company $company): CompanyReputation;
     public function updateReputation(Company $company, array $input): CompanyReputation;
+
+    public function listPermissions(): Collection;
 }

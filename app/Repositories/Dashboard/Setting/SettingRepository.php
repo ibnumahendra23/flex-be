@@ -31,6 +31,7 @@ use App\Helpers\FileHelper;
 use App\Models\CompanyMailTemplate;
 use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
+use App\Models\Feature;
 use App\Models\WorkAgreement;
 use App\Models\WorkAgreementExclusion;
 use App\Models\WorkAgreementPayment;
@@ -131,8 +132,8 @@ class SettingRepository implements SettingRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query =  $company->company_invitations()
-        ->with(['roles'])
-        ->when($request->input('search'), function ($query) use ($request, $search) {
+            ->with(['roles'])
+            ->when($request->input('search'), function ($query) use ($request, $search) {
                 $query->where('name', 'like', '%' . $search . '%');
             })
             ->filter($filters);
@@ -270,10 +271,10 @@ class SettingRepository implements SettingRepositoryInterface
         $data->update([
             'status' => EmployeeStatusEnum::from($input['status'])->value,
         ]);
-        
+
         return $data;
     }
-    
+
 
     public function listWorkDayEmployee(Request $request): LengthAwarePaginator
     {
@@ -288,7 +289,7 @@ class SettingRepository implements SettingRepositoryInterface
         $search  = $request->input('search');
 
         $query = $company->company_user_roles()
-        ->search($search);
+            ->search($search);
 
         return $query->paginate($perPage);
     }
@@ -328,8 +329,8 @@ class SettingRepository implements SettingRepositoryInterface
     public function getCompanyTeamUserByIds(array $ids): Collection
     {
         return CompanyTeamUser::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function listCompanyAgenda(Request $request, Company $company): LengthAwarePaginator
@@ -354,7 +355,7 @@ class SettingRepository implements SettingRepositoryInterface
             foreach ($input as $value) {
                 if (!empty($value['id'])) {
                     $companyAgenda = $company->company_agendas()->find($value['id']);
-                    
+
                     // Update existing agenda
                     $companyAgenda->title = $value['title'];
                     $companyAgenda->start_time = $value['start_time'];
@@ -463,7 +464,7 @@ class SettingRepository implements SettingRepositoryInterface
     {
         $user = Auth::user();
         $company = $user->mainCompany();
-        
+
         // Update field utama
         $workAgreement->warranty = $input['warranty'] ?? $workAgreement->warranty;
         $workAgreement->terms_and_conditions = $input['terms_and_conditions'] ?? $workAgreement->terms_and_conditions;
@@ -473,44 +474,44 @@ class SettingRepository implements SettingRepositoryInterface
         // Update/Create Payment & Terms
         // ============================
         if (!empty($input['payment'])) {
-                $payment = $workAgreement->payment()->first();
-                if (!$payment) {
-                    $payment = $workAgreement->payment()->create([
-                        'payment_method'    => $input['payment']['payment_method'],
-                        'total_cash'      => $input['payment']['total_cash']
-                    ]);
-                } else {
-                    $payment->update([
-                        'payment_method'    => $input['payment']['payment_method'],
-                        'total_cash'      => $input['payment']['total_cash']
-                    ]);
-                }
+            $payment = $workAgreement->payment()->first();
+            if (!$payment) {
+                $payment = $workAgreement->payment()->create([
+                    'payment_method'    => $input['payment']['payment_method'],
+                    'total_cash'      => $input['payment']['total_cash']
+                ]);
+            } else {
+                $payment->update([
+                    'payment_method'    => $input['payment']['payment_method'],
+                    'total_cash'      => $input['payment']['total_cash']
+                ]);
+            }
 
-                // update workAgreement payment terms
-                if (!empty($input['payment']['terms'])) {
-                    $existingTermIds = WorkAgreementPaymentTerm::where('payment_id', $payment->id)->get()->pluck('id')->toArray();
-                    $updatedTermIds = [];
-                    foreach ($input['payment']['terms'] as $itemData) {
+            // update workAgreement payment terms
+            if (!empty($input['payment']['terms'])) {
+                $existingTermIds = WorkAgreementPaymentTerm::where('payment_id', $payment->id)->get()->pluck('id')->toArray();
+                $updatedTermIds = [];
+                foreach ($input['payment']['terms'] as $itemData) {
                     if (!empty($itemData['id'])) {
-                            // Update existing item
-                            $item = WorkAgreementPaymentTerm::find($itemData['id']);
-                            if ($item) {
-                                $item->update($itemData);
-                                $updatedTermIds[] = $item->id;
-                            }
-                        } else {
-                            // Create new item
-                            $newItem = WorkAgreementPaymentTerm::create($itemData);
-                            $updatedTermIds[] = $newItem->id;
+                        // Update existing item
+                        $item = WorkAgreementPaymentTerm::find($itemData['id']);
+                        if ($item) {
+                            $item->update($itemData);
+                            $updatedTermIds[] = $item->id;
                         }
+                    } else {
+                        // Create new item
+                        $newItem = WorkAgreementPaymentTerm::create($itemData);
+                        $updatedTermIds[] = $newItem->id;
                     }
-                    // Delete items not in the update request
-                    $termTodelete = array_diff($existingTermIds, $updatedTermIds);
-                    if (!empty($termTodelete)) {
-                        WorkAgreementPaymentTerm::whereIn('id', $termTodelete)->delete();
-                    }
+                }
+                // Delete items not in the update request
+                $termTodelete = array_diff($existingTermIds, $updatedTermIds);
+                if (!empty($termTodelete)) {
+                    WorkAgreementPaymentTerm::whereIn('id', $termTodelete)->delete();
                 }
             }
+        }
 
         // ============================
         // Update/Create Exclusions
@@ -522,44 +523,44 @@ class SettingRepository implements SettingRepositoryInterface
 
             // If exclusions is an array of strings (not array of arrays)
             if (!empty($exclusions) && is_string(reset($exclusions))) {
-            foreach ($exclusions as $exclusionTitle) {
-                // Create new exclusion if not exists
-                $newItem = $workAgreement->exclusions()->create([
-                'company_id' => $company->id,
-                'description' => $exclusionTitle,
-                ]);
-                $updatedExclusionsIds[] = $newItem->id;
-            }
+                foreach ($exclusions as $exclusionTitle) {
+                    // Create new exclusion if not exists
+                    $newItem = $workAgreement->exclusions()->create([
+                        'company_id' => $company->id,
+                        'description' => $exclusionTitle,
+                    ]);
+                    $updatedExclusionsIds[] = $newItem->id;
+                }
             } elseif (!empty($exclusions) && is_array(reset($exclusions))) {
-            // Handle array of arrays (old format)
-            foreach ($exclusions as $itemData) {
-                if (!empty($itemData['id'])) {
-                // Update existing item
-                $item = $workAgreement->exclusions()->find($itemData['id']);
-                if ($item) {
-                    $item->update($itemData);
-                    $updatedExclusionsIds[] = $item->id;
+                // Handle array of arrays (old format)
+                foreach ($exclusions as $itemData) {
+                    if (!empty($itemData['id'])) {
+                        // Update existing item
+                        $item = $workAgreement->exclusions()->find($itemData['id']);
+                        if ($item) {
+                            $item->update($itemData);
+                            $updatedExclusionsIds[] = $item->id;
+                        }
+                    } else {
+                        // Create new item
+                        $newItem = $workAgreement->exclusions()->create([
+                            'company_id' => $company->id,
+                            ...$itemData
+                        ]);
+                        $updatedExclusionsIds[] = $newItem->id;
+                    }
                 }
-                } else {
-                // Create new item
-                $newItem = $workAgreement->exclusions()->create([
-                    'company_id' => $company->id,
-                    ...$itemData
-                ]);
-                $updatedExclusionsIds[] = $newItem->id;
-                }
-            }
             }
 
             // Delete items not in the update request (only if exclusions is not empty)
             if (!empty($updatedExclusionsIds)) {
-            $exclusionTodelete = array_diff($existingExclusionIds, $updatedExclusionsIds);
-            if (!empty($exclusionTodelete)) {
-                $workAgreement->exclusions()->whereIn('id', $exclusionTodelete)->delete();
-            }
+                $exclusionTodelete = array_diff($existingExclusionIds, $updatedExclusionsIds);
+                if (!empty($exclusionTodelete)) {
+                    $workAgreement->exclusions()->whereIn('id', $exclusionTodelete)->delete();
+                }
             } else {
-            // If exclusions is empty, delete all
-            $workAgreement->exclusions()->delete();
+                // If exclusions is empty, delete all
+                $workAgreement->exclusions()->delete();
             }
         }
 
@@ -615,7 +616,8 @@ class SettingRepository implements SettingRepositoryInterface
         return $result;
     }
 
-    public function AgreementAttachment($file, $company){
+    public function AgreementAttachment($file, $company)
+    {
         $attachmentData = FileHelper::uploadFile(
             $file,
             $company->id,
@@ -631,7 +633,8 @@ class SettingRepository implements SettingRepositoryInterface
         ]);
     }
 
-    public function InvoiceAttachment($file, $company){
+    public function InvoiceAttachment($file, $company)
+    {
         $attachmentData = FileHelper::uploadFile(
             $file,
             $company->id,
@@ -647,7 +650,8 @@ class SettingRepository implements SettingRepositoryInterface
         ]);
     }
 
-    public function QuotationAttachment($file, $company){
+    public function QuotationAttachment($file, $company)
+    {
         $attachmentData = FileHelper::uploadFile(
             $file,
             $company->id,
@@ -699,7 +703,6 @@ class SettingRepository implements SettingRepositoryInterface
         }
 
         return $result;
-
     }
 
     public function listMailTemplates(Request $request, Company $company): LengthAwarePaginator
@@ -754,21 +757,21 @@ class SettingRepository implements SettingRepositoryInterface
     {
 
         $signature = $company->company_signature()->first();
-        
-        if(!empty($input['attachments']) && request()->hasFile('attachments')){
+
+        if (!empty($input['attachments']) && request()->hasFile('attachments')) {
             $file = $input['attachments'];
             $attachmentData = FileHelper::uploadFile(
-            $file,
-            $company->id,
-            'signature',
-            'company',
-            null
-        );
-        $signature->update([
-            'name' => $file->getClientOriginalName(),
-            'url' => $attachmentData['url'],
-            'path' => $attachmentData['path']
-        ]);
+                $file,
+                $company->id,
+                'signature',
+                'company',
+                null
+            );
+            $signature->update([
+                'name' => $file->getClientOriginalName(),
+                'url' => $attachmentData['url'],
+                'path' => $attachmentData['path']
+            ]);
         }
         $signature->signature_name = $input['signature_name'];
         $signature->mail_signature = $input['mail_signature'];
@@ -901,4 +904,10 @@ Met vriendelijke groet,
         return $companyReputation;
     }
 
+    public function listPermissions(): Collection
+    {
+        $auth = Auth::user();
+        $company = $auth->mainCompany();
+        return $company->package_items()->first()->package->features()->get();
+    }
 }

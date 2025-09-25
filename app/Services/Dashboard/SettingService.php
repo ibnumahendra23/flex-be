@@ -87,7 +87,7 @@ class SettingService
         if (!$company) {
             throw new TranslatableException(404, 'api.ERROR.COMPANY.NOT_FOUND', 'api.ERROR.COMPANY.NOT_FOUND');
         }
-        
+
         if ($company->subscriptions()->count() > 0) {
             throw new TranslatableException(422, 'api.ERROR.TRIAL_ALREADY_USED', 'api.ERROR.TRIAL_ALREADY_USED');
         }
@@ -186,7 +186,7 @@ class SettingService
         $user = Auth::user();
 
         $company = $user->mainCompany();
-        
+
         if (!$company) {
             throw new TranslatableException(
                 404,
@@ -211,7 +211,7 @@ class SettingService
         }
 
         $company = $this->repository->storeCompany($user, $data);
-        
+
         if (request()->hasFile('image')) {
             $logoData = FileHelper::uploadFile(
                 request()->file('image'),
@@ -220,12 +220,12 @@ class SettingService
                 'company',
                 null
             );
-            
+
             $company->logo_url = $logoData['url'];
             $company->logo_public_id = $logoData['path'];
             $company->save();
         }
-        
+
         $this->repository->createDefaultAgenda($company);
         $this->repository->createDefaultAgendaColor($company);
         $this->repository->createDefaultMailTemplate($company);
@@ -250,7 +250,7 @@ class SettingService
                 'api.ERROR.COMPANY.NOT_FOUND'
             );
         }
-        
+
         if (request()->hasFile('image')) {
             $logoData = FileHelper::uploadFile(
                 request()->file('image'),
@@ -259,7 +259,7 @@ class SettingService
                 'company',
                 $company->logo_public_id
             );
-            
+
             $data['logo_url'] = $logoData['url'];
             $data['logo_public_id'] = $logoData['path'];
         }
@@ -347,7 +347,8 @@ class SettingService
         if ($company->company_invitations()
             ->where('email', $email)
             ->whereIn('status', [CompanyInvitationStatusEnum::INVITED->value, CompanyInvitationStatusEnum::RESENT->value])
-            ->exists()) {
+            ->exists()
+        ) {
             throw new TranslatableException(
                 422,
                 'api.ERROR.INVITATION.ALREADY_EXISTS',
@@ -419,7 +420,7 @@ class SettingService
     public function listEmployee(Request $request): LengthAwarePaginator
     {
         $user = Auth::user();
-        $company = $user->mainCompany();    
+        $company = $user->mainCompany();
         if (!$company) {
             throw new TranslatableException(
                 404,
@@ -502,7 +503,7 @@ class SettingService
         foreach ($leads as $lead) {
             $this->repository->removeTeamEmployee($lead, $force);
         }
-        
+
         return $leads;
     }
 
@@ -595,7 +596,7 @@ class SettingService
         }
 
         $workAgreement = $this->repository->showCompanyWorkAgreements($company);
-        
+
         if (!$workAgreement) {
             throw new TranslatableException(
                 404,
@@ -744,5 +745,10 @@ class SettingService
         }
 
         return $this->repository->updateReputation($company, $input);
+    }
+
+    public function listPermissions(): Collection
+    {
+        return $this->repository->listPermissions();
     }
 }

@@ -29,6 +29,7 @@ use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
 use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Http\Resources\Dashboard\CompanyUserResource;
+use App\Http\Resources\Dashboard\PermissionResource;
 use App\Http\Resources\WorkAgreementResource;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyInvitation;
@@ -358,7 +359,7 @@ class SettingController extends Controller
             ModuleLangHelper::get($this->moduleName, 'list_invitation_employee')
         );
     }
-    
+
     public function resendEmployeeInvitation(CompanyInvitation $data): JsonResponse
     {
         $res = $this->service->resendEmployeeInvitation($data);
@@ -405,63 +406,80 @@ class SettingController extends Controller
     public function listWorkDayEmployee(Request $request): JsonResponse
     {
         $res = $this->service->listWorkDayEmployee($request);
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'list_work_days_employee'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_work_days_employee')
+        );
     }
 
     public function listRoleEmployee(Request $request): JsonResponse
     {
         $res = $this->service->listRoleEmployee($request);
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'list_role_employee'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_role_employee')
+        );
     }
 
     public function addTeamEmployee(StoreCompanyTeamUserRequest $request): JsonResponse
     {
         $res = $this->service->addTeamEmployee($request->validated());
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'add_team_employee'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'add_team_employee')
+        );
     }
 
     public function removeTeamEmployee(CompanyTeam $data, DeleteMultipleRequest $request): JsonResponse
     {
         $res = $this->service->removeTeamEmployee($data, $request->validated());
-        return ResponseHelper::success($res,
-        ModuleLangHelper::get($this->moduleName, 'delete_employee_user'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'delete_employee_user')
+        );
     }
 
     public function listCompanyAgenda(Request $request): JsonResponse
     {
         $res = $this->service->listCompanyAgenda($request);
-        return ResponseHelper::success(paginate_with_resource(CompanyAgendaResource::class, $res), 
-        ModuleLangHelper::get($this->moduleName, 'list_company_agenda'));
+        return ResponseHelper::success(
+            paginate_with_resource(CompanyAgendaResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'list_company_agenda')
+        );
     }
 
     public function createCompanyAgenda(StoreCompanyAgendaRequest $request): JsonResponse
     {
         $res = $this->service->storeCompanyAgenda($request->validated());
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'create_company_agenda'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'create_company_agenda')
+        );
     }
 
     public function listCompanyAgendaColor(Request $request): JsonResponse
     {
         $res = $this->service->listCompanyAgendaColor($request);
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'list_company_agenda_color'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_company_agenda_color')
+        );
     }
 
     public function updateCompanyAgendaColor(UpdateAgendaColorRequest $request): JsonResponse
     {
         $res = $this->service->updateCompanyAgendaColor($request->validated());
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'update_company_agenda_color'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'update_company_agenda_color')
+        );
     }
 
     public function showCompanyWorkAgreements(): JsonResponse
     {
         $res = $this->service->showCompanyWorkAgreements();
-        return ResponseHelper::success(new WorkAgreementResource($res),
+        return ResponseHelper::success(
+            new WorkAgreementResource($res),
             ModuleLangHelper::get($this->moduleName, 'show_company_work_agreements')
         );
     }
@@ -469,7 +487,8 @@ class SettingController extends Controller
     public function updateCompanyWorkAgreements(UpdateWorkAgreementRequest $request): JsonResponse
     {
         $res = $this->service->updateCompanyWorkAgreements($request->validated());
-        return ResponseHelper::success(new WorkAgreementResource($res),
+        return ResponseHelper::success(
+            new WorkAgreementResource($res),
             ModuleLangHelper::get($this->moduleName, 'update_company_work_agreements')
         );
     }
@@ -477,14 +496,17 @@ class SettingController extends Controller
     public function listAttachments(Request $request): JsonResponse
     {
         $res = $this->service->listAttachments($request);
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'list_company_attachments_agreements'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_company_attachments_agreements')
+        );
     }
 
     public function storeAttachments(StoreAttachmentRequest $request): JsonResponse
     {
         $res = $this->service->storeAttachments($request->validated());
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'store_company_attachments_agreements')
         );
     }
@@ -494,7 +516,8 @@ class SettingController extends Controller
         // $this->authorize('destroy', Agreement::class);
         $res = $this->service->destroyAttachments($request->validated());
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -502,13 +525,16 @@ class SettingController extends Controller
     public function listMailTemplates(Request $request): JsonResponse
     {
         $res = $this->service->listMailTemplates($request);
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'list_company_mail_templates'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_company_mail_templates')
+        );
     }
     public function updateMailTemplates(UpdateMailTemplatesRequest $request): JsonResponse
     {
         $res = $this->service->updateMailTemplates($request->validated());
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'store_company_mail_templates')
         );
     }
@@ -516,13 +542,16 @@ class SettingController extends Controller
     public function listSignature(Request $request): JsonResponse
     {
         $res = $this->service->listSignature($request);
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'list_company_signature'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_company_signature')
+        );
     }
     public function updateSignature(UpdateSignatureRequest $request): JsonResponse
     {
         $res = $this->service->updateSignature($request->validated());
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'store_company_signature')
         );
     }
@@ -530,8 +559,10 @@ class SettingController extends Controller
     public function listReputation(): JsonResponse
     {
         $res = $this->service->listReputation();
-        return ResponseHelper::success($res, 
-        ModuleLangHelper::get($this->moduleName, 'list_company_reputation'));
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_company_reputation')
+        );
     }
     public function updateReputation(Request $request): JsonResponse
     {
@@ -542,8 +573,18 @@ class SettingController extends Controller
             'mail_template' => ['required', 'string'],
         ]);
         $res = $this->service->updateReputation($request);
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'store_company_mail_templates')
+        );
+    }
+
+    public function listPermissions(): JsonResponse
+    {
+        $res = $this->service->listPermissions();
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_permissions')
         );
     }
 }
