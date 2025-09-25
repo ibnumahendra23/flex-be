@@ -20,4 +20,5 @@ return [
     'password_reset_success' => 'Je wachtwoord is succesvol opnieuw ingesteld.',
     'password_reset_token_invalid' => 'De token voor het opnieuw instellen van je wachtwoord is ongeldig of is verlopen.',
     'not_owner_company' => 'Je bent geen eigenaar van bedrijf.',
+    'subscription_required' => 'Je moet abonneren om deze functie te gebruiken.',
 ];

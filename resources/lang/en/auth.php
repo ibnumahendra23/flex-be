@@ -20,4 +20,5 @@ return [
     'password_reset_success' => 'Your password has been reset successfully.',
     'password_reset_token_invalid' => 'The password reset token is invalid or has expired.',
     'not_owner_company' => 'You are not the owner of company.',
+    'subscription_required' => 'You need to subscribe to use this feature.',
 ];

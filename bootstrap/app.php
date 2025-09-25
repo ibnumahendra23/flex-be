@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\IsAdmin;
 use App\Http\Middleware\IsOwnerCompany;
 use App\Http\Middleware\Localize;
+use App\Http\Middleware\StripeSubscribed;
 use Bepsvpt\SecureHeaders\SecureHeadersMiddleware;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -76,6 +77,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'localize' => Localize::class,
             'admin' => IsAdmin::class,
             'owner-company' => IsOwnerCompany::class,
+            'subscribed' => StripeSubscribed::class,
             // 'throttle_login'      => ThrottleLogin::class,
         ]);
     })

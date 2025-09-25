@@ -57,7 +57,7 @@ Route::post('stripe/webhooks', [PaymentController::class, 'handleWebhook']);
 Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
     // Onboarding: Only allow company/project/team management after email verification
-    Route::middleware(['verified'])->group(function () {
+    Route::middleware(['verified', 'subscribed'])->group(function () {
         // Company management (CRUD)
         Route::apiResource('company', CompanyController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
         // Project management (CRUD)
@@ -244,6 +244,46 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::put('/{data}', [PipelineController::class, 'updatePipelines']);
             Route::delete('/', [PipelineController::class, 'destroyPipelines']);
         });
+
+        // Lead management (for marketing/sales, company-based)
+        Route::get('lead/{data}/summary', [LeadController::class, 'detailSummary']);
+        Route::get('lead/{data}/activities', [LeadController::class, 'listActivities']);
+
+        // Lead note management (CRUD)
+        Route::get('lead/{data}/notes', [LeadController::class, 'listLeadNotes']);
+        Route::post('lead/{data}/notes', [LeadController::class, 'storeLeadNote']);
+        Route::delete('lead/{data}/notes', [LeadController::class, 'destroyLeadNotes']);
+
+        // Lead document management (CRUD)
+        Route::get('lead/{data}/documents', [LeadController::class, 'listLeadDocuments']);
+        Route::post('lead/{data}/documents', [LeadController::class, 'storeLeadDocument']);
+        Route::delete('lead/{data}/documents', [LeadController::class, 'destroyLeadDocuments']);
+
+        Route::apiResource('lead', LeadController::class)
+            ->only(['index', 'show', 'store', 'update'])
+            ->parameters(['lead' => 'data']);
+        Route::delete('/lead', [LeadController::class, 'destroy']);
+
+        Route::get('/lead/{data}/review', [LeadController::class, 'listReview']);
+
+        Route::prefix('calculator')->group(function () {
+            Route::prefix('{calculator_id}/material')->group(function () {
+                Route::get('/', [CalculatorController::class, 'listMaterials']);
+                Route::get('/{material_id}', [CalculatorController::class, 'showMaterial']);
+                Route::post('/', [CalculatorController::class, 'storeMaterial']);
+                Route::put('/{material_id}', [CalculatorController::class, 'updateMaterial']);
+                Route::delete('/', [CalculatorController::class, 'destroyMaterial']);
+            });
+
+            Route::get('/{calculator_id}/receipt/list', [CalculatorController::class, 'listCalculatorReceipt']);
+            Route::put('/{calculator_id}/receipt', [CalculatorController::class, 'updateCalculatorReceipt']);
+
+            Route::get('/', [CalculatorController::class, 'listCalculators']);
+            Route::get('/{calculator_id}', [CalculatorController::class, 'showCalculator']);
+            Route::post('/', [CalculatorController::class, 'storeCalculator']);
+            Route::put('/{calculator_id}', [CalculatorController::class, 'updateCalculator']);
+            Route::delete('/', [CalculatorController::class, 'destroyCalculator']);
+        });
     });
 
     // ----------------------
@@ -267,7 +307,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::put('/payment', [SettingController::class, 'updatePayment']); // Add or update payment method (Stripe)
         Route::post('/trial', [SettingController::class, 'createTrial']); // Activate free trial (only once per company, enforced in backend)
         Route::get('/package', [AdminController::class, 'listPackage']);
-        Route::get('/permissions', [SettingController::class, 'listPermissions']);
+        Route::get('/permissions', [SettingController::class, 'listPermissions'])->middleware('subscribed');
 
         // Company setup and management (for onboarding and settings)
         // Route::get('/', [SettingController::class, 'listUserCompany']);   // list roles employee
@@ -344,26 +384,8 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
     // Subscription: View current and available subscriptions (company-based)
     Route::apiResource('subscription', SubscriptionController::class)
         ->only(['index', 'show']);
-    // Lead management (for marketing/sales, company-based)
-    Route::get('lead/{data}/summary', [LeadController::class, 'detailSummary']);
-    Route::get('lead/{data}/activities', [LeadController::class, 'listActivities']);
 
-    // Lead note management (CRUD)
-    Route::get('lead/{data}/notes', [LeadController::class, 'listLeadNotes']);
-    Route::post('lead/{data}/notes', [LeadController::class, 'storeLeadNote']);
-    Route::delete('lead/{data}/notes', [LeadController::class, 'destroyLeadNotes']);
 
-    // Lead document management (CRUD)
-    Route::get('lead/{data}/documents', [LeadController::class, 'listLeadDocuments']);
-    Route::post('lead/{data}/documents', [LeadController::class, 'storeLeadDocument']);
-    Route::delete('lead/{data}/documents', [LeadController::class, 'destroyLeadDocuments']);
-
-    Route::apiResource('lead', LeadController::class)
-        ->only(['index', 'show', 'store', 'update'])
-        ->parameters(['lead' => 'data']);
-    Route::delete('/lead', [LeadController::class, 'destroy']);
-
-    Route::get('/lead/{data}/review', [LeadController::class, 'listReview']);
 
     Route::prefix('admin')->middleware('admin')->group(function () {
         // Overview
@@ -460,24 +482,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('/reviews', [DashboardController::class, 'reviews']);
         Route::get('/upcoming-appointment', [DashboardController::class, 'upcomingAppointment']);
     });
-    Route::prefix('calculator')->group(function () {
-        Route::prefix('{calculator_id}/material')->group(function () {
-            Route::get('/', [CalculatorController::class, 'listMaterials']);
-            Route::get('/{material_id}', [CalculatorController::class, 'showMaterial']);
-            Route::post('/', [CalculatorController::class, 'storeMaterial']);
-            Route::put('/{material_id}', [CalculatorController::class, 'updateMaterial']);
-            Route::delete('/', [CalculatorController::class, 'destroyMaterial']);
-        });
 
-        Route::get('/{calculator_id}/receipt/list', [CalculatorController::class, 'listCalculatorReceipt']);
-        Route::put('/{calculator_id}/receipt', [CalculatorController::class, 'updateCalculatorReceipt']);
-
-        Route::get('/', [CalculatorController::class, 'listCalculators']);
-        Route::get('/{calculator_id}', [CalculatorController::class, 'showCalculator']);
-        Route::post('/', [CalculatorController::class, 'storeCalculator']);
-        Route::put('/{calculator_id}', [CalculatorController::class, 'updateCalculator']);
-        Route::delete('/', [CalculatorController::class, 'destroyCalculator']);
-    });
 
     Route::prefix('staff')->group(function () {
 
