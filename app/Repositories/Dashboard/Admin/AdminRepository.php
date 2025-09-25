@@ -75,8 +75,7 @@ class AdminRepository implements AdminRepositoryInterface
         $query = Subscription::query()
             ->search($search)
             ->filter($filters)
-            ->with('company', 'items');
-
+            ->with('company.users', 'package_items.package');
         if (!empty($sorts)) {
             $query->sorts($sorts);
         } else {
@@ -306,7 +305,7 @@ class AdminRepository implements AdminRepositoryInterface
         $percentage_active_subscriptions = $total_member == 0 ? 0 : ($active_subscriptions / $total_member) * 100;
 
         // Blocked Accounts
-        $blocked_accounts = (clone $company)->whereIn('status', ['inactive', 'suspended'])->count();
+        $blocked_accounts = (clone $company)->whereNotIn('status', ['inactive', 'suspended'])->count();
         $pencentage_blocked = $total_member == 0 ? 0 : ($blocked_accounts / $total_member) * 100;
 
         // Free Periods
@@ -323,16 +322,16 @@ class AdminRepository implements AdminRepositoryInterface
         $monthly_omset_now = (clone $subscription)
             ->whereBetween('created_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
             ->whereIn('stripe_status', ['active', 'trialing'])
-            ->with('packages')
+            ->with('package_items')
             ->get()
-            ->sum('packages.unit_amount');
+            ->sum('package_items.unit_amount');
 
         $monthly_omset_last = (clone $subscription)
             ->whereBetween('created_at', [Carbon::now()->subMonth()->startOfMonth(), Carbon::now()->subMonth()->endOfMonth()])
             ->whereIn('stripe_status', ['active', 'trialing'])
-            ->with('packages')
+            ->with('package_items')
             ->get()
-            ->sum('packages.unit_amount');
+            ->sum('package_items.unit_amount');
 
         return [
             [

@@ -71,7 +71,7 @@ class Subscription extends CashierSubscription
 		return $this->hasMany(SubscriptionItem::class);
 	}
 
-	public function packages()
+	public function package_items()
 	{
 		return $this->belongsTo(PackageItem::class, 'stripe_price', 'stripe_price_id');
 	}

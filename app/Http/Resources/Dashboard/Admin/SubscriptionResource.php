@@ -11,21 +11,26 @@ class SubscriptionResource extends BaseResource
     {
         return [
             'id' => $this->id,
+            'stripe_id' => $this->stripe_id,
+            'stripe_status' => $this->stripe_status,
+            'trial_ends_at' => $this->trial_ends_at,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'package' => $this->whenLoaded('package_items'),
             'company' => $this->whenLoaded('company', function () {
                 return [
                     'id' => $this->company->id,
                     'name' => $this->company->name,
                     'email' => $this->company->email,
+                    'users' => $this->company->users->map(function ($user) {
+                        return [
+                            'id' => $user->id,
+                            'name' => $user->name,
+                            'email' => $user->email,
+                        ];
+                    })
                 ];
             }),
-            // 'email' => $this->email,
-            // 'status' => $this->status,
-            // 'package' => $this->package,
-            // 'start_date' => $this->start_date,
-            // 'next_billing' => $this->next_billing,
-            // 'amount' => $this->amount,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
         ];
     }
 }
