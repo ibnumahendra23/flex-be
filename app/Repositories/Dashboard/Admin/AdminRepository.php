@@ -298,34 +298,41 @@ class AdminRepository implements AdminRepositoryInterface
         $company = Company::query();
 
         // Total Members
-        $total_member = $company->count();
-        $member_thisMonth = $company->where('created_at', '>=', Carbon::now()->startOfMonth())->count();
+        $total_member = (clone $company)->count();
+        $member_thisMonth = (clone $company)->where('created_at', '>=', Carbon::now()->startOfMonth())->count();
 
         // Active Subscriptions
-        $active_subscriptions = $subscription->whereIn('stripe_status', ['active', 'trialing'])->count();
+        $active_subscriptions = (clone $subscription)->whereIn('stripe_status', ['active', 'trialing'])->count();
         $percentage_active_subscriptions = $total_member == 0 ? 0 : ($active_subscriptions / $total_member) * 100;
 
         // Blocked Accounts
-        $blocked_accounts = $company->where('status', 'suspended')->count();
+        $blocked_accounts = (clone $company)->whereIn('status', ['inactive', 'suspended'])->count();
         $pencentage_blocked = $total_member == 0 ? 0 : ($blocked_accounts / $total_member) * 100;
 
         // Free Periods
-        $total_free_period = $subscription->whereNotNull('free_period')->count();
-        $active_free_period = $subscription->whereNotNull('free_period')
+        $total_free_period = (clone $subscription)->whereNotNull('free_period')->count();
+        $active_free_period = (clone $subscription)->whereNotNull('free_period')
             ->whereBetween('free_period_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
             ->count();
 
         // Cancellations
-        $canceled_subscriptions = $subscription->where('stripe_status', 'canceled')->count();
+        $canceled_subscriptions = (clone $subscription)->where('stripe_status', 'canceled')->count();
         $percantage_canceled_subscriptions = $total_member == 0 ? 0 : ($canceled_subscriptions / $total_member) * 100;
 
         // Monthly Profit
-        $monthly_omset_now = $subscription->whereBetween('created_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
+        $monthly_omset_now = (clone $subscription)
+            ->whereBetween('created_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
             ->whereIn('stripe_status', ['active', 'trialing'])
-            ->sum('stripe_price');
-        $monthly_omset_last = $subscription->whereBetween('created_at', [Carbon::now()->subMonth()->startOfMonth(), Carbon::now()->subMonth()->endOfMonth()])
+            ->with('packages')
+            ->get()
+            ->sum('packages.unit_amount');
+
+        $monthly_omset_last = (clone $subscription)
+            ->whereBetween('created_at', [Carbon::now()->subMonth()->startOfMonth(), Carbon::now()->subMonth()->endOfMonth()])
             ->whereIn('stripe_status', ['active', 'trialing'])
-            ->sum('stripe_price');
+            ->with('packages')
+            ->get()
+            ->sum('packages.unit_amount');
 
         return [
             [
