@@ -27,7 +27,10 @@ class LeadRepository implements LeadRepositoryInterface
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
-        $query = Lead::with(['address'])
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+
+        $query = Lead::with(['address'])->where('company_id', $mainCompany->id)
             ->filter($filters)
             ->search($search);
 
