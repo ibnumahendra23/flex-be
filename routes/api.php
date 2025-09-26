@@ -57,7 +57,8 @@ Route::post('stripe/webhooks', [PaymentController::class, 'handleWebhook']);
 Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
     // Onboarding: Only allow company/project/team management after email verification
-    Route::middleware(['verified', 'subscribed'])->group(function () {
+    Route::middleware(['verified'])->group(function () { // add middleware for subscription activation 'subscribed'
+
         // Company management (CRUD)
         Route::apiResource('company', CompanyController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
         // Project management (CRUD)
@@ -307,7 +308,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::put('/payment', [SettingController::class, 'updatePayment']); // Add or update payment method (Stripe)
         Route::post('/trial', [SettingController::class, 'createTrial']); // Activate free trial (only once per company, enforced in backend)
         Route::get('/package', [AdminController::class, 'listPackage']);
-        Route::get('/permissions', [SettingController::class, 'listPermissions'])->middleware('subscribed');
+
 
         // Company setup and management (for onboarding and settings)
         // Route::get('/', [SettingController::class, 'listUserCompany']);   // list roles employee
@@ -321,7 +322,18 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
         // Employee invitation management (invite, accept, reject, resend, cancel)
         Route::prefix('/company')->group(function () {
-            Route::get('/roles', [SettingController::class, 'listRoleEmployee']);   // list roles employee
+            Route::get('/package-permissions', [SettingController::class, 'listPermissions']); // Get company permissions from package used
+            Route::get('/role-permissions', [SettingController::class, 'listCompanyRolePermissions']); // Get company permissions from package used
+
+            Route::prefix('/roles')->group(function () {
+                Route::get('/permission', [SettingController::class, 'listRolePermission']);  // get role permission
+                Route::put('/permission', [SettingController::class, 'updateRolePermission']);  // give role permission
+
+                Route::get('/', [SettingController::class, 'listRoleEmployee']);   // list roles
+                Route::post('/', [SettingController::class, 'storeRoleEmployee']);   // create role
+                Route::put('/{data}', [SettingController::class, 'updateRoleEmployee']);   // update role
+                Route::delete('/', [SettingController::class, 'destroyRoleEmployee']);   // delete role
+            });
 
             Route::get('/employee', [SettingController::class, 'listEmployee']); // List employees in the company
             // Route::get('/employee/{data}', [SettingController::class, 'showEmployee']);

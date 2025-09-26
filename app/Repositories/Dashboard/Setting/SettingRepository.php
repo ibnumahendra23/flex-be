@@ -30,8 +30,10 @@ use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Models\CompanyMailTemplate;
 use App\Models\CompanyReputation;
+use App\Models\CompanyRolePermission;
 use App\Models\CompanySignature;
 use App\Models\Feature;
+use App\Models\Permission;
 use App\Models\WorkAgreement;
 use App\Models\WorkAgreementExclusion;
 use App\Models\WorkAgreementPayment;
@@ -292,6 +294,32 @@ class SettingRepository implements SettingRepositoryInterface
             ->search($search);
 
         return $query->paginate($perPage);
+    }
+
+    public function storeRoleEmployee(array $request): CompanyUserRole
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+        return $company->company_user_roles()->create($request);
+    }
+
+    public function updateRoleEmployee($data, array $request): CompanyUserRole
+    {
+        $data->update($request);
+
+        return $data->fresh();
+    }
+    public function destroyRoleEmployee(CompanyUserRole $role): CompanyUserRole
+    {
+        $role->delete();
+
+        return $role;
+    }
+
+    public function getCompanyRoleByIds(array $ids): Collection
+    {
+        return CompanyUserRole::whereIn('id', $ids)
+            ->get();
     }
 
     public function addTeamEmployee(array $input): CompanyTeamUser
@@ -908,6 +936,45 @@ Met vriendelijke groet,
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
-        return $company->package_items()->first()->package->features()->get();
+        $packageItem = $company->package_items()->first();
+        if ($packageItem) {
+            return $packageItem->package->features()->get();
+        }
+        return collect();
+        // return $company->package_items()->first()->package->features()->get();
+    }
+
+    public function listCompanyRolePermissions(): Collection
+    {
+        return Permission::all();
+    }
+
+    public function listRolePermission(): Collection
+    {
+        $auth = Auth::user();
+        $company = $auth->mainCompany();
+
+        $query = CompanyUserRole::query()
+            ->where('company_id', $company->id)
+            ->with('permissions.permission')
+            ->get();
+
+        return $query;
+    }
+
+    public function updateRolePermission($request): bool
+    {
+        $role = CompanyRolePermission::where('company_user_role_id', $request['role_id'])->where('permission_id', $request['permission_id'])->first();
+
+        if ($role) {
+            $role->delete();
+            return false;
+        }
+
+        $role = new CompanyRolePermission();
+        $role->company_user_role_id = $request['role_id'];
+        $role->permission_id = $request['permission_id'];
+        $role->save();
+        return true;
     }
 }

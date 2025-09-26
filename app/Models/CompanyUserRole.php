@@ -51,19 +51,24 @@ class CompanyUserRole extends Model
 		return $this->hasMany(CompanyUser::class);
 	}
 
+	public function permissions()
+	{
+		return $this->hasMany(CompanyRolePermission::class, 'company_user_role_id', 'id');
+	}
+
 	/**
-     * Apply a free-text search across name/email/phone.
-     */
-    public function scopeSearch(Builder $query, ?string $search): Builder
-    {
-        if (strlen(trim($search)) === 0) {
-            return $query;
-        }
+	 * Apply a free-text search across name/email/phone.
+	 */
+	public function scopeSearch(Builder $query, ?string $search): Builder
+	{
+		if (strlen(trim($search)) === 0) {
+			return $query;
+		}
 
-        $search  = str_replace(',', '.', $search);
+		$search  = str_replace(',', '.', $search);
 
-        return $query->where(function (Builder $q) use ($search) {
-            $q->where('name', 'like', "%{$search}%");
-        });
-    }
+		return $query->where(function (Builder $q) use ($search) {
+			$q->where('name', 'like', "%{$search}%");
+		});
+	}
 }

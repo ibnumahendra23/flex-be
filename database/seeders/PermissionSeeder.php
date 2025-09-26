@@ -14,12 +14,18 @@ class PermissionSeeder extends Seeder
     protected array $features = [
         'general' => ['view'],
         'lead' => ['create', 'update', 'delete', 'view'],
+        'pipeline' => ['create', 'update', 'delete', 'view'],
+        'agenda' => ['create', 'update', 'delete', 'view'],
+        'quotation' => ['create', 'update', 'delete', 'view'],
+        'agreement' => ['create', 'update', 'delete', 'view'],
         'invoice' => ['create', 'update', 'delete', 'view'],
-        'company' => ['invite', 'update', 'view'],
+        'cost' => ['create', 'update', 'delete', 'view'],
+        'product' => ['create', 'update', 'delete', 'view'],
         'project' => ['create', 'update', 'delete', 'view'],
+        'calculator' => ['create', 'update', 'delete', 'view'],
         'team' => ['create', 'update', 'delete', 'view'],
-        'community' => ['view'],
         'support' => ['create_ticket', 'view_ticket'],
+        'company' => ['invite', 'update', 'view'],
     ];
 
     public function run(): void

@@ -35,6 +35,8 @@ use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
+use App\Models\CompanyUserRole;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\WorkAgreement;
 use App\Models\WorkDay;
@@ -464,6 +466,11 @@ class SettingService
         return $this->repository->listWorkDayEmployee($request);
     }
 
+    public function listCompanyRolePermissions(): Collection
+    {
+        return $this->repository->listCompanyRolePermissions();
+    }
+
     public function listRoleEmployee(Request $request): LengthAwarePaginator
     {
         $user = Auth::user();
@@ -478,6 +485,23 @@ class SettingService
         }
 
         return $this->repository->listRoleEmployee($request, $company);
+    }
+    public function storeRoleEmployee(array $input): CompanyUserRole
+    {
+        return $this->repository->storeRoleEmployee($input);
+    }
+    public function updateRoleEmployee($data, array $input): CompanyUserRole
+    {
+        return $this->repository->updateRoleEmployee($data, $input);
+    }
+    public function destroyRoleEmployee(array $ids): Collection
+    {
+        $roles = $this->repository->getCompanyRoleByIds($ids);
+        foreach ($roles as $role) {
+            $this->repository->destroyRoleEmployee($role);
+        }
+
+        return $roles;
     }
 
     public function addTeamEmployee(array $input): CompanyTeamUser
@@ -750,5 +774,15 @@ class SettingService
     public function listPermissions(): Collection
     {
         return $this->repository->listPermissions();
+    }
+
+    public function listRolePermission(): Collection
+    {
+        return $this->repository->listRolePermission();
+    }
+
+    public function updateRolePermission($request): bool
+    {
+        return $this->repository->updateRolePermission($request);
     }
 }

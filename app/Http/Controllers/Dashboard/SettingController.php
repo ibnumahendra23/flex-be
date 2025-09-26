@@ -35,6 +35,7 @@ use App\Models\CompanyAgendaColor;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyTeam;
 use App\Models\CompanyUser;
+use App\Models\CompanyUserRole;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -412,6 +413,16 @@ class SettingController extends Controller
         );
     }
 
+
+    public function listCompanyRolePermissions(): JsonResponse
+    {
+        $res = $this->service->listCompanyRolePermissions();
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_role_company_permissions')
+        );
+    }
+
     public function listRoleEmployee(Request $request): JsonResponse
     {
         $res = $this->service->listRoleEmployee($request);
@@ -419,6 +430,50 @@ class SettingController extends Controller
             $res,
             ModuleLangHelper::get($this->moduleName, 'list_role_employee')
         );
+    }
+    public function storeRoleEmployee(Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'name' => 'required',
+            'description' => 'nullable',
+        ]);
+        $res = $this->service->storeRoleEmployee($request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_role_employee'));
+    }
+    public function updateRoleEmployee(CompanyUserRole $data, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'name' => 'nullable',
+            'description' => 'nullable',
+        ]);
+        $res = $this->service->updateRoleEmployee($data, $request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update_role_employee'));
+    }
+    public function destroyRoleEmployee(DeleteMultipleRequest $request): JsonResponse
+    {
+        $res = $this->service->destroyRoleEmployee($request->validated());
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'delete_role_employee')
+        );
+    }
+
+    public function listRolePermission(Request $request): JsonResponse
+    {
+        $res = $this->service->listRolePermission($request);
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_role_permission')
+        );
+    }
+    public function updateRolePermission(Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'role_id' => 'required',
+            'permission_id' => 'required',
+        ]);
+        $res = $this->service->updateRolePermission($request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store_role_permission'));
     }
 
     public function addTeamEmployee(StoreCompanyTeamUserRequest $request): JsonResponse

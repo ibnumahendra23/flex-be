@@ -25,21 +25,21 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @package App\Models
  */
-class CompanyUserPermission extends Model
+class CompanyRolePermission extends Model
 {
 	use HasFactory;
 	use HasUuids;
-	protected $table = 'company_user_permissions';
+	protected $table = 'company_role_permissions';
 	public $incrementing = false;
 
 	protected $fillable = [
-		'company_user_id',
+		'company_user_role_id',
 		'permission_id'
 	];
 
-	public function company_user()
+	public function role()
 	{
-		return $this->belongsTo(CompanyUser::class);
+		return $this->belongsTo(CompanyUserRole::class);
 	}
 
 	public function permission()

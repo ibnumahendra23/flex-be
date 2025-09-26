@@ -54,9 +54,17 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('company_team_permissions', function (Blueprint $table) {
+        Schema::create('company_user_roles', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('company_team_id')->constrained('company_teams')->cascadeOnDelete();
+            $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('company_role_permissions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('company_user_role_id')->constrained('company_user_roles')->cascadeOnDelete();
             $table->foreignUuid('permission_id')->constrained('permissions')->cascadeOnDelete();
             $table->timestamps();
         });
@@ -69,13 +77,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('company_user_roles', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
-            $table->string('name');
-            $table->text('description')->nullable();
-            $table->timestamps();
-        });
+
 
         Schema::create('company_users', function (Blueprint $table) {
             $table->uuid('id')->primary()->default();

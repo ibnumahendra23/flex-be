@@ -20,6 +20,7 @@ use App\Models\CompanyMailTemplate;
 use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\Feature;
+use App\Models\Permission;
 use App\Models\WorkAgreement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -53,6 +54,14 @@ interface SettingRepositoryInterface
 
     public function listWorkDayEmployee(Request $request): LengthAwarePaginator;
     public function listRoleEmployee(Request $request, Company $data): LengthAwarePaginator;
+    public function storeRoleEmployee(array $request): CompanyUserRole;
+    public function updateRoleEmployee($data, array $request): CompanyUserRole;
+    public function destroyRoleEmployee(CompanyUserRole $role): CompanyUserRole;
+    public function getCompanyRoleByIds(array $ids): Collection;
+
+    public function listCompanyRolePermissions(): Collection;
+    public function listRolePermission(): Collection;
+    public function updateRolePermission($request): bool;
 
     public function listCompanyAgenda(Request $request, Company $data): LengthAwarePaginator;
     public function storeCompanyAgenda(Company $data, array $input): Collection;
