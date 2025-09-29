@@ -42,6 +42,18 @@ class CalculatorController extends Controller
             ModuleLangHelper::get($this->moduleName, 'list')
         );
     }
+    public function tabsCalculator(Calculator $calculator_id, Request $request): JsonResponse
+    {
+        $tabs = $request->query('tab', 'materials');
+        $res = $this->service->tabsCalculator($calculator_id, $request);
+
+        return match ($tabs) {
+            'materials' => ResponseHelper::success(paginate_with_resource(CalculatorMaterialsResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
+            'material_rates' => ResponseHelper::success(paginate_with_resource(CalculatorMaterialsRatesResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
+            'others' => ResponseHelper::success(paginate_with_resource(CalculatorOtherResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
+            default => ResponseHelper::success(paginate_with_resource(CalculatorMaterialsResource::class, $res), ModuleLangHelper::get($this->moduleName, 'tabs')),
+        };
+    }
 
     public function showCalculator(Calculator $calculator_id): JsonResponse
     {
@@ -51,13 +63,13 @@ class CalculatorController extends Controller
 
     public function storeCalculator(StoreCalculatorRequest $request): JsonResponse
     {
-        $res = $this->service->storeCalculator($request->all());
+        $res = $this->service->storeCalculator($request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
     public function updateCalculator(Calculator $calculator_id, UpdateCalculatorRequest $request): JsonResponse
     {
-        $res = $this->service->updateCalculator($calculator_id, $request->all());
+        $res = $this->service->updateCalculator($calculator_id, $request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update'));
     }
     public function destroyCalculator(DeleteMultipleRequest $request): JsonResponse
@@ -72,75 +84,5 @@ class CalculatorController extends Controller
             CalculatorResource::collection($res),
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
-    }
-
-    // =================================== Material ===================================\\
-    public function listMaterials(Calculator $calculator_id, Request $request): JsonResponse
-    {
-        $res = $this->service->listMaterials($calculator_id, $request);
-
-        return ResponseHelper::success(
-            paginate_with_resource(CalculatorMaterialResource::class, $res),
-            ModuleLangHelper::get($this->moduleName, 'material.list')
-        );
-    }
-
-    public function showMaterial(Calculator $calculator_id, CalculatorMaterial $material_id): JsonResponse
-    {
-        $res = $this->service->showMaterial($calculator_id, $material_id);
-        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'material.show'));
-    }
-
-    public function storeMaterial(Calculator $calculator_id, StoreCalculatorMaterialRequest $request): JsonResponse
-    {
-        $res = $this->service->storeMaterial($calculator_id, $request->all());
-        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'material.store'));
-    }
-
-    public function updateMaterial(Calculator $calculator_id, CalculatorMaterial $material_id, UpdateCalculatorMaterialRequest $request): JsonResponse
-    {
-        $res = $this->service->updateMaterial($calculator_id, $material_id, $request->all());
-        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'material.update'));
-    }
-    public function destroyMaterial(Calculator $calculator_id, DeleteMultipleRequest $request): JsonResponse
-    {
-        // $this->authorize('destroy', Agreement::class);
-
-        $ids = $request->validated('ids');
-        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
-        $res = $this->service->destroyMaterial($calculator_id, $ids, $force);
-
-        return ResponseHelper::success(
-            $res,
-            ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
-        );
-    }
-
-    // =================================== Receipt ===================================\\
-    public function listCalculatorReceipt(Calculator $calculator_id, Request $request): JsonResponse
-    {
-        $res = $this->service->listCalculatorReceipt($calculator_id, $request);
-
-        return ResponseHelper::success(
-            paginate_with_resource(CalculatorReceiptResource::class, $res),
-            ModuleLangHelper::get($this->moduleName, 'receipt.list')
-        );
-    }
-    public function updateCalculatorReceipt(Calculator $calculator_id, Request $request): JsonResponse
-    {
-        $request->validate([
-            'company_product_id' => ['required', 'uuid', 'exists:company_products,id'],
-
-            'sections' => ['required', 'array'],
-            'sections.*.id' => ['nullable', 'uuid'],
-            'sections.*.name' => ['required', 'string'],
-
-            'sections.*.materials' => ['required', 'array'],
-            'sections.*.materials.*.material_id' => ['required', 'uuid'],
-            'sections.*.materials.*.quantity' => ['required', 'string'],
-        ]);
-
-        $res = $this->service->updateCalculatorReceipt($calculator_id, $request->all());
-        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'receipt.update'));
     }
 }

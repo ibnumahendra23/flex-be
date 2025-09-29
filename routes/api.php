@@ -268,21 +268,11 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('/lead/{data}/review', [LeadController::class, 'listReview']);
 
         Route::prefix('calculator')->group(function () {
-            Route::prefix('{calculator_id}/material')->group(function () {
-                Route::get('/', [CalculatorController::class, 'listMaterials']);
-                Route::get('/{material_id}', [CalculatorController::class, 'showMaterial']);
-                Route::post('/', [CalculatorController::class, 'storeMaterial']);
-                Route::put('/{material_id}', [CalculatorController::class, 'updateMaterial']);
-                Route::delete('/', [CalculatorController::class, 'destroyMaterial']);
-            });
-
-            Route::get('/{calculator_id}/receipt/list', [CalculatorController::class, 'listCalculatorReceipt']);
-            Route::put('/{calculator_id}/receipt', [CalculatorController::class, 'updateCalculatorReceipt']);
-
             Route::get('/', [CalculatorController::class, 'listCalculators']);
+            Route::get('/{calculator_id}/tabs', [CalculatorController::class, 'tabsCalculator']);
             Route::get('/{calculator_id}', [CalculatorController::class, 'showCalculator']);
             Route::post('/', [CalculatorController::class, 'storeCalculator']);
-            Route::put('/{calculator_id}', [CalculatorController::class, 'updateCalculator']);
+            Route::patch('/{calculator_id}', [CalculatorController::class, 'updateCalculator']);
             Route::delete('/', [CalculatorController::class, 'destroyCalculator']);
         });
     });

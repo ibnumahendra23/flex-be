@@ -30,9 +30,14 @@ class Calculator extends Model
         return $this->hasMany(CalculatorMaterial::class);
     }
 
-    public function receipts()
+    public function materialRates()
     {
-        return $this->hasMany(CalculatorReceipt::class);
+        return $this->hasMany(CalculatorMaterialRate::class);
+    }
+
+    public function others()
+    {
+        return $this->hasMany(CalculatorOther::class);
     }
 
     public function scopeFilter(Builder $query, array $filters): Builder
