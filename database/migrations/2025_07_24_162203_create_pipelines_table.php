@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PipelineCategoryEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -19,10 +20,11 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->boolean('send_email_automatic')->default(false);
             $table->text('mail_template');
+            $table->enum('category', PipelineCategoryEnum::values())->default(PipelineCategoryEnum::NEW_LEAD->value);
             $table->timestamps();
             $table->softDeletes();
         });
-        
+
         Schema::create('pipelines', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');

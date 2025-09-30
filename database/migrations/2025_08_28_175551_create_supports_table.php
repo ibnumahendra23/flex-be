@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('supports', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->string('ticket_number')->unique();
+            $table->string('ticket_number');
             $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
             $table->foreignUuid('lead_id')->nullable()->constrained('leads')->onDelete('cascade');
             $table->string('subject');

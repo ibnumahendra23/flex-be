@@ -13,6 +13,7 @@ class PipelineCardResource extends BaseResource
         return [
             'id' => $this->id,
             'company_id' => $this->company_id,
+            'category' => $this->category,
             'color' => $this->color,
             'title' => $this->title,
             'description' => $this->description,

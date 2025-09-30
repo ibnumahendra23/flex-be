@@ -135,19 +135,19 @@ class UserSeeder extends Seeder
         static $projectCounter = 0;
 
         Project::factory()->count(2)->make()->each(function ($project) use ($company, &$projectCounter) {
-        $projectCounter++;
-        $year = date('Y');
-        $projectNumber = "PRJ-{$year}-" . str_pad($projectCounter, 4, '0', STR_PAD_LEFT);
-        
-        while (Project::where('project_number', $projectNumber)->exists()) {
             $projectCounter++;
+            $year = date('Y');
             $projectNumber = "PRJ-{$year}-" . str_pad($projectCounter, 4, '0', STR_PAD_LEFT);
-        }
-        
-        $project->company_id = $company->id;
-        $project->project_number = $projectNumber;
-        $project->save();
-    });
+
+            while (Project::where('project_number', $projectNumber)->exists()) {
+                $projectCounter++;
+                $projectNumber = "PRJ-{$year}-" . str_pad($projectCounter, 4, '0', STR_PAD_LEFT);
+            }
+
+            $project->company_id = $company->id;
+            $project->project_number = $projectNumber;
+            $project->save();
+        });
 
         $agendas = [
             [
@@ -174,7 +174,7 @@ class UserSeeder extends Seeder
                 'sales_appointment' => '3',
                 'executor_appointment' => '2',
             ]
-            ];
+        ];
         $company->company_agendas()->createMany($agendas);
 
         $agendaColors = [
@@ -204,7 +204,7 @@ class UserSeeder extends Seeder
             ]
         ];
         $categories = [];
-        foreach ($categoryProduct as $value){
+        foreach ($categoryProduct as $value) {
             $created = CompanyProductCategory::create($value);
             $categories[$created->name] = $created->id;
         }
@@ -344,7 +344,7 @@ Met vriendelijke groet,
                 'company_id' => $company->id,
                 'type' => 'quotation',
                 'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
- 'content' => 'Beste [Naam],
+                'content' => 'Beste [Naam],
 Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
 
 Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
@@ -396,6 +396,7 @@ Het team van [Bedrijfsnaam]',
                 'color' => '#3b82f6',
                 'title' => 'Still to call',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
@@ -403,6 +404,7 @@ Het team van [Bedrijfsnaam]',
                 'color' => '#f59e0b',
                 'title' => '1x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
@@ -410,6 +412,7 @@ Het team van [Bedrijfsnaam]',
                 'color' => '#f59e0b',
                 'title' => '2x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
@@ -417,6 +420,7 @@ Het team van [Bedrijfsnaam]',
                 'color' => '#f59e0b',
                 'title' => '3x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
@@ -424,6 +428,7 @@ Het team van [Bedrijfsnaam]',
                 'color' => '#f59e0b',
                 'title' => '4x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
@@ -431,6 +436,7 @@ Het team van [Bedrijfsnaam]',
                 'color' => '#f59e0b',
                 'title' => '5x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
@@ -438,6 +444,7 @@ Het team van [Bedrijfsnaam]',
                 'color' => '#f59e0b',
                 'title' => '6x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
@@ -445,6 +452,7 @@ Het team van [Bedrijfsnaam]',
                 'color' => '#f59e0b',
                 'title' => 'Scheduled',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
@@ -452,6 +460,7 @@ Het team van [Bedrijfsnaam]',
                 'color' => '#f59e0b',
                 'title' => 'Fallen',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
 
@@ -474,4 +483,3 @@ Met vriendelijke groet,
         ]);
     }
 }
-

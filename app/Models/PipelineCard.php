@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PipelineCard extends Model
 {
-  use SoftDeletes, HasFactory, HasUuids;
-    
+	use SoftDeletes, HasFactory, HasUuids;
+
 	protected $fillable = [
 		'company_id',
 		'color',
@@ -18,6 +18,7 @@ class PipelineCard extends Model
 		'description',
 		'send_email_automatic',
 		'mail_template',
+		'category'
 	];
 
 	protected $casts = [
