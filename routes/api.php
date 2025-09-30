@@ -314,6 +314,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::prefix('/company')->group(function () {
             Route::get('/package-permissions', [SettingController::class, 'listPermissions']); // Get company permissions from package used
             Route::get('/role-permissions', [SettingController::class, 'listCompanyRolePermissions']); // Get company permissions from package used
+            Route::get('/user-role-permissions', [SettingController::class, 'listUserRolePermissions']); // Get company permissions from package used
 
             Route::prefix('/roles')->group(function () {
                 Route::get('/permission', [SettingController::class, 'listRolePermission']);  // get role permission

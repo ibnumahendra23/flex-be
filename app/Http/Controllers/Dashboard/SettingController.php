@@ -422,6 +422,14 @@ class SettingController extends Controller
             ModuleLangHelper::get($this->moduleName, 'list_role_company_permissions')
         );
     }
+    public function listUserRolePermissions(): JsonResponse
+    {
+        $res = $this->service->listUserRolePermissions();
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list_user_role_permissions')
+        );
+    }
 
     public function listRoleEmployee(Request $request): JsonResponse
     {

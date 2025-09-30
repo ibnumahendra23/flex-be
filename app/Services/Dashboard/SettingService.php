@@ -785,4 +785,9 @@ class SettingService
     {
         return $this->repository->updateRolePermission($request);
     }
+
+    public function listUserRolePermissions(): Collection
+    {
+        return $this->repository->listUserRolePermissions();
+    }
 }

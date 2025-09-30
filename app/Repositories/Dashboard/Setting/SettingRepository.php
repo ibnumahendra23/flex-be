@@ -977,4 +977,16 @@ Met vriendelijke groet,
         $role->save();
         return true;
     }
+
+    public function listUserRolePermissions(): Collection
+    {
+        $auth = Auth::user();
+        $role = $auth->company_user->company_user_role;
+
+        $result = [
+            'role' => $role,
+            'permissions' => $role->name === 'administrator' ? [] : $role->permissions()->with('permission')->get()
+        ];
+        return collect($result);
+    }
 }

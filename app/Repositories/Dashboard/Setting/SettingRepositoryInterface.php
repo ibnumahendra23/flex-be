@@ -95,4 +95,5 @@ interface SettingRepositoryInterface
     public function updateReputation(Company $company, array $input): CompanyReputation;
 
     public function listPermissions(): Collection;
+    public function listUserRolePermissions(): Collection;
 }
