@@ -21,6 +21,7 @@ use App\Models\CompanyReputation;
 use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
+use App\Models\CompanyUserRole;
 use App\Models\Lead;
 use App\Models\PipelineCard;
 use App\Models\Project;
@@ -112,6 +113,10 @@ class UserSeeder extends Seeder
             'is_owner' => true,
             'is_main' => true,
             'joined_at' => now(),
+            'company_user_role_id' => CompanyUserRole::where('company_id', $company->id)
+                ->where('name', 'administrator')
+                ->first()
+                ?->id,
         ]);
 
         $teams = CompanyTeam::where('company_id', $company->id)->get();
