@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Schema;
 
 class Faq extends Model
 {
-    use HasUuids, SoftDeletes; 
-    
+    use HasUuids, SoftDeletes;
+
     protected $fillable = [
         'question',
         'answer',
@@ -59,8 +59,20 @@ class Faq extends Model
         return $query->where(function (Builder $q) use ($search) {
             $q->where(function ($q) use ($search) {
                 $q->Where('question', 'like', "%{$search}%")
-                  ->orWhere('answer', 'like', "%{$search}%");
+                    ->orWhere('answer', 'like', "%{$search}%");
             });
         });
+    }
+
+    public function scopeSorts(Builder $query, array $sorts): Builder
+    {
+        foreach ($sorts as $column => $dir) {
+            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+            if (Schema::hasColumn($this->getTable(), $column)) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query;
     }
 }

@@ -205,9 +205,18 @@ class AdminRepository implements AdminRepositoryInterface
 
     public function listFaq(Request $request): LengthAwarePaginator
     {
+        $search  = $request->input('search');
         $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
 
-        $query = Faq::query()->with('category');
+        $query = Faq::query()->search($search)->filter($filters)->with('category');
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
 
         return $query->paginate($perPage);
     }
@@ -482,7 +491,7 @@ class AdminRepository implements AdminRepositoryInterface
     }
     public function showPartners(Partner $data): Partner
     {
-        return $data->with('benefits')->first();
+        return $data->load('benefits');
     }
 
     public function storePartners(Request $request): Partner
@@ -567,9 +576,21 @@ class AdminRepository implements AdminRepositoryInterface
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
-        $query = Support::query()
-            ->search($search)
-            ->filter($filters);
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if ($company) {
+            $query = Support::query()
+                ->where('company', $company->id)
+                ->with('company', 'lead')
+                ->search($search)
+                ->filter($filters);
+        } else {
+            $query = Support::query()
+                ->with('company', 'lead')
+                ->search($search)
+                ->filter($filters);
+        }
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -587,7 +608,7 @@ class AdminRepository implements AdminRepositoryInterface
 
             $ticket = new Support([
                 'company_id' => $company->id,
-                'lead_id'    => $request->input('lead_id'),
+                'lead_id'    => $request->input('lead_id') ?? null,
                 'subject'    => $request->input('subject'),
                 'status'     => $request->input('status', 'open'),
                 'priority'   => $request->input('priority'),
