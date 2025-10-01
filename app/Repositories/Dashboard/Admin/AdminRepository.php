@@ -113,7 +113,7 @@ class AdminRepository implements AdminRepositoryInterface
                         'unit_amount' => $itemData['data']['unit_amount'] ?? null,
                         'trial_period' => $itemData['data']['trial_period'] ?? null,
                         'discount_amount' => $itemData['data']['discount_amount'] ?? null,
-                        'discount_valid_at' => isset($itemData['data']['discount_valid_at']) ? Carbon::now()->addDays($itemData['data']['discount_valid_at']) : null,
+                        'discount_valid_at' => $itemData['data']['discount_valid_at'] ?? null,
                     ]);
                 }
             }

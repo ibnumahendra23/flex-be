@@ -31,7 +31,7 @@ class UpdateAdminPackageRequest extends BaseRequest
             'packages.*.items.*.data.unit_amount'       => 'required|integer|min:0',
             'packages.*.items.*.data.trial_period'      => 'nullable|integer|min:0',
             'packages.*.items.*.data.discount_amount'   => 'nullable|integer|min:0',
-            'packages.*.items.*.data.discount_valid_at' => 'nullable|integer|min:0',
+            'packages.*.items.*.data.discount_valid_at' => 'nullable|string',
         ];
     }
 }
