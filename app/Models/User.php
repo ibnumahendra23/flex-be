@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 
 use App\Enums\RoleEnum;
+use App\Traits\EmployeeHasPermission;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -54,7 +55,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
-	use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes;
+	use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes, EmployeeHasPermission;
 
 	protected $table = 'users';
 	public $incrementing = false;

@@ -16,8 +16,8 @@ class LeadPolicy
     public function viewAny(User $user): bool
     {
         // Implement your logic here (e.g., check role or permission)
-        // return $user->hasPermission('lead.viewAny');
-        return true;
+        // dd($user->hasPermission('lead.view'));
+        return $user->hasPermission('lead.viewAny');
     }
 
     /**
@@ -27,7 +27,7 @@ class LeadPolicy
     {
         // Allow if user owns the lead or has permission
         // return $user->id === $lead->user_id || $user->hasPermission('lead.view');
-        return true;
+        return $user->hasPermission('lead.view');
     }
 
     /**
@@ -36,7 +36,7 @@ class LeadPolicy
     public function create(User $user): bool
     {
         // return $user->hasPermission('lead.create');
-        return true;
+        return $user->hasPermission('lead.create');
     }
 
     /**
@@ -45,7 +45,7 @@ class LeadPolicy
     public function update(User $user, Lead $lead): bool
     {
         // return $user->id === $lead->user_id || $user->hasPermission('lead.update');
-        return true;
+        return $user->hasPermission('lead.update');
     }
 
     /**
@@ -54,7 +54,7 @@ class LeadPolicy
     public function delete(User $user, Lead $lead): bool
     {
         // return $user->id === $lead->user_id || $user->hasPermission('lead.delete');
-        return true;
+        return $user->hasPermission('lead.delete');
     }
 
     /**

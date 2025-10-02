@@ -20,6 +20,7 @@ use App\Http\Resources\Dashboard\LeadDetailResource;
 use App\Http\Resources\Dashboard\LeadDocumentResource;
 use App\Http\Resources\Dashboard\LeadNoteResource;
 use App\Http\Resources\Dashboard\LeadReviewResource;
+use App\Traits\EmployeeHasPermission;
 
 /**
  * @OA\Tag(
@@ -31,6 +32,8 @@ class LeadController extends Controller
 {
     protected $service;
     protected string $moduleName = 'lead';
+
+    // use EmployeeHasPermission;
 
     public function __construct(LeadService $service)
     {
@@ -66,7 +69,7 @@ class LeadController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $this->authorize('viewAny', Lead::class);
+        $this->authorize('view', Lead::class);
         $res = $this->service->index($request);
         return ResponseHelper::success(
             paginate_with_resource(LeadResource::class, $res),
@@ -103,7 +106,7 @@ class LeadController extends Controller
      */
     public function store(StoreLeadRequest $request): JsonResponse
     {
-        // $this->authorize('create', Lead::class);
+        $this->authorize('create', Lead::class);
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
@@ -134,7 +137,7 @@ class LeadController extends Controller
      */
     public function show(Lead $data): JsonResponse
     {
-        // $this->authorize('view', $data);
+        $this->authorize('view', Lead::class);
         $res = $this->service->show($data);
         return ResponseHelper::success(new LeadDetailResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
@@ -169,7 +172,7 @@ class LeadController extends Controller
      */
     public function update(UpdateLeadRequest $request, Lead $data): JsonResponse
     {
-        $this->authorize('update', $data);
+        $this->authorize('update', Lead::class);
 
         $res = $this->service->update($data, $request->validated());
         return ResponseHelper::success(new LeadResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
@@ -201,7 +204,7 @@ class LeadController extends Controller
      */
     public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
-        $this->authorize('destroy', Lead::class);
+        $this->authorize('delete', Lead::class);
 
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
@@ -243,7 +246,8 @@ class LeadController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyLeadNotes($data, $ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -271,7 +275,8 @@ class LeadController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyLeadDocuments($data, $ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
