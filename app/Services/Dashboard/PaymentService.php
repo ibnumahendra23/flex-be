@@ -235,6 +235,10 @@ class PaymentService
         $company = Company::where('stripe_id', $event->data->object->customer)->first();
         Mail::to($company->email)->queue(new InvoicePaymentFailed($company));
 
+        $subscription = Subscription::where('stripe_id', $event->data->object->id)->first();
+        $subscription->stripe_status = $event->data->object->status;
+        $subscription->save();
+
         return response('Webhook handled', 200);
     }
 }

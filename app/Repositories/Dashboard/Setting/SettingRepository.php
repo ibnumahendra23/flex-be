@@ -5,6 +5,7 @@ namespace App\Repositories\Dashboard\Setting;
 use App\Enums\AgreementPaymentMethodEnum;
 use App\Enums\AgreementPaymentStatusEnum;
 use App\Enums\CompanyInvitationStatusEnum;
+use App\Enums\CompanyRoleEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\User;
 use App\Models\Company;
@@ -208,9 +209,18 @@ class SettingRepository implements SettingRepositoryInterface
 
     public function assignDefaultRoleToCompanyUser(Company $company): Company
     {
-        $company->company_user_roles()->createMany(
-            CompanyRoleHelper::defaultRoles()
-        );
+        $defaultRoles = CompanyRoleHelper::defaultRoles();
+
+        $company->company_user_roles()->createMany($defaultRoles);
+
+        $adminRole = CompanyUserRole::where('company_id', $company->id)
+            ->where('name', CompanyRoleEnum::Administrator->value)
+            ->firstOrFail();
+
+        $admin = CompanyUser::where('company_id', $company->id)->where('is_owner', true)->firstOrFail();
+        $admin->company_user_role_id = $adminRole->id;
+        $admin->save();
+
         return $company;
     }
 
@@ -985,7 +995,7 @@ Met vriendelijke groet,
 
         $result = [
             'role' => $role,
-            'permissions' => $role->name === 'administrator' ? [] : $role->permissions()->with('permission')->get()
+            'permissions' => $role?->name === 'administrator' ? [] : $role?->permissions()->with('permission')->get()
         ];
         return collect($result);
     }
