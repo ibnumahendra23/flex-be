@@ -72,6 +72,7 @@ interface SettingRepositoryInterface
 
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;
+    public function createDefaultRolePermission(Company $company): bool;
 
     public function showCompanyWorkAgreements(Company $company): WorkAgreement;
     public function updateCompanyWorkAgreements(WorkAgreement $workAgreement, array $input): WorkAgreement;

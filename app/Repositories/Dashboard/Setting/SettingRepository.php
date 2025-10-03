@@ -214,7 +214,7 @@ class SettingRepository implements SettingRepositoryInterface
         $company->company_user_roles()->createMany($defaultRoles);
 
         $adminRole = CompanyUserRole::where('company_id', $company->id)
-            ->where('name', CompanyRoleEnum::Administrator->value)
+            ->where('name', CompanyRoleEnum::Owner->value)
             ->firstOrFail();
 
         $admin = CompanyUser::where('company_id', $company->id)->where('is_owner', true)->firstOrFail();
@@ -874,6 +874,126 @@ Met vriendelijke groet,
         ]);
     }
 
+    public function createDefaultRolePermission(Company $company): bool
+    {
+        $adminModules = [
+            'leads',
+            'pipeline',
+            'planning.agenda',
+            'planning.day_planning',
+            'sale.quotation',
+            'sale.workagreement',
+            'sale.invoice',
+            'sale.expand',
+            'sale.products',
+            'project.project_overview',
+            'project.project_calculator',
+            'help.faq',
+            'help.support',
+            'help.request_idea',
+            'settings.company',
+            'settings.team',
+            'settings.user_overview',
+            'settings.user_invitation_overview',
+            'settings.role',
+            'settings.agenda',
+            'settings.account',
+            'settings.standard_attachment',
+            'settings.email_template',
+            'settings.signature',
+            'settings.employee_agreement',
+            'settings.reputation_management',
+        ];
+
+        $salesModules = [
+            'leads',
+            'pipeline',
+            'planning.agenda',
+            'planning.day_planning',
+            'sale.quotation',
+            'sale.workagreement',
+            'sale.invoice',
+            'sale.expand',
+            'sale.products',
+            'project.project_overview',
+            'project.project_calculator',
+            'help.faq',
+            'help.support',
+            'help.request_idea',
+            'settings.account',
+        ];
+        $roles = CompanyUserRole::where('company_id', $company->id)->get();
+        foreach ($roles as $role) {
+            // owner dapat semua permission
+            if ($role->name === 'owner') {
+                $allPermissions = Permission::all();
+
+                foreach ($allPermissions as $permission) {
+                    CompanyRolePermission::create([
+                        'id' => (string) Str::uuid(),
+                        'company_user_role_id' => $role->id,
+                        'permission_id' => $permission->id,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
+            // administrator dapat semua permission kecuali
+            if ($role->name === 'administrator') {
+                foreach ($adminModules as $module) {
+                    // Ambil semua permission yang match module + action
+                    $permissions = Permission::where('name', 'like', "{$module}.%")->get();
+
+                    foreach ($permissions as $permission) {
+                        // Cek apakah sudah ada agar tidak duplicate
+                        $exists = CompanyRolePermission::where('company_user_role_id', $role->id)
+                            ->where('permission_id', $permission->id)
+                            ->exists();
+
+                        if (! $exists) {
+                            CompanyRolePermission::create([
+                                'id' => (string) Str::uuid(),
+                                'company_user_role_id' => $role->id,
+                                'permission_id' => $permission->id,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            // sales dapat permission terbatas
+            if ($role->name === 'sales') {
+                foreach ($salesModules as $module) {
+                    // Ambil semua permission dari module, tapi exclude delete
+                    $permissions = Permission::where('name', 'like', "{$module}.%")
+                        ->where('name', 'not like', "%.delete")
+                        ->get();
+
+                    foreach ($permissions as $permission) {
+                        $exists = CompanyRolePermission::where('company_user_role_id', $role->id)
+                            ->where('permission_id', $permission->id)
+                            ->exists();
+
+                        if (! $exists) {
+                            CompanyRolePermission::create([
+                                'id' => (string) Str::uuid(),
+                                'company_user_role_id' => $role->id,
+                                'permission_id' => $permission->id,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                    }
+                }
+            }
+        };
+
+        return true;
+    }
+
     public function createDefaultWorkAgreement(Company $company): WorkAgreement
     {
         $WorkAgreement = WorkAgreement::create([
@@ -993,10 +1113,49 @@ Met vriendelijke groet,
         $auth = Auth::user();
         $role = $auth->company_user->company_user_role;
 
-        $result = [
-            'role' => $role,
-            'permissions' => $role?->name === 'administrator' ? [] : $role?->permissions()->with('permission')->get()
-        ];
-        return collect($result);
+        // Ambil semua permission, misalnya: ["leads.create", "planning.agenda.read", ...]
+        $permissions = $role?->permissions()->with('permission')->get()->pluck('permission.name')->toArray() ?? [];
+
+        // Helper: build actions (create, read, update, delete)
+        $buildActions = function (string $prefix, array $allPermissions): array {
+            $actions = ['create', 'read', 'update', 'delete'];
+            $result = [];
+            foreach ($actions as $act) {
+                $key = $prefix . '.' . $act;
+                $result[$act] = in_array($key, $allPermissions);
+            }
+            return $result;
+        };
+
+        $resultPermissions = [];
+
+        foreach ($permissions as $perm) {
+            $parts = explode('.', $perm);
+
+            if (count($parts) === 2) {
+                // parent tanpa child (contoh: "leads.create")
+                [$module, $action] = $parts;
+
+                if (!isset($resultPermissions[$module])) {
+                    $resultPermissions[$module] = $buildActions($module, $permissions);
+                }
+            } elseif (count($parts) === 3) {
+                // parent dengan child (contoh: "planning.agenda.create")
+                [$parent, $child, $action] = $parts;
+
+                if (!isset($resultPermissions[$parent])) {
+                    $resultPermissions[$parent] = [];
+                }
+
+                if (!isset($resultPermissions[$parent][$child])) {
+                    $resultPermissions[$parent][$child] = $buildActions("$parent.$child", $permissions);
+                }
+            }
+        }
+
+        return collect([
+            'role' => $role->name,
+            'permissions' => $resultPermissions,
+        ]);
     }
 }

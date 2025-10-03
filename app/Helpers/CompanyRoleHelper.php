@@ -23,6 +23,13 @@ class CompanyRoleHelper
                 'description' => 'Administrator team with full rights',
                 'created_at' => now(),
                 'updated_at' => now(),
+            ],
+            [
+                'id' => (string) Str::uuid(),
+                'name' => CompanyRoleEnum::Owner->value,
+                'description' => 'Owner team with full rights',
+                'created_at' => now(),
+                'updated_at' => now(),
             ]
         ];
     }

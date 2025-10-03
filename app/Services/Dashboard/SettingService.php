@@ -236,6 +236,7 @@ class SettingService
         $company->stripeCreateCustomer();
         $this->repository->assignDefaultRoleToCompanyUser($company);
         $this->repository->createDefaultReputation($company);
+        $this->repository->createDefaultRolePermission($company);
 
         return $company->fresh(['company_addresses']);
     }
