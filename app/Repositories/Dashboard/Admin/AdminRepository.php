@@ -587,7 +587,7 @@ class AdminRepository implements AdminRepositoryInterface
                 ->filter($filters);
         } else {
             $query = Support::query()
-                ->with('company_id', 'lead')
+                ->with('company', 'lead')
                 ->search($search)
                 ->filter($filters);
         }
