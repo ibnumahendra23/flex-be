@@ -445,6 +445,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Support
         Route::prefix('supports')->group(function () {
             Route::get('/', [AdminController::class, 'listTicket']);
+            Route::get('/{support_id}', [AdminController::class, 'showTicket']);
             // Route::post('/', [AdminController::class, 'storeTicket']); // ticket must create from owner company
             Route::put('/{support_id}', [AdminController::class, 'updateTicket']);
             Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
@@ -506,6 +507,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         // Support
         Route::middleware('owner-company')->prefix('supports')->group(function () {
             Route::get('/', [AdminController::class, 'listTicket']);
+            Route::get('/{support_id}', [AdminController::class, 'showTicket']);
             Route::post('/', [AdminController::class, 'storeTicket']);
             Route::get('/{support_id}/messages', [AdminController::class, 'getMessage']);
             Route::post('/{support_id}/messages', [AdminController::class, 'storeMessage']);

@@ -581,13 +581,13 @@ class AdminRepository implements AdminRepositoryInterface
 
         if ($company) {
             $query = Support::query()
-                ->where('company', $company->id)
+                ->where('company_id', $company->id)
                 ->with('company', 'lead')
                 ->search($search)
                 ->filter($filters);
         } else {
             $query = Support::query()
-                ->with('company', 'lead')
+                ->with('company_id', 'lead')
                 ->search($search)
                 ->filter($filters);
         }
@@ -599,6 +599,10 @@ class AdminRepository implements AdminRepositoryInterface
         }
 
         return $query->paginate($perPage);
+    }
+    public function showTicket(Support $support): Support
+    {
+        return $support->load(['company', 'lead']);
     }
     public function storeTicket(Request $request): Support
     {

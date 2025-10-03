@@ -15,6 +15,7 @@ class TicketResource extends BaseResource
             'ticket_number' => $this->ticket_number,
             'status' => $this->status,
             'priority' => $this->priority,
+            'category' => $this->category,
             'company' => $this->whenLoaded('company'),
             'lead' => $this->whenLoaded('lead'),
             'created_at' => $this->created_at,
