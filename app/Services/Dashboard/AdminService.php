@@ -98,6 +98,10 @@ class AdminService
     {
         return $this->repository->listFaq($request);
     }
+    public function showFaq(Faq $data): Faq
+    {
+        return $this->repository->showFaq($data);
+    }
     public function storeFaq(Request $request): Faq
     {
         return $this->repository->storeFaq($request);

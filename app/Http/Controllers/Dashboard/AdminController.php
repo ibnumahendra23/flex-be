@@ -203,6 +203,15 @@ class AdminController extends Controller
             ModuleLangHelper::get($this->moduleName, 'faq_category')
         );
     }
+    public function showFaq(Faq $data): JsonResponse
+    {
+        $res = $this->service->showFaq($data);
+
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'faq')
+        );
+    }
     public function storeFaq(StoreFaqRequest $request): JsonResponse
     {
         $res = $this->service->storeFaq($request);

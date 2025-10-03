@@ -221,6 +221,11 @@ class AdminRepository implements AdminRepositoryInterface
         return $query->paginate($perPage);
     }
 
+    public function showFaq(Faq $data): Faq
+    {
+        return $data->load('category');
+    }
+
     public function storeFaq(Request $request): Faq
     {
         $file = request()->file('attachment');

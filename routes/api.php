@@ -422,6 +422,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::prefix('faq')->group(function () {
             // FAQ
             Route::get('/', [AdminController::class, 'listFaq']);
+            Route::get('/{data}', [AdminController::class, 'showFaq']);
             Route::post('/', [AdminController::class, 'storeFaq']);
             Route::patch('/{data}', [AdminController::class, 'updateFaq']);
             Route::delete('/', [AdminController::class, 'destroyFaq']);
@@ -502,7 +503,14 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         });
 
         // FAQ
-        Route::get('faq', [AdminController::class, 'listFaq']);
+        Route::prefix('faq')->group(function () {
+            // FAQ
+            Route::get('/', [AdminController::class, 'listFaq']);
+            Route::get('/{data}', [AdminController::class, 'showFaq']);
+
+            // Category
+            Route::get('/categories', [AdminController::class, 'listFaqCategory']);
+        });
 
         // Support
         Route::middleware('owner-company')->prefix('supports')->group(function () {
