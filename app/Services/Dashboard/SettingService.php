@@ -460,6 +460,15 @@ class SettingService
 
         return $data;
     }
+    public function destroyEmployee(array $ids): Collection
+    {
+        $employees = $this->repository->getCompanyUserByIds($ids);
+        foreach ($employees as $role) {
+            $this->repository->destroyEmployee($role);
+        }
+
+        return $employees;
+    }
 
 
     public function listWorkDayEmployee(Request $request): LengthAwarePaginator

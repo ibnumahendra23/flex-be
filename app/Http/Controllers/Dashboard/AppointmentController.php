@@ -72,8 +72,8 @@ class AppointmentController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        // $this->authorize('viewAny', Appointment::class);
-        
+        $this->authorize('read', Appointment::class);
+
         // $filters = $request->only([
         //     'status', 'team_type', 'team_id', 'assigned_user_id', 
         //     'start_date', 'end_date', 'priority', 'is_confirmed'
@@ -81,13 +81,15 @@ class AppointmentController extends Controller
 
         $res = $this->service->index($request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
 
     public function listAppointmentTeams(CompanyTeam $team_id, Request $request): JsonResponse
     {
+        $this->authorize('viewDayPlanning', Appointment::class);
         $res = $this->service->listAppointmentTeams($team_id, $request);
 
         return ResponseHelper::success(
@@ -135,7 +137,7 @@ class AppointmentController extends Controller
      */
     public function store(StoreAppointmentRequest $request): JsonResponse
     {
-        // $this->authorize('create', Appointment::class);
+        $this->authorize('create', Appointment::class);
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(new AppointmentResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
@@ -191,7 +193,7 @@ class AppointmentController extends Controller
      */
     public function update(UpdateAppointmentRequest $request, Appointment $appointment): JsonResponse
     {
-        // $this->authorize('update', $appointment);
+        $this->authorize('update', Appointment::class);
         $res = $this->service->update($appointment, $request->validated());
         return ResponseHelper::success(new AppointmentResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
@@ -217,12 +219,13 @@ class AppointmentController extends Controller
      */
     public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
-        // $this->authorize('delete', $appointment);
+        $this->authorize('delete', Appointment::class);
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroy($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -335,7 +338,7 @@ class AppointmentController extends Controller
 
         $this->authorize('viewAny', Appointment::class);
         $company = $request->user()->mainCompany();
-        
+
         $appointments = $this->service->calendar(
             $company->id,
             $request->start_date,
@@ -384,7 +387,7 @@ class AppointmentController extends Controller
 
         $this->authorize('viewAny', Appointment::class);
         $company = $request->user()->mainCompany();
-        
+
         $availability = $this->service->teamAvailability(
             $company->id,
             $request->date,
@@ -438,7 +441,7 @@ class AppointmentController extends Controller
 
         $this->authorize('viewAny', Appointment::class);
         $company = $request->user()->mainCompany();
-        
+
         $optimizedRoute = $this->service->optimizeRoute(
             $company->id,
             $request->date,
@@ -507,7 +510,7 @@ class AppointmentController extends Controller
      *         )
      *     )
      * )
-     */  
+     */
     public function listAppointmentTasks(Request $request, CompanyTeam $team_id): JsonResponse
     {
         $res = $this->service->listAppointmentTasks($team_id, $request);
@@ -533,14 +536,15 @@ class AppointmentController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyAppointmentTasks($team_id, $ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
 
     public function downloadPdf(CompanyTeam $team_id): Response
     {
-        if(!$team_id) {
+        if (!$team_id) {
             throw new TranslatableException(
                 404,
                 'api.ERROR.TEAM.NOT_FOUND',
@@ -574,7 +578,8 @@ class AppointmentController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyAppointmentNotes($data, $ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }

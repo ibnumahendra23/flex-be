@@ -31,12 +31,17 @@ use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Http\Resources\Dashboard\CompanyUserResource;
 use App\Http\Resources\Dashboard\PermissionResource;
 use App\Http\Resources\WorkAgreementResource;
+use App\Models\Company;
+use App\Models\CompanyAgenda;
 use App\Models\CompanyAgendaColor;
 use App\Models\CompanyInvitation;
+use App\Models\CompanyReputation;
+use App\Models\CompanySignature;
 use App\Models\CompanyTeam;
 use App\Models\CompanyUser;
 use App\Models\CompanyUserRole;
 use App\Models\User;
+use App\Models\WorkAgreement;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -237,6 +242,7 @@ class SettingController extends Controller
      */
     public function showCompany(): JsonResponse
     {
+        $this->authorize('view', Company::class);
         $res = $this->service->showCompany();
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'show_company'));
     }
@@ -252,6 +258,7 @@ class SettingController extends Controller
      */
     public function updateCompany(UpdateCompanyRequest $request): JsonResponse
     {
+        $this->authorize('update', Company::class);
         $res = $this->service->updateCompany($request->validated());
         return ResponseHelper::success(new CompanyResource($res), ModuleLangHelper::get($this->moduleName, 'update_company'));
     }
@@ -281,6 +288,7 @@ class SettingController extends Controller
      */
     public function indexTeam(Request $request): JsonResponse
     {
+        $this->authorize('view', CompanyTeam::class);
         $res = $this->service->indexTeam($request);
         return ResponseHelper::success(
             paginate_with_resource(CompanyTeamResource::class, $res),
@@ -299,6 +307,7 @@ class SettingController extends Controller
      */
     public function storeTeam(StoreCompanyTeamRequest $request): JsonResponse
     {
+        $this->authorize('create', CompanyTeam::class);
         $res = $this->service->storeTeam($request->validated());
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'create_team'));
     }
@@ -314,6 +323,7 @@ class SettingController extends Controller
      */
     public function showTeam(CompanyTeam $data): JsonResponse
     {
+        $this->authorize('view', CompanyTeam::class);
         $res = $this->service->showTeam($data);
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'show_team'));
     }
@@ -330,12 +340,14 @@ class SettingController extends Controller
      */
     public function updateTeam(UpdateCompanyTeamRequest $request, CompanyTeam $data): JsonResponse
     {
+        $this->authorize('update', CompanyTeam::class);
         $res = $this->service->updateTeam($data, $request->validated());
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'update_team'));
     }
 
     public function destroyTeam(CompanyTeam $data): JsonResponse
     {
+        $this->authorize('delete', CompanyTeam::class);
         $res = $this->service->destroyTeam($data);
 
         return ResponseHelper::success(new CompanyTeamResource($res), ModuleLangHelper::get($this->moduleName, 'destroy_team'));
@@ -354,6 +366,7 @@ class SettingController extends Controller
     // ----- Employee Invitation ----- \\
     public function listEmployeeInvitation(Request $request): JsonResponse
     {
+        $this->authorize('view', CompanyInvitation::class);
         $res = $this->service->listEmployeeInvitation($request);
         return ResponseHelper::success(
             paginate_with_resource(CompanyInvitationResource::class, $res),
@@ -363,6 +376,7 @@ class SettingController extends Controller
 
     public function resendEmployeeInvitation(CompanyInvitation $data): JsonResponse
     {
+        $this->authorize('create', CompanyInvitation::class);
         $res = $this->service->resendEmployeeInvitation($data);
         return ResponseHelper::success(new CompanyInvitationResource($res), ModuleLangHelper::get($this->moduleName, 'resend_employee'));
     }
@@ -377,6 +391,7 @@ class SettingController extends Controller
     // ----- Employee ----- \\
     public function listEmployee(Request $request): JsonResponse
     {
+        $this->authorize('view', CompanyUser::class);
         $res = $this->service->listEmployee($request);
         return ResponseHelper::success(
             paginate_with_resource(CompanyUserResource::class, $res),
@@ -386,14 +401,25 @@ class SettingController extends Controller
 
     public function showEmployee(CompanyUser $data): JsonResponse
     {
+        $this->authorize('view', CompanyUser::class);
         $res = $this->service->showEmployee($data);
         return ResponseHelper::success(new CompanyUserResource($res), ModuleLangHelper::get($this->moduleName, 'show_employee'));
     }
 
     public function updateEmployee(UpdateEmployeeStatusRequest $request, CompanyUser $data): JsonResponse
     {
+        $this->authorize('update', CompanyUser::class);
         $res = $this->service->updateEmployee($data, $request->validated());
         return ResponseHelper::success(new CompanyUserResource($res), ModuleLangHelper::get($this->moduleName, 'update_employee'));
+    }
+    public function destroyEmployee(DeleteMultipleRequest $request): JsonResponse
+    {
+        $this->authorize('delete', CompanyUser::class);
+        $res = $this->service->destroyEmployee($request->validated());
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'delete_employee')
+        );
     }
 
     // /**
@@ -433,6 +459,7 @@ class SettingController extends Controller
 
     public function listRoleEmployee(Request $request): JsonResponse
     {
+        $this->authorize('view', CompanyUserRole::class);
         $res = $this->service->listRoleEmployee($request);
         return ResponseHelper::success(
             $res,
@@ -441,6 +468,7 @@ class SettingController extends Controller
     }
     public function storeRoleEmployee(Request $request): JsonResponse
     {
+        $this->authorize('create', CompanyUserRole::class);
         $request = $request->validate([
             'name' => 'required',
             'description' => 'nullable',
@@ -450,6 +478,7 @@ class SettingController extends Controller
     }
     public function updateRoleEmployee(CompanyUserRole $data, Request $request): JsonResponse
     {
+        $this->authorize('update', CompanyUserRole::class);
         $request = $request->validate([
             'name' => 'nullable',
             'description' => 'nullable',
@@ -459,6 +488,7 @@ class SettingController extends Controller
     }
     public function destroyRoleEmployee(DeleteMultipleRequest $request): JsonResponse
     {
+        $this->authorize('delete', CompanyUserRole::class);
         $res = $this->service->destroyRoleEmployee($request->validated());
         return ResponseHelper::success(
             $res,
@@ -504,6 +534,7 @@ class SettingController extends Controller
 
     public function listCompanyAgenda(Request $request): JsonResponse
     {
+        $this->authorize('view', CompanyAgenda::class);
         $res = $this->service->listCompanyAgenda($request);
         return ResponseHelper::success(
             paginate_with_resource(CompanyAgendaResource::class, $res),
@@ -513,6 +544,7 @@ class SettingController extends Controller
 
     public function createCompanyAgenda(StoreCompanyAgendaRequest $request): JsonResponse
     {
+        $this->authorize('create', CompanyAgenda::class);
         $res = $this->service->storeCompanyAgenda($request->validated());
         return ResponseHelper::success(
             $res,
@@ -522,6 +554,7 @@ class SettingController extends Controller
 
     public function listCompanyAgendaColor(Request $request): JsonResponse
     {
+        $this->authorize('view', CompanyAgenda::class);
         $res = $this->service->listCompanyAgendaColor($request);
         return ResponseHelper::success(
             $res,
@@ -531,6 +564,7 @@ class SettingController extends Controller
 
     public function updateCompanyAgendaColor(UpdateAgendaColorRequest $request): JsonResponse
     {
+        $this->authorize('update', CompanyAgenda::class);
         $res = $this->service->updateCompanyAgendaColor($request->validated());
         return ResponseHelper::success(
             $res,
@@ -540,6 +574,7 @@ class SettingController extends Controller
 
     public function showCompanyWorkAgreements(): JsonResponse
     {
+        $this->authorize('view', WorkAgreement::class);
         $res = $this->service->showCompanyWorkAgreements();
         return ResponseHelper::success(
             new WorkAgreementResource($res),
@@ -549,6 +584,7 @@ class SettingController extends Controller
 
     public function updateCompanyWorkAgreements(UpdateWorkAgreementRequest $request): JsonResponse
     {
+        $this->authorize('update', WorkAgreement::class);
         $res = $this->service->updateCompanyWorkAgreements($request->validated());
         return ResponseHelper::success(
             new WorkAgreementResource($res),
@@ -604,6 +640,7 @@ class SettingController extends Controller
 
     public function listSignature(Request $request): JsonResponse
     {
+        $this->authorize('view', CompanySignature::class);
         $res = $this->service->listSignature($request);
         return ResponseHelper::success(
             $res,
@@ -612,6 +649,7 @@ class SettingController extends Controller
     }
     public function updateSignature(UpdateSignatureRequest $request): JsonResponse
     {
+        $this->authorize('update', CompanySignature::class);
         $res = $this->service->updateSignature($request->validated());
         return ResponseHelper::success(
             $res,
@@ -621,6 +659,7 @@ class SettingController extends Controller
 
     public function listReputation(): JsonResponse
     {
+        $this->authorize('view', CompanyReputation::class);
         $res = $this->service->listReputation();
         return ResponseHelper::success(
             $res,
@@ -629,6 +668,7 @@ class SettingController extends Controller
     }
     public function updateReputation(Request $request): JsonResponse
     {
+        $this->authorize('update', CompanyReputation::class);
         $request = $request->validate([
             'auto_sent_review' => ['required', 'boolean'],
             'delay' => ['required', 'numeric'],

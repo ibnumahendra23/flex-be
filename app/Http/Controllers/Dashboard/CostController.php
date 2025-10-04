@@ -36,6 +36,7 @@ class CostController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $this->authorize('read', Cost::class);
         $res = $this->service->index($request);
 
         return ResponseHelper::success(
@@ -49,6 +50,7 @@ class CostController extends Controller
      */
     public function store(StoreCostRequest $request)
     {
+        $this->authorize('create', Cost::class);
         $res = $this->service->store($request->validated());
 
         return ResponseHelper::success(
@@ -84,6 +86,7 @@ class CostController extends Controller
      */
     public function show(Cost $data): JsonResponse
     {
+        $this->authorize('read', Cost::class);
         $res = $this->service->show($data);
 
         return ResponseHelper::success(
@@ -97,6 +100,7 @@ class CostController extends Controller
      */
     public function update(Cost $data, UpdateCostRequest $request)
     {
+        $this->authorize('update', Cost::class);
         $res = $this->service->update($data, $request->validated());
 
         return ResponseHelper::success(
@@ -110,7 +114,7 @@ class CostController extends Controller
      */
     public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
-        // $this->authorize('destroy', Cost::class);
+        $this->authorize('delete', Cost::class);
 
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);

@@ -36,6 +36,7 @@ class InvoiceController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $this->authorize('read', Invoice::class);
         $res = $this->service->index($request);
         return ResponseHelper::success(
             paginate_with_resource(InvoiceResource::class, $res),
@@ -45,6 +46,7 @@ class InvoiceController extends Controller
 
     public function store(StoreInvoiceRequest $request): JsonResponse
     {
+        $this->authorize('create', Invoice::class);
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(
             new InvoiceResource($res),
@@ -75,6 +77,7 @@ class InvoiceController extends Controller
 
     public function show(string $id): JsonResponse
     {
+        $this->authorize('read', Invoice::class);
         $res = $this->service->show($id);
         return ResponseHelper::success(
             new InvoiceResource($res),
@@ -84,6 +87,7 @@ class InvoiceController extends Controller
 
     public function update(UpdateInvoiceRequest $request, Invoice $invoice): JsonResponse
     {
+        $this->authorize('update', Invoice::class);
         $res = $this->service->update($invoice, $request->validated());
         return ResponseHelper::success(
             new InvoiceResource($res),
@@ -102,7 +106,7 @@ class InvoiceController extends Controller
 
     public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
-        // $this->authorize('destroy', Lead::class);
+        $this->authorize('delete', Invoice::class);
 
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);

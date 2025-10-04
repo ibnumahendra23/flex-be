@@ -35,6 +35,7 @@ class CalculatorController extends Controller
     // =================================== Calculator ===================================\\
     public function listCalculators(Request $request): JsonResponse
     {
+        $this->authorize('view', Calculator::class);
         $res = $this->service->listCalculators($request);
 
         return ResponseHelper::success(
@@ -57,24 +58,27 @@ class CalculatorController extends Controller
 
     public function showCalculator(Calculator $calculator_id): JsonResponse
     {
+        $this->authorize('view', Calculator::class);
         $res = $this->service->showCalculator($calculator_id);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'show'));
     }
 
     public function storeCalculator(StoreCalculatorRequest $request): JsonResponse
     {
+        $this->authorize('create', Calculator::class);
         $res = $this->service->storeCalculator($request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
     public function updateCalculator(Calculator $calculator_id, UpdateCalculatorRequest $request): JsonResponse
     {
+        $this->authorize('update', Calculator::class);
         $res = $this->service->updateCalculator($calculator_id, $request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update'));
     }
     public function destroyCalculator(DeleteMultipleRequest $request): JsonResponse
     {
-        // $this->authorize('destroy', Agreement::class);
+        $this->authorize('delete', Calculator::class);
 
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);

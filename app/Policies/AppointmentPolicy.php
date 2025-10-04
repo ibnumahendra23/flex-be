@@ -4,26 +4,27 @@ namespace App\Policies;
 
 use App\Models\Appointment;
 use App\Models\User;
+use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Auth\Access\Response;
 
 class AppointmentPolicy
 {
+    use HandlesAuthorization;
+
     /**
      * Determine whether the user can view any appointments.
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasVerifiedEmail() && $user->company;
+        return $user->hasPermission('planning.agenda.read');
     }
 
     /**
-     * Determine whether the user can view the appointment.
+     * Determine whether the user can view the appointments.
      */
-    public function view(User $user, Appointment $appointment): bool
+    public function view(User $user): bool
     {
-        return $user->hasVerifiedEmail() && 
-               $user->company && 
-               $appointment->lead->company_id === $user->company->id;
+        return $user->hasPermission('planning.agenda.read');
     }
 
     /**
@@ -31,47 +32,30 @@ class AppointmentPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasVerifiedEmail() && $user->company;
+        return $user->hasPermission('planning.agenda.create');
     }
 
     /**
-     * Determine whether the user can update the appointment.
+     * Determine whether the user can update the appointments.
      */
-    public function update(User $user, Appointment $appointment): bool
+    public function update(User $user): bool
     {
-        return $user->hasVerifiedEmail() && 
-               $user->company && 
-               $appointment->lead->company_id === $user->company->id;
+        return $user->hasPermission('planning.agenda.update');
     }
 
     /**
-     * Determine whether the user can delete the appointment.
+     * Determine whether the user can delete the appointments.
      */
-    public function delete(User $user, Appointment $appointment): bool
+    public function delete(User $user): bool
     {
-        return $user->hasVerifiedEmail() && 
-               $user->company && 
-               $appointment->lead->company_id === $user->company->id &&
-               !in_array($appointment->status, ['completed']);
+        return $user->hasPermission('planning.agenda.delete');
     }
 
     /**
-     * Determine whether the user can restore the appointment.
+     * Determine whether the user can delete the appointments.
      */
-    public function restore(User $user, Appointment $appointment): bool
+    public function viewDayPlanning(User $user): bool
     {
-        return $user->hasVerifiedEmail() && 
-               $user->company && 
-               $appointment->lead->company_id === $user->company->id;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the appointment.
-     */
-    public function forceDelete(User $user, Appointment $appointment): bool
-    {
-        return $user->hasVerifiedEmail() && 
-               $user->company && 
-               $appointment->lead->company_id === $user->company->id;
+        return $user->hasPermission('planning.day_planning.read');
     }
 }

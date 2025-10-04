@@ -70,6 +70,7 @@ class PipelineController extends Controller
     //=================================== Pipeline ================================\\
     public function listPipelines(PipelineCard $data, Request $request): JsonResponse
     {
+        $this->authorize('view', Pipeline::class);
         $res = $this->service->listPipelines($data, $request);
 
         return ResponseHelper::success(
@@ -80,29 +81,33 @@ class PipelineController extends Controller
 
     public function showPipelines(Pipeline $data): JsonResponse
     {
+        $this->authorize('view', Pipeline::class);
         $res = $this->service->showPipelines($data);
         return ResponseHelper::success(new PipelineDetailResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
 
     public function storePipelines(StorePipelineRequest $request): JsonResponse
     {
+        $this->authorize('create', Pipeline::class);
         $res = $this->service->storePipelines($request->validated());
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
     }
     public function destroyPipelines(DeleteMultipleRequest $request): JsonResponse
     {
+        $this->authorize('delete', Pipeline::class);
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyPipelines($ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
 
     public function updatePipelines(UpdatePipelineRequest $request, Pipeline $data): JsonResponse
     {
-        // $this->authorize('update', $data);
+        $this->authorize('update', Pipeline::class);
         $res = $this->service->updatePipelines($data, $request->validated());
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'update'));
     }
@@ -131,7 +136,8 @@ class PipelineController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyNotesPipelines($data, $ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -164,7 +170,8 @@ class PipelineController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyDocumentsPipelines($data, $ids, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }

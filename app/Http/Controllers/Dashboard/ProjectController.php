@@ -82,6 +82,7 @@ class ProjectController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $this->authorize('view', Project::class);
         $res = $this->service->index($request);
         return ResponseHelper::success(
             paginate_with_resource(ProjectResource::class, $res),
@@ -137,6 +138,7 @@ class ProjectController extends Controller
      */
     public function show($id): JsonResponse
     {
+        $this->authorize('view', Project::class);
         $res = $this->service->show($id);
         return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
@@ -170,6 +172,7 @@ class ProjectController extends Controller
      */
     public function store(StoreProjectRequest $request): JsonResponse
     {
+        $this->authorize('create', Project::class);
         $res = $this->service->store($request->validated());
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'store'));
     }
@@ -204,6 +207,7 @@ class ProjectController extends Controller
      */
     public function update(UpdateProjectRequest $request, Project $data): JsonResponse
     {
+        $this->authorize('update', Project::class);
         $res = $this->service->update($data, $request->validated());
         return ResponseHelper::success(new ProjectResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
@@ -229,7 +233,7 @@ class ProjectController extends Controller
      */
     public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
-        // $this->authorize('destroy', Project::class);
+        $this->authorize('delete', Project::class);
 
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);

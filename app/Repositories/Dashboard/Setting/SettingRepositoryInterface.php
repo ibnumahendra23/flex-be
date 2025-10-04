@@ -50,6 +50,8 @@ interface SettingRepositoryInterface
     public function showEmployee(CompanyUser $data): CompanyUser;
     public function updateEmployee(CompanyUser $data, array $input): CompanyUser;
     public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser;
+    public function destroyEmployee(CompanyUser $companyUser, bool $force = false): CompanyUser;
+    public function getCompanyUserByIds(array $ids): Collection;
 
 
     public function listWorkDayEmployee(Request $request): LengthAwarePaginator;

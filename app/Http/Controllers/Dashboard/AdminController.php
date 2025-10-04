@@ -196,6 +196,7 @@ class AdminController extends Controller
 
     public function listFaq(Request $request): JsonResponse
     {
+        $this->authorize('view', Faq::class);
         $res = $this->service->listFaq($request);
 
         return ResponseHelper::success(
@@ -205,6 +206,7 @@ class AdminController extends Controller
     }
     public function showFaq(Faq $data): JsonResponse
     {
+        $this->authorize('view', Faq::class);
         $res = $this->service->showFaq($data);
 
         return ResponseHelper::success(
@@ -214,6 +216,7 @@ class AdminController extends Controller
     }
     public function storeFaq(StoreFaqRequest $request): JsonResponse
     {
+        $this->authorize('create', Faq::class);
         $res = $this->service->storeFaq($request);
 
         return ResponseHelper::success(
@@ -223,6 +226,7 @@ class AdminController extends Controller
     }
     public function updateFaq(Faq $data, StoreFaqRequest $request): JsonResponse
     {
+        $this->authorize('update', Faq::class);
         $res = $this->service->updateFaq($data, $request);
 
         return ResponseHelper::success(
@@ -232,6 +236,7 @@ class AdminController extends Controller
     }
     public function destroyFaq(DeleteMultipleRequest $request): JsonResponse
     {
+        $this->authorize('delete', Faq::class);
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyFaq($ids, $force);
@@ -314,6 +319,7 @@ class AdminController extends Controller
     // ================================== Supports ==================================\\
     public function listTicket(Request $request): JsonResponse
     {
+        $this->authorize('view', Support::class);
         $res = $this->service->listTicket($request);
 
         return ResponseHelper::success(
@@ -324,6 +330,7 @@ class AdminController extends Controller
 
     public function showTicket(Support $support_id): JsonResponse
     {
+        $this->authorize('view', Support::class);
         $res = $this->service->showTicket($support_id);
 
         return ResponseHelper::success(
@@ -333,6 +340,7 @@ class AdminController extends Controller
     }
     public function storeTicket(StoreSupportRequest $request): JsonResponse
     {
+        $this->authorize('create', Support::class);
         $res = $this->service->storeTicket($request);
 
         return ResponseHelper::success(
@@ -342,7 +350,7 @@ class AdminController extends Controller
     }
     public function updateTicket(Support $support_id, UpdateSupportRequest $request): JsonResponse
     {
-
+        $this->authorize('update', Support::class);
         $res = $this->service->updateTicket($support_id, $request);
 
         return ResponseHelper::success(

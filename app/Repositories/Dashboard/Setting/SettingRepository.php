@@ -277,6 +277,23 @@ class SettingRepository implements SettingRepositoryInterface
 
         return $data->load(['user', 'company_user_role', 'work_days']);
     }
+    public function destroyEmployee(CompanyUser $companyUser, bool $force = false): CompanyUser
+    {
+        if ($force && $companyUser->trashed()) {
+            $companyUser->forceDelete();
+        } else {
+            $companyUser->delete();
+        }
+
+        return $companyUser;
+    }
+
+    public function getCompanyUserByIds(array $ids): Collection
+    {
+        return CompanyUser::withTrashed()
+            ->whereIn('id', $ids)
+            ->get();
+    }
 
     public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser
     {

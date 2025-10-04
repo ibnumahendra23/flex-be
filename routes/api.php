@@ -329,7 +329,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/employee', [SettingController::class, 'listEmployee']); // List employees in the company
             // Route::get('/employee/{data}', [SettingController::class, 'showEmployee']);
             Route::put('/employee/{data}', [SettingController::class, 'updateEmployee']);
-            Route::delete('/employee/{data}', [SettingController::class, 'destroyEmployee']);
+            Route::delete('/employee', [SettingController::class, 'destroyEmployee']);
 
             Route::prefix('/invitation')->group(function () {
                 Route::prefix('/employee')->group(function () {
