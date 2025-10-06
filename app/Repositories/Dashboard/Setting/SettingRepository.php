@@ -35,6 +35,7 @@ use App\Models\CompanyRolePermission;
 use App\Models\CompanySignature;
 use App\Models\Feature;
 use App\Models\Permission;
+use App\Models\Webhook;
 use App\Models\WorkAgreement;
 use App\Models\WorkAgreementExclusion;
 use App\Models\WorkAgreementPayment;
@@ -1174,5 +1175,56 @@ Met vriendelijke groet,
             'role' => $role->name,
             'permissions' => $resultPermissions,
         ]);
+    }
+
+    public function listWebhook($company, $request): LengthAwarePaginator
+    {
+        $search  = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
+
+        $query =  Webhook::where('company_id', $company->id)
+            ->with('company')
+            ->search($search)
+            ->filter($filters);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function storeWebhook($company, $request): Webhook
+    {
+        $request['company_id'] = $company->id;
+        return Webhook::create($request);
+    }
+
+    public function updateWebhook($company, $webhook, $request): Webhook
+    {
+        $webhook = $this->getWebhookByIds([$webhook->id])->first();
+        $webhook->update($request);
+        return $webhook;
+    }
+
+    public function destroyWebhook(Webhook $webhook, bool $force = false): Webhook
+    {
+        if ($force && $webhook->trashed()) {
+            $webhook->forceDelete();
+        } else {
+            $webhook->delete();
+        }
+
+        return $webhook;
+    }
+
+    public function getWebhookByIds(array $ids): Collection
+    {
+        return Webhook::withTrashed()
+            ->whereIn('id', $ids)
+            ->get();
     }
 }

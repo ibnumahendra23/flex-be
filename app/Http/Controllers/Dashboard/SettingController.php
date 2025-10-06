@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\WebhookTypeEnum;
 use App\Services\Dashboard\SettingService;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
@@ -24,6 +25,7 @@ use App\Http\Requests\Dashboard\Company\WorkAgreement\UpdateWorkAgreementRequest
 use App\Http\Requests\Dashboard\Package\UpdatePackageRequest;
 use App\Http\Requests\UpdateMailTemplatesRequest;
 use App\Http\Requests\UpdateSignatureRequest;
+use App\Http\Resources\CompanyWebhookResource;
 use App\Http\Resources\Dashboard\CompanyAgendaResource;
 use App\Http\Resources\Dashboard\CompanyInvitationResource;
 use App\Http\Resources\Dashboard\CompanyResource;
@@ -31,6 +33,8 @@ use App\Http\Resources\Dashboard\CompanyTeamResource;
 use App\Http\Resources\Dashboard\CompanyUserResource;
 use App\Http\Resources\Dashboard\PermissionResource;
 use App\Http\Resources\WorkAgreementResource;
+use App\Models\Agreement;
+use App\Models\Appointment;
 use App\Models\Company;
 use App\Models\CompanyAgenda;
 use App\Models\CompanyAgendaColor;
@@ -40,10 +44,14 @@ use App\Models\CompanySignature;
 use App\Models\CompanyTeam;
 use App\Models\CompanyUser;
 use App\Models\CompanyUserRole;
+use App\Models\Invoice;
+use App\Models\Quote;
 use App\Models\User;
+use App\Models\Webhook;
 use App\Models\WorkAgreement;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * @OA\Tag(
@@ -594,6 +602,7 @@ class SettingController extends Controller
 
     public function listAttachments(Request $request): JsonResponse
     {
+        $this->authorize('view', [Agreement::class, Invoice::class, Quote::class]);
         $res = $this->service->listAttachments($request);
         return ResponseHelper::success(
             $res,
@@ -623,6 +632,7 @@ class SettingController extends Controller
 
     public function listMailTemplates(Request $request): JsonResponse
     {
+        $this->authorize('view', [Agreement::class, Invoice::class, Quote::class, Appointment::class]);
         $res = $this->service->listMailTemplates($request);
         return ResponseHelper::success(
             $res,
@@ -688,6 +698,56 @@ class SettingController extends Controller
         return ResponseHelper::success(
             $res,
             ModuleLangHelper::get($this->moduleName, 'list_permissions')
+        );
+    }
+
+    public function listWebhook(Request $request): JsonResponse
+    {
+        $res = $this->service->listWebhook($request);
+        return ResponseHelper::success(
+            paginate_with_resource(CompanyWebhookResource::class, $res),
+            ModuleLangHelper::get($this->moduleName, 'list_webhook')
+        );
+    }
+    public function updateWebhook(Webhook $webhook, Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'name' => ['nullable', 'string'],
+            'platform_type' => ['nullable', Rule::in(WebhookTypeEnum::values())],
+            'status' => ['nullable', Rule::in(['active', 'inactive'])],
+            'url' => 'nullable|url',
+            'description' => 'nullable|string',
+        ]);
+        $res = $this->service->updateWebhook($webhook, $request);
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'update_webhook')
+        );
+    }
+
+    public function destroyWebhook(DeleteMultipleRequest $request): JsonResponse
+    {
+        $this->authorize('delete', Webhook::class);
+        $res = $this->service->destroyWebhook($request->validated());
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'delete_webhook')
+        );
+    }
+
+    public function storeWebhook(Request $request): JsonResponse
+    {
+        $request = $request->validate([
+            'name' => ['required', 'string'],
+            'platform_type' => ['required', Rule::in(WebhookTypeEnum::values())],
+            'status' => ['required', Rule::in(['active', 'inactive'])],
+            'url' => 'required|url',
+            'description' => 'nullable|string',
+        ]);
+        $res = $this->service->storeWebhook($request);
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'store_webhook')
         );
     }
 }

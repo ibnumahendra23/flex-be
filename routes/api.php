@@ -375,6 +375,13 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::get('/', [SettingController::class, 'listReputation']);
             Route::patch('/', [SettingController::class, 'updateReputation']);
         });
+
+        Route::prefix('/webhook')->group(function () {
+            Route::get('/', [SettingController::class, 'listWebhook']);
+            Route::put('/{webhook}', [SettingController::class, 'updateWebhook']);
+            Route::delete('/', [SettingController::class, 'destroyWebhook']);
+            Route::post('/', [SettingController::class, 'storeWebhook']);
+        });
     });
 
     // Employee List

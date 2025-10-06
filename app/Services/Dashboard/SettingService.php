@@ -38,6 +38,7 @@ use App\Models\CompanyUser;
 use App\Models\CompanyUserRole;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\Webhook;
 use App\Models\WorkAgreement;
 use App\Models\WorkDay;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -799,5 +800,60 @@ class SettingService
     public function listUserRolePermissions(): Collection
     {
         return $this->repository->listUserRolePermissions();
+    }
+
+    public function listWebhook($request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->listWebhook($company, $request);
+    }
+
+    public function storeWebhook(array $input): Webhook
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->storeWebhook($company, $input);
+    }
+
+    public function updateWebhook(Webhook $webhook, array $input): Webhook
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->updateWebhook($company, $webhook, $input);
+    }
+
+    public function destroyWebhook(array $ids): Collection
+    {
+        $webhooks = $this->repository->getWebhookByIds($ids);
+        foreach ($webhooks as $webhook) {
+            $this->repository->destroyWebhook($webhook);
+        }
+
+        return $webhooks;
     }
 }
