@@ -21,6 +21,7 @@ use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\Feature;
 use App\Models\Permission;
+use App\Models\Webhook;
 use App\Models\WorkAgreement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -99,4 +100,11 @@ interface SettingRepositoryInterface
 
     public function listPermissions(): Collection;
     public function listUserRolePermissions(): Collection;
+
+
+    public function listWebhook($company, $request): LengthAwarePaginator;
+    public function storeWebhook($company, $request): Webhook;
+    public function updateWebhook($company, $webhook, $request): Webhook;
+    public function destroyWebhook(Webhook $webhook, bool $force = false): Webhook;
+    public function getWebhookByIds(array $ids): Collection;
 }

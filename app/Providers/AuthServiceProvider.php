@@ -72,7 +72,7 @@ class AuthServiceProvider extends ServiceProvider
         CompanyUser::class => CompanyUserPolicy::class,
         CompanyInvitation::class => CompanyInvitationPolicy::class,
         CompanyUserRole::class => CompanyUserRolePolicy::class,
-        User::class => CompanyAccountPolicy::class,
+        // User::class => CompanyAccountPolicy::class,
         CompanySignature::class => CompanySignaturePolicy::class,
         WorkAgreement::class => CompanyWorkAgreementPolicy::class,
         CompanyReputation::class => CompanyReputationPolicy::class
