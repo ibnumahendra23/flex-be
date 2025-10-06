@@ -69,7 +69,7 @@ class ProfileController extends Controller
      */
     public function show(): JsonResponse
     {
-        $this->authorize('read', User::class);
+        // $this->authorize('read', User::class);
         $res = $this->service->show();
 
         return ResponseHelper::success(
@@ -123,7 +123,7 @@ class ProfileController extends Controller
      */
     public function update(UpdateProfileRequest $request): JsonResponse
     {
-        $this->authorize('update', User::class);
+        // $this->authorize('update', User::class);
         $res = $this->service->update($request->validated());
 
         return ResponseHelper::success(
