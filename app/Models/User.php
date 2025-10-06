@@ -159,7 +159,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 			->first();
 	}
 
-
 	/**
 	 * Get the user's preferred locale.
 	 *
@@ -170,7 +169,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 		return $this->language;
 	}
 
-
 	/**
 	 * Generate user verification code.
 	 * 
@@ -180,4 +178,41 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 	{
 		return $this->email_verification_code = rand(100000, 999999);
 	}
+
+	public function getAccess(): ?string
+    {
+		// Get role name
+		$role_name = $this->role->name ?? null;
+
+		// Admin Redirect
+		if ($role_name === RoleEnum::Admin->value) {
+			return '1';
+		}
+
+		// Company Redirect
+		if ($role_name === RoleEnum::Company->value) {
+			// If has main company redirect to "/"
+			if ($this->hasMainCompany()) {
+				return '2';
+			}
+			
+			// If not has main company redirect to "/company/setup"
+			return '3';
+		}
+
+		// Employee Redirect
+		if ($role_name === RoleEnum::Employee->value) {
+			$type = $this->company_user()->first()->company_user_role->name ?? null;
+			// If type administrator redirect to "/"
+			if ($type === 'administrator') {
+				return '4';
+			}
+
+			// If type sales redirect to "/"
+			if ($type === 'sales') {
+				return '5';
+			}
+		}
+		return null;
+    }
 }
