@@ -179,40 +179,63 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 		return $this->email_verification_code = rand(100000, 999999);
 	}
 
+	// public function getAccess(): ?string
+    // {
+	// 	// Get role name
+	// 	$role_name = $this->role->name ?? null;
+
+	// 	// Admin Redirect
+	// 	if ($role_name === RoleEnum::Admin->value) {
+	// 		return '1';
+	// 	}
+
+	// 	// Company Redirect
+	// 	if ($role_name === RoleEnum::Company->value) {
+	// 		// If has main company redirect to "/"
+	// 		if ($this->hasMainCompany()) {
+	// 			return '2';
+	// 		}
+
+	// 		// If not has main company redirect to "/company/setup"
+	// 		return '3';
+	// 	}
+
+	// 	// Employee Redirect
+	// 	if ($role_name === RoleEnum::Employee->value) {
+	// 		$type = $this->company_user()->first()->company_user_role->name ?? null;
+	// 		// If type administrator redirect to "/"
+	// 		if ($type === 'administrator') {
+	// 			return '4';
+	// 		}
+
+	// 		// If type sales redirect to "/"
+	// 		if ($type === 'sales') {
+	// 			return '5';
+	// 		}
+	// 	}
+	// 	return null;
+    // }
+
+	public function employeeType(): ?string
+	{
+		return $this->company_user()
+			->with('company_user_role')
+			->first()?->company_user_role?->name;
+	}
+
 	public function getAccess(): ?string
-    {
-		// Get role name
-		$role_name = $this->role->name ?? null;
+	{
+		$role = $this->role->name ?? null;
 
-		// Admin Redirect
-		if ($role_name === RoleEnum::Admin->value) {
-			return '1';
-		}
-
-		// Company Redirect
-		if ($role_name === RoleEnum::Company->value) {
-			// If has main company redirect to "/"
-			if ($this->hasMainCompany()) {
-				return '2';
-			}
-			
-			// If not has main company redirect to "/company/setup"
-			return '3';
-		}
-
-		// Employee Redirect
-		if ($role_name === RoleEnum::Employee->value) {
-			$type = $this->company_user()->first()->company_user_role->name ?? null;
-			// If type administrator redirect to "/"
-			if ($type === 'administrator') {
-				return '4';
-			}
-
-			// If type sales redirect to "/"
-			if ($type === 'sales') {
-				return '5';
-			}
-		}
-		return null;
-    }
+		return match ($role) {
+			RoleEnum::Admin->value    => '1',
+			RoleEnum::Company->value  => $this->hasMainCompany() ? '2' : '3',
+			RoleEnum::Employee->value => match ($this->employeeType()) {
+				'administrator' => '4',
+				'sales'         => '5',
+				default         => null,
+			},
+			default => null,
+		};
+	}
 }
