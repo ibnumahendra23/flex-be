@@ -273,15 +273,15 @@ class AdminRepository implements AdminRepositoryInterface
             );
         }
 
-        $data->category_id = $request['category_id'] ?? null;
-        $data->question = $request['question'] ?? null;
-        $data->answer = $request['answer'] ?? null;
-        $data->status = $request['status'] ?? null;
-        $data->type = $request['type'] ?? null;
+        $data->category_id = $request['category_id'] ? $request['category_id'] : $data->category_id;
+        $data->question = $request['question'] ? $request['question'] : $data->question;
+        $data->answer = $request['answer'] ? $request['answer'] : $data->answer;
+        $data->status = $request['status'] ? $request['status'] : $data->status;
+        $data->type = $request['type'] ? $request['type'] : $data->type;
 
-        $data->name = $file ? $file->getClientOriginalName() : null;
-        $data->url = $attachment['url'] ?? null;
-        $data->path = $attachment['path'] ?? null;
+        $data->name = $file ? $file->getClientOriginalName() : $data->name;
+        $data->url = $file  ? $attachment['url'] : $data->url;
+        $data->path = $file ? $attachment['path'] : $data->path;
         $data->save();
 
         return $data;

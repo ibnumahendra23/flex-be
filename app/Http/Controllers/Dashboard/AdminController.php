@@ -8,6 +8,7 @@ use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\AdminPackage\UpdateAdminPackageRequest;
 use App\Http\Requests\Dashboard\FAQ\StoreFaqRequest;
+use App\Http\Requests\Dashboard\FAQ\UpdateFaqRequest;
 use App\Http\Requests\Dashboard\Partner\StorePartnerRequest;
 use App\Http\Requests\Dashboard\Partner\UpdatePartnerRequest;
 use App\Http\Requests\Dashboard\Support\StoreSupportRequest;
@@ -224,7 +225,7 @@ class AdminController extends Controller
             ModuleLangHelper::get($this->moduleName, 'faq_category')
         );
     }
-    public function updateFaq(Faq $data, StoreFaqRequest $request): JsonResponse
+    public function updateFaq(Faq $data, UpdateFaqRequest $request): JsonResponse
     {
         $this->authorize('update', Faq::class);
         $res = $this->service->updateFaq($data, $request);
