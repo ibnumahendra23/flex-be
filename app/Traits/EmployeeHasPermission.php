@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Enums\CompanyRoleEnum;
+use App\Enums\RoleEnum;
 use App\Models\CompanyUser;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,6 +13,9 @@ trait EmployeeHasPermission
     {
         $user = Auth::user() ?? $this;
 
+        if ($user->role->name === RoleEnum::Admin->value) {
+            return true;
+        }
         $companyUser = CompanyUser::where('user_id', $user->id)->first();
         if (!$companyUser || !$companyUser->company_user_role) {
             return false;
