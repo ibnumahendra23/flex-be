@@ -123,6 +123,7 @@ class SettingService
         }
 
         $package_item_id = $request->input('package_item_id');
+        $this->stripeService->updatePackage($user->mainCompany(), $package_item_id);
 
         return $this->companyPackageItemRepository->update(
             $user->mainCompany(),

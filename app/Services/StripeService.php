@@ -73,7 +73,7 @@ class StripeService
     {
         $subscription = $company->subscription();
         $stripe = new StripeClient(config('cashier.secret'));
-        
+
         // Ambil tanggal trial akhir sekarang
         $newEndDate = Carbon::parse($subscription->trial_ends_at);
 
@@ -93,5 +93,31 @@ class StripeService
     {
         $subscription = $company->subscription('default');
         return $subscription->status;
+    }
+
+    public function updatePackage(Company $company, string $packageItem): Subscription
+    {
+        $subscription = $company->subscription('default');
+        $stripe = new StripeClient(config('cashier.secret'));
+        $packageItem = PackageItem::findOrFail($packageItem);
+        dd($subscription->stripe_id);
+
+        // create subscription baru di Stripe
+        // $subscription = $stripe->subscriptions->create([
+        //     'customer' => 'cus_Na6dX7aXxi11N4',
+        //     'items' => [['price' => 'price_1MowQULkdIwHu7ixraBm864M']],
+        // ]);
+
+        //update subscription lama di Stripe
+        // $subscription = $stripe->subscriptions->update(
+        //     'sub_1MowQVLkdIwHu7ixeRlqHVzs',
+        //     ['metadata' => ['order_id' => '6735']]
+        // );
+
+        // Update juga di database lokal (opsional biar sinkron dengan Stripe)
+        $subscription->stripe_price = $packageItem->stripe_price_id;
+        $subscription->save();
+
+        return $subscription;
     }
 }

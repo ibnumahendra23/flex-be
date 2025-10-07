@@ -359,6 +359,14 @@ class SettingRepository implements SettingRepositoryInterface
             'created_at' => now(),
             'updated_at' => now(),
         ];
+        $companyTeamUser = CompanyTeamUser::where('company_team_id', $input['company_team_id'])
+            ->where('company_user_id', $input['company_user_id'])
+            ->withTrashed()
+            ->first();
+
+        if ($companyTeamUser) {
+            return $companyTeamUser;
+        }
         return CompanyTeamUser::create($data);
     }
 
