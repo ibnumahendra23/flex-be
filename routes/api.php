@@ -511,12 +511,12 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
         // FAQ
         Route::prefix('faq')->group(function () {
+            // Category
+            Route::get('/categories', [AdminController::class, 'listFaqCategory']);
+
             // FAQ
             Route::get('/', [AdminController::class, 'listFaq']);
             Route::get('/{data}', [AdminController::class, 'showFaq']);
-
-            // Category
-            Route::get('/categories', [AdminController::class, 'listFaqCategory']);
         });
 
         // Support
