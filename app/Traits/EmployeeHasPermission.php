@@ -17,9 +17,11 @@ trait EmployeeHasPermission
             return false;
         }
 
-        // if ($companyUser->company_user_role->name === CompanyRoleEnum::Administrator->value) {
-        //     return true;
-        // }
+        if (($companyUser->company_user_role->name === CompanyRoleEnum::Administrator->value) ||
+            ($companyUser->company_user_role->name === CompanyRoleEnum::Owner->value)
+        ) {
+            return true;
+        }
 
         $permissions = $companyUser->company_user_role->permissions->pluck('permission.name')->toArray();
 
