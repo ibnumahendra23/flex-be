@@ -427,18 +427,18 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
         // FAQ
         Route::prefix('faq')->group(function () {
+            // Category
+            Route::get('/categories', [AdminController::class, 'listFaqCategory']);
+            Route::post('categories', [AdminController::class, 'storeFaqCategory']);
+            Route::put('categories/{data}', [AdminController::class, 'updateFaqCategory']);
+            Route::delete('categories', [AdminController::class, 'destroyFaqCategory']);
+
             // FAQ
             Route::get('/', [AdminController::class, 'listFaq']);
             Route::get('/{data}', [AdminController::class, 'showFaq']);
             Route::post('/', [AdminController::class, 'storeFaq']);
             Route::patch('/{data}', [AdminController::class, 'updateFaq']);
             Route::delete('/', [AdminController::class, 'destroyFaq']);
-
-            // Category
-            Route::get('/categories', [AdminController::class, 'listFaqCategory']);
-            Route::post('categories', [AdminController::class, 'storeFaqCategory']);
-            Route::put('categories/{data}', [AdminController::class, 'updateFaqCategory']);
-            Route::delete('categories', [AdminController::class, 'destroyFaqCategory']);
         });
 
         // Partners
