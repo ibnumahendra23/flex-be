@@ -27,6 +27,7 @@ class StoreFaqRequest extends FormRequest
             'category_id' => ['required', 'uuid', 'exists:faq_categories,id'],
             'question' => ['required', 'string'],
             'answer' => ['nullable', 'string'],
+            'name' => ['nullable', 'string'],
             'status' => ['required', 'string'],
             'type' => ['required', 'string'],
 
