@@ -34,5 +34,8 @@ return [
         'outro' => 'Best regards, :app',
         'ignore_if_not_you' => 'If you did not expect this invitation, you can safely ignore this email.',
     ],
-    'reserved' => 'All rights reserved.'
+    'reserved' => 'All rights reserved.',
+    'subscription' => [
+        'unpaid_reminder_subject' => 'Unpaid Subscription Reminder',
+    ],
 ];

@@ -34,4 +34,7 @@ return [
         'ignore_if_not_you' => 'Als je deze uitnodiging niet verwachtte, kun je deze e-mail veilig negeren.',
     ],
     'reserved' => 'Alle rechten voorbehouden.',
+    'subscription' => [
+        'unpaid_reminder_subject' => 'Onbetaalde abonnementherinnering',
+    ],
 ];
