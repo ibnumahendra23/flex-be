@@ -100,29 +100,31 @@ class StripeService
         $subscription = $company->subscription('default');
         $stripe = new StripeClient(config('cashier.secret'));
         $packageItem = PackageItem::findOrFail($packageItem);
-        // dd($subscription->stripe_id);
 
-        // create subscription baru di Stripe
-        // $subscription = $stripe->subscriptions->create([
-        //     'customer' => 'cus_Na6dX7aXxi11N4',
-        //     'items' => [['price' => 'price_1MowQULkdIwHu7ixraBm864M']],
-        // ]);
-
-        //update subscription lama di Stripe
-        $subscription = $stripe->subscriptions->update(
+        // Step 1: cancel subscription lama di akhir periode
+        $stripe->subscriptions->update(
             $subscription->stripe_id,
             [
-                'items' => [
-                    [
-                        'id' => $packageItem->stripe_product_id,
-                        'price' => $packageItem->stripe_price_id, // Ganti Price ID lama dengan yang baru
-                    ],
-                ],
-                // Opsi umum lainnya yang mungkin Anda perlukan:
-                // 'proration_behavior' => 'always_invoice', // Default: 'create_prorations' (membuat tagihan prorata)
-                // 'billing_cycle_anchor' => 'now', // Jika ingin segera memulai siklus tagihan baru
+                'cancel_at_period_end' => true,
             ]
         );
+
+        $timeNow = Carbon::now();
+        if ($subscription->trial_ends_at <= $timeNow) {
+            $timeNow = $timeNow;
+        } else {
+            $timeNow = $subscription->trial_ends_at;
+        }
+
+        // Step 2: bikin subscription baru
+        $stripe->subscriptions->create([
+            'customer' => $company->stripe_id,
+            'items' => [
+                ['price' => $packageItem->stripe_price_id],
+            ],
+            'trial_end' => $timeNow->timestamp,
+            'proration_behavior' => 'none',
+        ]);
 
         // Update juga di database lokal (opsional biar sinkron dengan Stripe)
         $subscription->stripe_price = $packageItem->stripe_price_id;
