@@ -96,6 +96,11 @@ class Lead extends Model
         return $this->hasOne(LeadWoz::class);
     }
 
+    public function pipelines()
+    {
+        return $this->morphMany(Pipeline::class, 'moduleable');
+    }
+
 
     /**
      * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].

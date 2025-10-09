@@ -54,7 +54,7 @@ class Appointment extends Model
 
     public function address(): HasOne
     {
-        return $this->hasOne(AppointmentAddress::class);   
+        return $this->hasOne(AppointmentAddress::class);
     }
     public function appointmentLeads()
     {
@@ -100,6 +100,11 @@ class Appointment extends Model
     public function notes(): HasMany
     {
         return $this->hasMany(AppointmentNote::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
     }
 
     /**
@@ -212,7 +217,7 @@ class Appointment extends Model
     //     if ($this->status === 'completed') {
     //         return false;
     //     }
-        
+
     //     return $this->start_datetime->isPast();
     // }
 
@@ -236,8 +241,8 @@ class Appointment extends Model
      */
     public function canBeConfirmed()
     {
-        return !$this->is_confirmed && 
-               in_array($this->status, ['scheduled', 'quote_request', 'warranty', 'new_assignment', 'extra_assignment']);
+        return !$this->is_confirmed &&
+            in_array($this->status, ['scheduled', 'quote_request', 'warranty', 'new_assignment', 'extra_assignment']);
     }
 
     /**

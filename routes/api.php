@@ -227,6 +227,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
         // Pipeline management (CRUD)
         Route::prefix('pipelines')->group(function () {
+            Route::get('/category', [PipelineController::class, 'categoryPipelines']);
 
             // Pipeline Note management (CRUD)
             Route::get('/{data}/notes', [PipelineController::class, 'listNotesPipelines']);

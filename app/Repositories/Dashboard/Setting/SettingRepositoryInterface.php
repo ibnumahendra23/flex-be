@@ -107,4 +107,6 @@ interface SettingRepositoryInterface
     public function updateWebhook($company, $webhook, $request): Webhook;
     public function destroyWebhook(Webhook $webhook, bool $force = false): Webhook;
     public function getWebhookByIds(array $ids): Collection;
+
+    public function createDefaultPipelineCard(Company $company);
 }

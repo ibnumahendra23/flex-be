@@ -455,7 +455,7 @@ Het team van [Bedrijfsnaam]',
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
-                'title' => 'Scheduled',
+                'title' => 'Planned',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
@@ -463,15 +463,116 @@ Het team van [Bedrijfsnaam]',
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
-                'title' => 'Fallen',
+                'title' => 'Cancelled',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
 
         ];
-        foreach ($pipelines as $value) {
-            PipelineCard::create($value);
+
+        $categories = [
+            'new_lead' => [
+                ...$pipelines,
+            ],
+            'callback_list' => [
+                ...$pipelines,
+            ],
+            'follow_up_quote' => [
+                [
+                    'title' => 'Still to call',
+                    'color' => '#3b82f6',
+                    'mail_template' => 'Beste [Naam],<br><br>Wij nemen binnenkort contact met u op om uw offerte verder te bespreken.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Re sent',
+                    'color' => '#10b981',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw offerte is opnieuw verzonden. Gelieve deze te bekijken en ons te laten weten of alles in orde is.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Negotiation',
+                    'color' => '#f59e0b',
+                    'mail_template' => 'Beste [Naam],<br><br>We bevinden ons momenteel in de onderhandelingsfase met betrekking tot uw offerte.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Accepted',
+                    'color' => '#22c55e',
+                    'mail_template' => 'Beste [Naam],<br><br>Bedankt! Uw offerte is geaccepteerd. We nemen spoedig contact met u op voor de volgende stappen.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Lost',
+                    'color' => '#ef4444',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw offerte is helaas niet geaccepteerd. Mocht u nog vragen hebben of een nieuwe offerte willen ontvangen, laat het ons gerust weten.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+            ],
+
+            'follow_up_invoice' => [
+                [
+                    'title' => 'Still to call',
+                    'color' => '#3b82f6',
+                    'mail_template' => 'Beste [Naam],<br><br>We nemen binnenkort contact met u op over de openstaande factuur.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Payment Credited',
+                    'color' => '#10b981',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw betaling is ontvangen. Hartelijk dank voor de snelle afhandeling.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Refuses to pay',
+                    'color' => '#ef4444',
+                    'mail_template' => 'Beste [Naam],<br><br>We hebben begrepen dat u de betaling niet wilt uitvoeren. Mocht er iets mis zijn, neem dan gerust contact met ons op om dit te bespreken.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Pay appointment',
+                    'color' => '#f59e0b',
+                    'mail_template' => 'Beste [Naam],<br><br>We hebben een betalingsafspraak ingepland. Dank voor uw medewerking.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Paid',
+                    'color' => '#22c55e',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw factuur is volledig betaald. Bedankt voor uw betaling!<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+            ],
+
+            'guaranteed_schedule' => [
+                [
+                    'title' => 'In te plannen',
+                    'color' => '#3b82f6',
+                    'mail_template' => 'Beste [Naam],<br><br>We zullen binnenkort contact met u opnemen om een afspraak in te plannen voor uw garantieaanvraag.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Called',
+                    'color' => '#10b981',
+                    'mail_template' => 'Beste [Naam],<br><br>We hebben telefonisch contact met u opgenomen in verband met uw garantieaanvraag.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Scheduled',
+                    'color' => '#f59e0b',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw afspraak voor de garantie is ingepland. We zien u graag op de afgesproken datum.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Not resolved',
+                    'color' => '#ef4444',
+                    'mail_template' => 'Beste [Naam],<br><br>Helaas is het probleem nog niet opgelost. We nemen opnieuw contact met u op om dit te verhelpen.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Solved',
+                    'color' => '#22c55e',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw garantieprobleem is succesvol opgelost. Bedankt voor uw geduld en vertrouwen.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+            ],
+        ];
+        foreach ($categories as $category => $cards) {
+            foreach ($cards as $card) {
+                PipelineCard::create([
+                    'company_id' => $company->id,
+                    'color' => $card['color'],
+                    'title' => $card['title'],
+                    'send_email_automatic' => true,
+                    'category' => $category,
+                    'mail_template' => $card['mail_template'],
+                ]);
+            }
         }
 
         CompanyReputation::create([

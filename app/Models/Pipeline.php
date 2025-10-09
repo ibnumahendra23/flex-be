@@ -8,14 +8,21 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Pipeline extends Model
 {
-    use SoftDeletes, HasUuids;
-    
+	use SoftDeletes, HasUuids;
+
 	protected $fillable = [
 		'company_id',
-		'lead_id',
+		'moduleable_type',
+		'moduleable_id',
 		'pipeline_card_id',
-		'warranty'
+		'warranty',
+		'on_deleted_at',
 	];
+
+	public function moduleable()
+	{
+		return $this->morphTo();
+	}
 
 	public function lead()
 	{

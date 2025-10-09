@@ -17,10 +17,11 @@ class PipelineRepository implements PipelineRepositoryInterface
     public function listPipelineCard(Request $request): LengthAwarePaginator
     {
         $perPage = $request->input('per_page', 10);
+        $filters = $request->input('filters', []);
 
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
-        $query = PipelineCard::where('company_id', $mainCompany->id);
+        $query = PipelineCard::where('company_id', $mainCompany->id)->filter($filters);
 
         return $query->paginate($perPage);
     }
@@ -34,14 +35,13 @@ class PipelineRepository implements PipelineRepositoryInterface
         return DB::transaction(function () use ($data) {
             return PipelineCard::create($data);
         });
-        
     }
 
     public function getPipelineCardByIds(array $ids): Collection
     {
         return PipelineCard::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroyPipelineCard(PipelineCard $pipelineCard, bool $force = false): PipelineCard
@@ -72,7 +72,7 @@ class PipelineRepository implements PipelineRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $query = Pipeline::where('company_id', $mainCompany->id)
-        ->where('pipeline_card_id', $data->id)->with('lead.address');
+            ->where('pipeline_card_id', $data->id)->with('lead.address');
 
         return $query->paginate($perPage);
     }
@@ -80,8 +80,11 @@ class PipelineRepository implements PipelineRepositoryInterface
     public function showPipelines(Pipeline $data): Pipeline
     {
         return Pipeline::with(
-            'lead.address', 'notes', 'documents', 'appointments'
-            )
+            'lead.address',
+            'notes',
+            'documents',
+            'appointments'
+        )
             ->findOrFail($data->id);
     }
 
@@ -93,13 +96,13 @@ class PipelineRepository implements PipelineRepositoryInterface
 
         return DB::transaction(function () use ($data) {
             return Pipeline::create($data);
-        });   
+        });
     }
     public function getPipelineByIds(array $ids): Collection
     {
         return Pipeline::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroyPipelines(Pipeline $pipeline, bool $force = false): Pipeline
@@ -139,13 +142,13 @@ class PipelineRepository implements PipelineRepositoryInterface
                 'notes' => $input['notes'],
                 'created_by' => auth()->id(),
             ]);
-        }); 
+        });
     }
     public function getPipelineNoteByIds(array $ids): Collection
     {
         return PipelineNote::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyNotesPipelines(PipelineNote $pipelineNote, bool $force = false): PipelineNote
     {
@@ -164,7 +167,7 @@ class PipelineRepository implements PipelineRepositoryInterface
         $perPage = $request->input('per_page', 10);
 
         $query = PipelineDocument::where('pipeline_id', $data->id)
-        ->where('type', $request->input('type'));
+            ->where('type', $request->input('type'));
         if ($request->type === 'quote') {
             $query->with('quoteAttachments');
         }
@@ -205,7 +208,7 @@ class PipelineRepository implements PipelineRepositoryInterface
                     ])
                 );
             }
-        }else{
+        } else {
             foreach ($input['type_id'] as $value) {
                 $collection->add(
                     $pipeline->documents()->create([
@@ -220,8 +223,8 @@ class PipelineRepository implements PipelineRepositoryInterface
     public function getPipelineDocumentByIds(array $ids): Collection
     {
         return PipelineDocument::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyDocumentsPipelines(PipelineDocument $pipelineDocument, bool $force = false): PipelineDocument
     {

@@ -239,6 +239,7 @@ class SettingService
         $this->repository->assignDefaultRoleToCompanyUser($company);
         $this->repository->createDefaultReputation($company);
         $this->repository->createDefaultRolePermission($company);
+        $this->repository->createDefaultPipelineCard($company);
 
         return $company->fresh(['company_addresses']);
     }

@@ -11,6 +11,8 @@ use App\Models\LeadActivity;
 use App\Models\LeadDocument;
 use App\Models\LeadNote;
 use App\Models\LeadReview;
+use App\Models\Pipeline;
+use App\Models\PipelineCard;
 use App\Models\Quote;
 use Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -45,7 +47,15 @@ class LeadRepository implements LeadRepositoryInterface
 
     public function store(array $input, array $wozWarde): Lead
     {
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+
         $lead = Lead::create($input);
+
+        $lead->pipelines()->create([
+            'company_id' => $mainCompany->id,
+            'pipeline_card_id' => PipelineCard::where('company_id', $mainCompany->id)->first()->id,
+        ]);
 
         $lead->woz_warde()->create([
             'woz_value' => $wozWarde['woz_value'] ?? 0,

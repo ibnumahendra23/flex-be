@@ -28,11 +28,11 @@ return new class extends Migration
         Schema::create('pipelines', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
-            $table->foreignUuid('lead_id')->constrained('leads')->onDelete('cascade');
+            $table->uuidMorphs('moduleable');
             $table->foreignUuid('pipeline_card_id')->constrained('pipeline_cards')->onDelete('cascade');
             $table->integer('warranty')->nullable();
+            $table->date('on_deleted_at')->nullable();
             $table->timestamps();
-            $table->softDeletes();
         });
         Schema::create('pipeline_notes', function (Blueprint $table) {
             $table->uuid('id')->primary();

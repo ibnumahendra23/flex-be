@@ -8,13 +8,14 @@ enum InvoiceStatusEnum: string
     case SENT = 'sent';
     case PAID = 'paid';
     case EXPIRED = 'expired';
-    // case CANCELLED = 'cancelled';
+        // case CANCELLED = 'cancelled';
     case WITH_BAILIFF = 'with_bailiff';
     case LAWSUIT = 'lawsuit';
     case CREATED = 'created';
     case ACCEPTED = 'accepted';
     case REJECTED = 'rejected';
     case REVISED = 'revised';
+    case WARRANTY = 'warranty';
 
     public static function values(): array
     {

@@ -12,6 +12,7 @@ enum AppointmentStatusEnum: string
     case EXTRA_ASSIGNMENT = 'extra_assignment';
     case CANCELLED = 'canceled';
     case RESCHEDULED = 'rescheduled';
+    case FAILED = 'failed';
 
     public static function values(): array
     {

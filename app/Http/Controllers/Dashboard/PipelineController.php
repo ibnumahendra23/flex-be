@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\PipelineCategoryEnum;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
@@ -68,6 +69,21 @@ class PipelineController extends Controller
     }
 
     //=================================== Pipeline ================================\\
+    public function categoryPipelines(): JsonResponse
+    {
+        $res = array_map(function ($item) {
+            $name = strtolower(str_replace('_', ' ', $item->name));
+            return [
+                'value' => $item->value,
+                'label' => ucfirst($name),
+            ];
+        }, PipelineCategoryEnum::cases());
+
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'list')
+        );
+    }
     public function listPipelines(PipelineCard $data, Request $request): JsonResponse
     {
         $this->authorize('view', Pipeline::class);

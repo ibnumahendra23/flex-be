@@ -36,6 +36,12 @@ return new class extends Migration
             $table->foreignUuid('lead_id')->constrained('leads')->onDelete('cascade');
             $table->timestamps();
         });
+        Schema::create('appointment_invoices', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('appointment_id')->constrained('appointments')->onDelete('cascade');
+            $table->foreignUuid('invoice_id')->constrained('invoices')->onDelete('cascade');
+            $table->timestamps();
+        });
         Schema::create('appointment_tasks', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('company_team_id')->constrained('company_teams')->onDelete('cascade');
