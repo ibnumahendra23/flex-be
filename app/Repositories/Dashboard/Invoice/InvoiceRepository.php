@@ -12,6 +12,7 @@ use App\Models\CompanyReputation;
 use App\Models\Invoice;
 use App\Models\Lead;
 use App\Models\LeadReview;
+use App\Models\PipelineCard;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -123,7 +124,13 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             }
         }
 
-        $invoice->save();
+        if ($data['status'] != InvoiceStatusEnum::PAID->value && $data['status'] != InvoiceStatusEnum::ACCEPTED->value) {
+            $invoice->pipelines()->create([
+                'company_id' => $mainCompany->id,
+                'pipeline_card_id' => PipelineCard::where('company_id', $mainCompany->id)->where('category', 'follow_up_invoice')->first()->id,
+            ]);
+        }
+
 
         if (!empty($data['address'])) {
             $invoice->address()->create([

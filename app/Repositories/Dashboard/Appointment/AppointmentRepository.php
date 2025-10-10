@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Dashboard\Appointment;
 
+use App\Enums\AppointmentStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Mail\Appointment\AppointmentSend;
 use App\Models\Appointment;
@@ -13,6 +14,8 @@ use App\Models\CompanyAgenda;
 use App\Models\CompanyMailTemplate;
 use App\Models\CompanyTeam;
 use App\Models\Lead;
+use App\Models\Pipeline;
+use App\Models\PipelineCard;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -66,7 +69,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             }
 
             // Inisialisasi slot tanggal
-            $slotIndex = collect($result[$teamId]['slot_date'])->search(fn ($s) => $s['date'] === $date);
+            $slotIndex = collect($result[$teamId]['slot_date'])->search(fn($s) => $s['date'] === $date);
 
             if ($slotIndex === false) {
                 $result[$teamId]['slot_date'][] = [
@@ -76,10 +79,10 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 $slotIndex = count($result[$teamId]['slot_date']) - 1;
             }
 
-            $slotItems =& $result[$teamId]['slot_date'][$slotIndex]['slot_times'];
+            $slotItems = &$result[$teamId]['slot_date'][$slotIndex]['slot_times'];
 
             // Cek apakah waktu ini sudah ada
-            $timeIndex = collect($slotItems)->search(fn ($s) => $s['time'] === $time);
+            $timeIndex = collect($slotItems)->search(fn($s) => $s['time'] === $time);
 
             if ($timeIndex === false) {
                 $slotItems[] = [
@@ -125,14 +128,14 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         if (!$team) {
             throw new TranslatableException(404, 'api.ERROR.TEAM.NOT_FOUND', 'api.ERROR.TEAM.NOT_FOUND');
         }
-            
+
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $query = Appointment::where('company_id', $mainCompany->id)
-        ->where('company_team_id', $team->id)
-        ->with('lead.address', 'time')
-        ->filter($filters)
-        ->search($search, $lead);
+            ->where('company_team_id', $team->id)
+            ->with('lead.address', 'time')
+            ->filter($filters)
+            ->search($search, $lead);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -147,16 +150,16 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         $perPage = $request->input('per_page', 10);
         $teamId = $request->input('company_team_id');
         $date = $request->input('date');
-        
+
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $query = Appointment::where('company_id', $mainCompany->id)
-        ->with(['lead.address', 'address', 'time', 'team'])
-        ->whereDate('date', $date);
+            ->with(['lead.address', 'address', 'time', 'team'])
+            ->whereDate('date', $date);
 
         if (!empty($teamId)) {
             $query->where('company_team_id', $teamId);
-        }else{
+        } else {
             $query->whereNull('company_team_id');
         };
 
@@ -207,6 +210,21 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     $mailTemplate = CompanyMailTemplate::where('type', 'appointment')->where('company_id', $companyId)->first();
                     Mail::to($lead->email)->queue(new AppointmentSend($lead, $appointment, $mailTemplate));
                 }
+                $pipeline = Pipeline::where('moduleable_id', $data['leads'][0])->first();
+                $pipeline->on_deleted_at = now()->addDay(+1);
+                $pipeline->save();
+
+                $OldAppointment = Appointment::whereHas('appointmentLeads', fn($q) => $q->where('lead_id', $data['leads'][0]))->get()->pluck('id')->toArray();
+                if (!empty($OldAppointment)) {
+                    $secondLast = $OldAppointment[count($OldAppointment) - 2];
+                    $oldpipeline = Pipeline::where('moduleable_id', $secondLast)->get();
+
+                    $oldpipeline->each(function ($item) {
+                        $item->on_deleted_at = now()->addDay(+1);
+                        $item->save();
+                    });
+                }
+
 
                 $appointment->activities()->create([
                     'type' => 'appointment',
@@ -226,13 +244,26 @@ class AppointmentRepository implements AppointmentRepositoryInterface
      */
     public function update(Appointment $appointment, array $data): Appointment
     {
-        
+
         // Check for scheduling conflicts if time/date changed
         // if (isset($data['date']) || isset($data['start_time']) || isset($data['end_time'])) {
         //     $this->checkSchedulingConflicts($data, $appointment->id);
         // }
 
+        $user = Auth::user();
+        $companyId = $user->mainCompany()->id;
+
         $appointment->update($data);
+
+        if ($data['status'] == AppointmentStatusEnum::FAILED->value) {
+            $appointment->pipelines()->create([
+                'company_id' => $companyId,
+                'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'callback_list')->first()->id,
+            ]);
+        }
+        if ($data['status'] == AppointmentStatusEnum::CANCELLED->value) {
+            Pipeline::where('moduleable_id', $appointment->id)->update(['on_deleted_at' => now()->addDay(+1)]);
+        }
 
         // update appointment leads
         if (!empty($data['leads'])) {
@@ -249,30 +280,30 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         }
 
         // update appointment address
-            if (!empty($data['address']['street']) && !empty($data['address']['postal_code']) && !empty($data['address']['house_number']) && !empty($data['address']['city'])) {
-                $agreementAddress = $appointment->address()->first();
-                if (!$agreementAddress) {
-                    $appointment->address()->create([
-                        'street' => $data['address']['street'],
-                        'postal_code' => $data['address']['postal_code'],
-                        'house_number' => $data['address']['house_number'],
-                        'house_number_addition' => $data['address']['house_number_addition'] ?? null,
-                        'city' => $data['address']['city'],
-                        'province' => $data['address']['province'] ?? null,
-                    ]);
-                } else {
-                    $agreementAddress->update($data['address']);
-                }
+        if (!empty($data['address']['street']) && !empty($data['address']['postal_code']) && !empty($data['address']['house_number']) && !empty($data['address']['city'])) {
+            $agreementAddress = $appointment->address()->first();
+            if (!$agreementAddress) {
+                $appointment->address()->create([
+                    'street' => $data['address']['street'],
+                    'postal_code' => $data['address']['postal_code'],
+                    'house_number' => $data['address']['house_number'],
+                    'house_number_addition' => $data['address']['house_number_addition'] ?? null,
+                    'city' => $data['address']['city'],
+                    'province' => $data['address']['province'] ?? null,
+                ]);
+            } else {
+                $agreementAddress->update($data['address']);
             }
-        
+        }
+
         return $appointment->first()->load(['lead.address', 'address', 'time', 'team']);
     }
 
     public function getByIds(array $ids): Collection
     {
         return Appointment::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroy(Appointment $appointment, bool $force = false): Appointment
@@ -292,7 +323,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     public function confirm($id, string $confirmedById): Appointment
     {
         $appointment = $this->show($id);
-        
+
         if (!$appointment->canBeConfirmed()) {
             throw new \Exception('Appointment cannot be confirmed in its current state.');
         }
@@ -312,7 +343,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     public function reschedule($id, array $data): Appointment
     {
         $appointment = $this->show($id);
-        
+
         if (!$appointment->canBeRescheduled()) {
             throw new \Exception('Appointment cannot be rescheduled in its current state.');
         }
@@ -325,7 +356,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
             'team_id' => $appointment->team_id,
             'assigned_user_id' => $appointment->assigned_user_id,
         ];
-        
+
         $this->checkSchedulingConflicts($conflictData, $appointment->id);
 
         $oldValues = [
@@ -383,8 +414,8 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         }
 
         return $query->orderBy('date', 'asc')
-                    ->orderBy('start_time', 'asc')
-                    ->get();
+            ->orderBy('start_time', 'asc')
+            ->get();
     }
 
     /**
@@ -449,10 +480,10 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         $user = Auth::user();
         $companyId = $user->company_id;
         $period = $request->input('period', 'week');
-        
+
         $startDate = null;
         $endDate = now();
-        
+
         switch ($period) {
             case 'day':
                 $startDate = now()->startOfDay();
@@ -469,8 +500,8 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         }
 
         $query = Appointment::whereHas('lead', function ($query) use ($companyId) {
-                $query->where('company_id', $companyId);
-            })
+            $query->where('company_id', $companyId);
+        })
             ->where('date', '>=', $startDate->format('Y-m-d'))
             ->where('date', '<=', $endDate->format('Y-m-d'));
 
@@ -509,13 +540,13 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     // Overlapping time ranges
                     $query->where(function ($q) use ($startTime, $endTime) {
                         $q->where('start_time', '<=', $startTime)
-                          ->where('end_time', '>', $startTime);
+                            ->where('end_time', '>', $startTime);
                     })->orWhere(function ($q) use ($startTime, $endTime) {
                         $q->where('start_time', '<', $endTime)
-                          ->where('end_time', '>=', $endTime);
+                            ->where('end_time', '>=', $endTime);
                     })->orWhere(function ($q) use ($startTime, $endTime) {
                         $q->where('start_time', '>=', $startTime)
-                          ->where('end_time', '<=', $endTime);
+                            ->where('end_time', '<=', $endTime);
                     });
                 });
 
@@ -538,13 +569,13 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     // Overlapping time ranges
                     $query->where(function ($q) use ($startTime, $endTime) {
                         $q->where('start_time', '<=', $startTime)
-                          ->where('end_time', '>', $startTime);
+                            ->where('end_time', '>', $startTime);
                     })->orWhere(function ($q) use ($startTime, $endTime) {
                         $q->where('start_time', '<', $endTime)
-                          ->where('end_time', '>=', $endTime);
+                            ->where('end_time', '>=', $endTime);
                     })->orWhere(function ($q) use ($startTime, $endTime) {
                         $q->where('start_time', '>=', $startTime)
-                          ->where('end_time', '<=', $endTime);
+                            ->where('end_time', '<=', $endTime);
                     });
                 });
 
@@ -568,18 +599,18 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         // Business hours
         $startHour = 9; // 9:00 AM
         $endHour = 17; // 5:00 PM
-        
+
         // Create time slots in 30-minute increments
         $slots = [];
         for ($hour = $startHour; $hour < $endHour; $hour++) {
             for ($minute = 0; $minute < 60; $minute += 30) {
                 $time = sprintf('%02d:%02d:00', $hour, $minute);
-                $endTime = $minute == 30 
+                $endTime = $minute == 30
                     ? sprintf('%02d:%02d:00', $hour + 1, 0)
                     : sprintf('%02d:%02d:00', $hour, 30);
-                
+
                 $isAvailable = true;
-                
+
                 // Check if slot conflicts with any appointments
                 foreach ($appointments as $appointment) {
                     if (
@@ -591,7 +622,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                         break;
                     }
                 }
-                
+
                 $slots[] = [
                     'start_time' => $time,
                     'end_time' => $endTime,
@@ -599,7 +630,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 ];
             }
         }
-        
+
         return $slots;
     }
 
@@ -645,7 +676,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
     public function destroyAppointmentTasks(AppointmentTask $task, bool $force = false): AppointmentTask
     {
-        
+
         if ($force) {
             $task->forceDelete();
         } else {
@@ -657,8 +688,8 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     public function getAppointmentTaskByIds(array $ids): Collection
     {
         return AppointmentTask::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function listAppointmentNotes(Appointment $appointment, $request): LengthAwarePaginator
@@ -691,12 +722,12 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     public function getAppointmentNoteByIds(array $ids): Collection
     {
         return AppointmentNote::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyAppointmentNotes(AppointmentNote $note, bool $force = false): AppointmentNote
     {
-        
+
         if ($force) {
             $note->forceDelete();
         } else {
@@ -710,7 +741,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     {
         $user = Auth::user();
         $companyId = $user->mainCompany()->id;
-        return DB::transaction(function () use($companyId, $input){
+        return DB::transaction(function () use ($companyId, $input) {
             // Step 1: Get all unassigned appointments
             $unassignedAppointments = Appointment::where('company_id', $companyId)
                 ->whereDate('date', $input['date'])

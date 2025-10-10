@@ -54,7 +54,7 @@ class LeadRepository implements LeadRepositoryInterface
 
         $lead->pipelines()->create([
             'company_id' => $mainCompany->id,
-            'pipeline_card_id' => PipelineCard::where('company_id', $mainCompany->id)->first()->id,
+            'pipeline_card_id' => PipelineCard::where('company_id', $mainCompany->id)->where('category', 'new_lead')->first()->id,
         ]);
 
         $lead->woz_warde()->create([

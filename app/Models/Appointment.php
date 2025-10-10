@@ -127,6 +127,11 @@ class Appointment extends Model
         return $this->morphMany(LeadActivity::class, 'activityable');
     }
 
+    public function pipelines()
+    {
+        return $this->morphMany(Pipeline::class, 'moduleable');
+    }
+
     /**
      * Scope: Filter by status
      */

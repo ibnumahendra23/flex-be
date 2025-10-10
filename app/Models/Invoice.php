@@ -61,12 +61,12 @@ class Invoice extends Model
         'description',
         'payment_date',
         'expiration_date',
-        'status', 
+        'status',
         'notes',
         'subtotal',
         'vat_amount',
         'discount_amount',
-        'discount_type', 
+        'discount_type',
         'total_inc_vat',
         'sent_at',
         'paid_at',
@@ -115,7 +115,7 @@ class Invoice extends Model
         return $this->hasMany(InvoiceItem::class);
     }
 
-      public function leads()
+    public function leads()
     {
         return $this->hasMany(InvoiceLead::class);
     }
@@ -143,6 +143,11 @@ class Invoice extends Model
     public function activities()
     {
         return $this->morphMany(LeadActivity::class, 'activityable');
+    }
+
+    public function pipelines()
+    {
+        return $this->morphMany(Pipeline::class, 'moduleable');
     }
 
     // public function calculateTotals(): void
@@ -178,7 +183,6 @@ class Invoice extends Model
             //     $invoice->expiration_date = now()->addDays(30)->format('Y-m-d');
             // }
         });
-
     }
 
     public function scopeSorts(Builder $query, array $sorts): Builder
@@ -226,14 +230,14 @@ class Invoice extends Model
             $query->where(function (Builder $q) use ($search) {
                 $q->where(function ($q) use ($search) {
                     $q->where('invoice_number', 'like', "%{$search}%")
-                    ->orWhere('total_inc_vat', 'like', "%{$search}%")
-                    ->orWhere('payment_date', 'like', "%{$search}%")
-                    ->orWhere('expiration_date', 'like', "%{$search}%")
-                    ->orWhereHas('lead', function ($leadQuery) use ($search) {
-                        $leadQuery->where('name', 'like', "%{$search}%")
+                        ->orWhere('total_inc_vat', 'like', "%{$search}%")
+                        ->orWhere('payment_date', 'like', "%{$search}%")
+                        ->orWhere('expiration_date', 'like', "%{$search}%")
+                        ->orWhereHas('lead', function ($leadQuery) use ($search) {
+                            $leadQuery->where('name', 'like', "%{$search}%")
                                 ->orWhere('email', 'like', "%{$search}%")
-                                ->orWhere('leads.id',"{$search}");
-                    });
+                                ->orWhere('leads.id', "{$search}");
+                        });
                 });
             });
         }
@@ -269,7 +273,7 @@ class Invoice extends Model
             'rejected_at' => now(),
         ]);
     }
-    
+
     public function revise(): void
     {
         $this->update([

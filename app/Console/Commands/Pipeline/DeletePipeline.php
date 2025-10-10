@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Pipeline;
 
 use App\Models\Pipeline;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class DeletePipeline extends Command
@@ -28,11 +29,13 @@ class DeletePipeline extends Command
     public function handle()
     {
         return DB::transaction(function () {
-            $pipelines = Pipeline::where('created_at', '<', now()->subDays(1))->get();
-
-            foreach ($pipelines as $pipeline) {
-                $pipeline->forceDelete();
-            }
+            Pipeline::where('created_at', '<=', now()->subDays(1))
+                ->chunk(10)
+                ->each(function (Collection $pipelines) {
+                    foreach ($pipelines as $pipeline) {
+                        $pipeline->delete();
+                    }
+                });
         });
     }
 }

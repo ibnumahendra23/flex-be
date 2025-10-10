@@ -117,6 +117,12 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $quote->update($data);
 
+        if($data['status'] == QuoteStatusEnum::ACCEPTED->value || $data['status'] == QuoteStatusEnum::REJECTED->value){ {
+            $oldpipeline = Pipeline::where('moduleable_id', $quote->id)->first();
+            $oldpipeline->on_deleted_at = now()->addDay(+1);
+            $oldpipeline->save();
+        }
+
         // update leads
         if (!empty($data['leads'])) {
             $existingLeadIds = $quote->quoteLeads->pluck('lead_id')->toArray();
