@@ -72,20 +72,14 @@ class PipelineRepository implements PipelineRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $query = Pipeline::where('company_id', $mainCompany->id)
-            ->where('pipeline_card_id', $data->id)->with('lead.address');
+            ->where('pipeline_card_id', $data->id)->with('moduleable');
 
         return $query->paginate($perPage);
     }
 
     public function showPipelines(Pipeline $data): Pipeline
     {
-        return Pipeline::with(
-            'lead.address',
-            'notes',
-            'documents',
-            'appointments'
-        )
-            ->findOrFail($data->id);
+        return Pipeline::with('moduleable')->findOrFail($data->id);
     }
 
     public function storePipelines(array $data): Pipeline

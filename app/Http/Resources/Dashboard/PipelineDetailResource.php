@@ -16,10 +16,7 @@ class PipelineDetailResource extends BaseResource
             'warranty' => $this->warranty,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'lead' => $this->whenLoaded('lead'),
-            'notes' => $this->whenLoaded('notes'),
-            'documents' => $this->whenLoaded('documents'),
-            'appointments' => $this->whenLoaded('appointments'),
+            'moduleable' => $this->whenLoaded('moduleable'),
         ];
     }
 }
