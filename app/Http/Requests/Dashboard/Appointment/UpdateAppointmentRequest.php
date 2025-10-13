@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Dashboard\Appointment;
 
 use App\Enums\AppointmentStatusEnum;
+use App\Enums\AppointmentTypeEnum;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -42,6 +43,9 @@ class UpdateAppointmentRequest extends FormRequest
             'address.house_number_addition' => ['nullable', 'string', 'max:10'],
             'address.city' => ['nullable', 'string', 'max:255'],
             'address.province' => ['nullable', 'string', 'max:255'],
+
+            'invoices' => ['required_if:appointment_type,' . AppointmentTypeEnum::WARRANTY->value, 'array', 'min:1', 'exists:invoices,id'],
+            'invoices.*' => ['uuid'],
         ];
     }
 

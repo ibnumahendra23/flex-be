@@ -9,6 +9,7 @@ use App\Exceptions\TranslatableException;
 use App\Mail\Appointment\AppointmentSend;
 use App\Models\Appointment;
 use App\Models\AppointmentDate;
+use App\Models\AppointmentInvoice;
 use App\Models\AppointmentNote;
 use App\Models\AppointmentTask;
 use App\Models\Company;
@@ -324,6 +325,26 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 ]);
             } else {
                 $agreementAddress->update($data['address']);
+            }
+        }
+
+        if (!empty($data['appointment_type']) && $data['appointment_type'] == AppointmentTypeEnum::WARRANTY->value) {
+            AppointmentInvoice::whereIn('invoice_id', [$data['invoices']])->whereIn('appointment_id', [$appointment->id])->delete();
+            Pipeline::whereIn('moduleable_id', [$data['invoices']])->update(['on_deleted_at' => now()->addDay(+1)]);
+
+            $appointment->invoices()->createMany(
+                collect($data['invoices'])->map(fn($invoiceId) => ['invoice_id' => $invoiceId])
+            );
+
+            foreach ($data['invoices'] as $invoice) {
+                $invoice = Invoice::where('company_id', $companyId)->where('id', $invoice)->first();
+                $invoice->update([
+                    'status' => InvoiceStatusEnum::WARRANTY->value
+                ]);
+                $invoice->pipelines()->create([                        
+                    'company_id' => $companyId,
+                    'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'guaranteed_schedule')->first()->id,
+                ]);
             }
         }
 
