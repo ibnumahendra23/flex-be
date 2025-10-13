@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AppointmentStatusEnum;
+use App\Enums\AppointmentTypeEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -22,7 +23,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->enum('status', AppointmentStatusEnum::values())->default(AppointmentStatusEnum::SCHEDULED->value);
-            $table->string('appointment_type');
+            $table->enum('appointment_type', AppointmentTypeEnum::values())->default(AppointmentTypeEnum::QUOTATION->value);
             $table->date('date');
             $table->uuid('company_agenda_id');
             $table->decimal('woz_warde')->nullable();

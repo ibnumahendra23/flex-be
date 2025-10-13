@@ -17,6 +17,7 @@ enum InvoiceStatusEnum: string
     case REVISED = 'revised';
     case WARRANTY = 'warranty';
     case PASS_DUE = 'pass_due';
+    case WARRANTY_SOLVED = 'warranty_solved';
 
     public static function values(): array
     {

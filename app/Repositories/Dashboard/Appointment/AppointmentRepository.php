@@ -3,6 +3,8 @@
 namespace App\Repositories\Dashboard\Appointment;
 
 use App\Enums\AppointmentStatusEnum;
+use App\Enums\AppointmentTypeEnum;
+use App\Enums\InvoiceStatusEnum;
 use App\Exceptions\TranslatableException;
 use App\Mail\Appointment\AppointmentSend;
 use App\Models\Appointment;
@@ -13,6 +15,7 @@ use App\Models\Company;
 use App\Models\CompanyAgenda;
 use App\Models\CompanyMailTemplate;
 use App\Models\CompanyTeam;
+use App\Models\Invoice;
 use App\Models\Lead;
 use App\Models\Pipeline;
 use App\Models\PipelineCard;
@@ -210,19 +213,38 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     $mailTemplate = CompanyMailTemplate::where('type', 'appointment')->where('company_id', $companyId)->first();
                     Mail::to($lead->email)->queue(new AppointmentSend($lead, $appointment, $mailTemplate));
                 }
-                $pipeline = Pipeline::where('moduleable_id', $data['leads'][0])->first();
-                $pipeline->on_deleted_at = now()->addDay(+1);
-                $pipeline->save();
+                $pipeline = Pipeline::where('moduleable_id', $data['leads'][0])->get();
+                $pipeline->each(function ($item) {
+                    $item->on_deleted_at = now()->addDay(+1);
+                    $item->save();
+                });
 
                 $OldAppointment = Appointment::whereHas('appointmentLeads', fn($q) => $q->where('lead_id', $data['leads'][0]))->get()->pluck('id')->toArray();
                 if (!empty($OldAppointment)) {
-                    $secondLast = $OldAppointment[count($OldAppointment) - 2];
+                    $secondLast = $OldAppointment[count($OldAppointment) - 2] ?? $OldAppointment[count($OldAppointment) - 1];
                     $oldpipeline = Pipeline::where('moduleable_id', $secondLast)->get();
 
                     $oldpipeline->each(function ($item) {
                         $item->on_deleted_at = now()->addDay(+1);
                         $item->save();
                     });
+                }
+
+                if (!empty($data['appointment_type']) && $data['appointment_type'] == AppointmentTypeEnum::WARRANTY->value) {
+                    $appointment->invoices()->createMany(
+                        collect($data['invoices'])->map(fn($invoiceId) => ['invoice_id' => $invoiceId])
+                    );
+
+                    foreach ($data['invoices'] as $invoice) {
+                        $invoice = Invoice::where('company_id', $companyId)->where('id', $invoice)->first();
+                        $invoice->update([
+                            'status' => InvoiceStatusEnum::WARRANTY->value
+                        ]);
+                        $invoice->pipelines()->create([                        
+                            'company_id' => $companyId,
+                            'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'guaranteed_schedule')->first()->id,
+                        ]);
+                    }
                 }
 
 
@@ -263,6 +285,15 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         }
         if ($data['status'] == AppointmentStatusEnum::CANCELLED->value) {
             Pipeline::where('moduleable_id', $appointment->id)->update(['on_deleted_at' => now()->addDay(+1)]);
+        }
+
+        if ($data['status'] == AppointmentStatusEnum::COMPLETED->value) {
+            $appointment->invoices()->each(function ($invoice) {
+                $invoice->update([
+                    'status' => InvoiceStatusEnum::WARRANTY_SOLVED->value
+                ]);
+                Pipeline::whereIn('moduleable_id', [$invoice->invoice_id])->update(['on_deleted_at' => now()->addDay(+1)]);
+            });
         }
 
         // update appointment leads
