@@ -29,7 +29,7 @@ class DeletePipeline extends Command
     public function handle()
     {
         return DB::transaction(function () {
-            Pipeline::where('created_at', '<=', now()->subDays(1))
+            Pipeline::where('created_at', '<', now()->subDays(1))
                 ->chunk(10)
                 ->each(function (Collection $pipelines) {
                     foreach ($pipelines as $pipeline) {

@@ -116,15 +116,36 @@ class StripeService
             $timeNow = $subscription->trial_ends_at;
         }
 
-        // Step 2: bikin subscription baru
-        $stripe->subscriptions->create([
-            'customer' => $company->stripe_id,
-            'items' => [
-                ['price' => $packageItem->stripe_price_id],
-            ],
-            'trial_end' => $timeNow->timestamp,
-            'proration_behavior' => 'none',
-        ]);
+        if (Carbon::parse($packageItem->discount_valid_at)->isFuture()) {
+            $coupon = $stripe->coupons->create([
+                'name' => 'Discount',
+                'duration' => 'once',
+                'percent_off' => $packageItem['discount_amount'],
+            ]);
+            // Step 2: bikin subscription baru dengan discount
+            $stripe->subscriptions->create([
+                'customer' => $company->stripe_id,
+                'items' => [
+                    ['price' => $packageItem->stripe_price_id],
+                ],
+                'trial_end' => $timeNow->timestamp,
+                'proration_behavior' => 'none',
+                'discounts' => [
+                    ['coupon' => $coupon->id]
+                ]
+            ]);
+        } else {
+            // Step 2: bikin subscription baru tanpa discount
+            $stripe->subscriptions->create([
+                'customer' => $company->stripe_id,
+                'items' => [
+                    ['price' => $packageItem->stripe_price_id],
+                ],
+                'trial_end' => $timeNow->timestamp,
+                'proration_behavior' => 'none',
+            ]);
+        }
+
 
         // Update juga di database lokal (opsional biar sinkron dengan Stripe)
         $subscription->stripe_price = $packageItem->stripe_price_id;
