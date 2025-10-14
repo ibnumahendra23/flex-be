@@ -9,6 +9,7 @@ use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Mail\Quote\QuotationSend;
 use App\Models\Lead;
+use App\Models\Pipeline;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -117,7 +118,7 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $quote->update($data);
 
-        if($data['status'] == QuoteStatusEnum::ACCEPTED->value || $data['status'] == QuoteStatusEnum::REJECTED->value){ {
+        if($data['status'] == QuoteStatusEnum::ACCEPTED->value || $data['status'] == QuoteStatusEnum::REJECTED->value){ 
             $oldpipeline = Pipeline::where('moduleable_id', $quote->id)->first();
             $oldpipeline->on_deleted_at = now()->addDay(+1);
             $oldpipeline->save();

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->boolean('send_email_automatic')->default(false);
+            $table->string('subject');
             $table->text('mail_template');
             $table->enum('category', PipelineCategoryEnum::values())->default(PipelineCategoryEnum::NEW_LEAD->value);
             $table->timestamps();

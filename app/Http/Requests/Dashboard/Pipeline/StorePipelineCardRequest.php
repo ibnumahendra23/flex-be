@@ -20,6 +20,7 @@ class StorePipelineCardRequest extends FormRequest
             'send_email_automatic' => ['required', 'boolean'],
             'mail_template' => ['required', 'string'],
             'category' => ['required', 'string'],
+            'subject' => ['required', 'string'],
         ];
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Repositories\Dashboard\Pipeline;
 
 use App\Helpers\FileHelper;
+use App\Mail\Pipeline\PipelineSend;
 use App\Models\Pipeline;
 use App\Models\PipelineCard;
 use App\Models\PipelineDocument;
@@ -11,6 +12,7 @@ use DB;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Mail;
 
 class PipelineRepository implements PipelineRepositoryInterface
 {
@@ -114,6 +116,13 @@ class PipelineRepository implements PipelineRepositoryInterface
     {
         return DB::transaction(function () use ($pipeline, $input) {
             $pipeline->update($input);
+
+            $pipelineCard = PipelineCard::find($input['pipeline_card_id']);
+            if ($pipelineCard->send_email_automatic) {
+                $receiver = $pipeline->moduleable->lead[0]->email ?? $pipeline->moduleable->leads[0]->email;
+
+                Mail::to($receiver)->queue(new PipelineSend($pipelineCard->subject, $pipelineCard->mail_template));
+            }
 
             return $pipeline;
         });

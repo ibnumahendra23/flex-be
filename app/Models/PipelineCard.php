@@ -20,7 +20,8 @@ class PipelineCard extends Model
 		'description',
 		'send_email_automatic',
 		'mail_template',
-		'category'
+		'category',
+		'subject'
 	];
 
 	protected $casts = [

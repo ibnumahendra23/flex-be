@@ -20,6 +20,7 @@ class UpdatePipelineCardRequest extends FormRequest
             'send_email_automatic' => ['nullable', 'boolean'],
             'mail_template' => ['nullable', 'string'],
             'category' => ['nullable', 'string'],
+            'subject' => ['nullable', 'string'],
         ];
     }
 }
