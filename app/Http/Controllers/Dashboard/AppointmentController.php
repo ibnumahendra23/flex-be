@@ -72,7 +72,7 @@ class AppointmentController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $this->authorize('read', Appointment::class);
+        $this->authorize('view', Appointment::class);
 
         // $filters = $request->only([
         //     'status', 'team_type', 'team_id', 'assigned_user_id', 

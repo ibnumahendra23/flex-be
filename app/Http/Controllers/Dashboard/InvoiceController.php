@@ -36,7 +36,7 @@ class InvoiceController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $this->authorize('read', Invoice::class);
+        $this->authorize('view', Invoice::class);
         $res = $this->service->index($request);
         return ResponseHelper::success(
             paginate_with_resource(InvoiceResource::class, $res),
@@ -77,7 +77,7 @@ class InvoiceController extends Controller
 
     public function show(string $id): JsonResponse
     {
-        $this->authorize('read', Invoice::class);
+        $this->authorize('view', Invoice::class);
         $res = $this->service->show($id);
         return ResponseHelper::success(
             new InvoiceResource($res),

@@ -69,7 +69,7 @@ class ProfileController extends Controller
      */
     public function show(): JsonResponse
     {
-        // $this->authorize('read', User::class);
+        // $this->authorize('view', User::class);
         $res = $this->service->show();
 
         return ResponseHelper::success(

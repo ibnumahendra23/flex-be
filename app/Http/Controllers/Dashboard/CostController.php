@@ -36,7 +36,7 @@ class CostController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $this->authorize('read', Cost::class);
+        $this->authorize('view', Cost::class);
         $res = $this->service->index($request);
 
         return ResponseHelper::success(
@@ -86,7 +86,7 @@ class CostController extends Controller
      */
     public function show(Cost $data): JsonResponse
     {
-        $this->authorize('read', Cost::class);
+        $this->authorize('view', Cost::class);
         $res = $this->service->show($data);
 
         return ResponseHelper::success(
