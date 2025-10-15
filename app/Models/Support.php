@@ -15,7 +15,7 @@ class Support extends Model
     protected $fillable = [
         'ticket_number',
         'company_id',
-        'lead_id',
+        'user_id',
         'subject',
         'status',
         'priority',
@@ -37,9 +37,9 @@ class Support extends Model
         return $this->belongsTo(Company::class);
     }
 
-    public function lead()
+    public function user()
     {
-        return $this->belongsTo(Lead::class);
+        return $this->belongsTo(User::class);
     }
 
     protected static function boot()
@@ -82,12 +82,12 @@ class Support extends Model
             ->orWhere('subject', 'like', "%{$search}%")
             ->orWhere('status', 'like', "%{$search}%")
             ->orWhere('priority', 'like', "%{$search}%")
-            ->orWhereHas('lead', function (Builder $leadQuery) use ($search) {
-                $leadQuery->where('name', 'like', "%{$search}%")
+            ->orWhereHas('user', function (Builder $userQuery) use ($search) {
+                $userQuery->where('name', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%");
             })
-            ->orWhereHas('company', function (Builder $leadQuery) use ($search) {
-                $leadQuery->where('name', 'like', "%{$search}%")
+            ->orWhereHas('company', function (Builder $companyQuery) use ($search) {
+                $companyQuery->where('name', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%");
             });
         });

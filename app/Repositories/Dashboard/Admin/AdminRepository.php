@@ -587,12 +587,12 @@ class AdminRepository implements AdminRepositoryInterface
         if ($company) {
             $query = Support::query()
                 ->where('company_id', $company->id)
-                ->with('company', 'lead')
+                ->with('company', 'user')
                 ->search($search)
                 ->filter($filters);
         } else {
             $query = Support::query()
-                ->with('company', 'lead')
+                ->with('company', 'user')
                 ->search($search)
                 ->filter($filters);
         }
@@ -607,7 +607,7 @@ class AdminRepository implements AdminRepositoryInterface
     }
     public function showTicket(Support $support): Support
     {
-        return $support->load(['company', 'lead']);
+        return $support->load(['company', 'user']);
     }
     public function storeTicket(Request $request): Support
     {
@@ -617,7 +617,7 @@ class AdminRepository implements AdminRepositoryInterface
 
             $ticket = new Support([
                 'company_id' => $company->id,
-                'lead_id'    => $request->input('lead_id') ?? null,
+                'user_id'    => $user->id,
                 'subject'    => $request->input('subject'),
                 'status'     => $request->input('status', 'open'),
                 'priority'   => $request->input('priority'),
@@ -629,11 +629,10 @@ class AdminRepository implements AdminRepositoryInterface
 
             $ticket->messages()->create([
                 'message'       => $request->input('message'),
-                'sender_id'     => $company->id ?? $user->id,
-                'sender_type'   => get_class($company), // polymorphic type
+                'user_id'     => $user->id,
             ]);
 
-            return $ticket->load(['messages.sender', 'company', 'lead']);
+            return $ticket->load(['messages.user', 'company', 'user']);
         });
     }
 
@@ -653,7 +652,7 @@ class AdminRepository implements AdminRepositoryInterface
         $perPage = $request->input('per_page', 10);
 
         return $support->messages()
-            ->with('sender')
+            ->with('user')
             // ->orderBy('created_at', 'desc')
             ->paginate($perPage);
     }
@@ -661,15 +660,13 @@ class AdminRepository implements AdminRepositoryInterface
     public function storeMessage(Support $support, array $request): Support
     {
         $user = Auth::user();
-        $company = $user->mainCompany();
 
         $support->messages()->create([
             'message'       => $request['message'],
-            'sender_id'     => $company ? $company->id : $user->id,
-            'sender_type'   => $company ? get_class($company) : get_class($user), // polymorphic type
+            'user_id'     => $user->id,
         ]);
 
-        return $support->load(['messages.sender']);
+        return $support->load(['messages.user']);
     }
 
     // ================================== Community ==================================\\
