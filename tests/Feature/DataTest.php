@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Enums\InvoiceStatusEnum;
 use App\Models\Agreement;
+use App\Models\FaqCategory;
 use App\Models\Invoice;
 use App\Models\Lead;
 use App\Models\Quote;
+use App\Models\RequestFeature;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -41,6 +43,15 @@ class DataTest extends TestCase
         $response = $this->withHeaders([
             'Authorization' => 'Bearer ' . $token,
         ])->postJson('/api/lead', $payload);
+
+        $response->assertStatus(200);
+    }
+    public function test_get_all_leads(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/lead');
 
         $response->assertStatus(200);
     }
@@ -93,6 +104,16 @@ class DataTest extends TestCase
         $response = $this->withHeaders([
             'Authorization' => 'Bearer ' . $token,
         ])->postJson('/api/quotes', $payload);
+
+        $response->assertStatus(200);
+    }
+
+    public function test_get_all_quotes(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/quotes');
 
         $response->assertStatus(200);
     }
@@ -161,6 +182,16 @@ class DataTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_get_all_agreements(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/agreements');
+
+        $response->assertStatus(200);
+    }
+
     public function test_add_new_invoice(): void
     {
         $token = $this->authenticate();
@@ -215,6 +246,15 @@ class DataTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_get_all_invoices(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/invoices');
+
+        $response->assertStatus(200);
+    }
     public function test_add_new_cost(): void
     {
         $token = $this->authenticate();
@@ -237,6 +277,14 @@ class DataTest extends TestCase
         ])->postJson('/api/costs', $payload);
 
         $response->assertStatus(200);
+    }
+
+    public function test_get_all_costs(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/costs');
     }
 
     public function test_add_new_project(): void
@@ -289,6 +337,251 @@ class DataTest extends TestCase
         ])->postJson('/api/projects', $payload);
 
         // $response->dump(); // cek kalau masih 422, lihat error-nya
+        $response->assertStatus(200);
+    }
+
+    public function test_get_all_projects(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/projects');
+
+        $response->assertStatus(200);
+    }
+
+    public function test_add_new_calculator(): void
+    {
+        $token = $this->authenticate();
+        $payload = [
+            'title' => 'Proyek Pembangunan Rumah',
+            'description' => 'Kalkulasi biaya pembangunan rumah sederhana',
+            'date' => '2025-09-29',
+            'type' => 'plat',
+            'complexity' => 'simple',
+            'area' => 120,
+            'vat_amount' => 10,
+            'profit_margin' => 15,
+            'total_amount' => 250000000,
+            'materials' => [
+                [
+                    'material' => 'Semen',
+                    'unit' => 'm2',
+                    'quantity' => 50,
+                    'price_per_unit' => 75000,
+                    'total_price' => 3750000,
+                ],
+                [
+                    'material' => 'Pasir',
+                    'unit' => 'm2',
+                    'quantity' => 20,
+                    'price_per_unit' => 300000,
+                    'total_price' => 6000000,
+                ]
+            ],
+            'material_rates' => [
+                [
+                    'material' => 'Excavator',
+                    'price_per_day' => 2500000,
+                    'days' => 3,
+                    'total_price' => 7500000,
+                ],
+                [
+                    'material' => 'Crane',
+                    'price_per_day' => 4000000,
+                    'days' => 2,
+                    'total_price' => 8000000,
+                ]
+            ],
+            'others' => [
+                [
+                    'description' => 'Biaya perizinan',
+                    'costs' => 2000000,
+                ],
+                [
+                    'description' => 'Biaya kebersihan',
+                    'costs' => 500000,
+                ]
+            ]
+        ];
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->postJson('/api/calculator', $payload);
+
+        $response->assertStatus(200);
+    }
+
+
+    public function test_get_all_calculators(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/calculator');
+    }
+
+    public function test_add_new_feature_request(): void
+    {
+        $token = $this->authenticate();
+        $payload = [
+            'title' => 'feature request android',
+            'description' => 'ini deskripsinya',
+        ];
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->postJson('/api/staff/request-feature', $payload);
+
+        $response->assertStatus(200);
+    }
+
+    public function test_get_all_feature_requests(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/staff/request-feature');
+    }
+    public function test_add_new_feature_request_comment(): void
+    {
+        $token = $this->authenticate();
+        $featureRequest = RequestFeature::latest()->first();
+        $featureRequestId = $featureRequest->id;
+        $payload = [
+            'comment' => 'comment android',
+        ];
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->postJson("/api/staff/request-feature/{$featureRequestId}/comments", $payload);
+
+        $response->assertStatus(200);
+    }
+
+    public function test_get_all_feature_request_comments(): void
+    {
+        $token = $this->authenticate();
+        $featureRequest = RequestFeature::latest()->first();
+        $featureRequestId = $featureRequest->id;
+
+        // Corrected the URL by using single quotes
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson("/api/staff/request-feature/{$featureRequestId}/comments");
+
+        $response->assertStatus(200);
+    }
+
+
+    public function test_add_new_category_faq(): void
+    {
+        $token = $this->adminAuthenticate();
+        $payload = [
+            'name' => 'Facturatie' . rand(1, 1000000),
+        ];
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->postJson('/api/admin/faq/categories', $payload);
+
+        $response->assertStatus(200);
+    }
+
+    public function test_add_new_faq(): void
+    {
+        $token = $this->adminAuthenticate();
+        $categoryFaq = FaqCategory::latest()->first();
+        $categoryFaqId = $categoryFaq->id;
+        $payload = [
+            'category_id' => $categoryFaqId,
+            'question' => 'How to create a new invoice?',
+            'answer' => 'You can create a new invoice by clicking the "Create Invoice" button.',
+            'status' => 'published',
+            'type' => 'text',
+        ];
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->postJson('/api/admin/faq', $payload);
+
+        $response->assertStatus(200);
+    }
+
+    public function test_get_all_category_faq(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/staff/faq/categories');
+
+        $response->assertStatus(200);
+    }
+
+    public function test_get_all_faq(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/staff/faq');
+
+        $response->assertStatus(200);
+    }
+
+    public function test_add_new_partner(): void
+    {
+        $token = $this->adminAuthenticate();
+
+        $payload = [
+            'name' => 'Marketing Bureau XYZ',
+            'description' => 'ini deskripsi',
+            'status' => 'active',
+            'website' => 'www.xxx.com',
+            'phone' => '+620987432987',
+            'benefits' => [
+                [
+                    'name' => 'benefit 1',
+                ],
+                [
+                    'name' => 'benefit 2',
+                ],
+            ],
+        ];
+
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->postJson('/api/admin/partners', $payload);
+
+        $response->assertStatus(200);
+    }
+
+    public function test_get_all_partners(): void
+    {
+        $token = $this->adminAuthenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/admin/partners');
+        $response->assertStatus(200);
+    }
+
+    public function test_add_new_support_ticket(): void
+    {
+        $token = $this->authenticate();
+        $payload = [
+            'subject' => 'subject android',
+            'message' => 'ini deskripsi',
+            'category' => 'technical',
+            'priority' => 'low',
+            'tags' => ['tag 1', 'tag 2'],
+        ];
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->postJson('/api/staff/supports', $payload);
+        $response->assertStatus(200);
+    }
+    public function test_get_all_support_tickets(): void
+    {
+        $token = $this->authenticate();
+        $response = $this->withHeaders([
+            'Authorization' => 'Bearer ' . $token,
+        ])->getJson('/api/staff/supports');
         $response->assertStatus(200);
     }
 }

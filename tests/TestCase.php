@@ -25,6 +25,22 @@ abstract class TestCase extends BaseTestCase
         return $response->json('result.token');
     }
 
+    protected function adminAuthenticate()
+    {
+        $response = $this->postJson('/api/login', [
+            'email' => 'ibnumahendra23@gmail.com',
+            'password' => 'Password123_',
+            'remember_me' => true,
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'result' => ['token', 'expires_at', 'acc']
+            ]);
+
+        return $response->json('result.token');
+    }
+
     public function create_intent_stripe()
     {
         $token = $this->authenticate();
