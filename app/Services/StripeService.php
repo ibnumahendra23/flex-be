@@ -97,11 +97,29 @@ class StripeService
 
     public function updatePackage(Company $company, string $packageItem): Subscription
     {
+        // Mengambil subscription yang sudah ada
         $subscription = $company->subscription('default');
         $stripe = new StripeClient(config('cashier.secret'));
         $packageItem = PackageItem::findOrFail($packageItem);
 
-        // Step 1: cancel subscription lama di akhir periode
+        // Jika subscription belum ada (perusahaan baru), buat subscription default baru
+        if (!$subscription) {
+            // Buat subscription baru tanpa diskon
+            $subscription = $company->newSubscription('default', $packageItem->stripe_price_id)
+                ->trialDays($packageItem->trial_period) // Set trial period
+                ->create($company->defaultPaymentMethod()->id); // Pastikan sudah ada payment method yang terhubung
+
+            // Update informasi subscription di database lokal
+            $company->subscription('default')->update([
+                'stripe_price' => $packageItem->stripe_price_id,
+                // tambahkan kolom yang sesuai
+            ]);
+
+            return $subscription;
+        }
+
+        // Jika subscription sudah ada (update subscription)
+        // Step 1: Cancel subscription lama di akhir periode
         $stripe->subscriptions->update(
             $subscription->stripe_id,
             [
@@ -109,45 +127,39 @@ class StripeService
             ]
         );
 
+        // Tentukan waktu trial_end, jika ada
         $timeNow = Carbon::now();
-        if ($subscription->trial_ends_at <= $timeNow) {
-            $timeNow = $timeNow;
-        } else {
+        if ($subscription->trial_ends_at && $subscription->trial_ends_at > $timeNow) {
             $timeNow = $subscription->trial_ends_at;
         }
 
+        // Step 2: Tentukan apakah paket ini menggunakan diskon atau tidak
+        $subscriptionData = [
+            'customer' => $company->stripe_id,
+            'items' => [
+                ['price' => $packageItem->stripe_price_id],
+            ],
+            'trial_end' => $timeNow->timestamp,
+            'proration_behavior' => 'none',
+        ];
+
         if (Carbon::parse($packageItem->discount_valid_at)->isFuture()) {
+            // Jika ada diskon, buatkan coupon dan tambahkan ke subscription baru
             $coupon = $stripe->coupons->create([
                 'name' => 'Discount',
                 'duration' => 'once',
                 'percent_off' => $packageItem['discount_amount'],
             ]);
-            // Step 2: bikin subscription baru dengan discount
-            $stripe->subscriptions->create([
-                'customer' => $company->stripe_id,
-                'items' => [
-                    ['price' => $packageItem->stripe_price_id],
-                ],
-                'trial_end' => $timeNow->timestamp,
-                'proration_behavior' => 'none',
-                'discounts' => [
-                    ['coupon' => $coupon->id]
-                ]
-            ]);
-        } else {
-            // Step 2: bikin subscription baru tanpa discount
-            $stripe->subscriptions->create([
-                'customer' => $company->stripe_id,
-                'items' => [
-                    ['price' => $packageItem->stripe_price_id],
-                ],
-                'trial_end' => $timeNow->timestamp,
-                'proration_behavior' => 'none',
-            ]);
+
+            $subscriptionData['discounts'] = [
+                ['coupon' => $coupon->id]
+            ];
         }
 
+        // Buat subscription baru dengan atau tanpa diskon
+        $stripe->subscriptions->create($subscriptionData);
 
-        // Update juga di database lokal (opsional biar sinkron dengan Stripe)
+        // Update juga di database lokal
         $subscription->stripe_price = $packageItem->stripe_price_id;
         $subscription->save();
 

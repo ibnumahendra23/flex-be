@@ -121,7 +121,9 @@ class PipelineRepository implements PipelineRepositoryInterface
             if ($pipelineCard->send_email_automatic) {
                 $receiver = $pipeline->moduleable->lead[0]->email ?? $pipeline->moduleable->leads[0]->email;
 
-                Mail::to($receiver)->queue(new PipelineSend($pipelineCard->subject, $pipelineCard->mail_template));
+                $name = $pipeline->moduleable->lead[0]->name ?? $pipeline->moduleable->leads[0]->name;
+
+                Mail::to($receiver)->queue(new PipelineSend($name, $pipelineCard));
             }
 
             return $pipeline;

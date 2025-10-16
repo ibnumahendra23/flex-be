@@ -9,6 +9,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Carbon;
 
 class PipelineSend extends Mailable
 {
@@ -19,7 +20,7 @@ class PipelineSend extends Mailable
      * Create a new message instance.
      *
      */
-    public function __construct(public string $subject, public string $mailTemplate) {}
+    public function __construct(public string $name, public mixed $pipelineCard) {}
 
     /**
      * Get the message envelope.
@@ -28,17 +29,30 @@ class PipelineSend extends Mailable
     {
 
         return new Envelope(
-            subject: $this->subject,
+            subject: $this->pipelineCard->subject,
         );
     }
 
     public function build()
     {
+        // Decode lead JSON ke object
+        $pipelineCard = is_string($this->pipelineCard) ? json_decode($this->pipelineCard) : $this->pipelineCard;
+
+        // Mapping placeholder ke value
+        $placeholders = [
+            '[Naam]'         => $this->name ?? '',
+            '[Fase]' => $pipelineCard->title ?? '',
+            '[Datum]'         => Carbon::now()->format('d-m-Y'),
+        ];
+
+        // Ganti placeholder dengan value
+        $finalBody = str_replace(array_keys($placeholders), array_values($placeholders), $this->pipelineCard->mail_template);
+
         return $this->subject(__('email.pipeline.subject'))
-                    ->view('emails.Pipeline.pipeline')
-                    ->with([
-                        'body' => $this->mailTemplate,
-                    ]);
+            ->view('emails.Pipeline.pipeline')
+            ->with([
+                'body' => $finalBody,
+            ]);
     }
 
     /**
