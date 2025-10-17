@@ -269,7 +269,7 @@ class AdminRepository implements AdminRepositoryInterface
                 'admin',
                 'faq',
                 'admin',
-                null
+                $data->path
             );
         }
 
@@ -537,7 +537,7 @@ class AdminRepository implements AdminRepositoryInterface
                 'partner',
                 'logo',
                 'admin',
-                null
+                $partner->path
             );
         }
         $partner->name = $request['name'] ? $request['name'] : $partner->name;

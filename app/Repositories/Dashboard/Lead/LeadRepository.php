@@ -205,6 +205,7 @@ class LeadRepository implements LeadRepositoryInterface
     {
         if ($force) {
             $leadDocument->forceDelete();
+            FileHelper::deleteMultipleFiles([$leadDocument->path]);
         } else {
             $leadDocument->delete();
         }

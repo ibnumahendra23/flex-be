@@ -157,9 +157,10 @@ class CostRepository implements CostRepositoryInterface
             }
         }
         // delete cost attachments
-        $existingAttachmentUrl = $cost->costAttachments->pluck('url')->toArray();
+        $existingAttachmentUrl = $cost->costAttachments->pluck('url', 'path')->toArray();
         $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
-        $cost->costAttachments()->whereIn('url', $attachmentTodelete)->delete();
+        FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
+        $cost->costAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
 
         return $cost;
     }

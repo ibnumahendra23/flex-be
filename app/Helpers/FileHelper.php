@@ -68,25 +68,25 @@ class FileHelper
         $entityId = preg_replace('/[^a-zA-Z0-9\-_]/', '', $entityId);
         $feature = preg_replace('/[^a-zA-Z0-9\-_]/', '', $feature);
         $entityType = preg_replace('/[^a-zA-Z0-9\-_]/', '', $entityType);
-        
+
         // Get original file extension and create safe filename
         $originalExtension = strtolower($file->getClientOriginalExtension());
         $safeFilename = time() . '_' . Str::random(8) . '.' . $originalExtension;
-        
+
         // Set appropriate content type based on extension for better browser handling
         $contentType = self::getContentType($originalExtension);
-        
+
         // Create a clean, organized folder structure
         // /[entity_type]/[entity_id]/[feature]/[filename]
         $filePath = "{$entityType}/{$entityId}/{$feature}/{$safeFilename}";
-        
+
         try {
             // Upload with appropriate options
             $options = [
                 'visibility' => $visibility,
                 'ContentType' => $contentType
             ];
-            
+
             // Store file in S3/MinIO
             $result = Storage::disk('s3')->putFileAs(
                 dirname($filePath),
@@ -94,14 +94,14 @@ class FileHelper
                 basename($filePath),
                 $options
             );
-            
+
             if (!$result) {
                 throw new TranslatableException(500, 'api.ERROR.FILE_UPLOAD_FAILED', 'api.ERROR.FILE_UPLOAD_FAILED');
             }
-            
+
             // Get file URL (proper S3/MinIO URL)
             $fileUrl = Storage::disk('s3')->url($filePath);
-            
+
             // Delete old file if exists
             if ($oldFilePath) {
                 try {
@@ -110,7 +110,7 @@ class FileHelper
                     Log::warning("Failed to delete old file: {$oldFilePath}", ['error' => $e->getMessage()]);
                 }
             }
-            
+
             return [
                 'url' => $fileUrl,
                 'path' => $filePath,
@@ -125,11 +125,11 @@ class FileHelper
                 'entity_id' => $entityId,
                 'feature' => $feature
             ]);
-            
+
             throw new TranslatableException(500, 'api.ERROR.FILE_UPLOAD_FAILED', 'api.ERROR.FILE_UPLOAD_FAILED');
         }
     }
-    
+
     /**
      * Get appropriate content type based on file extension
      * 
@@ -146,7 +146,7 @@ class FileHelper
             'gif' => 'image/gif',
             'svg' => 'image/svg+xml',
             'webp' => 'image/webp',
-            
+
             // Documents
             'pdf' => 'application/pdf',
             'doc' => 'application/msword',
@@ -155,30 +155,30 @@ class FileHelper
             'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'ppt' => 'application/vnd.ms-powerpoint',
             'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-            
+
             // Text
             'txt' => 'text/plain',
             'csv' => 'text/csv',
             'json' => 'application/json',
             'xml' => 'application/xml',
-            
+
             // Archives
             'zip' => 'application/zip',
             'rar' => 'application/vnd.rar',
-            
+
             // Video
             'mp4' => 'video/mp4',
             'avi' => 'video/x-msvideo',
             'mov' => 'video/quicktime',
-            
+
             // Audio
             'mp3' => 'audio/mpeg',
             'wav' => 'audio/wav'
         ];
-        
+
         return $contentTypes[$extension] ?? 'application/octet-stream';
     }
-    
+
     /**
      * Get appropriate entity type based on user role
      * 
@@ -187,18 +187,23 @@ class FileHelper
     public static function getEntityTypeFromRole(): string
     {
         $user = Auth::user();
-        
+
         if (!$user) {
             return 'guest';
         }
-        
+
         $roleMapping = [
             1 => 'admin',
             2 => 'company',
             3 => 'employee',
             4 => 'customer'
         ];
-        
+
         return $roleMapping[$user->global_role_id] ?? 'user';
+    }
+
+    public static function deleteMultipleFiles(array $paths): bool
+    {
+        return Storage::disk('s3')->delete($paths);
     }
 }

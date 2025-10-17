@@ -118,7 +118,7 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $quote->update($data);
 
-        if($data['status'] == QuoteStatusEnum::ACCEPTED->value || $data['status'] == QuoteStatusEnum::REJECTED->value){ 
+        if ($data['status'] == QuoteStatusEnum::ACCEPTED->value || $data['status'] == QuoteStatusEnum::REJECTED->value) {
             $oldpipeline = Pipeline::where('moduleable_id', $quote->id)->first();
             $oldpipeline->on_deleted_at = now()->addDay(+1);
             $oldpipeline->save();
@@ -194,9 +194,10 @@ class QuoteRepository implements QuoteRepositoryInterface
             }
         }
         // delete quote attachments
-        $existingAttachmentUrl = $quote->quoteAttachments->pluck('url')->toArray();
+        $existingAttachmentUrl = $quote->quoteAttachments->pluck('url', 'path')->toArray();
         $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
-        $quote->quoteAttachments()->whereIn('url', $attachmentTodelete)->delete();
+        FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
+        $quote->quoteAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
 
         // Recalculate quote totals
         $quote->calculateTotals();

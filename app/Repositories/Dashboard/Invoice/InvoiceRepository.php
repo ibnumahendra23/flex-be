@@ -252,9 +252,10 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             }
         }
         // delete invoice attachments
-        $existingAttachmentUrl = $invoice->invoiceAttachments->pluck('url')->toArray();
+        $existingAttachmentUrl = $invoice->invoiceAttachments->pluck('url', 'path')->toArray();
         $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
-        $invoice->invoiceAttachments()->whereIn('url', $attachmentTodelete)->delete();
+        FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
+        $invoice->invoiceAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
 
 
 

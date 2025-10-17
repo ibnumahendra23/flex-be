@@ -763,6 +763,7 @@ class SettingRepository implements SettingRepositoryInterface
                     );
             }
             $item = $query->findOrFail($id);
+            FileHelper::deleteMultipleFiles([$item->path]);
             $result->push($item);
             $item->delete();
         }
@@ -830,7 +831,7 @@ class SettingRepository implements SettingRepositoryInterface
                 $company->id,
                 'signature',
                 'company',
-                null
+                $signature->path
             );
             $signature->update([
                 'name' => $file->getClientOriginalName(),

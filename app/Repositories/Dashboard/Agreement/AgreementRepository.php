@@ -353,9 +353,10 @@ class AgreementRepository implements AgreementRepositoryInterface
                 }
             }
             // delete agreement attachments
-            $existingAttachmentUrl = $agreement->agremeentAttachments->pluck('url')->toArray();
+            $existingAttachmentUrl = $agreement->agremeentAttachments->pluck('url', 'path')->toArray();
             $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
-            $agreement->agremeentAttachments()->whereIn('url', $attachmentTodelete)->delete();
+            FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
+            $agreement->agremeentAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
 
             return $agreement->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
         });
