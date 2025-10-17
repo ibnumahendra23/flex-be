@@ -904,6 +904,31 @@ Met vriendelijke groet,
 
     public function createDefaultRolePermission(Company $company): bool
     {
+        $permissionOwner = [
+            'Leads' => [],
+            'Pipeline' => [],
+            'Planning' => ['Agenda', 'Day Planning'],
+            'Sale' => ['Quotation', 'WorkAgreement', 'Invoice', 'Expand', 'Products'],
+            'Project' => ['Project Overview', 'Project Calculator'],
+            'Help' => ['Faq', 'Support', 'Request Idea'],
+            'settings' => [
+                'Company',
+                'Team',
+                'User Overview',
+                'User Invitation Overview',
+                'Role',
+                'Agenda',
+                'Account',
+                'Standard Attachment',
+                'Email Template',
+                'Signature',
+                'Subscription',
+                'Employee Agreement',
+                'Reputation Management',
+                'Webhooks',
+            ],
+        ];
+
         $adminModules = [
             'leads',
             'pipeline',

@@ -6,6 +6,7 @@ use App\Models\Agreement;
 use App\Models\Appointment;
 use App\Models\Calculator;
 use App\Models\Company;
+use App\Models\CompanyAgenda;
 use App\Models\CompanyInvitation;
 use App\Models\CompanyProduct;
 use App\Models\CompanyReputation;
@@ -36,6 +37,7 @@ use App\Policies\ProjectPolicy;
 use App\Policies\QuotePolicy;
 use App\Policies\RequestFeaturePolicy;
 use App\Policies\Setting\CompanyAccountPolicy;
+use App\Policies\Setting\CompanyAgendaPolicy;
 use App\Policies\Setting\CompanyInvitationPolicy;
 use App\Policies\Setting\CompanyPolicy;
 use App\Policies\Setting\CompanyReputationPolicy;
@@ -75,7 +77,8 @@ class AuthServiceProvider extends ServiceProvider
         // User::class => CompanyAccountPolicy::class,
         CompanySignature::class => CompanySignaturePolicy::class,
         WorkAgreement::class => CompanyWorkAgreementPolicy::class,
-        CompanyReputation::class => CompanyReputationPolicy::class
+        CompanyReputation::class => CompanyReputationPolicy::class,
+        CompanyAgenda::class => CompanyAgendaPolicy::class
     ];
 
     /**
