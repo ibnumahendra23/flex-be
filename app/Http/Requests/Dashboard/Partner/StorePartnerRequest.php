@@ -29,8 +29,8 @@ class StorePartnerRequest extends FormRequest
             'status' => ['required', 'string'],
             'website' => ['required', 'string'],
             'phone' => ['required', 'string'],
-            'benefits.*' => ['nullable', 'array'],
-            'benefits.*.name' => ['nullable', 'string'],
+            'benefits' => ['required', 'array', 'min:1'],
+            'benefits.*.name' => ['required', 'string'],
 
             'logo' => ['nullable'],
             'logo' => ['file', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,mp4,mov,avi,wmv'],

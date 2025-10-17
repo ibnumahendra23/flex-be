@@ -540,15 +540,15 @@ class AdminRepository implements AdminRepositoryInterface
                 null
             );
         }
-        $partner->name = $request['name'];
+        $partner->name = $request['name'] ? $request['name'] : $partner->name;
         $partner->description = $request['description'] ?? null;
-        $partner->url = $request['url'];
-        $partner->status = $request['status'];
-        $partner->website = $request['website'];
-        $partner->phone = $request['phone'];
+        $partner->url = $request['url'] ? $request['url'] : $partner->url;
+        $partner->status = $request['status'] ? $request['status'] : $partner->status;
+        $partner->website = $request['website'] ? $request['website'] : $partner->website;
+        $partner->phone = $request['phone'] ? $request['phone'] : $partner->phone;
 
-        $partner->url = $logo['url'] ?? null;
-        $partner->path = $logo['path'] ?? null;
+        $partner->url = $logo['url'] ? $logo['url'] : $partner->url;
+        $partner->path = $logo['path'] ? $logo['path'] : $partner->path;
         $partner->save();
 
         $partner->benefits()->delete();
