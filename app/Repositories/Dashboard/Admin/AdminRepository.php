@@ -483,6 +483,7 @@ class AdminRepository implements AdminRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query = Partner::query()
+            ->with('benefits')
             ->search($search)
             ->filter($filters);
 
