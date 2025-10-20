@@ -187,10 +187,11 @@ class AppointmentRepository implements AppointmentRepositoryInterface
         $user = Auth::user();
         $companyId = $user->mainCompany()->id;
 
-        return DB::transaction(function () use ($data, $companyId) {
-            $appointments = collect($data['dates'])->map(function ($value) use ($data, $companyId) {
+        return DB::transaction(function () use ($data, $companyId, $user) {
+            $appointments = collect($data['dates'])->map(function ($value) use ($data, $companyId, $user) {
                 $appointment = Appointment::create([
                     'company_id' => $companyId,
+                    'created_by' => $user->id,
                     'title' => $data['title'],
                     'description' => $data['description'] ?? null,
                     'status' => $data['status'],
@@ -241,7 +242,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                         $invoice->update([
                             'status' => InvoiceStatusEnum::WARRANTY->value
                         ]);
-                        $invoice->pipelines()->create([                        
+                        $invoice->pipelines()->create([
                             'company_id' => $companyId,
                             'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'guaranteed_schedule')->first()->id,
                         ]);
@@ -341,7 +342,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 $invoice->update([
                     'status' => InvoiceStatusEnum::WARRANTY->value
                 ]);
-                $invoice->pipelines()->create([                        
+                $invoice->pipelines()->create([
                     'company_id' => $companyId,
                     'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'guaranteed_schedule')->first()->id,
                 ]);

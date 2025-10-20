@@ -21,6 +21,7 @@ return new class extends Migration
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->uuid('pipeline_id')->nullable();
             $table->uuid('appointment_id')->nullable();
+            $table->uuid('created_by')->nullable();
             $table->text('description')->nullable();
             $table->date('payment_date')->nullable();
             $table->date('expiration_date')->nullable();

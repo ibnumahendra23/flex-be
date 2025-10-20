@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('agreement_number')->unique();
             $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
             $table->uuid('appointment_id')->nullable();
+            $table->uuid('created_by')->nullable();
             $table->string('description');
             $table->string('description_work')->nullable();
             $table->integer('warranty')->default(0);

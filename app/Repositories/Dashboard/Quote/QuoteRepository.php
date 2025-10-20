@@ -64,7 +64,7 @@ class QuoteRepository implements QuoteRepositoryInterface
         }
 
         $data['company_id'] = $mainCompany->id;
-
+        $data['created_by'] = $user->id;
         $quote = Quote::create($data);
 
         // create quote leads

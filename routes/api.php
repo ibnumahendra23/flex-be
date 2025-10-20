@@ -399,7 +399,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
 
 
     Route::prefix('admin')->middleware('admin')->group(function () {
-        // Overview
+        // Overview Dashboard for admin
         Route::prefix('overview')->group(function () {
             Route::get('/member', [AdminController::class, 'overviewMember']);
             Route::get('/profit', [AdminController::class, 'overviewProfit']);
@@ -486,6 +486,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         });
     });
 
+    // Dashboard for company
     Route::prefix('overview')->group(function () {
         Route::get('/agreement', [DashboardController::class, 'overviewAgreement']);
         Route::get('/total-profit', [DashboardController::class, 'totalProfit']);
@@ -495,6 +496,18 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::get('/conversion-rate', [DashboardController::class, 'conversionRate']);
         Route::get('/reviews', [DashboardController::class, 'reviews']);
         Route::get('/upcoming-appointment', [DashboardController::class, 'upcomingAppointment']);
+
+        // Dashboard for employee
+        Route::prefix('employee')->group(function () {
+            Route::get('/agreement', [DashboardController::class, 'employeeOverviewAgreement']);
+            Route::get('/total-profit', [DashboardController::class, 'employeeTotalProfit']);
+            Route::get('/total-quote', [DashboardController::class, 'employeeTotalQuote']);
+            // Route::get('/customer-review', [DashboardController::class, 'customerReviews']);
+            // Route::get('/best-selling-services', [DashboardController::class, 'bestSellingService']);
+            // Route::get('/conversion-rate', [DashboardController::class, 'employeeConversionRate']);
+            // Route::get('/reviews', [DashboardController::class, 'reviews']);
+            Route::get('/upcoming-appointment', [DashboardController::class, 'employeeUpcomingAppointment']);
+        });
     });
 
 

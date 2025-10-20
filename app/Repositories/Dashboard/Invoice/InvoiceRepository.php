@@ -115,6 +115,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
         $data['company_id'] = $mainCompany->id;
+        $data['created_by'] = $user->id;
 
         $invoice = Invoice::create($data);
 

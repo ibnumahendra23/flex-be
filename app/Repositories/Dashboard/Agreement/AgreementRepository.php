@@ -50,7 +50,7 @@ class AgreementRepository implements AgreementRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $data['company_id'] = $mainCompany->id;
-
+        $data['created_by'] = $user->id;
         return DB::transaction(function () use ($data, $mainCompany) {
             $agreement = Agreement::create($data);
 

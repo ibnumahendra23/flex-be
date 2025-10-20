@@ -77,7 +77,8 @@ class Invoice extends Model
         'revised_at',
         'pipeline_id',
         'stripe_invoice_id',
-        'hosted_invoice_url'
+        'hosted_invoice_url',
+        'created_by'
     ];
 
     protected $casts = [

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->uuid('company_team_id')->nullable();
             $table->uuid('assigned_user_id')->nullable();
             $table->uuid('pipeline_id')->nullable();
+            $table->uuid('created_by')->nullable();
             $table->string('title');
             $table->text('description')->nullable();
             $table->enum('status', AppointmentStatusEnum::values())->default(AppointmentStatusEnum::SCHEDULED->value);

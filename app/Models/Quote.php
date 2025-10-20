@@ -38,7 +38,8 @@ class Quote extends Model
         'revised_at',
         'customer_signature',
         'reject_reason',
-        'pipeline_id'
+        'pipeline_id',
+        'created_by'
     ];
 
     protected $casts = [

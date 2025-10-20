@@ -29,7 +29,8 @@ class Appointment extends Model
         'date',
         'company_agenda_id',
         'pipeline_id',
-        'woz_warde'
+        'woz_warde',
+        'created_by'
     ];
 
     // protected $casts = [
