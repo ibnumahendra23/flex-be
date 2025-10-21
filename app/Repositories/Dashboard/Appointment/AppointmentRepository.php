@@ -279,17 +279,17 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
         $appointment->update($data);
 
-        if ($data['status'] == AppointmentStatusEnum::FAILED->value) {
+        if (!empty($data['status']) == AppointmentStatusEnum::FAILED->value) {
             $appointment->pipelines()->create([
                 'company_id' => $companyId,
                 'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'callback_list')->first()->id,
             ]);
         }
-        if ($data['status'] == AppointmentStatusEnum::CANCELLED->value) {
+        if (!empty($data['status']) == AppointmentStatusEnum::CANCELLED->value) {
             Pipeline::where('moduleable_id', $appointment->id)->update(['on_deleted_at' => now()->addDay(+1)]);
         }
 
-        if ($data['status'] == AppointmentStatusEnum::COMPLETED->value) {
+        if (!empty($data['status']) == AppointmentStatusEnum::COMPLETED->value) {
             $appointment->invoices()->each(function ($invoice) {
                 $invoice->update([
                     'status' => InvoiceStatusEnum::WARRANTY_SOLVED->value

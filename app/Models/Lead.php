@@ -112,26 +112,26 @@ class Lead extends Model
                 continue;
             }
 
-            switch ($field) {
-                case 'status':
-                    // Filter status di pivot company_leads (pakai where pada tabel pivot)
-                    $query->whereHas('companies', function ($q) use ($value) {
-                        $q->where('company_leads.status', $value);
-                    });
-                    break;
+            // switch ($field) {
+            //     case 'status':
+            //         // Filter status di pivot company_leads (pakai where pada tabel pivot)
+            //         $query->whereHas('companies', function ($q) use ($value) {
+            //             $q->where('company_leads.status', $value);
+            //         });
+            //         break;
 
-                // if you later need a date-range filter:
-                // case 'start_date':
-                // case 'end_date':
-                //     // parse & apply date filters here
-                //     break;
+            // if you later need a date-range filter:
+            // case 'start_date':
+            // case 'end_date':
+            //     // parse & apply date filters here
+            //     break;
 
-                default:
-                    // only apply if the column actually exists
-                    if (Schema::hasColumn($this->getTable(), $field)) {
-                        $query->where($field, $value);
-                    }
+            // default:
+            // only apply if the column actually exists
+            if (Schema::hasColumn($this->getTable(), $field)) {
+                $query->where($field, $value);
             }
+            // }
         }
 
         return $query;

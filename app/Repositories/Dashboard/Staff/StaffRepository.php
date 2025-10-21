@@ -26,8 +26,8 @@ class StaffRepository implements StaffRepositoryInterface
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
         $query = RequestFeature::query()
-        ->filter($filters)
-        ->search($search);
+            ->filter($filters)
+            ->search($search);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -128,8 +128,8 @@ class StaffRepository implements StaffRepositoryInterface
     public function getRequestFeatureByIds(array $ids): Collection
     {
         return RequestFeature::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyRequestFeature(RequestFeature $requestFeature, bool $force = false): RequestFeature
     {
@@ -146,8 +146,8 @@ class StaffRepository implements StaffRepositoryInterface
     {
         $perPage = $request->input('per_page', 10);
         $query = RequestFeatureComment::query()
-                ->with('user')
-                ->where('request_feature_id', $requestFeature->id);
+            ->with('user')
+            ->where('request_feature_id', $requestFeature->id);
 
         $query->orderBy('created_at', 'desc');
         return $query->paginate($perPage);
@@ -155,6 +155,9 @@ class StaffRepository implements StaffRepositoryInterface
 
     public function storeRequestFeatureComments($requestFeature, $input): RequestFeatureComment
     {
+        $requestFeature->comments = $requestFeature->comments + 1;
+        $requestFeature->save();
+
         $comment = new RequestFeatureComment;
         $comment->request_feature_id = $requestFeature->id;
         $comment->user_id = Auth::id();
@@ -163,6 +166,4 @@ class StaffRepository implements StaffRepositoryInterface
 
         return $comment->refresh()->load('user');
     }
-
-
 }

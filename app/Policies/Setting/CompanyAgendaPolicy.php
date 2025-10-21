@@ -33,4 +33,9 @@ class CompanyAgendaPolicy
     {
         return $user->hasPermission('settings.agenda.update');
     }
+
+    public function create(User $user): bool
+    {
+        return $user->hasPermission('settings.agenda.create');
+    }
 }
