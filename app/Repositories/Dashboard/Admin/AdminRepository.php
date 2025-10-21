@@ -547,8 +547,8 @@ class AdminRepository implements AdminRepositoryInterface
         $partner->website = $request['website'] ? $request['website'] : $partner->website;
         $partner->phone = $request['phone'] ? $request['phone'] : $partner->phone;
 
-        $partner->url = $logo['url'] ? $logo['url'] : $partner->url;
-        $partner->path = $logo['path'] ? $logo['path'] : $partner->path;
+        $partner->url = !empty($logo['url']) ? $logo['url'] : $partner->url;
+        $partner->path = !empty($logo['path']) ? $logo['path'] : $partner->path;
         $partner->save();
 
         $partner->benefits()->delete();
