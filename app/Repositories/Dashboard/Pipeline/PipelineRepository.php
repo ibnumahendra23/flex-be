@@ -117,16 +117,18 @@ class PipelineRepository implements PipelineRepositoryInterface
         return DB::transaction(function () use ($pipeline, $input) {
             $pipeline->update($input);
 
-            $pipelineCard = PipelineCard::find($input['pipeline_card_id']);
-            if ($pipelineCard->send_email_automatic) {
-                $receiver = $pipeline->moduleable->lead[0]->email ?? $pipeline->moduleable->leads[0]->email;
+            if (isset($input['pipeline_card_id'])) {
+                $pipelineCard = PipelineCard::find($input['pipeline_card_id']);
+                if ($pipelineCard->send_email_automatic) {
+                    $receiver = $pipeline->moduleable->email;
 
-                $name = $pipeline->moduleable->lead[0]->name ?? $pipeline->moduleable->leads[0]->name;
+                    $name = $pipeline->moduleable->name;
 
-                Mail::to($receiver)->queue(new PipelineSend($name, $pipelineCard));
+                    Mail::to($receiver)->queue(new PipelineSend($name, $pipelineCard));
+                }
             }
 
-            return $pipeline;
+            return $pipeline->fresh();
         });
     }
 
