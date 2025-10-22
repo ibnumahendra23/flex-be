@@ -71,6 +71,7 @@ class UserResource extends BaseResource
                 'phone'          => $this->phone,
                 'language'       => $this->language,
                 'has_verified_email' => $this->hasVerifiedEmail(),
+                'has_payment_method' => $mainCompany ? $mainCompany->hasPaymentMethod() : false,
                 'status_subscription' => $subscription,
                 'role' => new RoleResource(
                     $this->whenLoaded('role')

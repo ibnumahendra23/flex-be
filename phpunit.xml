@@ -24,9 +24,10 @@
         <env name="DB_CONNECTION" value="mysql"/>
         <env name="DB_DATABASE" value="flexavi"/>
         <env name="DB_USERNAME" value="root"/>
-        <env name="DB_PASSWORD" value="123456"/>
+        <env name="DB_PASSWORD" value=""/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="OPENAI_API_KEY" value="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"/>
     </php>
 </phpunit>
