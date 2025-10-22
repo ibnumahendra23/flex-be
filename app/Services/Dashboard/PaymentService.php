@@ -102,6 +102,9 @@ class PaymentService
                 return $this->handleInvoicePaymentFailed($event);
             case 'invoice.overdue':
                 return $this->handleInvoiceOverdue($event);
+            case 'customer.subscription.updated':
+                // sinkronkan status (trialing->active/past_due), current_period_end, quantity, dsb.
+                return $this->handleSubscriptionUpdated($event);
             default:
                 Log::info('Unhandled Stripe event type: ' . $event->type);
                 return response('Event type not handled', 200);
@@ -260,6 +263,15 @@ class PaymentService
         Pipeline::where('moduleable_id', $invoice->id)->first()->update([
             'on_delete_at' => now()->addDays(1),
         ]);
+
+        return response('Webhook handled', 200);
+    }
+
+    protected function handleSubscriptionUpdated($event)
+    {
+        $subscription = Subscription::where('stripe_id', $event->data->object->id)->first();
+        $subscription->stripe_status = $event->data->object->status;
+        $subscription->save();
 
         return response('Webhook handled', 200);
     }
