@@ -8,6 +8,7 @@ use App\Http\Resources\Dashboard\PackageItemResource;
 use App\Http\Resources\Dashboard\RoleResource;
 use App\Http\Resources\Dashboard\CompanyPackageItemResource;
 use App\Models\User;
+use App\Enums\RoleEnum;
 
 /**
  * @OA\Schema(
@@ -54,43 +55,103 @@ class UserResource extends BaseResource
      */
     public function toArray($request): array
     {
+        // $mainCompany = $this->mainCompany();
+        // $isCompanyOwner = $this->isCompanyOwner();
+
+        // $subscription = null;
+        // if ($mainCompany) {
+        //     $companySubscription = $mainCompany->subscription('default');
+        //     $subscription = $companySubscription ? $companySubscription->stripe_status : null;
+        // }
+
+        // if ($isCompanyOwner) {
+        //     return [
+        //         'user_id'        => $this->id,
+        //         'name'           => $this->name,
+        //         'email'          => $this->email,
+        //         'phone'          => $this->phone,
+        //         'language'       => $this->language,
+        //         'has_verified_email' => $this->hasVerifiedEmail(),
+        //         'has_payment_method' => $mainCompany->hasPaymentMethod(),
+        //         'payment_method' => $mainCompany->defaultPaymentMethod(),
+        //         'status_subscription' => $subscription,
+        //         'role' => new RoleResource(
+        //             $this->whenLoaded('role')
+        //         ),
+        //     ];
+        // } else {
+        //     // Else employee, customer, or other roles
+        //     return [
+        //         'user_id'        => $this->id,
+        //         'name'           => $this->name,
+        //         'email'          => $this->email,
+        //         'phone'          => $this->phone,
+        //         'language'       => $this->language,
+        //         'has_verified_email' => $this->hasVerifiedEmail(),
+        //         'has_main_company' => $this->hasMainCompany(),
+        //         'role' => new RoleResource(
+        //             $this->whenLoaded('role')
+        //         ),
+        //     ];
+        // }
+
+        $role = $this->role->name;
+        $acc = $this->getAccess();
+        $hasMainCompany = $this->hasMainCompany();
         $mainCompany = $this->mainCompany();
-        $isCompanyOwner = $this->isCompanyOwner();
+        $verifiedEmail = $this->hasVerifiedEmail();
 
-        $subscription = null;
-        if ($mainCompany) {
-            $companySubscription = $mainCompany->subscription('default');
-            $subscription = $companySubscription ? $companySubscription->stripe_status : null;
-        }
-
-        if ($isCompanyOwner) {
-            return [
+        return match ($role) {
+            RoleEnum::Admin->value    => [
                 'user_id'        => $this->id,
                 'name'           => $this->name,
                 'email'          => $this->email,
-                'phone'          => $this->phone,
                 'language'       => $this->language,
-                'has_verified_email' => $this->hasVerifiedEmail(),
-                'has_payment_method' => $mainCompany ? $mainCompany->hasPaymentMethod() : false,
-                'status_subscription' => $subscription,
-                'role' => new RoleResource(
-                    $this->whenLoaded('role')
-                ),
-            ];
-        } else {
-            // Else employee, customer, or other roles
-            return [
+                'has_verified_email' => $verifiedEmail,
+                'acc'            => $acc
+            ],
+            RoleEnum::Company->value  => match ($hasMainCompany) {
+                true => [
+                    'user_id'        => $this->id,
+                    'name'           => $this->name,
+                    'email'          => $this->email,
+                    'language'       => $this->language,
+                    'has_verified_email' => $verifiedEmail,
+                    'has_payment_method' => $mainCompany?->hasPaymentMethod(),
+                    'default_payment_method' => $mainCompany?->defaultPaymentMethod(),
+                    'payment_methods' => $mainCompany?->paymentMethods(),
+                    'subscription' => $mainCompany?->subscription('default'),
+                    'subscription_status' => $mainCompany?->subscription('default')?->stripe_status,
+                    'acc'            => $acc
+                ],
+                false => [
+                    'user_id'        => $this->id,
+                    'name'           => $this->name,
+                    'email'          => $this->email,
+                    'language'       => $this->language,
+                    'has_verified_email' => $verifiedEmail,
+                    'acc'            => $acc
+                
+                ],
+            },
+            RoleEnum::Employee->value => [
                 'user_id'        => $this->id,
                 'name'           => $this->name,
                 'email'          => $this->email,
-                'phone'          => $this->phone,
                 'language'       => $this->language,
-                'has_verified_email' => $this->hasVerifiedEmail(),
-                'has_main_company' => $this->hasMainCompany(),
-                'role' => new RoleResource(
-                    $this->whenLoaded('role')
-                ),
-            ];
-        }
+                'has_verified_email' => $verifiedEmail,
+                'has_main_company' => $hasMainCompany,
+                'acc'            => $acc
+            ],
+            default => [
+                'user_id'        => $this->id,
+                'name'           => $this->name,
+                'email'          => $this->email,
+                'language'       => $this->language,
+                'has_verified_email' => $verifiedEmail,
+                'has_main_company' => $hasMainCompany,
+                'acc'            => $acc
+            ],
+        };
     }
 }

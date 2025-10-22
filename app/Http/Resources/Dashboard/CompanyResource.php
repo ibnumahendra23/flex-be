@@ -45,7 +45,7 @@ class CompanyResource extends BaseResource
             'vat_number' => $this->vat_number ?? '-',
             'kvk_number' => $this->kvk_number ?? '-',
             'website' => $this->website ?? '-',
-            'logo_url' => $this->logo_url ?? '-',
+            'logo_url' => $this->logo_url ?? null,
             'status' => $this->status,
             'address' => $this->whenLoaded('company_addresses'),
             'users' => UserResource::collection(
