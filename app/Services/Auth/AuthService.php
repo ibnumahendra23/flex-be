@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
 use Laravel\Sanctum\NewAccessToken;
 use App\Enums\CompanyInvitationStatusEnum;
 use App\Mail\Auth\PasswordReset;
+use App\Mail\General\GreetingSend;
 
 class AuthService
 {
@@ -102,6 +103,7 @@ class AuthService
 
         $user = $this->repository->store($userData);
         Mail::to($user)->queue(new EmailVerification($user));
+        Mail::to($user)->queue(new GreetingSend($user));
 
         return $user;
     }
