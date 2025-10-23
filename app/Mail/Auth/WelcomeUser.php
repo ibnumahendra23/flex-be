@@ -58,13 +58,37 @@ class WelcomeUser extends Mailable
             }
         }
 
+        $supportEmail = config('mail.from.address');
+        $supportPhone = config('app.support_phone') ?? null;
+        $companyName = config('app.name');
+        $frontendUrl = config('app.frontend_url');
+        $dashboardUrl = $frontendUrl ?: url('/');
+        $privacyUrl = $frontendUrl ? rtrim($frontendUrl, '/') . '/privacy-policy' : url('/privacy');
+        $termsUrl = $frontendUrl ? rtrim($frontendUrl, '/') . '/terms' : url('/terms');
+        $viewOnlineUrl = $frontendUrl ?: url('/');
+
         return $this->subject($subject)
             ->view('emails.Auth.welcome-user')
             ->with([
                 'user' => $this->user,
                 'verificationCode' => $this->user->email_verification_code,
-                'dashboardUrl' => config('app.frontend_url'),
+                'dashboardUrl' => $dashboardUrl,
                 'languageLabel' => $languageLabel,
+                'supportEmail' => $supportEmail,
+                'supportPhone' => $supportPhone,
+                'companyName' => $companyName,
+                'logoUrl' => asset('assets/img/emails/logo.png'),
+                'viewOnlineUrl' => $viewOnlineUrl,
+                'privacyUrl' => $privacyUrl,
+                'termsUrl' => $termsUrl,
+                'visitUrl' => $frontendUrl ?: url('/'),
+                'unsubscribeUrl' => null,
+                'socialLinks' => [
+                    'facebook' => config('services.facebook.url') ?? '#',
+                    'instagram' => config('services.instagram.url') ?? '#',
+                    'whatsapp' => config('services.whatsapp.url') ?? '#',
+                    'location' => $frontendUrl ?: url('/'),
+                ],
             ]);
     }
 
@@ -78,4 +102,3 @@ class WelcomeUser extends Mailable
         return [];
     }
 }
-
