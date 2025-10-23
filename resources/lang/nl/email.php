@@ -5,6 +5,19 @@ declare(strict_types=1);
 
 return [
     'welcome' => 'Welkom bij onze applicatie!',
+    'welcome_user' => [
+        'subject' => 'Welkom bij :app, :name!',
+        'title' => 'Fijn dat je er bent, :name!',
+        'intro' => 'We hebben je account voor :app aangemaakt met het e-mailadres :email. Bewaar deze gegevens goed.',
+        'action' => 'Ga naar je dashboard',
+        'what_next' => 'Hoe nu verder',
+        'card_one_headline' => 'Verifieer je e-mailadres',
+        'card_one_paragraph' => 'Gebruik verificatiecode :code om je e-mailadres te bevestigen en alle functies vrij te geven.',
+        'card_two_headline' => 'Controleer je profielgegevens',
+        'card_two_paragraph' => 'Naam: :name | Telefoon: :phone | Taal: :language',
+        'card_three_headline' => 'Start met :app',
+        'card_three_paragraph' => 'Ga naar :url om direct met :app aan de slag te gaan.',
+    ],
     'password_reset' => [
         'subject' => 'Wachtwoord reset aanvraag',
         'hello' => 'Hallo, :name!',

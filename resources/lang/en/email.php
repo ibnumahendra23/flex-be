@@ -5,6 +5,19 @@ declare(strict_types=1);
 
 return [
     'welcome' => 'Welcome to our application!',
+    'welcome_user' => [
+        'subject' => 'Welcome to :app, :name!',
+        'title' => 'Welcome aboard, :name!',
+        'intro' => 'Thanks for joining :app. We created your account with :email so you can pick up right where you left off.',
+        'action' => 'Open your dashboard',
+        'what_next' => "What's next",
+        'card_one_headline' => 'Verify your email address',
+        'card_one_paragraph' => 'Use the verification code :code to confirm your email and unlock every feature.',
+        'card_two_headline' => 'Review your profile details',
+        'card_two_paragraph' => 'Name: :name | Phone: :phone | Language: :language',
+        'card_three_headline' => 'Start exploring :app',
+        'card_three_paragraph' => 'Head over to :url to begin managing your work with :app.',
+    ],
     'password_reset' => [
         'subject' => 'Password Reset Request',
         'hello' => 'Hello, :name!',

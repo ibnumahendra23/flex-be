@@ -6,6 +6,7 @@ use App\Enums\CompanyStatusEnum;
 use App\Enums\RoleEnum;
 use App\Exceptions\TranslatableException;
 use App\Mail\Auth\EmailVerification;
+use App\Mail\Auth\WelcomeUser;
 use App\Models\CompanyInvitation;
 use App\Models\Role;
 use App\Models\User;
@@ -101,7 +102,16 @@ class AuthService
         ];
 
         $user = $this->repository->store($userData);
-        Mail::to($user)->queue(new EmailVerification($user));
+
+        $locale = $user->language ?: app()->getLocale();
+
+        Mail::to($user)
+            ->locale($locale)
+            ->queue(new EmailVerification($user));
+
+        Mail::to($user)
+            ->locale($locale)
+            ->queue(new WelcomeUser($user));
 
         return $user;
     }

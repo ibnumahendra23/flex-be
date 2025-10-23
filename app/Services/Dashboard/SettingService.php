@@ -169,6 +169,21 @@ class SettingService
         return $this->stripeService->createIntent($user->mainCompany());
     }
 
+    public function createCustomerSession(): array
+    {
+        $user = Auth::user();
+
+        if (!$user->mainCompany()) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        return $this->stripeService->createCustomerSession($user->mainCompany());
+    }
+
     protected function assignDefaultPackageToUser(User $user): CompanyPackageItem
     {
         $firstPackageItem = $this->packageItemRepository->findFirstPackageItem();

@@ -196,6 +196,13 @@ class SettingController extends Controller
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'create_intent'));
     }
 
+
+    public function createCustomerSession(Request $request): JsonResponse
+    {
+        $res = $this->service->createCustomerSession($request);
+        return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'create_customer_session'));
+    }
+
     /**
      * @OA\Post(
      *     path="/api/setting/trial",

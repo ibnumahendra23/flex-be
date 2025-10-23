@@ -30,6 +30,35 @@ class StripeService
         return $company->createSetupIntent();
     }
 
+    public function createCustomerSession(Company $company): array
+    {
+        if (!$company->hasStripeId()) {
+            $company->createOrGetStripeCustomer();
+        }
+
+        $stripe = new StripeClient(config('cashier.secret'));
+
+        $session = $stripe->customerSessions->create([
+            'customer' => $company->stripe_id,
+            // optional: explicitly enable Payment Element component
+            'components' => [
+                'payment_element' => [
+                'enabled' => true,
+                'features' => [
+                    'payment_method_redisplay' => 'enabled',
+                    'payment_method_save' => 'enabled',
+                    'payment_method_save_usage' => 'off_session',
+                    'payment_method_remove' => 'enabled',
+                ],
+                ],
+            ],
+        ]);
+
+        return [
+            'customer_session_client_secret' => $session->client_secret,
+        ];
+    }
+
     /**
      * Attach and set a new default payment method for the company using a Stripe SetupIntent ID.
      * Throws an exception if the setup intent is invalid.
