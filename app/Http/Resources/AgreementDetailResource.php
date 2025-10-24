@@ -15,6 +15,14 @@ class AgreementDetailResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $companyAttachments = $this->company->agreement_attachments->toArray();
+
+        // Menambahkan 'default' => true ke setiap item dalam $companyAttachments
+        $companyAttachments = array_map(function ($attachment) {
+            $attachment['is_default'] = true;
+            return $attachment;
+        }, $companyAttachments);
+
         return [
             'id' => $this->id,
             'agreement_number' => $this->agreement_number,
@@ -43,7 +51,7 @@ class AgreementDetailResource extends JsonResource
                 ];
             }),
             'attachments' => array_merge(
-                $this->company->agreement_attachments->toArray(),
+                $companyAttachments,
                 $this->agremeentAttachments->toArray()
             ),
             'quotes' => $this->whenLoaded('quote'),

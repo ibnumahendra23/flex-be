@@ -10,6 +10,13 @@ class InvoiceResource extends BaseResource
 {
     public function toArray(Request $request): array
     {
+        $companyAttachments = $this->company->invoice_attachments->toArray();
+
+        // Menambahkan 'default' => true ke setiap item dalam $companyAttachments
+        $companyAttachments = array_map(function ($attachment) {
+            $attachment['is_default'] = true;
+            return $attachment;
+        }, $companyAttachments);
 
         return [
             'id' => $this->id,
@@ -41,7 +48,11 @@ class InvoiceResource extends BaseResource
                     'phone' => $lead->phone,
                 ]),
             ),
-            'attachments' => $this->whenLoaded('invoiceAttachments'),
+            // 'attachments' => $this->whenLoaded('invoiceAttachments'),
+            'attachments' => array_merge(
+                $companyAttachments,
+                $this->invoiceAttachments->toArray()
+            ),
             'company' => $this->whenLoaded('company', fn() => [
                 'id' => $this->company->id,
                 'name' => $this->company->name,
