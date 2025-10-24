@@ -90,7 +90,9 @@ class AdminRepository implements AdminRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query = Package::query()
-            ->with('package_items');
+            ->with(['package_items', 'features' => function ($q) {
+                $q->orderBy('id', 'asc'); // Mengurutkan features berdasarkan id secara ascending
+            }]);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
