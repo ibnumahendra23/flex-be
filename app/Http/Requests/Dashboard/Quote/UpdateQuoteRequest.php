@@ -38,7 +38,7 @@ class UpdateQuoteRequest extends FormRequest
             'discount_type' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::enum(QuoteStatusEnum::class)],
             'valid_until' => ['nullable', 'date', 'after:today'],
-            'expiration_date' => ['nullable', 'date', 'after:today'],
+            'expiration_date' => ['nullable', 'date'],
             'terms_conditions' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],

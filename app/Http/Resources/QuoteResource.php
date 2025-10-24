@@ -27,6 +27,7 @@ class QuoteResource extends JsonResource
             'vat_amount' => $this->vat_amount,
             'total_amount' => $this->total_amount,
             'valid_until' => $this->valid_until?->format('Y-m-d'),
+            'expiration_date' => $this->expiration_date?->format('Y-m-d'),
             'notes' => $this->notes,
             'terms_conditions' => $this->terms_conditions,
             'sent_at' => $this->sent_at?->toISOString(),
