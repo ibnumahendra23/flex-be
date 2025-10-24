@@ -40,11 +40,40 @@ class PasswordReset extends Mailable
 
     public function build()
     {
-        return $this->subject(__('email.password_reset.subject'))
-                    ->view('emails.Auth.password-reset')
+        $subject = __('email.password_reset.subject');
+
+        $supportEmail = config('mail.from.address');
+        $supportPhone = config('app.support_phone') ?? null;
+        $companyName = config('app.name');
+        $frontendUrl = config('app.frontend_url');
+        $privacyUrl = $frontendUrl ? rtrim($frontendUrl, '/') . '/privacy-policy' : url('/privacy');
+        $termsUrl = $frontendUrl ? rtrim($frontendUrl, '/') . '/terms' : url('/terms');
+        $viewOnlineUrl = $frontendUrl ?: url('/');
+
+        return $this->subject($subject)
+                    ->view('emails.Auth.forgot-password')
                     ->with([
-                        'user'  => $this->user,
+                        'user' => $this->user,
                         'token' => $this->token,
+                        'companyName' => $companyName,
+                        'supportEmail' => $supportEmail,
+                        'supportPhone' => $supportPhone,
+                        'logoUrl' => asset('assets/img/emails/logo.png'),
+                        'resetUrl' => $frontendUrl
+                            ? rtrim($frontendUrl, '/') . '/reset-password?token=' . urlencode($this->token) . '&email=' . urlencode($this->user->email)
+                            : url('/password/reset/' . $this->token . '?email=' . urlencode($this->user->email)),
+                        'emailSubject' => $subject,
+                        'viewOnlineUrl' => $viewOnlineUrl,
+                        'privacyUrl' => $privacyUrl,
+                        'termsUrl' => $termsUrl,
+                        'visitUrl' => $frontendUrl ?: url('/'),
+                        'unsubscribeUrl' => null,
+                        'socialLinks' => [
+                            'facebook' => config('services.facebook.url') ?? '#',
+                            'instagram' => config('services.instagram.url') ?? '#',
+                            'whatsapp' => config('services.whatsapp.url') ?? '#',
+                            'location' => $frontendUrl ?: url('/'),
+                        ],
                     ]);
     }
 
