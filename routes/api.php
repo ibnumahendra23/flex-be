@@ -287,6 +287,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::delete('/', [ProfileController::class, 'destroy']);
         Route::post('/email', [ProfileController::class, 'requestEmail']); // Request email verification
         Route::put('/email', [ProfileController::class, 'verifyEmail']);   // Verify email
+        Route::get('/permissions', [SettingController::class, 'listUserRolePermissions']); // Get company permissions from package used where auth
     });
 
     // ----------------------
@@ -299,7 +300,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::put('/payment', [SettingController::class, 'updatePayment']); // Add or update payment method (Stripe)
         Route::post('/trial', [SettingController::class, 'createTrial']); // Activate free trial (only once per company, enforced in backend)
         Route::get('/package', [AdminController::class, 'listPackage']);
-        
+
         Route::post('/customer-session', [SettingController::class, 'createCustomerSession']);
 
         // Company setup and management (for onboarding and settings)
@@ -316,7 +317,6 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::prefix('/company')->group(function () {
             Route::get('/package-permissions', [SettingController::class, 'listPermissions']); // Get company permissions from package used
             Route::get('/role-permissions', [SettingController::class, 'listCompanyRolePermissions']); // Get company permissions from package used
-            Route::get('/user-role-permissions', [SettingController::class, 'listUserRolePermissions']); // Get company permissions from package used
 
             Route::prefix('/roles')->group(function () {
                 Route::get('/permission', [SettingController::class, 'listRolePermission']);  // get role permission
