@@ -3,6 +3,7 @@
 namespace App\Mail\Agreement;
 
 use App\Models\Agreement;
+use App\Models\Company;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -42,16 +43,16 @@ class AgreementSend extends Mailable
     public function build()
     {
         $agreement = Agreement::where('id', $this->agreementId)->with('lead', 'agreementItems')->first();
-        $portalUrl = env('FRONTEND_URL'). '/portal/agreement/' . $agreement->id;
+        $portalUrl = env('FRONTEND_URL') . '/portal/agreement/' . $agreement->id;
 
         return $this->subject(__('email.agreement.subject'))
-                    ->view('emails.Agreement.agreement')
-                    ->with([
-                        'body' => $this->input['body'],
-                        'agreement' => $agreement,
-                        'mainCompany' => $this->mainCompany,
-                        'portalUrl' => $portalUrl,
-                    ]);
+            ->view('emails.Agreement.agreement')
+            ->with([
+                'body' => $this->input['body'],
+                'agreement' => $agreement,
+                'mainCompany' => $this->mainCompany,
+                'portalUrl' => $portalUrl,
+            ]);
     }
 
     /**
@@ -62,13 +63,14 @@ class AgreementSend extends Mailable
     public function attachments(): array
     {
         $agreement = Agreement::with('agremeentAttachments')->find($this->agreementId);
+        $company = Company::find($this->mainCompany->id);
+        $companyAttachments = $company->agreement_attachments->pluck('url')->toArray();
 
         // ambil semua path dari relasi agremeentAttachments
         $agremeentAttachments = $agreement->agremeentAttachments->pluck('url')->toArray();
 
         // gabungkan dengan $this->attachmentLink (pastikan ini array juga)
-        $attachments = array_merge($agremeentAttachments, (array) $this->attachmentLink);
-
+        $attachments = array_merge($agremeentAttachments, (array) $this->attachmentLink, $companyAttachments);
         return $attachments;
     }
 }

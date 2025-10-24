@@ -2,6 +2,7 @@
 
 namespace App\Mail\Quote;
 
+use App\Models\Company;
 use App\Models\Quote;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -42,16 +43,16 @@ class QuotationSend extends Mailable
     public function build()
     {
         $quote = Quote::where('id', $this->quoteId)->with('leads.address', 'quoteItems')->first();
-        $portalUrl = env('FRONTEND_URL'). '/portal/quotation/' . $quote->id;
+        $portalUrl = env('FRONTEND_URL') . '/portal/quotation/' . $quote->id;
 
         return $this->subject(__('email.quote.subject'))
-                    ->view('emails.Quotation.quotation')
-                    ->with([
-                        'body' => $this->input['body'],
-                        'quote' => $quote,
-                        'mainCompany' => $this->mainCompany,
-                        'portalUrl' => $portalUrl,
-                    ]);
+            ->view('emails.Quotation.quotation')
+            ->with([
+                'body' => $this->input['body'],
+                'quote' => $quote,
+                'mainCompany' => $this->mainCompany,
+                'portalUrl' => $portalUrl,
+            ]);
     }
 
     /**
@@ -62,12 +63,14 @@ class QuotationSend extends Mailable
     public function attachments(): array
     {
         $quote = Quote::with('quoteAttachments')->find($this->quoteId);
+        $company = Company::find($this->mainCompany->id);
+        $companyAttachments = $company->quotation_attachments->pluck('url')->toArray();
 
         // ambil semua path dari relasi quoteAttachments
         $quoteAttachments = $quote->quoteAttachments->pluck('url')->toArray();
 
         // gabungkan dengan $this->attachmentLink (pastikan ini array juga)
-        $attachments = array_merge($quoteAttachments, (array) $this->attachmentLink);
+        $attachments = array_merge($quoteAttachments, (array) $this->attachmentLink, $companyAttachments);
 
         return $attachments;
     }

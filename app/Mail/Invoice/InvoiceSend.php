@@ -2,6 +2,7 @@
 
 namespace App\Mail\Invoice;
 
+use App\Models\Company;
 use App\Models\Invoice;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -26,7 +27,7 @@ class InvoiceSend extends Mailable
         private mixed $mainCompany,
         private mixed $input,
         private string $invoiceLink
-        ) {}
+    ) {}
 
     /**
      * Get the message envelope.
@@ -48,17 +49,17 @@ class InvoiceSend extends Mailable
     public function build()
     {
         $invoice = Invoice::where('id', $this->invoiceId)->with('lead', 'items')->first();
-        $portalUrl = env('FRONTEND_URL'). '/portal/invoice/' . $invoice->id;
+        $portalUrl = env('FRONTEND_URL') . '/portal/invoice/' . $invoice->id;
 
         return $this->subject(__('email.invoice.subject'))
-                    ->view('emails.Invoice.invoice')
-                    ->with([
-                        'body' => $this->input['body'],
-                        'invoice' => $invoice,
-                        'mainCompany' => $this->mainCompany,
-                        'portalUrl' => $portalUrl,
-                        'invoiceLink' => $this->invoiceLink,
-                    ]);
+            ->view('emails.Invoice.invoice')
+            ->with([
+                'body' => $this->input['body'],
+                'invoice' => $invoice,
+                'mainCompany' => $this->mainCompany,
+                'portalUrl' => $portalUrl,
+                'invoiceLink' => $this->invoiceLink,
+            ]);
     }
 
     /**
@@ -69,12 +70,14 @@ class InvoiceSend extends Mailable
     public function attachments(): array
     {
         $invoice = Invoice::with('invoiceAttachments')->find($this->invoiceId);
+        $company = Company::find($this->mainCompany->id);
+        $companyAttachments = $company->invoice_attachments->pluck('url')->toArray();
 
         // ambil semua path dari relasi invoiceAttachments
         $invoiceAttachments = $invoice->invoiceAttachments->pluck('url')->toArray();
 
         // gabungkan dengan $this->attachmentLink (pastikan ini array juga)
-        $attachments = array_merge($invoiceAttachments, (array) $this->attachmentLink);
+        $attachments = array_merge($invoiceAttachments, (array) $this->attachmentLink, $companyAttachments);
 
         return $attachments;
     }
