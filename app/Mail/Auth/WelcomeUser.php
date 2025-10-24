@@ -78,6 +78,7 @@ class WelcomeUser extends Mailable
                 'supportPhone' => $supportPhone,
                 'companyName' => $companyName,
                 'logoUrl' => asset('assets/img/emails/logo.png'),
+                'emailSubject' => $subject,
                 'viewOnlineUrl' => $viewOnlineUrl,
                 'privacyUrl' => $privacyUrl,
                 'termsUrl' => $termsUrl,

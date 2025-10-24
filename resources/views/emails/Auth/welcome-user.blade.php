@@ -50,28 +50,34 @@
 
 @section('email-body')
     <tr>
-        <td align="left" class="es-p10b es-p20r es-p20l">
-            <table cellpadding="0" cellspacing="0" width="100%">
+        <td align="left" style="padding:0;Margin:0;padding-right:20px;padding-left:20px;padding-bottom:10px">
+            <table cellpadding="0" cellspacing="0" width="100%" role="none" style="mso-table-lspace:0pt;mso-table-rspace:0pt;border-spacing:0px">
                 <tr>
-                    <td width="560" align="center" valign="top">
-                        <table cellpadding="0" cellspacing="0" width="100%" style="border-radius:5px;border-collapse:separate">
+                    <td align="center" valign="top" style="padding:0;Margin:0;width:560px">
+                        <table cellpadding="0" cellspacing="0" width="100%" role="presentation" style="mso-table-lspace:0pt;mso-table-rspace:0pt;border-spacing:0px;border-radius:5px;border-collapse:separate">
                             <tr>
-                                <td align="center" class="es-p10t es-p10b">
-                                    <span class="es-button-border" style="border-radius:6px">
-                                        <a href="{{ $dashboardLink }}" target="_blank" class="es-button" style="border-left-width:30px;border-right-width:30px;border-radius:6px">
+                                <td align="center" style="padding:0;Margin:0;padding-top:10px;padding-bottom:10px">
+                                    <span class="es-button-border" style="border-style:solid;border-color:#2CB543;background:#5C68E2;border-width:0px;display:inline-block;border-radius:6px;width:auto">
+                                        <a href="{{ $dashboardLink }}" target="_blank" class="es-button" style="mso-style-priority:100 !important;text-decoration:none !important;mso-line-height-rule:exactly;color:#FFFFFF;font-size:20px;padding:10px 30px 10px 30px;display:inline-block;background:#5C68E2;border-radius:6px;font-family:arial, 'helvetica neue', helvetica, sans-serif;font-weight:normal;font-style:normal;line-height:24px;width:auto;text-align:center;letter-spacing:0;mso-padding-alt:0;mso-border-alt:10px solid #5C68E2;border-left-width:30px;border-right-width:30px">
                                             {{ __('email.welcome_user.action') }}
                                         </a>
                                     </span>
                                 </td>
                             </tr>
                             <tr>
-                                <td align="left" class="es-p20t es-p10b">
-                                    <p style="line-height:150%">{{ __('email.welcome_user.cta_description') }}</p>
-                                    <p style="line-height:150%;margin-top:15px;">
+                                <td align="left" style="padding:0;Margin:0;padding-bottom:10px;padding-top:20px">
+                                    <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:21px;letter-spacing:0;color:#333333;font-size:14px">
+                                        {{ __('email.welcome_user.cta_description') }}
+                                    </p>
+                                    <p style="Margin:15px 0 0 0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:21px;letter-spacing:0;color:#333333;font-size:14px">
                                         {!! $supportLine !!}
                                     </p>
-                                    <p style="margin-top:25px;">{{ __('email.welcome_user.signoff') }}</p>
-                                    <p>{{ __('email.welcome_user.team', ['app' => $companyName]) }}</p>
+                                    <p style="Margin:25px 0 0 0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:21px;letter-spacing:0;color:#333333;font-size:14px">
+                                        {{ __('email.welcome_user.signoff') }}
+                                    </p>
+                                    <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:21px;letter-spacing:0;color:#333333;font-size:14px">
+                                        {{ __('email.welcome_user.team', ['app' => $companyName]) }}
+                                    </p>
                                 </td>
                             </tr>
                         </table>
