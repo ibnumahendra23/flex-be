@@ -41,7 +41,7 @@
     $visitUrl ??= url('/');
     $privacyUrl ??= url('/privacy');
     $termsUrl ??= url('/terms');
-    $unsubscribeUrl ??= '#';
+    $unsubscribeUrl ??= url('/unsubscribe');
 @endphp
 <div dir="ltr" class="es-wrapper-color" style="background-color:#FAFAFA">
     <table width="100%" cellspacing="0" cellpadding="0" class="es-wrapper" style="mso-table-lspace:0pt;mso-table-rspace:0pt;border-spacing:0px;padding:0;Margin:0;width:100%;height:100%;background-repeat:repeat;background-position:center top;background-color:#FAFAFA">

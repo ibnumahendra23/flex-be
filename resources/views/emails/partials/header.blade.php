@@ -11,12 +11,12 @@
                     <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="mso-table-lspace:0pt;mso-table-rspace:0pt;border-spacing:0px">
                         <tr>
                             <td align="center" style="padding:0;Margin:0;padding-top:10px;padding-bottom:10px;font-size:0">
-                                <img src="{{ $logoUrl }}" alt="{{ $title }}" width="100" height="98" style="display:block;border:0;outline:none;text-decoration:none;margin:0;font-size:14px">
+                                <img src="{{ $logoUrl }}" alt="{{ $title }}" width="auto" height="90" style="display:block;border:0;outline:none;text-decoration:none;margin:0;font-size:14px">
                             </td>
                         </tr>
                         <tr>
                             <td align="center" style="padding:0;Margin:0;padding-top:15px;padding-bottom:15px">
-                                <h1 class="es-m-txt-c" style="Margin:0;font-family:arial, 'helvetica neue', helvetica, sans-serif;font-weight:bold;line-height:120%;color:#333333;font-size:46px">
+                                <h1 class="es-m-txt-c" style="Margin:0;font-family:arial, 'helvetica neue', helvetica, sans-serif;font-weight:bold;line-height:120%;color:#333333;font-size:32px">
                                     {{ $title }}
                                 </h1>
                             </td>

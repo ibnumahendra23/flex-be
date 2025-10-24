@@ -83,12 +83,12 @@ class WelcomeUser extends Mailable
                 'privacyUrl' => $privacyUrl,
                 'termsUrl' => $termsUrl,
                 'visitUrl' => $frontendUrl ?: url('/'),
-                'unsubscribeUrl' => null,
+                'unsubscribeUrl' => $frontendUrl ? rtrim($frontendUrl, '/') . '/unsubscribe' : url('/unsubscribe'),
                 'socialLinks' => [
                     'facebook' => config('services.facebook.url') ?? '#',
                     'instagram' => config('services.instagram.url') ?? '#',
                     'whatsapp' => config('services.whatsapp.url') ?? '#',
-                    'location' => $frontendUrl ?: url('/'),
+                    'location' => config('services.location.url') ?? '#',
                 ],
             ]);
     }

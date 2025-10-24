@@ -1,9 +1,9 @@
 @php
     $defaults = [
-        'facebook' => '#',
-        'instagram' => '#',
-        'whatsapp' => '#',
-        'location' => '#',
+        'facebook' => 'https://www.facebook.com/flexavi',
+        'instagram' => 'https://www.instagram.com/flexavi.app/',
+        'whatsapp' => 'https://wa.me/1234567890',
+        'location' => 'https://www.google.com/maps?q=Flexavi',
     ];
     $socialLinks = array_merge($defaults, $socialLinks ?? []);
     $companyName ??= config('app.name');
