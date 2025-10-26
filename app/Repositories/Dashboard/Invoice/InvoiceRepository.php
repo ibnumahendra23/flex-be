@@ -390,7 +390,6 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
         $dt = Carbon::parse($data['expiration_date'])->startOfDay();
         $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
-
         // create invoice to stripe
         $stripe = Cashier::stripe();
 
@@ -429,8 +428,6 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             ]);
         }
 
-
-
         // tambahkan item ke invoice
         foreach ($item->items as $item) {
             $taxRate = $stripe->taxRates->create([
@@ -461,6 +458,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         ]);
 
         // 1. Generate the PDF
+        $data = $data->load('company', 'items.product', 'lead.address');
         $pdf = Pdf::loadView('pdf.invoice', ['content' => $data]);
 
         // create folder tmp on storage

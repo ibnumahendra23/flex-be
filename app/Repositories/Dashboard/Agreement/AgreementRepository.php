@@ -378,6 +378,7 @@ class AgreementRepository implements AgreementRepositoryInterface
         $mainCompany = $user->mainCompany();
 
         // 1. Generate the PDF
+        $data = $data->load('company', 'agreementItems.product', 'lead.address');
         $pdf = Pdf::loadView('pdf.agreement', ['content' => $data]);
 
         // create folder tmp on storage

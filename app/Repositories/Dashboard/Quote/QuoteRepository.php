@@ -223,7 +223,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-
+        $data = $data->load('company', 'leads.address', 'quoteItems.product');
         // 1. Generate the PDF
         $pdf = Pdf::loadView('pdf.quotation', ['content' => $data]);
 

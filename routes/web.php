@@ -14,3 +14,7 @@ Route::get('/welcome-user-email', function () {
 });
 
 require __DIR__ . '/auth.php';
+
+Route::get('/pdf', function () {
+    return view('pdf.quotation');
+});
