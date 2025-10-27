@@ -127,7 +127,7 @@ class CostRepository implements CostRepositoryInterface
 
     public function update(Cost $cost, array $input): Cost
     {
-        $data['tags'] = $input['tags'] ?? [];
+        $input['tags'] = $input['tags'] ?? [];
         $cost->update($input);
         return $cost->refresh();
     }
