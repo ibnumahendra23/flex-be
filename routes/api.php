@@ -157,7 +157,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         Route::post('appointments/{data}/notes', [AppointmentController::class, 'storeAppointmentNote']);
         Route::delete('appointments/{data}/notes', [AppointmentController::class, 'destroyAppointmentNotes']);
 
-        Route::get('appointments/auto-assign', [AppointmentController::class, 'appointmentAutoAssign']);
+        Route::put('appointments/auto-assign', [AppointmentController::class, 'appointmentAutoAssign']);
 
         Route::apiResource('appointments', AppointmentController::class)->only(['index', 'show', 'store', 'update']);
         Route::delete('appointments', [AppointmentController::class, 'destroy']);

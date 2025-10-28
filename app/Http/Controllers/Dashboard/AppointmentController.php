@@ -586,7 +586,10 @@ class AppointmentController extends Controller
 
     public function appointmentAutoAssign(Request $request): JsonResponse
     {
-        $res = $this->service->appointmentAutoAssign($request->all());
+        $request = $request->validate([
+            'date' => 'required'
+        ]);
+        $res = $this->service->appointmentAutoAssign($request);
         return ResponseHelper::success($res, ModuleLangHelper::get($this->moduleName, 'auto_assign'));
     }
 }
