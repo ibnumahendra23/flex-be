@@ -803,13 +803,13 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
             // Step 2: Get all teams
             $teams = CompanyTeam::where('company_id', $companyId)->get();
-
             if ($teams->isEmpty()) {
                 throw new \Exception("Tidak ada team yang tersedia.");
             }
 
             // Step 3: Create a mapping of appointments count per team
             $teamLoad = Appointment::select('company_team_id', DB::raw('count(*) as total'))
+                ->where('company_id', $companyId)
                 ->whereNotNull('company_team_id')
                 ->groupBy('company_team_id')
                 ->pluck('total', 'company_team_id')
