@@ -788,6 +788,9 @@ class SettingRepository implements SettingRepositoryInterface
             case 'appointment':
                 $query = $company->company_mail_template()->where('type', 'appointment');
                 break;
+            case 'review':
+                $query = $company->company_mail_template()->where('type', 'review');
+                break;
             default:
                 throw new TranslatableException(
                     422,
