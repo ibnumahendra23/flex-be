@@ -50,6 +50,7 @@ class LeadRepository implements LeadRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
 
+        $input['status'] = 'new_lead';
         $lead = Lead::create($input);
 
         $lead->pipelines()->create([
