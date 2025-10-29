@@ -40,8 +40,14 @@ class Faq extends Model
             if (is_array($value) && count($value) === 2 && $value[0] && $value[1]) {
                 $query->whereBetween($field, [$value[0], $value[1]]);
             } else {
-                // Default: where biasa
-                $query->where($field, $value);
+                if ($field === 'category') {
+                    $query->orWhereHas('category', function ($faqQuery) use ($value) {
+                        $faqQuery->where('name', 'like', "%{$value}%");
+                    });
+                } else {
+                    // Default: where biasa
+                    $query->where($field, $value);
+                }
             }
         }
 
