@@ -22,7 +22,7 @@
         "laravel/tinker": "^2.10.1",
         "league/flysystem-aws-s3-v3": "*",
         "maatwebsite/excel": "^3.1",
-        "openai-php/laravel": "*",
+        "openai-php/laravel": "^0.16.0",
         "spatie/laravel-translatable": "^6.11",
         "spatie/laravel-translation-loader": "^2.8"
     },
