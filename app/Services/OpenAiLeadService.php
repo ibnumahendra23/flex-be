@@ -13,10 +13,17 @@ class OpenAiLeadService
         Postcode: {{$postal_code}}
         House number: {{$house_number}}
 
-        Display results from WOZ-waardeloket (the official Dutch government source). The information I need is house type, house size, year of construction, address, property valuation, and annual gross salary in Example JSON format.
+        Display results from WOZ-waardeloket (the official Dutch government source). The information I need is house type, house size, year of construction, address, property valuation, and annual gross salary
+        PROMPT;
 
-        Example JSON format:
-        {
+        $response = OpenAI::responses()->create([
+            'model' => 'gpt-4o',
+            'temperature' => 0.4,
+            'input' => [
+                [
+                    'role' => 'system',
+                    'content' => 'kamu adalah surveyor provesional di negara belanda, tugas kamu adalah mencari informasi berdasarkan alamat rumah yang di berikan user, output harus sesuai dengan example, dan jangan ditambahkan kata kata lagi, data yang kamu tampilkan harus sesuai berdasarkan WOZ-waardeloket (the official Dutch government source)
+                    {
             "woz_value": 267.000,
             "property_type": "apartment",
             "property_size": 100,
@@ -25,19 +32,14 @@ class OpenAiLeadService
             "valuation_date": "2023-01-01",
             "gross_annual_salary": 50000
         }
-        PROMPT;
-
-        $response = OpenAI::chat()->create([
-            'model' => 'gpt-4o',
-            'response_format' => ['type' => 'json_object'],
-            'messages' => [
+            jangan menggunakan ```json',
+                ],
                 [
                     'role' => 'user',
                     'content' => $prompt,
                 ]
-            ],
-            'max_tokens' => 500,
+            ]
         ]);
-        return $response->choices[0]->message->content;
+        return $response->output[0]['content'][0]['text'];
     }
 }
