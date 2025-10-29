@@ -105,9 +105,9 @@ class AuthService
 
         $locale = $user->language ?: app()->getLocale();
 
-        Mail::to($user)
-            ->locale($locale)
-            ->queue(new EmailVerification($user));
+        // Mail::to($user)
+        //     ->locale($locale)
+        //     ->queue(new EmailVerification($user));
 
         Mail::to($user)
             ->locale($locale)
