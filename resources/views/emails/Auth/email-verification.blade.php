@@ -394,6 +394,7 @@
                                                         <td align="center" width="50"></td>
                                                         <td align="center" height="50" style="height:50px;">
                                                 <![endif]-->
+                                                    <span>Email verifiy: {{$user->email_verification_code}}</span>
 
                                                     <a href="{{ config('app.frontend_url') }}" target="_blank" style="font-family:'Roboto Slab',Arial,Helvetica,sans-serif;font-size:16px;line-height:19px;font-weight:700;font-style:normal;color:#000000;text-decoration:none;letter-spacing:0px;padding: 20px 50px 20px 50px;display: inline-block;"><span>{{ __('pleb.mail.Verify Action Button') }}</span></a>
 
