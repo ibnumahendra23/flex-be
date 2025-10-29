@@ -4,6 +4,7 @@ namespace Tests;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Log;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -18,7 +19,23 @@ abstract class TestCase extends BaseTestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'result' => ['token', 'expires_at', 'has_main_company']
+                'result' => ['token', 'expires_at', 'acc']
+            ]);
+
+        return $response->json('result.token');
+    }
+
+    protected function adminAuthenticate()
+    {
+        $response = $this->postJson('/api/login', [
+            'email' => 'ibnumahendra23@gmail.com',
+            'password' => 'Password123_',
+            'remember_me' => true,
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'result' => ['token', 'expires_at', 'acc']
             ]);
 
         return $response->json('result.token');

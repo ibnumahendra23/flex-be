@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Dashboard\Appointment;
 
 use App\Enums\AppointmentStatusEnum;
+use App\Enums\AppointmentTypeEnum;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,7 +35,7 @@ class StoreAppointmentRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', Rule::enum(AppointmentStatusEnum::class)],
-            'appointment_type' => ['required', 'string', 'max:255'],
+            'appointment_type' => ['required', Rule::enum(AppointmentTypeEnum::class)],
             'assigned_user_id' => ['nullable', 'uuid'],
             'priority' => ['nullable', 'integer', 'min:1', 'max:5'],
             'estimated_duration' => ['nullable', 'numeric', 'min:0.5', 'max:24'],
@@ -46,6 +47,9 @@ class StoreAppointmentRequest extends FormRequest
             'address.house_number_addition' => ['nullable', 'string', 'max:10'],
             'address.city' => ['required', 'string', 'max:255'],
             'address.province' => ['required', 'string', 'max:255'],
+
+            'invoices' => ['required_if:appointment_type,' . AppointmentTypeEnum::WARRANTY->value, 'array', 'min:1', 'exists:invoices,id'],
+            'invoices.*' => ['uuid'],
         ];
     }
 

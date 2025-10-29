@@ -12,8 +12,7 @@ class SupportMessage extends Model
 
     protected $fillable = [
         'support_id',
-        'sender_id',
-        'sender_type',
+        'user_id',
         'message',
     ];
 
@@ -22,8 +21,8 @@ class SupportMessage extends Model
         return $this->belongsTo(Support::class);
     }
 
-    public function sender()
+    public function user()
     {
-        return $this->morphTo();
+        return $this->belongsTo(User::class);
     }
 }

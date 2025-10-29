@@ -42,9 +42,7 @@ class Package extends Model
 
 	public function features()
 	{
-		return $this->belongsToMany(Feature::class, 'feature_packages')
-					->withPivot('id', 'type')
-					->withTimestamps();
+		return $this->belongsToMany(Feature::class, 'feature_packages');
 	}
 
 	public function package_items()

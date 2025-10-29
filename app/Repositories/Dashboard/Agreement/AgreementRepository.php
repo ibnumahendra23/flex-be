@@ -50,7 +50,7 @@ class AgreementRepository implements AgreementRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
         $data['company_id'] = $mainCompany->id;
-
+        $data['created_by'] = $user->id;
         return DB::transaction(function () use ($data, $mainCompany) {
             $agreement = Agreement::create($data);
 
@@ -353,9 +353,10 @@ class AgreementRepository implements AgreementRepositoryInterface
                 }
             }
             // delete agreement attachments
-            $existingAttachmentUrl = $agreement->agremeentAttachments->pluck('url')->toArray();
+            $existingAttachmentUrl = $agreement->agremeentAttachments->pluck('url', 'path')->toArray();
             $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
-            $agreement->agremeentAttachments()->whereIn('url', $attachmentTodelete)->delete();
+            FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
+            $agreement->agremeentAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
 
             return $agreement->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
         });
@@ -377,6 +378,7 @@ class AgreementRepository implements AgreementRepositoryInterface
         $mainCompany = $user->mainCompany();
 
         // 1. Generate the PDF
+        $data = $data->load('company', 'agreementItems.product', 'lead.address');
         $pdf = Pdf::loadView('pdf.agreement', ['content' => $data]);
 
         // create folder tmp on storage

@@ -34,10 +34,12 @@ class NewAccessTokenResource extends BaseResource
      */
     public function toArray(Request $request): array
     {
+        $user = $this->resource->accessToken->tokenable;
+
         return [
+            'acc'     => $user->getAccess(),
             'token'      => $this->resource->plainTextToken,
             'expires_at' => $this->resource->accessToken->expires_at,
-            'has_main_company' => $this->resource->accessToken->tokenable->hasMainCompany(),
         ];
     }
 }

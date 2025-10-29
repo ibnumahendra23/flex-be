@@ -8,6 +8,7 @@ use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\AdminPackage\UpdateAdminPackageRequest;
 use App\Http\Requests\Dashboard\FAQ\StoreFaqRequest;
+use App\Http\Requests\Dashboard\FAQ\UpdateFaqRequest;
 use App\Http\Requests\Dashboard\Partner\StorePartnerRequest;
 use App\Http\Requests\Dashboard\Partner\UpdatePartnerRequest;
 use App\Http\Requests\Dashboard\Support\StoreSupportRequest;
@@ -60,7 +61,8 @@ class AdminController extends Controller
         ]);
         $res = $this->service->statusMember($company_id, $request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
@@ -71,11 +73,12 @@ class AdminController extends Controller
         ]);
         $res = $this->service->memberAddPeriode($company_id, $request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
-    
+
 
 
     // ================================== Subscription ==================================\\
@@ -103,7 +106,8 @@ class AdminController extends Controller
     {
         $res = $this->service->updatePackage($request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'packages')
         );
     }
@@ -122,7 +126,8 @@ class AdminController extends Controller
     {
         $res = $this->service->listPackageFeaturesCategory();
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'package_features_category')
         );
     }
@@ -136,7 +141,8 @@ class AdminController extends Controller
 
         $res = $this->service->updateFeatureStatus($request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'package_features_category')
         );
     }
@@ -159,11 +165,12 @@ class AdminController extends Controller
 
         $res = $this->service->storeFaqCategory($request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'faq')
         );
     }
-    public function updateFaqCategory(FaqCategory $data,Request $request): JsonResponse
+    public function updateFaqCategory(FaqCategory $data, Request $request): JsonResponse
     {
         $request = $request->validate([
             'name' => 'required|string',
@@ -171,7 +178,8 @@ class AdminController extends Controller
 
         $res = $this->service->updateFaqCategory($data, $request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'faq')
         );
     }
@@ -189,6 +197,7 @@ class AdminController extends Controller
 
     public function listFaq(Request $request): JsonResponse
     {
+        $this->authorize('view', Faq::class);
         $res = $this->service->listFaq($request);
 
         return ResponseHelper::success(
@@ -196,30 +205,45 @@ class AdminController extends Controller
             ModuleLangHelper::get($this->moduleName, 'faq_category')
         );
     }
+    public function showFaq(Faq $data): JsonResponse
+    {
+        $this->authorize('view', Faq::class);
+        $res = $this->service->showFaq($data);
+
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'faq')
+        );
+    }
     public function storeFaq(StoreFaqRequest $request): JsonResponse
     {
+        $this->authorize('create', Faq::class);
         $res = $this->service->storeFaq($request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'faq_category')
         );
     }
-    public function updateFaq(Faq $data,StoreFaqRequest $request): JsonResponse
+    public function updateFaq(Faq $data, UpdateFaqRequest $request): JsonResponse
     {
+        $this->authorize('update', Faq::class);
         $res = $this->service->updateFaq($data, $request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'faq_category')
         );
     }
     public function destroyFaq(DeleteMultipleRequest $request): JsonResponse
     {
+        $this->authorize('delete', Faq::class);
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyFaq($ids, $force);
 
         return ResponseHelper::success(
-            FaqResource ::collection($res),
+            FaqResource::collection($res),
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -229,7 +253,8 @@ class AdminController extends Controller
     {
         $res = $this->service->overviewMember();
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'overview_member')
         );
     }
@@ -237,7 +262,8 @@ class AdminController extends Controller
     {
         $res = $this->service->overviewProfit($request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'overview_profit')
         );
     }
@@ -256,7 +282,8 @@ class AdminController extends Controller
     {
         $res = $this->service->showPartners($data);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'partners')
         );
     }
@@ -264,7 +291,8 @@ class AdminController extends Controller
     {
         $res = $this->service->storePartners($request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'partners')
         );
     }
@@ -272,7 +300,8 @@ class AdminController extends Controller
     {
         $res = $this->service->updatePartners($data, $request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'partners')
         );
     }
@@ -283,7 +312,7 @@ class AdminController extends Controller
         $res = $this->service->destroyPartners($ids, $force);
 
         return ResponseHelper::success(
-            FaqResource ::collection($res),
+            FaqResource::collection($res),
             ModuleLangHelper::get($this->moduleName, 'destroy_multiple')
         );
     }
@@ -291,6 +320,7 @@ class AdminController extends Controller
     // ================================== Supports ==================================\\
     public function listTicket(Request $request): JsonResponse
     {
+        $this->authorize('view', Support::class);
         $res = $this->service->listTicket($request);
 
         return ResponseHelper::success(
@@ -298,20 +328,34 @@ class AdminController extends Controller
             ModuleLangHelper::get($this->moduleName, 'tickets')
         );
     }
+
+    public function showTicket(Support $support_id): JsonResponse
+    {
+        $this->authorize('view', Support::class);
+        $res = $this->service->showTicket($support_id);
+
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'tickets')
+        );
+    }
     public function storeTicket(StoreSupportRequest $request): JsonResponse
     {
+        $this->authorize('create', Support::class);
         $res = $this->service->storeTicket($request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'partners')
         );
     }
     public function updateTicket(Support $support_id, UpdateSupportRequest $request): JsonResponse
     {
-
+        $this->authorize('update', Support::class);
         $res = $this->service->updateTicket($support_id, $request);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'partners')
         );
     }
@@ -333,7 +377,8 @@ class AdminController extends Controller
 
         broadcast(new SupportEvent($res))->toOthers();
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'ticket_message')
         );
     }

@@ -39,7 +39,7 @@ class AdminService
         $this->repository->memberAddPeriode($company_id, $request);
         return $this->stripeService->addPeriodSubscription($company_id);
     }
-    
+
 
     // ================================== Subscription ==================================\\
     public function listSubscriptions($request): LengthAwarePaginator
@@ -90,13 +90,17 @@ class AdminService
         foreach ($categories as $lead) {
             $this->repository->destroyFaqCategory($lead, $force);
         }
-        
+
         return $categories;
     }
 
     public function listFaq($request): LengthAwarePaginator
     {
         return $this->repository->listFaq($request);
+    }
+    public function showFaq(Faq $data): Faq
+    {
+        return $this->repository->showFaq($data);
     }
     public function storeFaq(Request $request): Faq
     {
@@ -112,7 +116,7 @@ class AdminService
         foreach ($categories as $lead) {
             $this->repository->destroyFaq($lead, $force);
         }
-        
+
         return $categories;
     }
 
@@ -149,7 +153,7 @@ class AdminService
         foreach ($categories as $lead) {
             $this->repository->destroyPartners($lead, $force);
         }
-        
+
         return $categories;
     }
 
@@ -157,6 +161,11 @@ class AdminService
     public function listTicket($request): LengthAwarePaginator
     {
         return $this->repository->listTicket($request);
+    }
+
+    public function showTicket(Support $support): Support
+    {
+        return $this->repository->showTicket($support);
     }
     public function storeTicket(Request $request): Support
     {

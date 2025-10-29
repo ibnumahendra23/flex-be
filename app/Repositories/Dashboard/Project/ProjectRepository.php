@@ -33,8 +33,8 @@ class ProjectRepository implements ProjectRepositoryInterface
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
         $query = Project::where('company_id', $mainCompany->id)->with('address', 'company')
-        ->filter($filters)
-        ->search($search, $lead);
+            ->filter($filters)
+            ->search($search, $lead);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -62,7 +62,7 @@ class ProjectRepository implements ProjectRepositoryInterface
             ? round(($success_project_count / $total_project) * 100, 2)
             : 0;
 
-        
+
         return [
             'active_project' => $active_project,
             'success_project_percentage' => $success_project_percentage,
@@ -79,7 +79,7 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        
+
         if (!$mainCompany) {
             throw new \Exception('User does not have a main company.');
         }
@@ -87,7 +87,7 @@ class ProjectRepository implements ProjectRepositoryInterface
         return DB::transaction(function () use ($input, $mainCompany) {
             $input['company_id'] = $mainCompany->id;
             $project = Project::create($input);
-            
+
             $project->address()->create($input['address'] ?? []);
 
             // create project leads
@@ -147,8 +147,8 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function getByIds(array $ids): Collection
     {
         return Project::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function createOrUpdateLeads(Project $project, array $input)
@@ -183,9 +183,9 @@ class ProjectRepository implements ProjectRepositoryInterface
         //     $project->projectStaffs()->whereIn('user_id', $idTodelete)->delete();
         // }
         foreach ($input['staffs'] as $itemId) {
-                $project->projectStaffs()->create([
-                    'company_users_id' => $itemId
-                ]);
+            $project->projectStaffs()->create([
+                'company_users_id' => $itemId
+            ]);
         }
     }
     public function createOrUpdateMaterials(Project $project, array $input)
@@ -220,7 +220,7 @@ class ProjectRepository implements ProjectRepositoryInterface
         // update project photo
         $allPhoto = $input['urls'] ?? [];
         if (!empty($input['photos']) && request()->hasFile('photos')) {
-            
+
             $user = Auth::user();
             $mainCompany = $user->mainCompany();
             foreach (request()->file('photos') as $file) {
@@ -241,9 +241,10 @@ class ProjectRepository implements ProjectRepositoryInterface
             }
         }
         // delete project photo
-        $existingAttachmentUrl = $project->projectPhotos->pluck('url')->toArray();
+        $existingAttachmentUrl = $project->projectPhotos->pluck('url', 'path')->toArray();
         $attachmentTodelete = array_diff($existingAttachmentUrl, $allPhoto);
-        $project->projectPhotos()->whereIn('url', $attachmentTodelete)->delete();   
+        FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
+        $project->projectPhotos()->whereIn('url', array_values($attachmentTodelete))->delete();
     }
 
     public function listProjectNote(Project $project, $request): LengthAwarePaginator
@@ -360,8 +361,8 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function getTaskByIds(array $ids): Collection
     {
         return ProjectTask::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function listProjectUsers(Project $project, $request): LengthAwarePaginator
@@ -393,8 +394,8 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function getUserByIds(array $ids): Collection
     {
         return ProjectStaff::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyProjectUsers(ProjectStaff $project, bool $force = false): ProjectStaff
     {
@@ -451,8 +452,8 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function getPhotoByIds(array $ids): Collection
     {
         return ProjectPhoto::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyProjectPhotos(ProjectPhoto $project, bool $force = false): ProjectPhoto
     {
@@ -518,7 +519,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                     ])
                 );
             }
-        }else{
+        } else {
             foreach ($input['type_id'] as $value) {
                 $collection->add(
                     $project->projectDocuments()->create([
@@ -533,8 +534,8 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function getDocumentByIds(array $ids): Collection
     {
         return ProjectDocument::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyProjectDocuments(ProjectDocument $project, bool $force = false): ProjectDocument
     {
@@ -576,8 +577,8 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function getAppoinmentByIds(array $ids): Collection
     {
         return ProjectAppointment::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyProjectAppointments(ProjectAppointment $project, bool $force = false): ProjectAppointment
     {
@@ -619,8 +620,8 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function getCostByIds(array $ids): Collection
     {
         return ProjectCost::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyProjectCosts(ProjectCost $project, bool $force = false): ProjectCost
     {
@@ -662,8 +663,8 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function getLeadByIds(array $ids): Collection
     {
         return ProjectLead::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
     public function destroyProjectLeads(ProjectLead $project, bool $force = false): ProjectLead
     {
@@ -697,6 +698,4 @@ class ProjectRepository implements ProjectRepositoryInterface
             'cost_specification' => [],
         ];
     }
-
-
 }

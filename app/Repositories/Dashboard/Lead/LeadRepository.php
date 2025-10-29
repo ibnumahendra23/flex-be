@@ -11,6 +11,8 @@ use App\Models\LeadActivity;
 use App\Models\LeadDocument;
 use App\Models\LeadNote;
 use App\Models\LeadReview;
+use App\Models\Pipeline;
+use App\Models\PipelineCard;
 use App\Models\Quote;
 use Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,7 +29,10 @@ class LeadRepository implements LeadRepositoryInterface
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
-        $query = Lead::with(['address'])
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+
+        $query = Lead::with(['address'])->where('company_id', $mainCompany->id)
             ->filter($filters)
             ->search($search);
 
@@ -42,7 +47,15 @@ class LeadRepository implements LeadRepositoryInterface
 
     public function store(array $input, array $wozWarde): Lead
     {
+        $user = auth()->user();
+        $mainCompany = $user->mainCompany();
+
         $lead = Lead::create($input);
+
+        $lead->pipelines()->create([
+            'company_id' => $mainCompany->id,
+            'pipeline_card_id' => PipelineCard::where('company_id', $mainCompany->id)->where('category', 'new_lead')->first()->id,
+        ]);
 
         $lead->woz_warde()->create([
             'woz_value' => $wozWarde['woz_value'] ?? 0,
@@ -192,6 +205,7 @@ class LeadRepository implements LeadRepositoryInterface
     {
         if ($force) {
             $leadDocument->forceDelete();
+            FileHelper::deleteMultipleFiles([$leadDocument->path]);
         } else {
             $leadDocument->delete();
         }

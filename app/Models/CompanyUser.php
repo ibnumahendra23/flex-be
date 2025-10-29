@@ -86,9 +86,9 @@ class CompanyUser extends Model
 
 	public function permissions()
 	{
-		return $this->belongsToMany(Permission::class, 'company_user_permissions')
-					->withPivot('id')
-					->withTimestamps();
+		return $this->belongsToMany(Permission::class, 'company_role_permissions')
+			->withPivot('id')
+			->withTimestamps();
 	}
 
 	public function work_days()
@@ -101,23 +101,23 @@ class CompanyUser extends Model
 	 */
 	public function scopeFilter(Builder $query, array $filters): Builder
 	{
-			foreach ($filters as $field => $value) {
-					if ($value === null || $value === '' || $value === 'all') {
-							continue;
-					}
-
-					switch ($field) {
-							case 'status':
-									$query->where('status', $value);
-									break;
-							default:
-									// only apply if the column actually exists
-									if (Schema::hasColumn($this->getTable(), $field)) {
-											$query->where($field, $value);
-									}
-					}
+		foreach ($filters as $field => $value) {
+			if ($value === null || $value === '' || $value === 'all') {
+				continue;
 			}
 
-			return $query;
+			switch ($field) {
+				case 'status':
+					$query->where('status', $value);
+					break;
+				default:
+					// only apply if the column actually exists
+					if (Schema::hasColumn($this->getTable(), $field)) {
+						$query->where($field, $value);
+					}
+			}
+		}
+
+		return $query;
 	}
 }

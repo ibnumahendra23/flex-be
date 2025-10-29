@@ -50,8 +50,8 @@ class DashboardController extends Controller
             ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
             ->count();
 
-        $growthTotal = $previousTotal > 0 
-            ? (($currentTotal - $previousTotal) / $previousTotal) * 100 
+        $growthTotal = $previousTotal > 0
+            ? (($currentTotal - $previousTotal) / $previousTotal) * 100
             : 0;
 
         // Breakdown per status
@@ -69,8 +69,8 @@ class DashboardController extends Controller
                 ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
                 ->count();
 
-            $growth = $previousCount > 0 
-                ? (($currentCount - $previousCount) / $previousCount) * 100 
+            $growth = $previousCount > 0
+                ? (($currentCount - $previousCount) / $previousCount) * 100
                 : 0;
 
             $statusData[$status] = [
@@ -96,7 +96,7 @@ class DashboardController extends Controller
     /**
      * total profit for this month
      */
-    public function totalProfit() : JsonResponse
+    public function totalProfit(): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
@@ -122,8 +122,8 @@ class DashboardController extends Controller
             ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
             ->sum('total_amount');
 
-        $growthTotal = $previousTotal > 0 
-            ? (($currentTotal - $previousTotal) / $previousTotal) * 100 
+        $growthTotal = $previousTotal > 0
+            ? (($currentTotal - $previousTotal) / $previousTotal) * 100
             : 0;
 
         // --- CORPORATE SALES (opsional filter by type = corporate) ---
@@ -206,8 +206,8 @@ class DashboardController extends Controller
             ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
             ->sum('total_amount');
 
-        $growthTotal = $previousTotal > 0 
-            ? (($currentTotal - $previousTotal) / $previousTotal) * 100 
+        $growthTotal = $previousTotal > 0
+            ? (($currentTotal - $previousTotal) / $previousTotal) * 100
             : 0;
 
         // --- Acceptance ratio ---
@@ -236,8 +236,8 @@ class DashboardController extends Controller
         $currentRatio = $currentAll > 0 ? ($currentAccepted / $currentAll) * 100 : 0;
         $previousRatio = $previousAll > 0 ? ($previousAccepted / $previousAll) * 100 : 0;
 
-        $growthRatio = $previousRatio > 0 
-            ? ($currentRatio - $previousRatio) 
+        $growthRatio = $previousRatio > 0
+            ? ($currentRatio - $previousRatio)
             : 0;
 
         // --- Grafik harian ---
@@ -276,7 +276,7 @@ class DashboardController extends Controller
     /**
      * customer reviews
      */
-    public function customerReviews() : JsonResponse
+    public function customerReviews(): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
@@ -303,20 +303,21 @@ class DashboardController extends Controller
             'sources' => $leadsReviews,
         ];
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'customer_review')
         );
     }
 
 
-    public function bestSellingService() : JsonResponse
+    public function bestSellingService(): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
 
         // Bulan ini
         $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth(); 
+        $endOfMonth   = now()->endOfMonth();
 
         // Bulan lalu
         $startOfLastMonth = now()->subMonth()->startOfMonth();
@@ -351,7 +352,7 @@ class DashboardController extends Controller
             return [
                 'product_id'   => $productId,
                 'total_sold'   => $current,
-                'previous_sold'=> $previous,
+                'previous_sold' => $previous,
                 'growth'       => $growth, // bisa positif/negatif
             ];
         })->values();
@@ -506,4 +507,248 @@ class DashboardController extends Controller
         );
     }
 
+    // ========================= Employee Dashboard ========================= \\
+    public function employeeOverviewAgreement(): JsonResponse
+    {
+        $auth = Auth::user();
+
+        // Bulan ini
+        $startOfMonth = now()->startOfMonth();
+        $endOfMonth   = now()->endOfMonth();
+
+        // Bulan lalu
+        $startOfLastMonth = now()->subMonth()->startOfMonth();
+        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+
+        // Semua status yang ingin ditrack
+        $statuses = ['signed',  'concept', 'expired'];
+
+        // Total bulan ini
+        $currentTotal = Agreement::query()
+            ->where('created_by', $auth->id)
+            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->count();
+
+        // Total bulan lalu
+        $previousTotal = Agreement::query()
+            ->where('created_by', $auth->id)
+            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->count();
+
+        $growthTotal = $previousTotal > 0
+            ? (($currentTotal - $previousTotal) / $previousTotal) * 100
+            : 0;
+
+        // Breakdown per status
+        $statusData = [];
+        foreach ($statuses as $status) {
+            $currentCount = Agreement::query()
+                ->where('created_by', $auth->id)
+                ->where('status', $status)
+                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                ->count();
+
+            $previousCount = Agreement::query()
+                ->where('created_by', $auth->id)
+                ->where('status', $status)
+                ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+                ->count();
+
+            $growth = $previousCount > 0
+                ? (($currentCount - $previousCount) / $previousCount) * 100
+                : 0;
+
+            $statusData[$status] = [
+                'count'  => $currentCount,
+                'growth' => round($growth, 1)
+            ];
+        }
+
+        $res = [
+            'total_agreement' => [
+                'count'  => $currentTotal,
+                'growth' => round($growthTotal, 1)
+            ],
+            'status' => $statusData,
+        ];
+
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'agreement')
+        );
+    }
+
+    public function employeeTotalProfit(): JsonResponse
+    {
+        $auth = Auth::user();
+
+        // Bulan ini
+        $startOfMonth = now()->startOfMonth();
+        $endOfMonth   = now()->endOfMonth();
+
+        // Bulan lalu
+        $startOfLastMonth = now()->subMonth()->startOfMonth();
+        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+
+        // --- TOTAL TURNOVER ---
+        $currentTotal = Invoice::query()
+            ->where('created_by', $auth->id)
+            ->where('status', 'paid')
+            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->sum('total_amount');
+
+        $previousTotal = Invoice::query()
+            ->where('created_by', $auth->id)
+            ->where('status', 'paid')
+            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->sum('total_amount');
+
+        $growthTotal = $previousTotal > 0
+            ? (($currentTotal - $previousTotal) / $previousTotal) * 100
+            : 0;
+
+        // --- TURNOVER PER DAY (untuk chart) ---
+        $daily = Invoice::query()
+            ->where('created_by', $auth->id)
+            ->where('status', 'paid')
+            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->selectRaw('DAY(created_at) as day, SUM(total_amount) as total')
+            ->groupByRaw('DAY(created_at)')
+            ->orderByRaw('DAY(created_at) asc')
+            ->get()
+            ->map(fn($item) => [
+                'label' => (int) $item->day,
+                'value' => (float) $item->total,
+            ])
+            ->toArray();
+
+        // Response data
+        $res = [
+            'total_turnover' => [
+                'value'  => $currentTotal,
+                'growth' => round($growthTotal, 1)
+            ],
+            // 'corporate_sales' => [
+            //     'value'  => $currentCorporate,
+            //     'growth' => round($growthCorporate, 1)
+            // ],
+            'turnover_this_month' => $daily,
+        ];
+
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'total_profit')
+        );
+    }
+
+    public function employeeTotalQuote(): JsonResponse
+    {
+        $auth = Auth::user();
+
+        // Bulan ini
+        $startOfMonth = now()->startOfMonth();
+        $endOfMonth   = now()->endOfMonth();
+
+        // Bulan lalu
+        $startOfLastMonth = now()->subMonth()->startOfMonth();
+        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+
+        // --- Total quotation value bulan ini ---
+        $currentTotal = Quote::query()
+            ->where('created_by', $auth->id)
+            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->sum('total_amount');
+
+        $previousTotal = Quote::query()
+            ->where('created_by', $auth->id)
+            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->sum('total_amount');
+
+        $growthTotal = $previousTotal > 0
+            ? (($currentTotal - $previousTotal) / $previousTotal) * 100
+            : 0;
+
+        // --- Acceptance ratio ---
+        $currentAccepted = Quote::query()
+            ->where('created_by', $auth->id)
+            ->where('status', 'accepted')
+            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->count();
+
+        $currentAll = Quote::query()
+            ->where('created_by', $auth->id)
+            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->count();
+
+        $previousAccepted = Quote::query()
+            ->where('created_by', $auth->id)
+            ->where('status', 'accepted')
+            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->count();
+
+        $previousAll = Quote::query()
+            ->where('created_by', $auth->id)
+            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->count();
+
+        $currentRatio = $currentAll > 0 ? ($currentAccepted / $currentAll) * 100 : 0;
+        $previousRatio = $previousAll > 0 ? ($previousAccepted / $previousAll) * 100 : 0;
+
+        $growthRatio = $previousRatio > 0
+            ? ($currentRatio - $previousRatio)
+            : 0;
+
+        // --- Grafik harian ---
+        $daily = Quote::query()
+            ->where('created_by', $auth->id)
+            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->selectRaw('DAY(created_at) as day, SUM(total_amount) as total')
+            ->groupByRaw('DAY(created_at)')
+            ->orderByRaw('DAY(created_at) asc')
+            ->get()
+            ->map(fn($item) => [
+                'label' => (int) $item->day,
+                'value' => (float) $item->total,
+            ])
+            ->toArray();
+
+        // Response data
+        $res = [
+            'quotation_value' => [
+                'value'  => $currentTotal,
+                'growth' => round($growthTotal, 1)
+            ],
+            'acceptance_ratio' => [
+                'value'  => round($currentRatio, 1),
+                'growth' => round($growthRatio, 1)
+            ],
+            'quotes_this_month' => $daily,
+        ];
+
+        return ResponseHelper::success(
+            $res,
+            ModuleLangHelper::get($this->moduleName, 'total_quote')
+        );
+    }
+
+    public function employeeUpcomingAppointment(): JsonResponse
+    {
+        $auth = Auth::user();
+
+        $today = now()->startOfDay();
+        $next7Days = now()->addDays(7)->endOfDay();
+
+        // Ambil appointment dalam 7 hari ke depan
+        $appointments = Appointment::query()
+            ->where('created_by', $auth->id)
+            ->whereBetween('date', [$today, $next7Days])
+            ->with('team', 'time') // Hanya ambil field tertentu dari lead
+            ->orderBy('date', 'asc')
+            ->get();
+
+        return ResponseHelper::success(
+            $appointments,
+            ModuleLangHelper::get($this->moduleName, 'upcoming_appointment')
+        );
+    }
 }

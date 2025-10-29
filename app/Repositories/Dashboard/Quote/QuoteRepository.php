@@ -9,6 +9,7 @@ use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Mail\Quote\QuotationSend;
 use App\Models\Lead;
+use App\Models\Pipeline;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -63,7 +64,7 @@ class QuoteRepository implements QuoteRepositoryInterface
         }
 
         $data['company_id'] = $mainCompany->id;
-
+        $data['created_by'] = $user->id;
         $quote = Quote::create($data);
 
         // create quote leads
@@ -116,6 +117,12 @@ class QuoteRepository implements QuoteRepositoryInterface
     public function update(Quote $quote, array $data): Quote
     {
         $quote->update($data);
+
+        if ($data['status'] == QuoteStatusEnum::ACCEPTED->value || $data['status'] == QuoteStatusEnum::REJECTED->value) {
+            $oldpipeline = Pipeline::where('moduleable_id', $quote->id)->first();
+            $oldpipeline->on_deleted_at = now()->addDay(+1);
+            $oldpipeline->save();
+        }
 
         // update leads
         if (!empty($data['leads'])) {
@@ -187,9 +194,10 @@ class QuoteRepository implements QuoteRepositoryInterface
             }
         }
         // delete quote attachments
-        $existingAttachmentUrl = $quote->quoteAttachments->pluck('url')->toArray();
+        $existingAttachmentUrl = $quote->quoteAttachments->pluck('url', 'path')->toArray();
         $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
-        $quote->quoteAttachments()->whereIn('url', $attachmentTodelete)->delete();
+        FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
+        $quote->quoteAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
 
         // Recalculate quote totals
         $quote->calculateTotals();
@@ -215,7 +223,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-
+        $data = $data->load('company', 'leads.address', 'quoteItems.product');
         // 1. Generate the PDF
         $pdf = Pdf::loadView('pdf.quotation', ['content' => $data]);
 

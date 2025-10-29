@@ -12,6 +12,7 @@ use App\Models\CompanyReputation;
 use App\Models\Invoice;
 use App\Models\Lead;
 use App\Models\LeadReview;
+use App\Models\PipelineCard;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -114,6 +115,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
         $data['company_id'] = $mainCompany->id;
+        $data['created_by'] = $user->id;
 
         $invoice = Invoice::create($data);
 
@@ -123,7 +125,13 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             }
         }
 
-        $invoice->save();
+        if ($data['status'] != InvoiceStatusEnum::PAID->value && $data['status'] != InvoiceStatusEnum::ACCEPTED->value) {
+            $invoice->pipelines()->create([
+                'company_id' => $mainCompany->id,
+                'pipeline_card_id' => PipelineCard::where('company_id', $mainCompany->id)->where('category', 'follow_up_invoice')->first()->id,
+            ]);
+        }
+
 
         if (!empty($data['address'])) {
             $invoice->address()->create([
@@ -245,9 +253,10 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             }
         }
         // delete invoice attachments
-        $existingAttachmentUrl = $invoice->invoiceAttachments->pluck('url')->toArray();
+        $existingAttachmentUrl = $invoice->invoiceAttachments->pluck('url', 'path')->toArray();
         $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
-        $invoice->invoiceAttachments()->whereIn('url', $attachmentTodelete)->delete();
+        FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
+        $invoice->invoiceAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
 
 
 
@@ -381,7 +390,6 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
         $dt = Carbon::parse($data['expiration_date'])->startOfDay();
         $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
-
         // create invoice to stripe
         $stripe = Cashier::stripe();
 
@@ -420,8 +428,6 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             ]);
         }
 
-
-
         // tambahkan item ke invoice
         foreach ($item->items as $item) {
             $taxRate = $stripe->taxRates->create([
@@ -452,6 +458,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         ]);
 
         // 1. Generate the PDF
+        $data = $data->load('company', 'items.product', 'lead.address');
         $pdf = Pdf::loadView('pdf.invoice', ['content' => $data]);
 
         // create folder tmp on storage

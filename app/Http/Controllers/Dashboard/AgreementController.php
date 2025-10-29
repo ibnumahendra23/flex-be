@@ -33,6 +33,7 @@ class AgreementController extends Controller
 
     public function listAgreements(Request $request): JsonResponse
     {
+        $this->authorize('view', Agreement::class);
         $res = $this->service->listAgreements($request);
 
         return ResponseHelper::success(
@@ -43,19 +44,21 @@ class AgreementController extends Controller
 
     public function storeAgreement(StoreAgreementRequest $request): JsonResponse
     {
+        $this->authorize('create', Agreement::class);
         $res = $this->service->storeAgreement($request->validated());
         return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
 
     public function showAgreement(Agreement $data): JsonResponse
     {
+        $this->authorize('view', Agreement::class);
         $res = $this->service->showAgreement($data);
         return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
 
     public function destroyAgreement(DeleteMultipleRequest $request): JsonResponse
     {
-        // $this->authorize('destroy', Agreement::class);
+        $this->authorize('delete', Agreement::class);
 
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
@@ -69,7 +72,7 @@ class AgreementController extends Controller
 
     public function updateAgreement(UpdateAgreementRequest $request, Agreement $data): JsonResponse
     {
-        // $this->authorize('update', $data);
+        $this->authorize('update', Agreement::class);
         $res = $this->service->updateAgreement($data, $request->validated());
         return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
@@ -90,18 +93,19 @@ class AgreementController extends Controller
     public function portalAgreementDownload($lead_id, $agreement_id): Response
     {
         $query = Agreement::where('id', $agreement_id)
-        ->with(['lead.address',
-            'quote',
-            'agreementItems.product',
-            'agremeentExclusions',
-            'agremeentPayment.terms',
-            'agreementAddress'
+            ->with([
+                'lead.address',
+                'quote',
+                'agreementItems.product',
+                'agremeentExclusions',
+                'agremeentPayment.terms',
+                'agreementAddress'
             ])
             ->whereHas('lead', function ($q) use ($lead_id) {
                 $q->where('lead_id', $lead_id);
             })->first();
 
-        if(!$query) {
+        if (!$query) {
             throw new TranslatableException(
                 404,
                 'api.ERROR.AGREEMENT.NOT_FOUND',
@@ -135,11 +139,10 @@ class AgreementController extends Controller
     public function listPortalAgreement(Lead $lead_id, Request $request): JsonResponse
     {
         $res = $this->service->listPortalAgreement($lead_id, $request);
-        
+
         return ResponseHelper::success(
             paginate_with_resource(AgreementResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
-    
 }

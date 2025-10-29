@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\Profile\UpdateProfileRequest;
 use App\Http\Requests\Dashboard\Profile\VerifyEmailProfileRequest;
 use App\Http\Resources\Auth\UserResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -68,6 +69,7 @@ class ProfileController extends Controller
      */
     public function show(): JsonResponse
     {
+        // $this->authorize('view', User::class);
         $res = $this->service->show();
 
         return ResponseHelper::success(
@@ -121,6 +123,7 @@ class ProfileController extends Controller
      */
     public function update(UpdateProfileRequest $request): JsonResponse
     {
+        // $this->authorize('update', User::class);
         $res = $this->service->update($request->validated());
 
         return ResponseHelper::success(

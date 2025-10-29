@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 
 use App\Enums\RoleEnum;
+use App\Traits\EmployeeHasPermission;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -54,7 +55,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes;
+	use HasApiTokens, HasFactory, Notifiable, HasUuids, SoftDeletes, EmployeeHasPermission;
 
 	protected $table = 'users';
 	public $incrementing = false;
@@ -103,11 +104,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 	public function companies()
 	{
 		return $this->belongsToMany(Company::class, 'company_users')
-					->withPivot('id', 'company_user_role_id', 'status', 'is_owner', 'is_main', 'joined_at')
-					->withTimestamps();
+			->withPivot('id', 'company_user_role_id', 'status', 'is_owner', 'is_main', 'joined_at')
+			->withTimestamps();
 	}
 
-	public function company_user(){
+	public function company_user()
+	{
 		return $this->belongsTo(CompanyUser::class, 'id', 'user_id');
 	}
 
@@ -139,34 +141,67 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 	public function teams()
 	{
 		return $this->belongsToMany(CompanyTeam::class, 'company_team_users')
-					->withPivot('role', 'permissions', 'is_active', 'joined_at')
-					->withTimestamps();
+			->withPivot('role', 'permissions', 'is_active', 'joined_at')
+			->withTimestamps();
 	}
 
 	public function company()
 	{
 		return $this->mainCompany();
 	}
-	
 
-    /**
-     * Get the user's preferred locale.
-     *
-     * @return string
-     */
-    public function preferredLocale(): string
-    {
-        return $this->language;
-    }
-
+	public function subscribed()
+	{
+		$company = $this->mainCompany();
+		return Subscription::where('company_id', $company->id)
+			->where('trial_ends_at', '>', now())
+			->whereIn('stripe_status', ['active', 'trialing'])
+			->first();
+	}
 
 	/**
-     * Generate user verification code.
-     * 
-     * @return string
-     */
-    public function generateEmailVerificationCode(): string
-    {
-        return $this->email_verification_code = rand(100000, 999999);
-    }
+	 * Get the user's preferred locale.
+	 *
+	 * @return string
+	 */
+	public function preferredLocale(): string
+	{
+		return $this->language;
+	}
+
+	/**
+	 * Generate user verification code.
+	 * 
+	 * @return string
+	 */
+	public function generateEmailVerificationCode(): string
+	{
+		return $this->email_verification_code = rand(100000, 999999);
+	}
+
+	public function employeeType(): ?string
+	{
+		return $this->company_user()
+			->with('company_user_role')
+			->first()?->company_user_role?->name;
+	}
+
+	public function getAccess(): ?string
+	{
+		$role = $this->role->name ?? null;
+
+		return match ($role) {
+			RoleEnum::Admin->value    => '1',
+			RoleEnum::Company->value  => match ($this->hasMainCompany()) {
+				true => '2',
+				false => '3',
+			},
+			RoleEnum::Employee->value => match ($this->employeeType()) {
+				'administrator' => '4',
+				'sales'         => '5',
+				default         => null,
+			},
+			default => null,
+		};
+	}
 }

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->uuid('pipeline_id')->nullable();
             $table->uuid('appointment_id')->nullable();
+            $table->uuid('created_by')->nullable();
             $table->text('description')->nullable();
             $table->decimal('subtotal', 15, 2)->default(0);
             $table->decimal('vat_amount', 15, 2)->default(0);
@@ -27,6 +28,7 @@ return new class extends Migration
             $table->decimal('total_amount', 15, 2);
             $table->enum('status', QuoteStatusEnum::values())->default(QuoteStatusEnum::DRAFT->value);
             $table->date('valid_until')->nullable();
+            $table->date('expiration_date')->nullable();
             $table->text('notes')->nullable();
             $table->string('customer_signature')->nullable();
             $table->text('reject_reason')->nullable();
@@ -36,7 +38,7 @@ return new class extends Migration
             $table->timestamp('accepted_at')->nullable();
             $table->timestamp('rejected_at')->nullable();
             $table->timestamp('revised_at')->nullable();
-            
+
             $table->timestamps();
             $table->softDeletes();
         });

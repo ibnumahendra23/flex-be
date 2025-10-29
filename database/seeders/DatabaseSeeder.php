@@ -16,10 +16,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
-            PermissionSeeder::class,
             FeatureSeeder::class,
-            // FeaturePackageSeeder::class,
+            FeaturePackageSeeder::class,
             UserSeeder::class,
+            PermissionSeeder::class,
             LanguageLineSeeder::class,
             // ProjectSeeder::class,
             WorkDaySeeder::class,

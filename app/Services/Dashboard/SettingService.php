@@ -35,7 +35,10 @@ use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
+use App\Models\CompanyUserRole;
+use App\Models\Permission;
 use App\Models\Role;
+use App\Models\Webhook;
 use App\Models\WorkAgreement;
 use App\Models\WorkDay;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -87,7 +90,7 @@ class SettingService
         if (!$company) {
             throw new TranslatableException(404, 'api.ERROR.COMPANY.NOT_FOUND', 'api.ERROR.COMPANY.NOT_FOUND');
         }
-        
+
         if ($company->subscriptions()->count() > 0) {
             throw new TranslatableException(422, 'api.ERROR.TRIAL_ALREADY_USED', 'api.ERROR.TRIAL_ALREADY_USED');
         }
@@ -120,6 +123,7 @@ class SettingService
         }
 
         $package_item_id = $request->input('package_item_id');
+        $this->stripeService->updatePackage($user->mainCompany(), $package_item_id);
 
         return $this->companyPackageItemRepository->update(
             $user->mainCompany(),
@@ -165,6 +169,21 @@ class SettingService
         return $this->stripeService->createIntent($user->mainCompany());
     }
 
+    public function createCustomerSession(): array
+    {
+        $user = Auth::user();
+
+        if (!$user->mainCompany()) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND'
+            );
+        }
+
+        return $this->stripeService->createCustomerSession($user->mainCompany());
+    }
+
     protected function assignDefaultPackageToUser(User $user): CompanyPackageItem
     {
         $firstPackageItem = $this->packageItemRepository->findFirstPackageItem();
@@ -186,7 +205,7 @@ class SettingService
         $user = Auth::user();
 
         $company = $user->mainCompany();
-        
+
         if (!$company) {
             throw new TranslatableException(
                 404,
@@ -211,7 +230,7 @@ class SettingService
         }
 
         $company = $this->repository->storeCompany($user, $data);
-        
+
         if (request()->hasFile('image')) {
             $logoData = FileHelper::uploadFile(
                 request()->file('image'),
@@ -220,12 +239,12 @@ class SettingService
                 'company',
                 null
             );
-            
+
             $company->logo_url = $logoData['url'];
             $company->logo_public_id = $logoData['path'];
             $company->save();
         }
-        
+
         $this->repository->createDefaultAgenda($company);
         $this->repository->createDefaultAgendaColor($company);
         $this->repository->createDefaultMailTemplate($company);
@@ -234,6 +253,8 @@ class SettingService
         $company->stripeCreateCustomer();
         $this->repository->assignDefaultRoleToCompanyUser($company);
         $this->repository->createDefaultReputation($company);
+        $this->repository->createDefaultRolePermission($company);
+        $this->repository->createDefaultPipelineCard($company);
 
         return $company->fresh(['company_addresses']);
     }
@@ -250,7 +271,7 @@ class SettingService
                 'api.ERROR.COMPANY.NOT_FOUND'
             );
         }
-        
+
         if (request()->hasFile('image')) {
             $logoData = FileHelper::uploadFile(
                 request()->file('image'),
@@ -259,7 +280,7 @@ class SettingService
                 'company',
                 $company->logo_public_id
             );
-            
+
             $data['logo_url'] = $logoData['url'];
             $data['logo_public_id'] = $logoData['path'];
         }
@@ -347,7 +368,8 @@ class SettingService
         if ($company->company_invitations()
             ->where('email', $email)
             ->whereIn('status', [CompanyInvitationStatusEnum::INVITED->value, CompanyInvitationStatusEnum::RESENT->value])
-            ->exists()) {
+            ->exists()
+        ) {
             throw new TranslatableException(
                 422,
                 'api.ERROR.INVITATION.ALREADY_EXISTS',
@@ -419,7 +441,7 @@ class SettingService
     public function listEmployee(Request $request): LengthAwarePaginator
     {
         $user = Auth::user();
-        $company = $user->mainCompany();    
+        $company = $user->mainCompany();
         if (!$company) {
             throw new TranslatableException(
                 404,
@@ -456,11 +478,25 @@ class SettingService
 
         return $data;
     }
+    public function destroyEmployee(array $ids): Collection
+    {
+        $employees = $this->repository->getCompanyUserByIds($ids);
+        foreach ($employees as $role) {
+            $this->repository->destroyEmployee($role);
+        }
+
+        return $employees;
+    }
 
 
     public function listWorkDayEmployee(Request $request): LengthAwarePaginator
     {
         return $this->repository->listWorkDayEmployee($request);
+    }
+
+    public function listCompanyRolePermissions(): Collection
+    {
+        return $this->repository->listCompanyRolePermissions();
     }
 
     public function listRoleEmployee(Request $request): LengthAwarePaginator
@@ -477,6 +513,23 @@ class SettingService
         }
 
         return $this->repository->listRoleEmployee($request, $company);
+    }
+    public function storeRoleEmployee(array $input): CompanyUserRole
+    {
+        return $this->repository->storeRoleEmployee($input);
+    }
+    public function updateRoleEmployee($data, array $input): CompanyUserRole
+    {
+        return $this->repository->updateRoleEmployee($data, $input);
+    }
+    public function destroyRoleEmployee(array $ids): Collection
+    {
+        $roles = $this->repository->getCompanyRoleByIds($ids);
+        foreach ($roles as $role) {
+            $this->repository->destroyRoleEmployee($role);
+        }
+
+        return $roles;
     }
 
     public function addTeamEmployee(array $input): CompanyTeamUser
@@ -502,7 +555,7 @@ class SettingService
         foreach ($leads as $lead) {
             $this->repository->removeTeamEmployee($lead, $force);
         }
-        
+
         return $leads;
     }
 
@@ -595,7 +648,7 @@ class SettingService
         }
 
         $workAgreement = $this->repository->showCompanyWorkAgreements($company);
-        
+
         if (!$workAgreement) {
             throw new TranslatableException(
                 404,
@@ -744,5 +797,80 @@ class SettingService
         }
 
         return $this->repository->updateReputation($company, $input);
+    }
+
+    public function listPermissions(): Collection
+    {
+        return $this->repository->listPermissions();
+    }
+
+    public function listRolePermission(): Collection
+    {
+        return $this->repository->listRolePermission();
+    }
+
+    public function updateRolePermission($request): bool
+    {
+        return $this->repository->updateRolePermission($request);
+    }
+
+    public function listUserRolePermissions(): Collection
+    {
+        return $this->repository->listUserRolePermissions();
+    }
+
+    public function listWebhook($request): LengthAwarePaginator
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->listWebhook($company, $request);
+    }
+
+    public function storeWebhook(array $input): Webhook
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->storeWebhook($company, $input);
+    }
+
+    public function updateWebhook(Webhook $webhook, array $input): Webhook
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if (!$company) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.COMPANY.NOT_FOUND',
+                'api.ERROR.COMPANY.NOT_FOUND',
+            );
+        }
+        return $this->repository->updateWebhook($company, $webhook, $input);
+    }
+
+    public function destroyWebhook(array $ids): Collection
+    {
+        $webhooks = $this->repository->getWebhookByIds($ids);
+        foreach ($webhooks as $webhook) {
+            $this->repository->destroyWebhook($webhook);
+        }
+
+        return $webhooks;
     }
 }

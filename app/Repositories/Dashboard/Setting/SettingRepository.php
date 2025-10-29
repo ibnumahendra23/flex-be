@@ -5,6 +5,7 @@ namespace App\Repositories\Dashboard\Setting;
 use App\Enums\AgreementPaymentMethodEnum;
 use App\Enums\AgreementPaymentStatusEnum;
 use App\Enums\CompanyInvitationStatusEnum;
+use App\Enums\CompanyRoleEnum;
 use App\Enums\CompanyStatusEnum;
 use App\Models\User;
 use App\Models\Company;
@@ -30,7 +31,12 @@ use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Models\CompanyMailTemplate;
 use App\Models\CompanyReputation;
+use App\Models\CompanyRolePermission;
 use App\Models\CompanySignature;
+use App\Models\Feature;
+use App\Models\Permission;
+use App\Models\PipelineCard;
+use App\Models\Webhook;
 use App\Models\WorkAgreement;
 use App\Models\WorkAgreementExclusion;
 use App\Models\WorkAgreementPayment;
@@ -131,8 +137,8 @@ class SettingRepository implements SettingRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query =  $company->company_invitations()
-        ->with(['roles'])
-        ->when($request->input('search'), function ($query) use ($request, $search) {
+            ->with(['roles'])
+            ->when($request->input('search'), function ($query) use ($request, $search) {
                 $query->where('name', 'like', '%' . $search . '%');
             })
             ->filter($filters);
@@ -205,9 +211,18 @@ class SettingRepository implements SettingRepositoryInterface
 
     public function assignDefaultRoleToCompanyUser(Company $company): Company
     {
-        $company->company_user_roles()->createMany(
-            CompanyRoleHelper::defaultRoles()
-        );
+        $defaultRoles = CompanyRoleHelper::defaultRoles();
+
+        $company->company_user_roles()->createMany($defaultRoles);
+
+        $adminRole = CompanyUserRole::where('company_id', $company->id)
+            ->where('name', CompanyRoleEnum::Owner->value)
+            ->firstOrFail();
+
+        $admin = CompanyUser::where('company_id', $company->id)->where('is_owner', true)->firstOrFail();
+        $admin->company_user_role_id = $adminRole->id;
+        $admin->save();
+
         return $company;
     }
 
@@ -264,16 +279,33 @@ class SettingRepository implements SettingRepositoryInterface
 
         return $data->load(['user', 'company_user_role', 'work_days']);
     }
+    public function destroyEmployee(CompanyUser $companyUser, bool $force = false): CompanyUser
+    {
+        if ($force && $companyUser->trashed()) {
+            $companyUser->forceDelete();
+        } else {
+            $companyUser->delete();
+        }
+
+        return $companyUser;
+    }
+
+    public function getCompanyUserByIds(array $ids): Collection
+    {
+        return CompanyUser::withTrashed()
+            ->whereIn('id', $ids)
+            ->get();
+    }
 
     public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser
     {
         $data->update([
             'status' => EmployeeStatusEnum::from($input['status'])->value,
         ]);
-        
+
         return $data;
     }
-    
+
 
     public function listWorkDayEmployee(Request $request): LengthAwarePaginator
     {
@@ -288,9 +320,35 @@ class SettingRepository implements SettingRepositoryInterface
         $search  = $request->input('search');
 
         $query = $company->company_user_roles()
-        ->search($search);
+            ->search($search);
 
         return $query->paginate($perPage);
+    }
+
+    public function storeRoleEmployee(array $request): CompanyUserRole
+    {
+        $user = Auth::user();
+        $company = $user->mainCompany();
+        return $company->company_user_roles()->create($request);
+    }
+
+    public function updateRoleEmployee($data, array $request): CompanyUserRole
+    {
+        $data->update($request);
+
+        return $data->fresh();
+    }
+    public function destroyRoleEmployee(CompanyUserRole $role): CompanyUserRole
+    {
+        $role->delete();
+
+        return $role;
+    }
+
+    public function getCompanyRoleByIds(array $ids): Collection
+    {
+        return CompanyUserRole::whereIn('id', $ids)
+            ->get();
     }
 
     public function addTeamEmployee(array $input): CompanyTeamUser
@@ -302,6 +360,14 @@ class SettingRepository implements SettingRepositoryInterface
             'created_at' => now(),
             'updated_at' => now(),
         ];
+        $companyTeamUser = CompanyTeamUser::where('company_team_id', $input['company_team_id'])
+            ->where('company_user_id', $input['company_user_id'])
+            ->withTrashed()
+            ->first();
+
+        if ($companyTeamUser) {
+            return $companyTeamUser;
+        }
         return CompanyTeamUser::create($data);
     }
 
@@ -328,8 +394,8 @@ class SettingRepository implements SettingRepositoryInterface
     public function getCompanyTeamUserByIds(array $ids): Collection
     {
         return CompanyTeamUser::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function listCompanyAgenda(Request $request, Company $company): LengthAwarePaginator
@@ -354,7 +420,7 @@ class SettingRepository implements SettingRepositoryInterface
             foreach ($input as $value) {
                 if (!empty($value['id'])) {
                     $companyAgenda = $company->company_agendas()->find($value['id']);
-                    
+
                     // Update existing agenda
                     $companyAgenda->title = $value['title'];
                     $companyAgenda->start_time = $value['start_time'];
@@ -463,7 +529,7 @@ class SettingRepository implements SettingRepositoryInterface
     {
         $user = Auth::user();
         $company = $user->mainCompany();
-        
+
         // Update field utama
         $workAgreement->warranty = $input['warranty'] ?? $workAgreement->warranty;
         $workAgreement->terms_and_conditions = $input['terms_and_conditions'] ?? $workAgreement->terms_and_conditions;
@@ -473,44 +539,44 @@ class SettingRepository implements SettingRepositoryInterface
         // Update/Create Payment & Terms
         // ============================
         if (!empty($input['payment'])) {
-                $payment = $workAgreement->payment()->first();
-                if (!$payment) {
-                    $payment = $workAgreement->payment()->create([
-                        'payment_method'    => $input['payment']['payment_method'],
-                        'total_cash'      => $input['payment']['total_cash']
-                    ]);
-                } else {
-                    $payment->update([
-                        'payment_method'    => $input['payment']['payment_method'],
-                        'total_cash'      => $input['payment']['total_cash']
-                    ]);
-                }
+            $payment = $workAgreement->payment()->first();
+            if (!$payment) {
+                $payment = $workAgreement->payment()->create([
+                    'payment_method'    => $input['payment']['payment_method'],
+                    'total_cash'      => $input['payment']['total_cash']
+                ]);
+            } else {
+                $payment->update([
+                    'payment_method'    => $input['payment']['payment_method'],
+                    'total_cash'      => $input['payment']['total_cash']
+                ]);
+            }
 
-                // update workAgreement payment terms
-                if (!empty($input['payment']['terms'])) {
-                    $existingTermIds = WorkAgreementPaymentTerm::where('payment_id', $payment->id)->get()->pluck('id')->toArray();
-                    $updatedTermIds = [];
-                    foreach ($input['payment']['terms'] as $itemData) {
+            // update workAgreement payment terms
+            if (!empty($input['payment']['terms'])) {
+                $existingTermIds = WorkAgreementPaymentTerm::where('payment_id', $payment->id)->get()->pluck('id')->toArray();
+                $updatedTermIds = [];
+                foreach ($input['payment']['terms'] as $itemData) {
                     if (!empty($itemData['id'])) {
-                            // Update existing item
-                            $item = WorkAgreementPaymentTerm::find($itemData['id']);
-                            if ($item) {
-                                $item->update($itemData);
-                                $updatedTermIds[] = $item->id;
-                            }
-                        } else {
-                            // Create new item
-                            $newItem = WorkAgreementPaymentTerm::create($itemData);
-                            $updatedTermIds[] = $newItem->id;
+                        // Update existing item
+                        $item = WorkAgreementPaymentTerm::find($itemData['id']);
+                        if ($item) {
+                            $item->update($itemData);
+                            $updatedTermIds[] = $item->id;
                         }
+                    } else {
+                        // Create new item
+                        $newItem = WorkAgreementPaymentTerm::create($itemData);
+                        $updatedTermIds[] = $newItem->id;
                     }
-                    // Delete items not in the update request
-                    $termTodelete = array_diff($existingTermIds, $updatedTermIds);
-                    if (!empty($termTodelete)) {
-                        WorkAgreementPaymentTerm::whereIn('id', $termTodelete)->delete();
-                    }
+                }
+                // Delete items not in the update request
+                $termTodelete = array_diff($existingTermIds, $updatedTermIds);
+                if (!empty($termTodelete)) {
+                    WorkAgreementPaymentTerm::whereIn('id', $termTodelete)->delete();
                 }
             }
+        }
 
         // ============================
         // Update/Create Exclusions
@@ -522,44 +588,44 @@ class SettingRepository implements SettingRepositoryInterface
 
             // If exclusions is an array of strings (not array of arrays)
             if (!empty($exclusions) && is_string(reset($exclusions))) {
-            foreach ($exclusions as $exclusionTitle) {
-                // Create new exclusion if not exists
-                $newItem = $workAgreement->exclusions()->create([
-                'company_id' => $company->id,
-                'description' => $exclusionTitle,
-                ]);
-                $updatedExclusionsIds[] = $newItem->id;
-            }
+                foreach ($exclusions as $exclusionTitle) {
+                    // Create new exclusion if not exists
+                    $newItem = $workAgreement->exclusions()->create([
+                        'company_id' => $company->id,
+                        'description' => $exclusionTitle,
+                    ]);
+                    $updatedExclusionsIds[] = $newItem->id;
+                }
             } elseif (!empty($exclusions) && is_array(reset($exclusions))) {
-            // Handle array of arrays (old format)
-            foreach ($exclusions as $itemData) {
-                if (!empty($itemData['id'])) {
-                // Update existing item
-                $item = $workAgreement->exclusions()->find($itemData['id']);
-                if ($item) {
-                    $item->update($itemData);
-                    $updatedExclusionsIds[] = $item->id;
+                // Handle array of arrays (old format)
+                foreach ($exclusions as $itemData) {
+                    if (!empty($itemData['id'])) {
+                        // Update existing item
+                        $item = $workAgreement->exclusions()->find($itemData['id']);
+                        if ($item) {
+                            $item->update($itemData);
+                            $updatedExclusionsIds[] = $item->id;
+                        }
+                    } else {
+                        // Create new item
+                        $newItem = $workAgreement->exclusions()->create([
+                            'company_id' => $company->id,
+                            ...$itemData
+                        ]);
+                        $updatedExclusionsIds[] = $newItem->id;
+                    }
                 }
-                } else {
-                // Create new item
-                $newItem = $workAgreement->exclusions()->create([
-                    'company_id' => $company->id,
-                    ...$itemData
-                ]);
-                $updatedExclusionsIds[] = $newItem->id;
-                }
-            }
             }
 
             // Delete items not in the update request (only if exclusions is not empty)
             if (!empty($updatedExclusionsIds)) {
-            $exclusionTodelete = array_diff($existingExclusionIds, $updatedExclusionsIds);
-            if (!empty($exclusionTodelete)) {
-                $workAgreement->exclusions()->whereIn('id', $exclusionTodelete)->delete();
-            }
+                $exclusionTodelete = array_diff($existingExclusionIds, $updatedExclusionsIds);
+                if (!empty($exclusionTodelete)) {
+                    $workAgreement->exclusions()->whereIn('id', $exclusionTodelete)->delete();
+                }
             } else {
-            // If exclusions is empty, delete all
-            $workAgreement->exclusions()->delete();
+                // If exclusions is empty, delete all
+                $workAgreement->exclusions()->delete();
             }
         }
 
@@ -615,7 +681,8 @@ class SettingRepository implements SettingRepositoryInterface
         return $result;
     }
 
-    public function AgreementAttachment($file, $company){
+    public function AgreementAttachment($file, $company)
+    {
         $attachmentData = FileHelper::uploadFile(
             $file,
             $company->id,
@@ -631,7 +698,8 @@ class SettingRepository implements SettingRepositoryInterface
         ]);
     }
 
-    public function InvoiceAttachment($file, $company){
+    public function InvoiceAttachment($file, $company)
+    {
         $attachmentData = FileHelper::uploadFile(
             $file,
             $company->id,
@@ -647,7 +715,8 @@ class SettingRepository implements SettingRepositoryInterface
         ]);
     }
 
-    public function QuotationAttachment($file, $company){
+    public function QuotationAttachment($file, $company)
+    {
         $attachmentData = FileHelper::uploadFile(
             $file,
             $company->id,
@@ -694,12 +763,12 @@ class SettingRepository implements SettingRepositoryInterface
                     );
             }
             $item = $query->findOrFail($id);
+            FileHelper::deleteMultipleFiles([$item->path]);
             $result->push($item);
             $item->delete();
         }
 
         return $result;
-
     }
 
     public function listMailTemplates(Request $request, Company $company): LengthAwarePaginator
@@ -754,21 +823,21 @@ class SettingRepository implements SettingRepositoryInterface
     {
 
         $signature = $company->company_signature()->first();
-        
-        if(!empty($input['attachments']) && request()->hasFile('attachments')){
+
+        if (!empty($input['attachments']) && request()->hasFile('attachments')) {
             $file = $input['attachments'];
             $attachmentData = FileHelper::uploadFile(
-            $file,
-            $company->id,
-            'signature',
-            'company',
-            null
-        );
-        $signature->update([
-            'name' => $file->getClientOriginalName(),
-            'url' => $attachmentData['url'],
-            'path' => $attachmentData['path']
-        ]);
+                $file,
+                $company->id,
+                'signature',
+                'company',
+                $signature->path
+            );
+            $signature->update([
+                'name' => $file->getClientOriginalName(),
+                'url' => $attachmentData['url'],
+                'path' => $attachmentData['path']
+            ]);
         }
         $signature->signature_name = $input['signature_name'];
         $signature->mail_signature = $input['mail_signature'];
@@ -833,6 +902,151 @@ Met vriendelijke groet,
         ]);
     }
 
+    public function createDefaultRolePermission(Company $company): bool
+    {
+        $permissionOwner = [
+            'Leads' => [],
+            'Pipeline' => [],
+            'Planning' => ['Agenda', 'Day Planning'],
+            'Sale' => ['Quotation', 'WorkAgreement', 'Invoice', 'Expand', 'Products'],
+            'Project' => ['Project Overview', 'Project Calculator'],
+            'Help' => ['Faq', 'Support', 'Request Idea'],
+            'settings' => [
+                'Company',
+                'Team',
+                'User Overview',
+                'User Invitation Overview',
+                'Role',
+                'Agenda',
+                'Account',
+                'Standard Attachment',
+                'Email Template',
+                'Signature',
+                'Subscription',
+                'Employee Agreement',
+                'Reputation Management',
+                'Webhooks',
+            ],
+        ];
+
+        $adminModules = [
+            'leads',
+            'pipeline',
+            'planning.agenda',
+            'planning.day_planning',
+            'sale.quotation',
+            'sale.workagreement',
+            'sale.invoice',
+            'sale.expand',
+            'sale.products',
+            'project.project_overview',
+            'project.project_calculator',
+            'help.faq',
+            'help.support',
+            'help.request_idea',
+            'settings.company',
+            'settings.team',
+            'settings.user_overview',
+            'settings.user_invitation_overview',
+            'settings.role',
+            'settings.agenda',
+            'settings.account',
+            'settings.standard_attachment',
+            'settings.email_template',
+            'settings.signature',
+            'settings.employee_agreement',
+            'settings.reputation_management',
+        ];
+
+        $salesModules = [
+            'leads',
+            'pipeline',
+            'planning.agenda',
+            'planning.day_planning',
+            'sale.quotation',
+            'sale.workagreement',
+            'sale.invoice',
+            'sale.expand',
+            'sale.products',
+            'project.project_overview',
+            'project.project_calculator',
+            'help.faq',
+            'help.support',
+            'help.request_idea',
+            'settings.account',
+        ];
+        $roles = CompanyUserRole::where('company_id', $company->id)->get();
+        foreach ($roles as $role) {
+            // owner dapat semua permission
+            if ($role->name === 'owner') {
+                $allPermissions = Permission::all();
+
+                foreach ($allPermissions as $permission) {
+                    CompanyRolePermission::create([
+                        'id' => (string) Str::uuid(),
+                        'company_user_role_id' => $role->id,
+                        'permission_id' => $permission->id,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
+            // administrator dapat semua permission kecuali
+            if ($role->name === 'administrator') {
+                foreach ($adminModules as $module) {
+                    // Ambil semua permission yang match module + action
+                    $permissions = Permission::where('name', 'like', "{$module}.%")->get();
+
+                    foreach ($permissions as $permission) {
+                        // Cek apakah sudah ada agar tidak duplicate
+                        $exists = CompanyRolePermission::where('company_user_role_id', $role->id)
+                            ->where('permission_id', $permission->id)
+                            ->exists();
+
+                        if (! $exists) {
+                            CompanyRolePermission::create([
+                                'id' => (string) Str::uuid(),
+                                'company_user_role_id' => $role->id,
+                                'permission_id' => $permission->id,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            // sales dapat permission terbatas
+            if ($role->name === 'sales') {
+                foreach ($salesModules as $module) {
+                    // Ambil semua permission dari module, tapi exclude delete
+                    $permissions = Permission::where('name', 'like', "{$module}.%")
+                        ->where('name', 'not like', "%.delete")
+                        ->get();
+
+                    foreach ($permissions as $permission) {
+                        $exists = CompanyRolePermission::where('company_user_role_id', $role->id)
+                            ->where('permission_id', $permission->id)
+                            ->exists();
+
+                        if (! $exists) {
+                            CompanyRolePermission::create([
+                                'id' => (string) Str::uuid(),
+                                'company_user_role_id' => $role->id,
+                                'permission_id' => $permission->id,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                    }
+                }
+            }
+        };
+
+        return true;
+    }
+
     public function createDefaultWorkAgreement(Company $company): WorkAgreement
     {
         $WorkAgreement = WorkAgreement::create([
@@ -888,6 +1102,214 @@ Met vriendelijke groet,
         return $WorkAgreement;
     }
 
+    public function createDefaultPipelineCard(Company $company)
+    {
+        $pipelines = [
+            [
+                'company_id' => $company->id,
+                'color' => '#3b82f6',
+                'title' => 'Still to call',
+                'subject' => 'Still to call',
+                'send_email_automatic' => true,
+                'category' => 'new_lead',
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '1x GGH',
+                'subject' => '1x GGH',
+                'send_email_automatic' => true,
+                'category' => 'new_lead',
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '2x GGH',
+                'subject' => '2x GGH',
+                'send_email_automatic' => true,
+                'category' => 'new_lead',
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '3x GGH',
+                'subject' => '3x GGH',
+                'send_email_automatic' => true,
+                'category' => 'new_lead',
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '4x GGH',
+                'subject' => '4x GGH',
+                'send_email_automatic' => true,
+                'category' => 'new_lead',
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '5x GGH',
+                'subject' => '5x GGH',
+                'send_email_automatic' => true,
+                'category' => 'new_lead',
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => '6x GGH',
+                'subject' => '6x GGH',
+                'send_email_automatic' => true,
+                'category' => 'new_lead',
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => 'Planned',
+                'subject' => 'Planned',
+                'send_email_automatic' => true,
+                'category' => 'new_lead',
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+            [
+                'company_id' => $company->id,
+                'color' => '#f59e0b',
+                'title' => 'Cancelled',
+                'subject' => 'Cancelled',
+                'send_email_automatic' => true,
+                'category' => 'new_lead',
+                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+            ],
+
+        ];
+
+        $categories = [
+            'new_lead' => [
+                ...$pipelines,
+            ],
+            'callback_list' => [
+                ...$pipelines,
+            ],
+            'follow_up_quote' => [
+                [
+                    'title' => 'Still to call',
+                    'subject' => 'Still to call',
+                    'color' => '#3b82f6',
+                    'mail_template' => 'Beste [Naam],<br><br>Wij nemen binnenkort contact met u op om uw offerte verder te bespreken.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Re sent',
+                    'subject' => 'Re sent',
+                    'color' => '#10b981',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw offerte is opnieuw verzonden. Gelieve deze te bekijken en ons te laten weten of alles in orde is.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Negotiation',
+                    'subject' => 'Negotiation',
+                    'color' => '#f59e0b',
+                    'mail_template' => 'Beste [Naam],<br><br>We bevinden ons momenteel in de onderhandelingsfase met betrekking tot uw offerte.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Accepted',
+                    'subject' => 'Accepted',
+                    'color' => '#22c55e',
+                    'mail_template' => 'Beste [Naam],<br><br>Bedankt! Uw offerte is geaccepteerd. We nemen spoedig contact met u op voor de volgende stappen.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Lost',
+                    'subject' => 'Lost',
+                    'color' => '#ef4444',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw offerte is helaas niet geaccepteerd. Mocht u nog vragen hebben of een nieuwe offerte willen ontvangen, laat het ons gerust weten.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+            ],
+
+            'follow_up_invoice' => [
+                [
+                    'title' => 'Still to call',
+                    'subject' => 'Still to call',
+                    'color' => '#3b82f6',
+                    'mail_template' => 'Beste [Naam],<br><br>We nemen binnenkort contact met u op over de openstaande factuur.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Payment Credited',
+                    'subject' => 'Payment Credited',
+                    'color' => '#10b981',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw betaling is ontvangen. Hartelijk dank voor de snelle afhandeling.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Refuses to pay',
+                    'subject' => 'Refuses to pay',
+                    'color' => '#ef4444',
+                    'mail_template' => 'Beste [Naam],<br><br>We hebben begrepen dat u de betaling niet wilt uitvoeren. Mocht er iets mis zijn, neem dan gerust contact met ons op om dit te bespreken.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Pay appointment',
+                    'subject' => 'Pay appointment',
+                    'color' => '#f59e0b',
+                    'mail_template' => 'Beste [Naam],<br><br>We hebben een betalingsafspraak ingepland. Dank voor uw medewerking.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Paid',
+                    'subject' => 'Paid',
+                    'color' => '#22c55e',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw factuur is volledig betaald. Bedankt voor uw betaling!<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+            ],
+
+            'guaranteed_schedule' => [
+                [
+                    'title' => 'In te plannen',
+                    'subject' => 'In te plannen',
+                    'color' => '#3b82f6',
+                    'mail_template' => 'Beste [Naam],<br><br>We zullen binnenkort contact met u opnemen om een afspraak in te plannen voor uw garantieaanvraag.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Called',
+                    'subject' => 'Called',
+                    'color' => '#10b981',
+                    'mail_template' => 'Beste [Naam],<br><br>We hebben telefonisch contact met u opgenomen in verband met uw garantieaanvraag.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Scheduled',
+                    'subject' => 'Scheduled',
+                    'color' => '#f59e0b',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw afspraak voor de garantie is ingepland. We zien u graag op de afgesproken datum.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Not resolved',
+                    'subject' => 'Not resolved',
+                    'color' => '#ef4444',
+                    'mail_template' => 'Beste [Naam],<br><br>Helaas is het probleem nog niet opgelost. We nemen opnieuw contact met u op om dit te verhelpen.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Solved',
+                    'subject' => 'Solved',
+                    'color' => '#22c55e',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw garantieprobleem is succesvol opgelost. Bedankt voor uw geduld en vertrouwen.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+            ],
+        ];
+        foreach ($categories as $category => $cards) {
+            foreach ($cards as $card) {
+                PipelineCard::create([
+                    'company_id' => $company->id,
+                    'color' => $card['color'],
+                    'title' => $card['title'],
+                    'subject' => $card['subject'],
+                    'send_email_automatic' => true,
+                    'category' => $category,
+                    'mail_template' => $card['mail_template'],
+                ]);
+            }
+        }
+    }
+
     public function listReputation(Company $company): CompanyReputation
     {
         return $company->company_reputation()->first();
@@ -901,4 +1323,151 @@ Met vriendelijke groet,
         return $companyReputation;
     }
 
+    public function listPermissions(): Collection
+    {
+        $auth = Auth::user();
+        $company = $auth->mainCompany();
+        $packageItem = $company->package_items()->first();
+        if ($packageItem) {
+            return $packageItem->package->features()->get();
+        }
+        return collect();
+        // return $company->package_items()->first()->package->features()->get();
+    }
+
+    public function listCompanyRolePermissions(): Collection
+    {
+        return Permission::all();
+    }
+
+    public function listRolePermission(): Collection
+    {
+        $auth = Auth::user();
+        $company = $auth->mainCompany();
+
+        $query = CompanyUserRole::query()
+            ->where('company_id', $company->id)
+            ->with('permissions.permission')
+            ->get();
+
+        return $query;
+    }
+
+    public function updateRolePermission($request): bool
+    {
+        $role = CompanyRolePermission::where('company_user_role_id', $request['role_id'])->where('permission_id', $request['permission_id'])->first();
+
+        if ($role) {
+            $role->delete();
+            return false;
+        }
+
+        $role = new CompanyRolePermission();
+        $role->company_user_role_id = $request['role_id'];
+        $role->permission_id = $request['permission_id'];
+        $role->save();
+        return true;
+    }
+
+    public function listUserRolePermissions(): Collection
+    {
+        $auth = Auth::user();
+        $role = $auth->company_user->company_user_role;
+
+        // Ambil semua permission, misalnya: ["leads.create", "planning.agenda.read", ...]
+        $permissions = $role?->permissions()->with('permission')->get()->pluck('permission.name')->toArray() ?? [];
+
+        // Helper: build actions (create, read, update, delete)
+        $buildActions = function (string $prefix, array $allPermissions): array {
+            $actions = ['create', 'read', 'update', 'delete'];
+            $result = [];
+            foreach ($actions as $act) {
+                $key = $prefix . '.' . $act;
+                $result[$act] = in_array($key, $allPermissions);
+            }
+            return $result;
+        };
+
+        $resultPermissions = [];
+
+        foreach ($permissions as $perm) {
+            $parts = explode('.', $perm);
+
+            if (count($parts) === 2) {
+                // parent tanpa child (contoh: "leads.create")
+                [$module, $action] = $parts;
+
+                if (!isset($resultPermissions[$module])) {
+                    $resultPermissions[$module] = $buildActions($module, $permissions);
+                }
+            } elseif (count($parts) === 3) {
+                // parent dengan child (contoh: "planning.agenda.create")
+                [$parent, $child, $action] = $parts;
+
+                if (!isset($resultPermissions[$parent])) {
+                    $resultPermissions[$parent] = [];
+                }
+
+                if (!isset($resultPermissions[$parent][$child])) {
+                    $resultPermissions[$parent][$child] = $buildActions("$parent.$child", $permissions);
+                }
+            }
+        }
+
+        return collect([
+            'role' => $role->name,
+            'permissions' => $resultPermissions,
+        ]);
+    }
+
+    public function listWebhook($company, $request): LengthAwarePaginator
+    {
+        $search  = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
+
+        $query =  Webhook::where('company_id', $company->id)
+            ->with('company')
+            ->search($search)
+            ->filter($filters);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+        return $query->paginate($perPage);
+    }
+
+    public function storeWebhook($company, $request): Webhook
+    {
+        $request['company_id'] = $company->id;
+        return Webhook::create($request);
+    }
+
+    public function updateWebhook($company, $webhook, $request): Webhook
+    {
+        $webhook = $this->getWebhookByIds([$webhook->id])->first();
+        $webhook->update($request);
+        return $webhook;
+    }
+
+    public function destroyWebhook(Webhook $webhook, bool $force = false): Webhook
+    {
+        if ($force && $webhook->trashed()) {
+            $webhook->forceDelete();
+        } else {
+            $webhook->delete();
+        }
+
+        return $webhook;
+    }
+
+    public function getWebhookByIds(array $ids): Collection
+    {
+        return Webhook::withTrashed()
+            ->whereIn('id', $ids)
+            ->get();
+    }
 }

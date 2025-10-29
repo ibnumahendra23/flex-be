@@ -13,10 +13,11 @@ interface CalculatorRepositoryInterface
 
     public function getCalculatorByIds(array $ids): Collection;
 
+    public function showCalculator(Calculator $calculator): Calculator;
+
     public function storeCalculator($request): Calculator;
 
     public function destroyCalculator(Calculator $calculator, bool $force = false): Calculator;
 
     public function updateCalculator($calculator, $request): Calculator;
-    
 }

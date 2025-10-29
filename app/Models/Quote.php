@@ -38,7 +38,9 @@ class Quote extends Model
         'revised_at',
         'customer_signature',
         'reject_reason',
-        'pipeline_id'
+        'pipeline_id',
+        'created_by',
+        'expiration_date'
     ];
 
     protected $casts = [
@@ -335,23 +337,24 @@ class Quote extends Model
                 continue;
             }
 
-            // switch ($field) {
-            // case 'planned_start_date':
-            //     $query->whereDate('planned_start_date', $value);
-            //     break;
+            switch ($field) {
+                case 'planned_start_date':
+                    $query->whereDate('planned_start_date', $value);
+                    break;
 
-            // if you later need a date-range filter:
-            // case 'start_date':
-            // case 'end_date':
-            //     // parse & apply date filters here
-            //     break;
 
-            // default:
-            // only apply if the column actually exists
-            if (Schema::hasColumn($this->getTable(), $field)) {
-                $query->where($field, $value);
+                    // if you later need a date-range filter:
+                    // case 'start_date':
+                    // case 'end_date':
+                    //     // parse & apply date filters here
+                    //     break;
+
+                    // default:
+                    // only apply if the column actually exists
+                    if (Schema::hasColumn($this->getTable(), $field)) {
+                        $query->where($field, $value);
+                    }
             }
-            // }
         }
 
         return $query;

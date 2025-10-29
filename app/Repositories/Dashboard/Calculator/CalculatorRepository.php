@@ -4,6 +4,8 @@ namespace App\Repositories\Dashboard\Calculator;
 
 
 use App\Models\Calculator;
+use App\Models\CalculatorMaterial;
+use App\Models\CalculatorReceipt;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -12,10 +14,11 @@ use Illuminate\Support\Facades\DB;
 
 class CalculatorRepository implements CalculatorRepositoryInterface
 {
+    // =================================== Calculator ===================================\\
     public function listCalculators(Request $request): LengthAwarePaginator
     {
         $search  = $request->input('search');
-        $lead  = $request->input('lead');
+        // $lead  = $request->input('lead');
         $perPage = $request->input('per_page', 10);
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
@@ -40,22 +43,27 @@ class CalculatorRepository implements CalculatorRepositoryInterface
             $user = Auth::user();
             $mainCompany = $user->mainCompany();
             $request['company_id'] = $mainCompany->id;
-    
+
             $calculator = Calculator::create($request->all());
-    
+
             if ($request->has('materials')) {
                 $calculator->materials()->createMany($request->input('materials'));
             }
-    
+
             if ($request->has('material_rates')) {
                 $calculator->materialRates()->createMany($request->input('material_rates'));
             }
-    
+
             if ($request->has('others')) {
                 $calculator->others()->createMany($request->input('others'));
             }
             return $calculator;
         });
+    }
+
+    public function showCalculator(Calculator $calculator): Calculator
+    {
+        return $calculator;
     }
 
     public function updateCalculator($calculator, $request): Calculator
@@ -103,8 +111,8 @@ class CalculatorRepository implements CalculatorRepositoryInterface
     public function getCalculatorByIds(array $ids): Collection
     {
         return Calculator::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroyCalculator(Calculator $calculator, bool $force = false): Calculator

@@ -33,7 +33,8 @@ class ProductController extends Controller
     {
         // $this->authorize('viewAny', CompanyProductCategory::class);
         $res = $this->service->listCategoryProduct($request);
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
@@ -41,7 +42,8 @@ class ProductController extends Controller
     public function storeCategoryProduct(StoreCategoryProductRequest $request): JsonResponse
     {
         $res = $this->service->storeCategoryProduct($request->validated());
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'store')
         );
     }
@@ -49,7 +51,8 @@ class ProductController extends Controller
     public function updateCategoryProduct(StoreCategoryProductRequest $request, CompanyProductCategory $data): JsonResponse
     {
         $res = $this->service->updateCategoryProduct($data, $request->validated());
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'update')
         );
     }
@@ -60,7 +63,8 @@ class ProductController extends Controller
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyCategoryProduct($id, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy')
         );
     }
@@ -68,44 +72,52 @@ class ProductController extends Controller
     //----------------- Product Management -----------------//
     public function listProduct(Request $request)
     {
-        // $this->authorize('viewAny', CompanyProduct::class);
+        $this->authorize('view', CompanyProduct::class);
         $res = $this->service->listProduct($request);
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'index')
         );
     }
     public function storeProduct(StoreProductRequest $request): JsonResponse
     {
+        $this->authorize('create', CompanyProduct::class);
         $res = $this->service->storeProduct($request->validated());
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'store')
         );
     }
 
     public function updateProduct(StoreProductRequest $request, CompanyProduct $data): JsonResponse
     {
+        $this->authorize('update', CompanyProduct::class);
         $res = $this->service->updateProduct($data, $request->validated());
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'update')
         );
     }
 
     public function destroyProduct(DeleteMultipleRequest $request): JsonResponse
     {
+        $this->authorize('delete', CompanyProduct::class);
         $id = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyProduct($id, $force);
 
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'destroy')
         );
     }
 
     public function showProduct(CompanyProduct $data): JsonResponse
     {
-        // $this->authorize('view', $data);
+        $this->authorize('view', CompanyProduct::class);
         $res = $this->service->showProduct($data);
-        return ResponseHelper::success($res,
+        return ResponseHelper::success(
+            $res,
             ModuleLangHelper::get($this->moduleName, 'show')
         );
     }

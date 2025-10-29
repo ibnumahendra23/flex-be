@@ -5,6 +5,28 @@ declare(strict_types=1);
 
 return [
     'welcome' => 'Welkom bij onze applicatie!',
+    'welcome_user' => [
+        'subject' => 'Welkom bij :app, :name!',
+        'title' => 'Fijn dat je er bent, :name!',
+        'intro' => 'Hallo :name, bedankt dat je je hebt aangemeld bij :app. Je omgeving staat klaar en is gekoppeld aan :email zodat je meteen kunt starten.',
+        'verification_label' => 'Verificatiecode:',
+        'verification_value' => ':code',
+        'verification_note' => 'Gebruik deze code om je e-mailadres te bevestigen en alle functies vrij te spelen.',
+        'action' => 'Open mijn dashboard',
+        'cta_description' => 'Log nu in om je ervaring te personaliseren en je bedrijfsprofiel af te ronden.',
+        'support_prompt' => 'Hulp nodig? Mail ons via :email of bel ons op :phone.',
+        'support_prompt_email_only' => 'Hulp nodig? Mail ons via :email.',
+        'signoff' => 'Hartelijke groet,',
+        'team' => 'Het :app-team',
+    ],
+    'footer' => [
+        'visit_us' => 'Bezoek ons',
+        'privacy_policy' => 'Privacyverklaring',
+        'terms_of_use' => 'Gebruiksvoorwaarden',
+        'rights_reserved' => 'Alle rechten voorbehouden.',
+        'no_longer_want' => 'Wil je deze e-mails niet meer ontvangen?',
+        'unsubscribe' => 'Afmelden',
+    ],
     'password_reset' => [
         'subject' => 'Wachtwoord reset aanvraag',
         'hello' => 'Hallo, :name!',
@@ -34,4 +56,7 @@ return [
         'ignore_if_not_you' => 'Als je deze uitnodiging niet verwachtte, kun je deze e-mail veilig negeren.',
     ],
     'reserved' => 'Alle rechten voorbehouden.',
+    'subscription' => [
+        'unpaid_reminder_subject' => 'Onbetaalde abonnementherinnering',
+    ],
 ];

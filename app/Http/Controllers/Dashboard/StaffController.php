@@ -30,8 +30,9 @@ class StaffController extends Controller
     // ===================================== Request Features =====================================\\
     public function listRequestFeatures(Request $request): JsonResponse
     {
+        $this->authorize('view', RequestFeature::class);
         $res = $this->service->listRequestFeatures($request);
-        
+
         return ResponseHelper::success(
             paginate_with_resource(RequestFeatureResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'list')
@@ -39,6 +40,7 @@ class StaffController extends Controller
     }
     public function storeRequestFeature(StoreRequestFeatureRequest $request): JsonResponse
     {
+        $this->authorize('create', RequestFeature::class);
         $res = $this->service->storeRequestFeature($request->validated());
         return ResponseHelper::success(new RequestFeatureResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
@@ -53,6 +55,7 @@ class StaffController extends Controller
 
     public function showRequestFeature(RequestFeature $data): JsonResponse
     {
+        $this->authorize('view', RequestFeature::class);
         $res = $this->service->showRequestFeature($data);
         return ResponseHelper::success(new RequestFeatureResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
@@ -62,6 +65,7 @@ class StaffController extends Controller
      */
     public function updateRequestFeature(RequestFeature $data, StoreRequestFeatureRequest $request): JsonResponse
     {
+        $this->authorize('update', RequestFeature::class);
         $res = $this->service->updateRequestFeature($data, $request->validated());
         return ResponseHelper::success(new RequestFeatureResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
@@ -71,6 +75,7 @@ class StaffController extends Controller
      */
     public function updateStatusRequestFeature(RequestFeature $data, Request $request): JsonResponse
     {
+        $this->authorize('update', RequestFeature::class);
         $request->validate([
             'status' => ['required', Rule::in(FeatureStatusEnum::values())],
         ]);
@@ -80,6 +85,7 @@ class StaffController extends Controller
 
     public function destroyRequestFeature(DeleteMultipleRequest $request): JsonResponse
     {
+        $this->authorize('delete', RequestFeature::class);
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroyRequestFeature($ids, $force);
@@ -89,7 +95,7 @@ class StaffController extends Controller
     public function listRequestFeatureComments(RequestFeature $data, Request $request): JsonResponse
     {
         $res = $this->service->listRequestFeatureComments($data, $request);
-        
+
         return ResponseHelper::success(
             paginate_with_resource(RequestFeatureCommentResource::class, $res),
             ModuleLangHelper::get($this->moduleName, 'comment')

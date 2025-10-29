@@ -5,6 +5,28 @@ declare(strict_types=1);
 
 return [
     'welcome' => 'Welcome to our application!',
+    'welcome_user' => [
+        'subject' => 'Welcome to :app, :name!',
+        'title' => 'Welcome aboard, :name!',
+        'intro' => 'Hello :name, thanks for joining :app. Your workspace is ready, and we have linked it to :email so you can jump straight in.',
+        'verification_label' => 'Verification code:',
+        'verification_value' => ':code',
+        'verification_note' => 'Use this code to verify your email and unlock every feature.',
+        'action' => 'Open my dashboard',
+        'cta_description' => 'Log in now to personalise your experience and complete your company profile.',
+        'support_prompt' => 'Need a hand? Email us at :email or call us at :phone.',
+        'support_prompt_email_only' => 'Need a hand? Email us at :email.',
+        'signoff' => 'Warm regards,',
+        'team' => 'The :app Team',
+    ],
+    'footer' => [
+        'visit_us' => 'Visit Us',
+        'privacy_policy' => 'Privacy Policy',
+        'terms_of_use' => 'Terms of Use',
+        'rights_reserved' => 'All Rights Reserved.',
+        'no_longer_want' => 'No longer want to receive these emails?',
+        'unsubscribe' => 'Unsubscribe',
+    ],
     'password_reset' => [
         'subject' => 'Password Reset Request',
         'hello' => 'Hello, :name!',
@@ -34,5 +56,8 @@ return [
         'outro' => 'Best regards, :app',
         'ignore_if_not_you' => 'If you did not expect this invitation, you can safely ignore this email.',
     ],
-    'reserved' => 'All rights reserved.'
+    'reserved' => 'All rights reserved.',
+    'subscription' => [
+        'unpaid_reminder_subject' => 'Unpaid Subscription Reminder',
+    ],
 ];

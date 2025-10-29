@@ -67,7 +67,7 @@ class QuoteController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        // $this->authorize('viewAny', Quote::class);
+        $this->authorize('view', Quote::class);
 
         $res = $this->service->index($request);
 
@@ -106,7 +106,7 @@ class QuoteController extends Controller
      */
     public function store(StoreQuoteRequest $request): JsonResponse
     {
-        // $this->authorize('create', Quote::class);
+        $this->authorize('create', Quote::class);
         $res = $this->service->store($request->validated());
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'store'));
     }
@@ -137,7 +137,7 @@ class QuoteController extends Controller
      */
     public function show(Quote $quote): JsonResponse
     {
-        // $this->authorize('view', $quote);
+        $this->authorize('view', Quote::class);
         $res = $this->service->show($quote);
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'show'));
     }
@@ -172,7 +172,7 @@ class QuoteController extends Controller
      */
     public function update(Quote $quote, UpdateQuoteRequest $request): JsonResponse
     {
-        // $this->authorize('update', $quote);
+        $this->authorize('update', Quote::class);
         $res = $this->service->update($quote, $request->validated());
         return ResponseHelper::success(new QuoteResource($res), ModuleLangHelper::get($this->moduleName, 'update'));
     }
@@ -203,7 +203,7 @@ class QuoteController extends Controller
      */
     public function destroy(DeleteMultipleRequest $request): JsonResponse
     {
-        // $this->authorize('delete', $quote);
+        $this->authorize('delete', Quote::class);
         $ids = $request->validated('ids');
         $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
         $res = $this->service->destroy($ids, $force);
@@ -312,7 +312,7 @@ class QuoteController extends Controller
      */
     public function convertToInvoice(Quote $quote): JsonResponse
     {
-        $this->authorize('convertToInvoice', $quote);
+        // $this->authorize('convertToInvoice', $quote);
 
         if ($quote->status !== QuoteStatusEnum::ACCEPTED) {
             return ResponseHelper::error(

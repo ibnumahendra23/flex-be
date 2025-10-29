@@ -2,8 +2,6 @@
 
 namespace App\Http\Requests\Dashboard\Calculator;
 
-use App\Enums\AgreementStatusEnum;
-use App\Enums\AgreementPaymentMethodEnum;
 use App\Enums\CalculatorTypeEnum;
 use App\Http\Requests\BaseRequest;
 use Illuminate\Validation\Rule;

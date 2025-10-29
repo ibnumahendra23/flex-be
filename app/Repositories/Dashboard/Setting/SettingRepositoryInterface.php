@@ -19,6 +19,9 @@ use App\Models\CompanyAgendaColor;
 use App\Models\CompanyMailTemplate;
 use App\Models\CompanyReputation;
 use App\Models\CompanySignature;
+use App\Models\Feature;
+use App\Models\Permission;
+use App\Models\Webhook;
 use App\Models\WorkAgreement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -41,17 +44,27 @@ interface SettingRepositoryInterface
 
     public function inviteEmployee(Company $company, User $user, array $input, array $validWorkDays): CompanyInvitation;
     public function listEmployeeInvitation(Request $request, Company $company): LengthAwarePaginator;
-    public function cancelEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
-    public function resendEmployeeInvitation(CompanyInvitation $data):CompanyInvitation;
-    
+    public function cancelEmployeeInvitation(CompanyInvitation $data): CompanyInvitation;
+    public function resendEmployeeInvitation(CompanyInvitation $data): CompanyInvitation;
+
     public function listEmployee(Request $request, Company $data): LengthAwarePaginator;
     public function showEmployee(CompanyUser $data): CompanyUser;
     public function updateEmployee(CompanyUser $data, array $input): CompanyUser;
     public function updateEmployeeStatus(CompanyUser $data, array $input): CompanyUser;
-    
-    
-    public function listWorkDayEmployee(Request $request):LengthAwarePaginator;
-    public function listRoleEmployee(Request $request, Company $data):LengthAwarePaginator;
+    public function destroyEmployee(CompanyUser $companyUser, bool $force = false): CompanyUser;
+    public function getCompanyUserByIds(array $ids): Collection;
+
+
+    public function listWorkDayEmployee(Request $request): LengthAwarePaginator;
+    public function listRoleEmployee(Request $request, Company $data): LengthAwarePaginator;
+    public function storeRoleEmployee(array $request): CompanyUserRole;
+    public function updateRoleEmployee($data, array $request): CompanyUserRole;
+    public function destroyRoleEmployee(CompanyUserRole $role): CompanyUserRole;
+    public function getCompanyRoleByIds(array $ids): Collection;
+
+    public function listCompanyRolePermissions(): Collection;
+    public function listRolePermission(): Collection;
+    public function updateRolePermission($request): bool;
 
     public function listCompanyAgenda(Request $request, Company $data): LengthAwarePaginator;
     public function storeCompanyAgenda(Company $data, array $input): Collection;
@@ -59,9 +72,10 @@ interface SettingRepositoryInterface
     public function createDefaultAgendaColor(Company $company): Collection;
     public function listCompanyAgendaColor(Request $request, Company $company): LengthAwarePaginator;
     public function updateCompanyAgendaColor(Company $company, array $input): LengthAwarePaginator;
-    
+
 
     public function assignDefaultRoleToCompanyUser(Company $data): Company;
+    public function createDefaultRolePermission(Company $company): bool;
 
     public function showCompanyWorkAgreements(Company $company): WorkAgreement;
     public function updateCompanyWorkAgreements(WorkAgreement $workAgreement, array $input): WorkAgreement;
@@ -83,4 +97,16 @@ interface SettingRepositoryInterface
 
     public function listReputation(Company $company): CompanyReputation;
     public function updateReputation(Company $company, array $input): CompanyReputation;
+
+    public function listPermissions(): Collection;
+    public function listUserRolePermissions(): Collection;
+
+
+    public function listWebhook($company, $request): LengthAwarePaginator;
+    public function storeWebhook($company, $request): Webhook;
+    public function updateWebhook($company, $webhook, $request): Webhook;
+    public function destroyWebhook(Webhook $webhook, bool $force = false): Webhook;
+    public function getWebhookByIds(array $ids): Collection;
+
+    public function createDefaultPipelineCard(Company $company);
 }

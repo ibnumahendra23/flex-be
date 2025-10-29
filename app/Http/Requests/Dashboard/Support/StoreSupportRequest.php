@@ -25,7 +25,6 @@ class StoreSupportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'lead_id' => ['nullable', 'exists:leads,id'],
             'subject' => ['required', 'string', 'max:1000'],
             'message' => ['required', 'string'],
             'category' => ['required', Rule::in(SupportCategoryEnum::values())],

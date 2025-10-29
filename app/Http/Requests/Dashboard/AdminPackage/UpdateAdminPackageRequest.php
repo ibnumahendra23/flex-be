@@ -28,10 +28,10 @@ class UpdateAdminPackageRequest extends BaseRequest
             'packages.*.items'               => 'required|array|min:1',
             'packages.*.items.*.item_id'     => 'required|uuid',
             'packages.*.items.*.data'        => 'required|array',
-            'packages.*.items.*.data.unit_amount'       => 'required|integer|min:0',
+            'packages.*.items.*.data.unit_amount'       => 'required|numeric|min:0',
             'packages.*.items.*.data.trial_period'      => 'nullable|integer|min:0',
             'packages.*.items.*.data.discount_amount'   => 'nullable|integer|min:0',
-            'packages.*.items.*.data.discount_valid_at' => 'nullable|integer|min:0',
+            'packages.*.items.*.data.discount_valid_at' => 'nullable|string',
         ];
     }
 }

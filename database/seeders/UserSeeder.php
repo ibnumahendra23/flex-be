@@ -21,6 +21,7 @@ use App\Models\CompanyReputation;
 use App\Models\CompanyTeam;
 use App\Models\CompanyTeamUser;
 use App\Models\CompanyUser;
+use App\Models\CompanyUserRole;
 use App\Models\Lead;
 use App\Models\PipelineCard;
 use App\Models\Project;
@@ -112,6 +113,10 @@ class UserSeeder extends Seeder
             'is_owner' => true,
             'is_main' => true,
             'joined_at' => now(),
+            'company_user_role_id' => CompanyUserRole::where('company_id', $company->id)
+                ->where('name', 'administrator')
+                ->first()
+                ?->id,
         ]);
 
         $teams = CompanyTeam::where('company_id', $company->id)->get();
@@ -135,19 +140,19 @@ class UserSeeder extends Seeder
         static $projectCounter = 0;
 
         Project::factory()->count(2)->make()->each(function ($project) use ($company, &$projectCounter) {
-        $projectCounter++;
-        $year = date('Y');
-        $projectNumber = "PRJ-{$year}-" . str_pad($projectCounter, 4, '0', STR_PAD_LEFT);
-        
-        while (Project::where('project_number', $projectNumber)->exists()) {
             $projectCounter++;
+            $year = date('Y');
             $projectNumber = "PRJ-{$year}-" . str_pad($projectCounter, 4, '0', STR_PAD_LEFT);
-        }
-        
-        $project->company_id = $company->id;
-        $project->project_number = $projectNumber;
-        $project->save();
-    });
+
+            while (Project::where('project_number', $projectNumber)->exists()) {
+                $projectCounter++;
+                $projectNumber = "PRJ-{$year}-" . str_pad($projectCounter, 4, '0', STR_PAD_LEFT);
+            }
+
+            $project->company_id = $company->id;
+            $project->project_number = $projectNumber;
+            $project->save();
+        });
 
         $agendas = [
             [
@@ -174,7 +179,7 @@ class UserSeeder extends Seeder
                 'sales_appointment' => '3',
                 'executor_appointment' => '2',
             ]
-            ];
+        ];
         $company->company_agendas()->createMany($agendas);
 
         $agendaColors = [
@@ -204,7 +209,7 @@ class UserSeeder extends Seeder
             ]
         ];
         $categories = [];
-        foreach ($categoryProduct as $value){
+        foreach ($categoryProduct as $value) {
             $created = CompanyProductCategory::create($value);
             $categories[$created->name] = $created->id;
         }
@@ -344,7 +349,7 @@ Met vriendelijke groet,
                 'company_id' => $company->id,
                 'type' => 'quotation',
                 'subject' => 'Offerte [Referentie] - [Bedrijfsnaam]',
- 'content' => 'Beste [Naam],
+                'content' => 'Beste [Naam],
 Hartelijk dank voor uw interesse in onze dienstverlening. In de bijlage vindt u de offerte voor het besproken project.
 
 Mocht u nog vragen hebben over de offerte, dan horen wij dat graag.
@@ -395,69 +400,204 @@ Het team van [Bedrijfsnaam]',
                 'company_id' => $company->id,
                 'color' => '#3b82f6',
                 'title' => 'Still to call',
+                'subject' => 'Still to call',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
                 'title' => '1x GGH',
+                'subject' => '1x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
                 'title' => '2x GGH',
+                'subject' => '2x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
                 'title' => '3x GGH',
+                'subject' => '3x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
                 'title' => '4x GGH',
+                'subject' => '4x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
                 'title' => '5x GGH',
+                'subject' => '5x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
                 'title' => '6x GGH',
+                'subject' => '6x GGH',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
-                'title' => 'Scheduled',
+                'title' => 'Planned',
+                'subject' => 'Planned',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
                 'color' => '#f59e0b',
-                'title' => 'Fallen',
+                'title' => 'Cancelled',
+                'subject' => 'Cancelled',
                 'send_email_automatic' => true,
+                'category' => 'new_lead',
                 'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
             ],
 
         ];
-        foreach ($pipelines as $value) {
-            PipelineCard::create($value);
+
+        $categories = [
+            'new_lead' => [
+                ...$pipelines,
+            ],
+            'callback_list' => [
+                ...$pipelines,
+            ],
+            'follow_up_quote' => [
+                [
+                    'title' => 'Still to call',
+                    'subject' => 'Still to call',
+                    'color' => '#3b82f6',
+                    'mail_template' => 'Beste [Naam],<br><br>Wij nemen binnenkort contact met u op om uw offerte verder te bespreken.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Re sent',
+                    'subject' => 'Re sent',
+                    'color' => '#10b981',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw offerte is opnieuw verzonden. Gelieve deze te bekijken en ons te laten weten of alles in orde is.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Negotiation',
+                    'subject' => 'Negotiation',
+                    'color' => '#f59e0b',
+                    'mail_template' => 'Beste [Naam],<br><br>We bevinden ons momenteel in de onderhandelingsfase met betrekking tot uw offerte.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Accepted',
+                    'subject' => 'Accepted',
+                    'color' => '#22c55e',
+                    'mail_template' => 'Beste [Naam],<br><br>Bedankt! Uw offerte is geaccepteerd. We nemen spoedig contact met u op voor de volgende stappen.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Lost',
+                    'subject' => 'Lost',
+                    'color' => '#ef4444',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw offerte is helaas niet geaccepteerd. Mocht u nog vragen hebben of een nieuwe offerte willen ontvangen, laat het ons gerust weten.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+            ],
+
+            'follow_up_invoice' => [
+                [
+                    'title' => 'Still to call',
+                    'subject' => 'Still to call',
+                    'color' => '#3b82f6',
+                    'mail_template' => 'Beste [Naam],<br><br>We nemen binnenkort contact met u op over de openstaande factuur.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Payment Credited',
+                    'subject' => 'Payment Credited',
+                    'color' => '#10b981',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw betaling is ontvangen. Hartelijk dank voor de snelle afhandeling.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Refuses to pay',
+                    'subject' => 'Refuses to pay',
+                    'color' => '#ef4444',
+                    'mail_template' => 'Beste [Naam],<br><br>We hebben begrepen dat u de betaling niet wilt uitvoeren. Mocht er iets mis zijn, neem dan gerust contact met ons op om dit te bespreken.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Pay appointment',
+                    'subject' => 'Pay appointment',
+                    'color' => '#f59e0b',
+                    'mail_template' => 'Beste [Naam],<br><br>We hebben een betalingsafspraak ingepland. Dank voor uw medewerking.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Paid',
+                    'subject' => 'Paid',
+                    'color' => '#22c55e',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw factuur is volledig betaald. Bedankt voor uw betaling!<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+            ],
+
+            'guaranteed_schedule' => [
+                [
+                    'title' => 'In te plannen',
+                    'subject' => 'In te plannen',
+                    'color' => '#3b82f6',
+                    'mail_template' => 'Beste [Naam],<br><br>We zullen binnenkort contact met u opnemen om een afspraak in te plannen voor uw garantieaanvraag.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Called',
+                    'subject' => 'Called',
+                    'color' => '#10b981',
+                    'mail_template' => 'Beste [Naam],<br><br>We hebben telefonisch contact met u opgenomen in verband met uw garantieaanvraag.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Scheduled',
+                    'subject' => 'Scheduled',
+                    'color' => '#f59e0b',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw afspraak voor de garantie is ingepland. We zien u graag op de afgesproken datum.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Not resolved',
+                    'subject' => 'Not resolved',
+                    'color' => '#ef4444',
+                    'mail_template' => 'Beste [Naam],<br><br>Helaas is het probleem nog niet opgelost. We nemen opnieuw contact met u op om dit te verhelpen.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+                [
+                    'title' => 'Solved',
+                    'subject' => 'Solved',
+                    'color' => '#22c55e',
+                    'mail_template' => 'Beste [Naam],<br><br>Uw garantieprobleem is succesvol opgelost. Bedankt voor uw geduld en vertrouwen.<br><br>Met vriendelijke groet,<br>Uw team',
+                ],
+            ],
+        ];
+        foreach ($categories as $category => $cards) {
+            foreach ($cards as $card) {
+                PipelineCard::create([
+                    'company_id' => $company->id,
+                    'color' => $card['color'],
+                    'title' => $card['title'],
+                    'subject' => $card['subject'],
+                    'send_email_automatic' => true,
+                    'category' => $category,
+                    'mail_template' => $card['mail_template'],
+                ]);
+            }
         }
 
         CompanyReputation::create([
@@ -474,4 +614,3 @@ Met vriendelijke groet,
         ]);
     }
 }
-

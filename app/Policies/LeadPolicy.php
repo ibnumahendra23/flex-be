@@ -15,19 +15,15 @@ class LeadPolicy
      */
     public function viewAny(User $user): bool
     {
-        // Implement your logic here (e.g., check role or permission)
-        // return $user->hasPermission('lead.viewAny');
-        return true;
+        return $user->hasPermission('lead.read');
     }
 
     /**
-     * Determine whether the user can view the lead.
+     * Determine whether the user can view the leads.
      */
-    public function view(User $user, Lead $lead): bool
+    public function view(User $user): bool
     {
-        // Allow if user owns the lead or has permission
-        // return $user->id === $lead->user_id || $user->hasPermission('lead.view');
-        return true;
+        return $user->hasPermission('lead.read');
     }
 
     /**
@@ -35,43 +31,22 @@ class LeadPolicy
      */
     public function create(User $user): bool
     {
-        // return $user->hasPermission('lead.create');
-        return true;
+        return $user->hasPermission('lead.create');
     }
 
     /**
-     * Determine whether the user can update the lead.
+     * Determine whether the user can update the leads.
      */
-    public function update(User $user, Lead $lead): bool
+    public function update(User $user): bool
     {
-        // return $user->id === $lead->user_id || $user->hasPermission('lead.update');
-        return true;
+        return $user->hasPermission('lead.update');
     }
 
     /**
-     * Determine whether the user can delete the lead.
+     * Determine whether the user can delete the leads.
      */
-    public function delete(User $user, Lead $lead): bool
+    public function delete(User $user): bool
     {
-        // return $user->id === $lead->user_id || $user->hasPermission('lead.delete');
-        return true;
-    }
-
-    /**
-     * Determine whether the user can delete multiple leads.
-     */
-    public function destroy(User $user): bool
-    {
-        // return $user->hasPermission('lead.destroy');
-        return true;
-    }
-
-    /**
-     * Determine whether the user can force delete the lead.
-     */
-    public function forceDelete(User $user, Lead $lead): bool
-    {
-        // return $user->hasPermission('lead.forceDelete');
-        return true;
+        return $user->hasPermission('lead.delete');
     }
 }

@@ -6,6 +6,7 @@ enum CompanyRoleEnum: string
 {
     case Sales = 'sales';
     case Administrator = 'administrator';
+    case Owner = 'owner';
 
     public static function values(): array
     {
@@ -17,6 +18,7 @@ enum CompanyRoleEnum: string
         return match ($this) {
             self::Sales => 'Sales',
             self::Administrator => 'Administrator',
+            self::Owner => 'Owner',
         };
     }
 }

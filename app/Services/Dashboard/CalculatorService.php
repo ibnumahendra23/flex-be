@@ -4,6 +4,8 @@ namespace App\Services\Dashboard;
 
 use App\Exceptions\TranslatableException;
 use App\Models\Calculator;
+use App\Models\CalculatorMaterial;
+use App\Models\CalculatorReceipt;
 use App\Repositories\Dashboard\Calculator\CalculatorRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -16,20 +18,20 @@ class CalculatorService
         protected CalculatorRepositoryInterface $repository
     ) {}
 
+    // =================================== Calculator ===================================\\
     public function listCalculators(Request $request): LengthAwarePaginator
     {
         return $this->repository->listCalculators($request);
     }
 
-    public function showCalculator($calculator): Collection
+    public function showCalculator($calculator): Calculator
     {
-        return $this->repository->getCalculatorByIds([$calculator->id]);
+        return $this->repository->showCalculator($calculator);
     }
 
     public function tabsCalculator($calculator, $request): LengthAwarePaginator
     {
         $tabs = $request->query('tab', 'materials');
-        $perPage = $request->input('per_page', 10);
         $calculator = $this->repository->getCalculatorByIds([$calculator->id]);
         if (!$calculator) {
             throw new TranslatableException(
@@ -40,10 +42,10 @@ class CalculatorService
         }
 
         return match ($tabs) {
-            'materials' => $calculator->first()->materials()->paginate($perPage),
-            'material_rates' => $calculator->first()->materialRates()->paginate($perPage),
-            'others' => $calculator->first()->others()->paginate($perPage),
-            default => $calculator->first()->materials()->paginate($perPage),
+            'materials' => $calculator->first()->materials()->paginate(10),
+            'material_rates' => $calculator->first()->materialRates()->paginate(10),
+            'others' => $calculator->first()->others()->paginate(10),
+            default => $calculator->first()->materials()->paginate(10),
         };
     }
 

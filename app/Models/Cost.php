@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 class Cost extends Model
 {
     use HasUuids, SoftDeletes;
-    
+
     protected $fillable = [
         'company_id',
         'project_id',
@@ -70,8 +70,12 @@ class Cost extends Model
             if (is_array($value) && count($value) === 2 && $value[0] && $value[1]) {
                 $query->whereBetween($field, [$value[0], $value[1]]);
             } else {
-                // Default: where biasa
-                $query->where($field, $value);
+                if ($field == 'created_at') {
+                    $query->whereDate('created_at', '2025-10-21');
+                } else {
+                    // Default: where biasa
+                    $query->where($field, $value);
+                }
             }
         }
 
@@ -89,15 +93,15 @@ class Cost extends Model
         return $query->where(function (Builder $q) use ($search) {
             $q->where(function ($q) use ($search) {
                 $q->Where('description', 'like', "%{$search}%")
-                  ->orWhere('notes', 'like', "%{$search}%")
-                  ->orWhere('type', 'like', "%{$search}%")
-                  ->orWhere('amount', 'like', "%{$search}%")
-                  ->orWhere('total_amount', 'like', "%{$search}%")
-                  ->orWhere('status', 'like', "%{$search}%")
-                  ->orWhereHas('project', function ($leadQuery) use ($search) {
-                      $leadQuery->where('name', 'like', "%{$search}%")
-                               ->orWhere('status', 'like', "%{$search}%");
-                  });
+                    ->orWhere('notes', 'like', "%{$search}%")
+                    ->orWhere('type', 'like', "%{$search}%")
+                    ->orWhere('amount', 'like', "%{$search}%")
+                    ->orWhere('total_amount', 'like', "%{$search}%")
+                    ->orWhere('status', 'like', "%{$search}%")
+                    ->orWhereHas('project', function ($leadQuery) use ($search) {
+                        $leadQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('status', 'like', "%{$search}%");
+                    });
             });
         });
     }

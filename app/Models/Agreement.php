@@ -36,7 +36,8 @@ class Agreement extends Model
         'accepted_at',
         'rejected_at',
         'revised_at',
-        'sent_at'
+        'sent_at',
+        'created_by'
     ];
 
     protected $casts = [
@@ -153,7 +154,7 @@ class Agreement extends Model
     public function calculateTotals(): void
     {
         $items = $this->agreementItems;
-        
+
         $subtotal = $items->sum('total');
         $taxAmount = $subtotal * ($this->tax_rate / 100);
         $totalAmount = $subtotal + $taxAmount - $this->discount_amount;
@@ -272,7 +273,7 @@ class Agreement extends Model
             'rejected_at' => now(),
         ]);
     }
-    
+
     public function revise(): void
     {
         $this->update([

@@ -18,11 +18,11 @@ interface AdminRepositoryInterface
     public function listMembers(Request $request): LengthAwarePaginator;
     public function statusMember(Company $company, array $request): Company;
     public function memberAddPeriode(Company $company, array $request): Collection;
-    
+
     public function listSubscriptions(Request $request): LengthAwarePaginator;
 
     public function listPackage(Request $request): LengthAwarePaginator;
-    public function updatePackage($request) : Package;
+    public function updatePackage($request): Package;
     public function listPackageFeatures(Request $request): LengthAwarePaginator;
     public function listPackageFeaturesCategory(): array;
     public function updateFeatureStatus(Request $request): FeaturePackage;
@@ -35,6 +35,7 @@ interface AdminRepositoryInterface
 
     public function listFaq(Request $request): LengthAwarePaginator;
     public function storeFaq(Request $request): Faq;
+    public function showFaq(Faq $data): Faq;
     public function updateFaq(Faq $data, Request $request): Faq;
     public function getFaqByIds(array $ids): Collection;
     public function destroyFaq(Faq $categories, bool $force = false): Faq;
@@ -50,6 +51,7 @@ interface AdminRepositoryInterface
     public function showPartners(Partner $data): Partner;
 
     public function listTicket(Request $request): LengthAwarePaginator;
+    public function showTicket(Support $support): Support;
     public function storeTicket(Request $request): Support;
     public function getMessage(Support $support, Request $request): LengthAwarePaginator;
     public function storeMessage(Support $support, array $request): Support;

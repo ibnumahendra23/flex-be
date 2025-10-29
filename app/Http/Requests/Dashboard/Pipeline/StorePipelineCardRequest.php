@@ -19,6 +19,8 @@ class StorePipelineCardRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:255'],
             'send_email_automatic' => ['required', 'boolean'],
             'mail_template' => ['required', 'string'],
+            'category' => ['required', 'string'],
+            'subject' => ['required', 'string'],
         ];
     }
 }

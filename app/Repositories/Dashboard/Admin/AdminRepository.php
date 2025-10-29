@@ -31,14 +31,14 @@ class AdminRepository implements AdminRepositoryInterface
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
-        
+
         $query = Company::query()
-        ->with('users', 'package_items.package')
-        ->whereHas('package_items', function ($q) {
-            return $q->where('is_active', true);
-        })
-        ->filter($filters)
-        ->search($search);
+            ->with('users', 'package_items.package')
+            ->whereHas('package_items', function ($q) {
+                return $q->where('is_active', true);
+            })
+            ->filter($filters)
+            ->search($search);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -73,10 +73,9 @@ class AdminRepository implements AdminRepositoryInterface
         $filters = (array) $request->input('filters', []);
 
         $query = Subscription::query()
-                ->search($search)
-                ->filter($filters)
-                ->with('company', 'items');
-
+            ->search($search)
+            ->filter($filters)
+            ->with('company.users', 'package_items.package');
         if (!empty($sorts)) {
             $query->sorts($sorts);
         } else {
@@ -91,7 +90,9 @@ class AdminRepository implements AdminRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query = Package::query()
-        ->with('package_items');
+            ->with(['package_items', 'features' => function ($q) {
+                $q->orderBy('id', 'asc'); // Mengurutkan features berdasarkan id secara ascending
+            }]);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -101,7 +102,7 @@ class AdminRepository implements AdminRepositoryInterface
         return $query->paginate($perPage);
     }
 
-    public function updatePackage($request) : Package
+    public function updatePackage($request): Package
     {
         foreach ($request['packages'] as $packageData) {
             $package = Package::findOrFail($packageData['package_id']);
@@ -114,7 +115,7 @@ class AdminRepository implements AdminRepositoryInterface
                         'unit_amount' => $itemData['data']['unit_amount'] ?? null,
                         'trial_period' => $itemData['data']['trial_period'] ?? null,
                         'discount_amount' => $itemData['data']['discount_amount'] ?? null,
-                        'discount_valid_at' => isset($itemData['data']['discount_valid_at']) ? Carbon::now()->addDays($itemData['data']['discount_valid_at']) : null,
+                        'discount_valid_at' => $itemData['data']['discount_valid_at'] ?? null,
                     ]);
                 }
             }
@@ -187,8 +188,8 @@ class AdminRepository implements AdminRepositoryInterface
     public function getFaqCategoryByIds(array $ids): Collection
     {
         return FaqCategory::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroyFaqCategory(FaqCategory $categories, bool $force = false): FaqCategory
@@ -206,11 +207,25 @@ class AdminRepository implements AdminRepositoryInterface
 
     public function listFaq(Request $request): LengthAwarePaginator
     {
+        $search  = $request->input('search');
         $perPage = $request->input('per_page', 10);
+        $filters = (array) $request->input('filters', []);
+        $sorts   = (array) $request->input('sorts', []);
 
-        $query = Faq::query()->with('category');
+        $query = Faq::query()->search($search)->filter($filters)->with('category');
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
 
         return $query->paginate($perPage);
+    }
+
+    public function showFaq(Faq $data): Faq
+    {
+        return $data->load('category');
     }
 
     public function storeFaq(Request $request): Faq
@@ -250,25 +265,25 @@ class AdminRepository implements AdminRepositoryInterface
     public function updateFaq(Faq $data, Request $request): Faq
     {
         $file = request()->file('attachment');
-        if($file){
+        if ($file) {
             $attachment = FileHelper::uploadFile(
-                        $file,
-                        'admin',
-                        'faq',
-                        'admin',
-                        null
-                    );
+                $file,
+                'admin',
+                'faq',
+                'admin',
+                $data->path
+            );
         }
 
-        $data->category_id = $request['category_id'];
-        $data->question = $request['question'];
-        $data->answer = $request['answer'] ?? null;
-        $data->status = $request['status'];
-        $data->type = $request['type'];
+        $data->category_id = $request['category_id'] ? $request['category_id'] : $data->category_id;
+        $data->question = $request['question'] ? $request['question'] : $data->question;
+        $data->answer = $request['answer'] ? $request['answer'] : $data->answer;
+        $data->status = $request['status'] ? $request['status'] : $data->status;
+        $data->type = $request['type'] ? $request['type'] : $data->type;
 
-        $data->name = $file->getClientOriginalName() ?? null;
-        $data->url = $attachment['url'] ?? null;
-        $data->path = $attachment['path'] ?? null;
+        $data->name = $file ? $file->getClientOriginalName() : $data->name;
+        $data->url = $file  ? $attachment['url'] : $data->url;
+        $data->path = $file ? $attachment['path'] : $data->path;
         $data->save();
 
         return $data;
@@ -276,8 +291,8 @@ class AdminRepository implements AdminRepositoryInterface
     public function getFaqByIds(array $ids): Collection
     {
         return Faq::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroyFaq(Faq $categories, bool $force = false): Faq
@@ -297,29 +312,42 @@ class AdminRepository implements AdminRepositoryInterface
         $subscription = Subscription::query();
         $company = Company::query();
 
-        $total_member = $company->count();
-        $member_thisMonth = $subscription->where('created_at', '>=', Carbon::now()->startOfMonth())->count();
+        // Total Members
+        $total_member = (clone $company)->count();
+        $member_thisMonth = (clone $company)->where('created_at', '>=', Carbon::now()->startOfMonth())->count();
 
-        $active_subscriptions = $subscription->where('stripe_status', 'active')->count();
+        // Active Subscriptions
+        $active_subscriptions = (clone $subscription)->whereIn('stripe_status', ['active', 'trialing'])->count();
         $percentage_active_subscriptions = $total_member == 0 ? 0 : ($active_subscriptions / $total_member) * 100;
 
-        $blocked_accounts = $company->where('status', 'suspended')->count();
+        // Blocked Accounts
+        $blocked_accounts = (clone $company)->whereNotIn('status', ['inactive', 'suspended'])->count();
         $pencentage_blocked = $total_member == 0 ? 0 : ($blocked_accounts / $total_member) * 100;
 
-        $total_free_period = $subscription->whereNotNull('free_period')->count();
-        $active_free_period = $subscription->whereNotNull('free_period')
-                            ->whereBetween('free_period_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
-                            ->count();
+        // Free Periods
+        $total_free_period = (clone $subscription)->whereNotNull('free_period')->count();
+        $active_free_period = (clone $subscription)->whereNotNull('free_period')
+            ->whereBetween('free_period_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
+            ->count();
 
-        $canceled_subscriptions = $subscription->where('stripe_status', 'canceled')->count();
+        // Cancellations
+        $canceled_subscriptions = (clone $subscription)->where('stripe_status', 'canceled')->count();
         $percantage_canceled_subscriptions = $total_member == 0 ? 0 : ($canceled_subscriptions / $total_member) * 100;
 
-        $monthly_omset_now = $subscription->whereBetween('created_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
-            ->where('stripe_status', 'active')
-            ->sum('stripe_price');
-        $monthly_omset_last = $subscription->whereBetween('created_at', [Carbon::now()->subMonth()->startOfMonth(), Carbon::now()->subMonth()->endOfMonth()])
-            ->where('stripe_status', 'active')
-            ->sum('stripe_price');
+        // Monthly Profit
+        $monthly_omset_now = (clone $subscription)
+            ->whereBetween('created_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
+            ->whereIn('stripe_status', ['active', 'trialing'])
+            ->with('package_items')
+            ->get()
+            ->sum('package_items.unit_amount');
+
+        $monthly_omset_last = (clone $subscription)
+            ->whereBetween('created_at', [Carbon::now()->subMonth()->startOfMonth(), Carbon::now()->subMonth()->endOfMonth()])
+            ->whereIn('stripe_status', ['active', 'trialing'])
+            ->with('package_items')
+            ->get()
+            ->sum('package_items.unit_amount');
 
         return [
             [
@@ -330,12 +358,12 @@ class AdminRepository implements AdminRepositoryInterface
             [
                 'name' => 'active_subscriptions',
                 'total' => $active_subscriptions,
-                'value' => $percentage_active_subscriptions.'%',
+                'value' => $percentage_active_subscriptions,
             ],
             [
                 'name' => 'blocked_accounts',
                 'total' => $blocked_accounts,
-                'value' => $pencentage_blocked.'%',
+                'value' => $pencentage_blocked,
             ],
             [
                 'name' => 'monthly_turnover',
@@ -350,7 +378,7 @@ class AdminRepository implements AdminRepositoryInterface
             [
                 'name' => 'cancellations',
                 'total' => $canceled_subscriptions,
-                'value' => $percantage_canceled_subscriptions.'%',
+                'value' => $percantage_canceled_subscriptions,
             ],
         ];
     }
@@ -387,16 +415,16 @@ class AdminRepository implements AdminRepositoryInterface
         $endOfMonth   = $date->copy()->endOfMonth();
 
         return DB::table('subscriptions')
-        ->join('subscription_items', 'subscriptions.id', '=', 'subscription_items.subscription_id')
-        ->join('package_items', 'subscription_items.stripe_price', '=', 'package_items.stripe_price_id')
-        ->select(
-            DB::raw("FLOOR((DAY(subscriptions.created_at) - 1) / 7) + 1 as label"),
-            DB::raw("SUM(package_items.unit_amount * subscription_items.quantity) as total")
-        )
-        ->whereBetween('subscriptions.created_at', [$startOfMonth, $endOfMonth])
-        ->groupBy('label')
-        ->orderBy('label')
-        ->get();
+            ->join('subscription_items', 'subscriptions.id', '=', 'subscription_items.subscription_id')
+            ->join('package_items', 'subscription_items.stripe_price', '=', 'package_items.stripe_price_id')
+            ->select(
+                DB::raw("FLOOR((DAY(subscriptions.created_at) - 1) / 7) + 1 as label"),
+                DB::raw("SUM(package_items.unit_amount * subscription_items.quantity) as total")
+            )
+            ->whereBetween('subscriptions.created_at', [$startOfMonth, $endOfMonth])
+            ->groupBy('label')
+            ->orderBy('label')
+            ->get();
     }
     private function getMonthlyData(Carbon $date)
     {
@@ -437,15 +465,15 @@ class AdminRepository implements AdminRepositoryInterface
     private function getYearlyData(Carbon $date)
     {
         return DB::table('subscriptions')
-        ->join('subscription_items', 'subscriptions.id', '=', 'subscription_items.subscription_id')
-        ->join('package_items', 'subscription_items.stripe_price', '=', 'package_items.stripe_price_id')
-        ->select(
-            DB::raw('YEAR(subscriptions.created_at) as label'),
-            DB::raw('SUM(package_items.unit_amount * subscription_items.quantity) as total')
-        )
-        ->groupBy('label')
-        ->orderBy('label')
-        ->get();
+            ->join('subscription_items', 'subscriptions.id', '=', 'subscription_items.subscription_id')
+            ->join('package_items', 'subscription_items.stripe_price', '=', 'package_items.stripe_price_id')
+            ->select(
+                DB::raw('YEAR(subscriptions.created_at) as label'),
+                DB::raw('SUM(package_items.unit_amount * subscription_items.quantity) as total')
+            )
+            ->groupBy('label')
+            ->orderBy('label')
+            ->get();
     }
 
     // ================================== Partners ==================================\\
@@ -457,8 +485,9 @@ class AdminRepository implements AdminRepositoryInterface
         $sorts   = (array) $request->input('sorts', []);
 
         $query = Partner::query()
-                ->search($search)
-                ->filter($filters);
+            ->with('benefits')
+            ->search($search)
+            ->filter($filters);
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -470,20 +499,20 @@ class AdminRepository implements AdminRepositoryInterface
     }
     public function showPartners(Partner $data): Partner
     {
-        return $data->with('benefits')->first();
+        return $data->load('benefits');
     }
 
     public function storePartners(Request $request): Partner
     {
         $file = request()->file('logo');
-        if($file){
+        if ($file) {
             $logo = FileHelper::uploadFile(
-                        $file,
-                        'partner',
-                        'logo',
-                        'admin',
-                        null
-                    );
+                $file,
+                'partner',
+                'logo',
+                'admin',
+                null
+            );
         }
         $partner = new Partner;
         $partner->name = $request['name'];
@@ -504,24 +533,24 @@ class AdminRepository implements AdminRepositoryInterface
     public function updatePartners(Partner $partner, Request $request): Partner
     {
         $file = request()->file('logo');
-        if($file){
+        if ($file) {
             $logo = FileHelper::uploadFile(
-                        $file,
-                        'partner',
-                        'logo',
-                        'admin',
-                        null
-                    );
+                $file,
+                'partner',
+                'logo',
+                'admin',
+                $partner->path
+            );
         }
-        $partner->name = $request['name'];
+        $partner->name = $request['name'] ? $request['name'] : $partner->name;
         $partner->description = $request['description'] ?? null;
-        $partner->url = $request['url'];
-        $partner->status = $request['status'];
-        $partner->website = $request['website'];
-        $partner->phone = $request['phone'];
+        $partner->url = $request['url'] ? $request['url'] : $partner->url;
+        $partner->status = $request['status'] ? $request['status'] : $partner->status;
+        $partner->website = $request['website'] ? $request['website'] : $partner->website;
+        $partner->phone = $request['phone'] ? $request['phone'] : $partner->phone;
 
-        $partner->url = $logo['url'] ?? null;
-        $partner->path = $logo['path'] ?? null;
+        $partner->url = !empty($logo['url']) ? $logo['url'] : $partner->url;
+        $partner->path = !empty($logo['path']) ? $logo['path'] : $partner->path;
         $partner->save();
 
         $partner->benefits()->delete();
@@ -532,8 +561,8 @@ class AdminRepository implements AdminRepositoryInterface
     public function getPartnerByIds(array $ids): Collection
     {
         return Partner::withTrashed()
-        ->whereIn('id', $ids)
-        ->get();
+            ->whereIn('id', $ids)
+            ->get();
     }
 
     public function destroyPartners(Partner $partner, bool $force = false): Partner
@@ -555,9 +584,21 @@ class AdminRepository implements AdminRepositoryInterface
         $filters = (array) $request->input('filters', []);
         $sorts   = (array) $request->input('sorts', []);
 
-        $query = Support::query()
+        $user = Auth::user();
+        $company = $user->mainCompany();
+
+        if ($company) {
+            $query = Support::query()
+                ->where('company_id', $company->id)
+                ->with('company', 'user')
                 ->search($search)
                 ->filter($filters);
+        } else {
+            $query = Support::query()
+                ->with('company', 'user')
+                ->search($search)
+                ->filter($filters);
+        }
 
         if (!empty($sorts)) {
             $query->sorts($sorts);
@@ -567,6 +608,10 @@ class AdminRepository implements AdminRepositoryInterface
 
         return $query->paginate($perPage);
     }
+    public function showTicket(Support $support): Support
+    {
+        return $support->load(['company', 'user']);
+    }
     public function storeTicket(Request $request): Support
     {
         return DB::transaction(function () use ($request) {
@@ -575,7 +620,7 @@ class AdminRepository implements AdminRepositoryInterface
 
             $ticket = new Support([
                 'company_id' => $company->id,
-                'lead_id'    => $request->input('lead_id'),
+                'user_id'    => $user->id,
                 'subject'    => $request->input('subject'),
                 'status'     => $request->input('status', 'open'),
                 'priority'   => $request->input('priority'),
@@ -587,11 +632,10 @@ class AdminRepository implements AdminRepositoryInterface
 
             $ticket->messages()->create([
                 'message'       => $request->input('message'),
-                'sender_id'     => $company->id ?? $user->id,
-                'sender_type'   => get_class($company), // polymorphic type
+                'user_id'     => $user->id,
             ]);
 
-            return $ticket->load(['messages.sender', 'company', 'lead']);
+            return $ticket->load(['messages.user', 'company', 'user']);
         });
     }
 
@@ -611,7 +655,7 @@ class AdminRepository implements AdminRepositoryInterface
         $perPage = $request->input('per_page', 10);
 
         return $support->messages()
-            ->with('sender')
+            ->with('user')
             // ->orderBy('created_at', 'desc')
             ->paginate($perPage);
     }
@@ -619,15 +663,13 @@ class AdminRepository implements AdminRepositoryInterface
     public function storeMessage(Support $support, array $request): Support
     {
         $user = Auth::user();
-        $company = $user->mainCompany();
 
         $support->messages()->create([
             'message'       => $request['message'],
-            'sender_id'     => $company ? $company->id : $user->id,
-            'sender_type'   => $company ? get_class($company) : get_class($user), // polymorphic type
+            'user_id'     => $user->id,
         ]);
 
-        return $support->load(['messages.sender']);
+        return $support->load(['messages.user']);
     }
 
     // ================================== Community ==================================\\
@@ -643,7 +685,7 @@ class AdminRepository implements AdminRepositoryInterface
         // if (!empty($sorts)) {
         //     $query->sorts($sorts);
         // } else {
-            $query->orderBy('created_at', 'desc');
+        $query->orderBy('created_at', 'desc');
         // }
 
         return $query->paginate($perPage);

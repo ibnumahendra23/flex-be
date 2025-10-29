@@ -71,58 +71,58 @@ class Subscription extends CashierSubscription
 		return $this->hasMany(SubscriptionItem::class);
 	}
 
-	public function packages()
+	public function package_items()
 	{
 		return $this->belongsTo(PackageItem::class, 'stripe_price', 'stripe_price_id');
 	}
 
 	public function scopeSearch(Builder $query, ?string $search): Builder
-    {
-			$search  = str_replace(',', '.', $search);
+	{
+		$search  = str_replace(',', '.', $search);
 
-			// Kalau ada search
-			$search = str_replace(',', '.', $search);
+		// Kalau ada search
+		$search = str_replace(',', '.', $search);
 
-			$query->where(function (Builder $q) use ($search) {
-					$q->where('stripe_price', 'like', "%{$search}%")
-					->orWhere('stripe_status', 'like', "%{$search}%")
-					->orWhereHas('company', function (Builder $leadQuery) use ($search) {
-							$leadQuery->where('name', 'like', "%{$search}%")
-													->orWhere('email', 'like', "%{$search}%");
-					});
-			});
+		$query->where(function (Builder $q) use ($search) {
+			$q->where('stripe_price', 'like', "%{$search}%")
+				->orWhere('stripe_status', 'like', "%{$search}%")
+				->orWhereHas('company', function (Builder $leadQuery) use ($search) {
+					$leadQuery->where('name', 'like', "%{$search}%")
+						->orWhere('email', 'like', "%{$search}%");
+				});
+		});
 
-			return $query;
-    }
+		return $query;
+	}
 
-    public function scopeSorts(Builder $query, array $sorts): Builder
-    {
-        foreach ($sorts as $column => $dir) {
-            $direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
-            if (Schema::hasColumn($this->getTable(), $column)) {
-                $query->orderBy($column, $direction);
-            }
-        }
+	public function scopeSorts(Builder $query, array $sorts): Builder
+	{
+		foreach ($sorts as $column => $dir) {
+			$direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+			if (Schema::hasColumn($this->getTable(), $column)) {
+				$query->orderBy($column, $direction);
+			}
+		}
 
-        return $query;
-    }
+		return $query;
+	}
 
-    /**
-     * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
-     */
-    public function scopeFilter(Builder $query, array $filters): Builder
-    {
-        foreach ($filters as $field => $value) {
-            if ($value === null || $value === '' || $value === 'all') {
-                continue;
-            }
+	/**
+	 * Apply any filters in the form ['status'=>'new', 'category'=>'X', …].
+	 */
+	public function scopeFilter(Builder $query, array $filters): Builder
+	{
+		foreach ($filters as $field => $value) {
+			if ($value === null || $value === '' || $value === 'all') {
+				continue;
+			}
 
-						// only apply if the column actually exists
-						if (Schema::hasColumn($this->getTable(), $field)) {
-								$query->where($field, $value);
-						}
-        }
+			// only apply if the column actually exists
+			if (Schema::hasColumn($this->getTable(), $field)) {
+				$query->where($field, $value);
+			}
+		}
 
-        return $query;
-    }
+		return $query;
+	}
 }

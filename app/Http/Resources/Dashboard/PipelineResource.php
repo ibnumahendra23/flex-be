@@ -13,9 +13,10 @@ class PipelineResource extends BaseResource
             'id' => $this->id,
             'company_id' => $this->company_id,
             'pipeline_card_id' => $this->pipeline_card_id,
+            'warranty' => $this->warranty,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'lead' => $this->whenLoaded('lead', LeadResource::make($this->lead)),
+            'moduleable' => $this->whenLoaded('moduleable'),
         ];
     }
 }
