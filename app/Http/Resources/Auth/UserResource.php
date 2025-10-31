@@ -131,7 +131,7 @@ class UserResource extends BaseResource
                     'language'       => $this->language,
                     'has_verified_email' => $verifiedEmail,
                     'acc'            => $acc
-                
+
                 ],
             },
             RoleEnum::Employee->value => [
@@ -141,6 +141,7 @@ class UserResource extends BaseResource
                 'language'       => $this->language,
                 'has_verified_email' => $verifiedEmail,
                 'has_main_company' => $hasMainCompany,
+                'has_payment_method' => $mainCompany?->hasPaymentMethod(),
                 'acc'            => $acc
             ],
             default => [
@@ -150,6 +151,7 @@ class UserResource extends BaseResource
                 'language'       => $this->language,
                 'has_verified_email' => $verifiedEmail,
                 'has_main_company' => $hasMainCompany,
+                'has_payment_method' => $mainCompany?->hasPaymentMethod(),
                 'acc'            => $acc
             ],
         };

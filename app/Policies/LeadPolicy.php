@@ -15,7 +15,7 @@ class LeadPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermission('lead.read');
+        return $user->hasPermission('leads.read');
     }
 
     /**
@@ -23,7 +23,7 @@ class LeadPolicy
      */
     public function view(User $user): bool
     {
-        return $user->hasPermission('lead.read');
+        return $user->hasPermission('leads.read');
     }
 
     /**
@@ -31,7 +31,7 @@ class LeadPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermission('lead.create');
+        return $user->hasPermission('leads.create');
     }
 
     /**
@@ -39,7 +39,7 @@ class LeadPolicy
      */
     public function update(User $user): bool
     {
-        return $user->hasPermission('lead.update');
+        return $user->hasPermission('leads.update');
     }
 
     /**
@@ -47,6 +47,6 @@ class LeadPolicy
      */
     public function delete(User $user): bool
     {
-        return $user->hasPermission('lead.delete');
+        return $user->hasPermission('leads.delete');
     }
 }
