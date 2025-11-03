@@ -303,7 +303,7 @@ class SettingController extends Controller
      */
     public function indexTeam(Request $request): JsonResponse
     {
-        $this->authorize('view', CompanyTeam::class);
+        // $this->authorize('view', CompanyTeam::class);
         $res = $this->service->indexTeam($request);
         return ResponseHelper::success(
             paginate_with_resource(CompanyTeamResource::class, $res),
@@ -549,7 +549,7 @@ class SettingController extends Controller
 
     public function listCompanyAgenda(Request $request): JsonResponse
     {
-        $this->authorize('view', CompanyAgenda::class);
+        // $this->authorize('view', CompanyAgenda::class);
         $res = $this->service->listCompanyAgenda($request);
         return ResponseHelper::success(
             paginate_with_resource(CompanyAgendaResource::class, $res),

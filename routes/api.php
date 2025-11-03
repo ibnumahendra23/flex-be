@@ -346,7 +346,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         });
 
         Route::prefix('/agenda')->group(function () {
-            Route::get('/list', [SettingController::class, 'listCompanyAgenda']);
+            Route::get('/list', [SettingController::class, 'listCompanyAgenda'])->withoutMiddleware('owner-company');
             Route::post('/create', [SettingController::class, 'createCompanyAgenda']);
 
             Route::prefix('/color')->group(function () {

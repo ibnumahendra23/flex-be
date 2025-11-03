@@ -18,10 +18,10 @@ class AuthRepository implements AuthRepositoryInterface
     public function store(array $data): User
     {
         $user = User::create($data);
-        
+
         $invitation = CompanyInvitation::where('email', $data['email'])
-        ->where('status', CompanyInvitationStatusEnum::INVITED->value)
-        ->first();
+            ->where('status', CompanyInvitationStatusEnum::INVITED->value)
+            ->first();
 
         if ($invitation) {
             $invitation->update([
