@@ -19,7 +19,8 @@ class IsOwnerCompany
     {
         if (
             ! $request->user() ||
-            $request->user()->role->name !== "company"
+            $request->user()->role->name !== "company" &&
+            $request->user()->employeeType() !== "administrator"
         ) {
             return ResponseHelper::error(
                 [],
