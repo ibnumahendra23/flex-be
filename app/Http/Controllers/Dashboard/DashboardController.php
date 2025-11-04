@@ -408,7 +408,7 @@ class DashboardController extends Controller
             return $previous > 0 ? round((($current - $previous) / $previous) * 100, 1) : 0;
         };
 
-        // Funnel data
+        // Item data
         $statusData = [
             [
                 'label'      => 'New leads',
@@ -434,7 +434,7 @@ class DashboardController extends Controller
                 'value'  => $conversionRate,
                 'growth' => $conversionGrowth,
             ],
-            'funnel' => $statusData,
+            'items' => $statusData,
         ];
 
         return ResponseHelper::success(
