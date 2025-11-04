@@ -1,31 +1,59 @@
-@extends('emails.Layout.index')
+@extends('emails.layouts.base')
 
-@section('content')
-<h1 style="text-align:center;color:white;">{{ __('email.password_reset.subject', ['name' => $user->name]) }}</h1>
+@php
+    $title = __('email.password_reset.subject', ['name' => $user->name]);
+    if ($title === 'email.password_reset.subject') {
+        $title = __('Reset Password');
+    }
+    $emailSubject = $emailTitle = $title;
+    $intro = __('email.password_reset.hello', ['name' => e($user->name)]);
+    $actionUrl = config('app.frontend_url') . '/reset-password?token=' . urlencode($token) . '&email=' . urlencode($user->email);
+@endphp
 
-<p style="font-size:16px; text-align:center;color:white;">
-    {{ __('email.password_reset.hello', ['name' => $user->name]) }},
-    <br>
-    {{ __('email.password_reset.line1')}}
-</p>
+@section('email-header')
+    @include('emails.partials.header', [
+        'title' => $title,
+        'intro' => $intro,
+    ])
+@endsection
 
-<div style="text-align:center; margin-top:30px;">
-    <a href="{{ config('app.frontend_url') }}/reset-password?token={{ $token }}&email={{ $user->email }}"
-        style="padding:15px 30px; background-color:#4692e6; color:white; border-radius:6px; text-decoration:none; font-size:18px;">
-        {{ __('email.password_reset.action') }}
-    </a>
-</div>
-
-
-<p style="font-size:16px; text-align:center; color:white;">
-    {{ __('email.password_reset.line2', ['name' => $user->name]) }}
-</p>
-
-<p style="font-size:14px; margin-top:40px; text-align:center;color:white;">
-    {!! __('email.password_reset.thanks', ['name' => config('app.name')]) !!}
-</p>
-
-<p style="color:#f1eeee; font-size:12px; text-align:center;">
-    {{ __('email.password_reset.ignore_if_not_you') }}
-</p>
+@section('email-body')
+    <tr>
+        <td align="left" style="padding:0;Margin:0;padding-right:20px;padding-left:20px;padding-bottom:30px">
+            <table cellpadding="0" cellspacing="0" width="100%" role="none" style="mso-table-lspace:0pt;mso-table-rspace:0pt;border-spacing:0px">
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
+                            {{ __('email.password_reset.line1') }}
+                        </p>
+                    </td>
+                </tr>
+                @include('emails.partials.button', [
+                    'href' => $actionUrl,
+                    'label' => __('email.password_reset.action'),
+                ])
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-top:15px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
+                            {{ __('email.password_reset.line2', ['name' => $user->name]) }}
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-top:15px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
+                            {!! __('email.password_reset.thanks', ['name' => config('app.name')]) !!}
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-top:10px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#666666;font-size:14px">
+                            {{ __('email.password_reset.ignore_if_not_you') }}
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
 @endsection
