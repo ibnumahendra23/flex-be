@@ -544,17 +544,11 @@ class DashboardController extends Controller
     }
 
     // ========================= Employee Dashboard ========================= \\
-    public function employeeOverviewAgreement(): JsonResponse
+    public function employeeOverviewAgreement(Request $request): JsonResponse
     {
         $auth = Auth::user();
 
-        // Bulan ini
-        $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth();
-
-        // Bulan lalu
-        $startOfLastMonth = now()->subMonth()->startOfMonth();
-        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+        [$currentStart, $currentEnd, $previousStart, $previousEnd] = $this->resolvePeriodRange($request);
 
         // Semua status yang ingin ditrack
         $statuses = ['signed',  'concept', 'expired'];
@@ -562,13 +556,13 @@ class DashboardController extends Controller
         // Total bulan ini
         $currentTotal = Agreement::query()
             ->where('created_by', $auth->id)
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->count();
 
         // Total bulan lalu
         $previousTotal = Agreement::query()
             ->where('created_by', $auth->id)
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->count();
 
         $growthTotal = $previousTotal > 0
@@ -581,13 +575,13 @@ class DashboardController extends Controller
             $currentCount = Agreement::query()
                 ->where('created_by', $auth->id)
                 ->where('status', $status)
-                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                ->whereBetween('created_at', [$currentStart, $currentEnd])
                 ->count();
 
             $previousCount = Agreement::query()
                 ->where('created_by', $auth->id)
                 ->where('status', $status)
-                ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+                ->whereBetween('created_at', [$previousStart, $previousEnd])
                 ->count();
 
             $growth = $previousCount > 0
@@ -614,29 +608,23 @@ class DashboardController extends Controller
         );
     }
 
-    public function employeeTotalProfit(): JsonResponse
+    public function employeeTotalProfit(Request $request): JsonResponse
     {
         $auth = Auth::user();
 
-        // Bulan ini
-        $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth();
-
-        // Bulan lalu
-        $startOfLastMonth = now()->subMonth()->startOfMonth();
-        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+        [$currentStart, $currentEnd, $previousStart, $previousEnd] = $this->resolvePeriodRange($request);
 
         // --- TOTAL TURNOVER ---
         $currentTotal = Invoice::query()
             ->where('created_by', $auth->id)
             ->where('status', 'paid')
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->sum('total_amount');
 
         $previousTotal = Invoice::query()
             ->where('created_by', $auth->id)
             ->where('status', 'paid')
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->sum('total_amount');
 
         $growthTotal = $previousTotal > 0
@@ -647,7 +635,7 @@ class DashboardController extends Controller
         $daily = Invoice::query()
             ->where('created_by', $auth->id)
             ->where('status', 'paid')
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->selectRaw('DAY(created_at) as day, SUM(total_amount) as total')
             ->groupByRaw('DAY(created_at)')
             ->orderByRaw('DAY(created_at) asc')
@@ -677,27 +665,21 @@ class DashboardController extends Controller
         );
     }
 
-    public function employeeTotalQuote(): JsonResponse
+    public function employeeTotalQuote(Request $request): JsonResponse
     {
         $auth = Auth::user();
 
-        // Bulan ini
-        $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth();
-
-        // Bulan lalu
-        $startOfLastMonth = now()->subMonth()->startOfMonth();
-        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+        [$currentStart, $currentEnd, $previousStart, $previousEnd] = $this->resolvePeriodRange($request);
 
         // --- Total quotation value bulan ini ---
         $currentTotal = Quote::query()
             ->where('created_by', $auth->id)
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->sum('total_amount');
 
         $previousTotal = Quote::query()
             ->where('created_by', $auth->id)
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->sum('total_amount');
 
         $growthTotal = $previousTotal > 0
@@ -708,23 +690,23 @@ class DashboardController extends Controller
         $currentAccepted = Quote::query()
             ->where('created_by', $auth->id)
             ->where('status', 'accepted')
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->count();
 
         $currentAll = Quote::query()
             ->where('created_by', $auth->id)
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->count();
 
         $previousAccepted = Quote::query()
             ->where('created_by', $auth->id)
             ->where('status', 'accepted')
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->count();
 
         $previousAll = Quote::query()
             ->where('created_by', $auth->id)
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->count();
 
         $currentRatio = $currentAll > 0 ? ($currentAccepted / $currentAll) * 100 : 0;
@@ -737,7 +719,7 @@ class DashboardController extends Controller
         // --- Grafik harian ---
         $daily = Quote::query()
             ->where('created_by', $auth->id)
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->selectRaw('DAY(created_at) as day, SUM(total_amount) as total')
             ->groupByRaw('DAY(created_at)')
             ->orderByRaw('DAY(created_at) asc')
