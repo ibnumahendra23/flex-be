@@ -21,7 +21,7 @@ class UpdateInvoiceRequest extends BaseRequest
             'description' => 'required|string',
             'notes' => 'nullable|string',
             'payment_date' => 'required|date',
-            'expiration_date' => 'required|string',
+            'expiration_date' => 'required|date',
             'status' => 'required|string',
 
             'subtotal' => ['required', 'numeric', 'min:0'],
