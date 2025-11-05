@@ -1,31 +1,99 @@
-@extends('emails.Layout.index')
+@extends('emails.layouts.base')
 
-@section('content')
-<h1 style="text-align:center;color:white;">Invoice
-</h1>
+@php
+    $defaultCompanyName = config('app.name');
+    $companyName = data_get($mainCompany ?? null, 'name') ?: $defaultCompanyName;
+    $customerName = data_get($lead ?? null, 'name') ?: data_get($lead ?? null, 'contact_name');
+    $customerName = $customerName ?: __('Pelanggan');
+    $invoiceNumber = data_get($invoice ?? null, 'invoice_number');
+    $paymentLink = $paymentUrl ?? data_get($invoice ?? null, 'hosted_invoice_url');
+    $dueDate = data_get($invoice ?? null, 'payment_date') ?: data_get($invoice ?? null, 'expiration_date');
+    $formattedDueDate = null;
 
-<div style="text-align:center; margin-top:30px;">
-    Halo [Nama Pelanggan],
+    if ($dueDate instanceof \Illuminate\Support\Carbon) {
+        $formattedDueDate = $dueDate->translatedFormat('d F Y');
+    } elseif (!empty($dueDate)) {
+        try {
+            $formattedDueDate = \Illuminate\Support\Carbon::parse($dueDate)->translatedFormat('d F Y');
+        } catch (\Throwable $th) {
+            $formattedDueDate = $dueDate;
+        }
+    }
 
-Kami ingin mengingatkan bahwa invoice Anda dengan nomor [Nomor Invoice] akan segera jatuh tempo pada [Tanggal Jatuh Tempo].
+    $title = __('Pengingat Invoice');
+    $emailSubject = $emailTitle = $title;
+    $intro = 'Halo ' . e($customerName) . ',';
+@endphp
 
-Anda dapat melihat detail lengkap dan melakukan pembayaran dengan cepat melalui tautan di bawah ini:
+@section('email-header')
+    @include('emails.partials.header', [
+        'title' => $title,
+        'intro' => $intro,
+    ])
+@endsection
 
-[Tautan Pembayaran]
-
-Jika Anda sudah melakukan pembayaran, mohon abaikan email ini.
-
-Terima kasih atas bisnis Anda!
-
-Hormat kami,
-Tim [Nama Perusahaan Anda]
-</div>
-
-<p style="font-size:14px; margin-top:40px; text-align:center;color:white;">
-    {{ __('email.invitation.outro', ['app' => config('app.name')]) }}
-</p>
-
-<p style="color:#f1eeee; font-size:12px; text-align:center;">
-    {{ __('email.invitation.ignore_if_not_you') }}
-</p>
+@section('email-body')
+    <tr>
+        <td align="left" style="padding:0;Margin:0;padding-right:20px;padding-left:20px;padding-bottom:30px">
+            <table cellpadding="0" cellspacing="0" width="100%" role="none" style="mso-table-lspace:0pt;mso-table-rspace:0pt;border-spacing:0px">
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
+                            Kami ingin mengingatkan bahwa invoice Anda{{ $invoiceNumber ? ' dengan nomor ' . e($invoiceNumber) : '' }} akan segera jatuh tempo{{ $formattedDueDate ? ' pada ' . e($formattedDueDate) : '' }}.
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
+                            Anda dapat melihat detail lengkap dan melakukan pembayaran dengan cepat melalui tautan di bawah ini.
+                        </p>
+                    </td>
+                </tr>
+                @if(!empty($paymentLink))
+                    @include('emails.partials.button', [
+                        'href' => $paymentLink,
+                        'label' => __('Lihat Invoice'),
+                    ])
+                @else
+                    <tr>
+                        <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
+                            <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
+                                Silakan hubungi kami untuk mendapatkan tautan pembayaran terbaru.
+                            </p>
+                        </td>
+                    </tr>
+                @endif
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
+                            Jika Anda sudah melakukan pembayaran, mohon abaikan email ini.
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
+                            Terima kasih atas bisnis Anda!
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-bottom:10px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
+                            Hormat kami,<br>
+                            Tim {{ e($companyName) }}
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="left" style="padding:0;Margin:0;padding-top:10px">
+                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#666666;font-size:14px">
+                            {{ __('email.invitation.ignore_if_not_you') }}
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
 @endsection

@@ -20,20 +20,65 @@ class DashboardController extends Controller
     protected string $moduleName = 'overview';
 
     /**
+     * Resolve the current and previous date range based on the provided period.
+     *
+     * @return array{0:\Carbon\CarbonInterface,1:\Carbon\CarbonInterface,2:\Carbon\CarbonInterface,3:\Carbon\CarbonInterface,4:string}
+     */
+    protected function resolvePeriodRange(Request $request): array
+    {
+        $period = strtolower($request->query('period', 'month'));
+        if ($period === 'today') {
+            $period = 'day';
+        }
+
+        $now = now();
+
+        switch ($period) {
+            case 'day':
+                $currentStart = $now->copy()->startOfDay();
+                $currentEnd = $now->copy()->endOfDay();
+                $previousStart = $now->copy()->subDay()->startOfDay();
+                $previousEnd = $now->copy()->subDay()->endOfDay();
+                break;
+            case 'week':
+                $currentStart = $now->copy()->startOfWeek();
+                $currentEnd = $now->copy()->endOfWeek();
+                $previousStart = $now->copy()->subWeek()->startOfWeek();
+                $previousEnd = $now->copy()->subWeek()->endOfWeek();
+                break;
+            case 'quarter':
+                $currentStart = $now->copy()->startOfQuarter();
+                $currentEnd = $now->copy()->endOfQuarter();
+                $previousStart = $now->copy()->subQuarter()->startOfQuarter();
+                $previousEnd = $now->copy()->subQuarter()->endOfQuarter();
+                break;
+            case 'year':
+                $currentStart = $now->copy()->startOfYear();
+                $currentEnd = $now->copy()->endOfYear();
+                $previousStart = $now->copy()->subYear()->startOfYear();
+                $previousEnd = $now->copy()->subYear()->endOfYear();
+                break;
+            default:
+                $period = 'month';
+                $currentStart = $now->copy()->startOfMonth();
+                $currentEnd = $now->copy()->endOfMonth();
+                $previousStart = $now->copy()->subMonth()->startOfMonth();
+                $previousEnd = $now->copy()->subMonth()->endOfMonth();
+                break;
+        }
+
+        return [$currentStart, $currentEnd, $previousStart, $previousEnd, $period];
+    }
+
+    /**
      * agreement overview
      */
-    public function overviewAgreement(): JsonResponse
+    public function overviewAgreement(Request $request): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
 
-        // Bulan ini
-        $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth();
-
-        // Bulan lalu
-        $startOfLastMonth = now()->subMonth()->startOfMonth();
-        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+        [$currentStart, $currentEnd, $previousStart, $previousEnd] = $this->resolvePeriodRange($request);
 
         // Semua status yang ingin ditrack
         $statuses = ['signed',  'concept', 'expired'];
@@ -41,13 +86,13 @@ class DashboardController extends Controller
         // Total bulan ini
         $currentTotal = Agreement::query()
             ->where('company_id', $company->id)
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->count();
 
         // Total bulan lalu
         $previousTotal = Agreement::query()
             ->where('company_id', $company->id)
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->count();
 
         $growthTotal = $previousTotal > 0
@@ -60,13 +105,13 @@ class DashboardController extends Controller
             $currentCount = Agreement::query()
                 ->where('company_id', $company->id)
                 ->where('status', $status)
-                ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+                ->whereBetween('created_at', [$currentStart, $currentEnd])
                 ->count();
 
             $previousCount = Agreement::query()
                 ->where('company_id', $company->id)
                 ->where('status', $status)
-                ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+                ->whereBetween('created_at', [$previousStart, $previousEnd])
                 ->count();
 
             $growth = $previousCount > 0
@@ -96,30 +141,24 @@ class DashboardController extends Controller
     /**
      * total profit for this month
      */
-    public function totalProfit(): JsonResponse
+    public function totalProfit(Request $request): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
 
-        // Bulan ini
-        $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth();
-
-        // Bulan lalu
-        $startOfLastMonth = now()->subMonth()->startOfMonth();
-        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+        [$currentStart, $currentEnd, $previousStart, $previousEnd] = $this->resolvePeriodRange($request);
 
         // --- TOTAL TURNOVER ---
         $currentTotal = Invoice::query()
             ->where('company_id', $company->id)
             ->where('status', 'paid')
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->sum('total_amount');
 
         $previousTotal = Invoice::query()
             ->where('company_id', $company->id)
             ->where('status', 'paid')
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->sum('total_amount');
 
         $growthTotal = $previousTotal > 0
@@ -149,15 +188,16 @@ class DashboardController extends Controller
         $daily = Invoice::query()
             ->where('company_id', $company->id)
             ->where('status', 'paid')
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
-            ->selectRaw('DAY(created_at) as day, SUM(total_amount) as total')
-            ->groupByRaw('DAY(created_at)')
-            ->orderByRaw('DAY(created_at) asc')
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
+            ->selectRaw('DATE(created_at) as date, SUM(total_amount) as total')
+            ->groupBy('date')
+            ->orderBy('date')
             ->get()
             ->map(fn($item) => [
-                'label' => (int) $item->day,
+                'label' => $item->date,
                 'value' => (float) $item->total,
             ])
+            ->values()
             ->toArray();
 
         // Response data
@@ -182,28 +222,22 @@ class DashboardController extends Controller
     /**
      * total quote for this month
      */
-    public function totalQuote(): JsonResponse
+    public function totalQuote(Request $request): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
 
-        // Bulan ini
-        $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth();
-
-        // Bulan lalu
-        $startOfLastMonth = now()->subMonth()->startOfMonth();
-        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+        [$currentStart, $currentEnd, $previousStart, $previousEnd] = $this->resolvePeriodRange($request);
 
         // --- Total quotation value bulan ini ---
         $currentTotal = Quote::query()
             ->where('company_id', $company->id)
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->sum('total_amount');
 
         $previousTotal = Quote::query()
             ->where('company_id', $company->id)
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->sum('total_amount');
 
         $growthTotal = $previousTotal > 0
@@ -214,23 +248,23 @@ class DashboardController extends Controller
         $currentAccepted = Quote::query()
             ->where('company_id', $company->id)
             ->where('status', 'accepted')
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->count();
 
         $currentAll = Quote::query()
             ->where('company_id', $company->id)
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->count();
 
         $previousAccepted = Quote::query()
             ->where('company_id', $company->id)
             ->where('status', 'accepted')
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->count();
 
         $previousAll = Quote::query()
             ->where('company_id', $company->id)
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->count();
 
         $currentRatio = $currentAll > 0 ? ($currentAccepted / $currentAll) * 100 : 0;
@@ -243,15 +277,16 @@ class DashboardController extends Controller
         // --- Grafik harian ---
         $daily = Quote::query()
             ->where('company_id', $company->id)
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
-            ->selectRaw('DAY(created_at) as day, SUM(total_amount) as total')
-            ->groupByRaw('DAY(created_at)')
-            ->orderByRaw('DAY(created_at) asc')
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
+            ->selectRaw('DATE(created_at) as date, SUM(total_amount) as total')
+            ->groupBy('date')
+            ->orderBy('date')
             ->get()
             ->map(fn($item) => [
-                'label' => (int) $item->day,
+                'label' => $item->date,
                 'value' => (float) $item->total,
             ])
+            ->values()
             ->toArray();
 
         // Response data
@@ -276,31 +311,42 @@ class DashboardController extends Controller
     /**
      * customer reviews
      */
-    public function customerReviews(): JsonResponse
+    public function customerReviews(Request $request): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
 
+        [$currentStart, $currentEnd] = $this->resolvePeriodRange($request);
+
         $leadsReviews = Lead::query()
             ->where('company_id', $company->id)
-            ->whereHas('reviews', function ($query) {
-                $query->where('status', 'reviewed');
+            ->whereHas('reviews', function ($query) use ($currentStart, $currentEnd) {
+                $query->where('status', 'reviewed')
+                    ->whereBetween('reviewed_at', [$currentStart, $currentEnd]);
             })
+            ->with(['reviews' => function ($query) use ($currentStart, $currentEnd) {
+                $query->where('status', 'reviewed')
+                    ->whereBetween('reviewed_at', [$currentStart, $currentEnd]);
+            }])
             ->get()
             ->map(function ($lead) {
-                $reviews = $lead->reviews->where('status', 'reviewed');
+                $reviews = $lead->reviews;
                 $averageRating = $reviews->avg('stars');
                 $totalReview = $reviews->count();
                 return [
                     'source' => $lead->source,
-                    'average_rating' => $averageRating,
+                    'average_rating' => $averageRating !== null ? round($averageRating, 1) : null,
                     'total_review' => $totalReview,
                 ];
             });
 
+        $averageRating = $leadsReviews->count() > 0
+            ? round($leadsReviews->avg('average_rating'), 1)
+            : null;
+
         $res = [
-            'average_rating' => $leadsReviews->avg('average_rating'),
-            'sources' => $leadsReviews,
+            'average_rating' => $averageRating,
+            'sources' => $leadsReviews->values(),
         ];
 
         return ResponseHelper::success(
@@ -310,25 +356,19 @@ class DashboardController extends Controller
     }
 
 
-    public function bestSellingService(): JsonResponse
+    public function bestSellingService(Request $request): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
 
-        // Bulan ini
-        $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth();
-
-        // Bulan lalu
-        $startOfLastMonth = now()->subMonth()->startOfMonth();
-        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+        [$currentStart, $currentEnd, $previousStart, $previousEnd] = $this->resolvePeriodRange($request);
 
         // Total per produk bulan ini
         $currentData = Invoice::query()
             ->select('invoice_items.product_id', DB::raw('SUM(invoice_items.quantity) as total_sold'))
             ->join('invoice_items', 'invoices.id', '=', 'invoice_items.invoice_id')
             ->where('invoices.company_id', $company->id)
-            ->whereBetween('invoices.created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('invoices.created_at', [$currentStart, $currentEnd])
             ->groupBy('invoice_items.product_id')
             ->get()
             ->keyBy('product_id');
@@ -338,7 +378,7 @@ class DashboardController extends Controller
             ->select('invoice_items.product_id', DB::raw('SUM(invoice_items.quantity) as total_sold'))
             ->join('invoice_items', 'invoices.id', '=', 'invoice_items.invoice_id')
             ->where('invoices.company_id', $company->id)
-            ->whereBetween('invoices.created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('invoices.created_at', [$previousStart, $previousEnd])
             ->groupBy('invoice_items.product_id')
             ->get()
             ->keyBy('product_id');
@@ -366,26 +406,20 @@ class DashboardController extends Controller
     /**
      * conversion rate
      */
-    public function conversionRate(): JsonResponse
+    public function conversionRate(Request $request): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
 
-        // Bulan ini
-        $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth();
-
-        // Bulan lalu
-        $startOfLastMonth = now()->subMonth()->startOfMonth();
-        $endOfLastMonth   = now()->subMonth()->endOfMonth();
+        [$currentStart, $currentEnd, $previousStart, $previousEnd] = $this->resolvePeriodRange($request);
 
         // ==== NEW LEADS ====
         $currentTotal = Lead::where('company_id', $company->id)
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->count();
 
         $previousTotal = Lead::where('company_id', $company->id)
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->count();
 
         // ==== APPOINTMENT ====
@@ -393,12 +427,12 @@ class DashboardController extends Controller
         // ==== QUOTE SENT ====
         $currentQuoteSent = Quote::where('company_id', $company->id)
             ->where('status', 'sent')
-            ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
+            ->whereBetween('created_at', [$currentStart, $currentEnd])
             ->count();
 
         $previousQuoteSent = Quote::where('company_id', $company->id)
             ->where('status', 'sent')
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
+            ->whereBetween('created_at', [$previousStart, $previousEnd])
             ->count();
 
         // ==== SATISFIED CUSTOMER ====
@@ -408,7 +442,10 @@ class DashboardController extends Controller
             return $previous > 0 ? round((($current - $previous) / $previous) * 100, 1) : 0;
         };
 
-        // Item data
+        // Funnel data
+        $currentQuoteRatio = $currentTotal > 0 ? round(($currentQuoteSent / $currentTotal) * 100, 1) : 0;
+        $previousQuoteRatio = $previousTotal > 0 ? round(($previousQuoteSent / $previousTotal) * 100, 1) : 0;
+
         $statusData = [
             [
                 'label'      => 'New leads',
@@ -418,15 +455,15 @@ class DashboardController extends Controller
             ],
             [
                 'label'      => 'Quote sent',
-                'percentage' => $currentTotal > 0 ? round(($currentQuoteSent / $currentTotal) * 100, 1) : 0,
+                'percentage' => $currentQuoteRatio,
                 'leads'      => $currentQuoteSent,
                 'growth'     => $growth($currentQuoteSent, $previousQuoteSent),
             ],
         ];
 
         // Conversion rate
-        $conversionRate = $currentTotal > 0 ? round(($currentQuoteSent / $currentTotal) * 100, 1) : 0;
-        $conversionGrowth = $growth($conversionRate, $previousQuoteSent > 0 ? round(($previousQuoteSent / $previousTotal) * 100, 1) : 0);
+        $conversionRate = $currentQuoteRatio;
+        $conversionGrowth = $growth($conversionRate, $previousQuoteRatio);
 
         // Response
         $res = [
@@ -443,24 +480,23 @@ class DashboardController extends Controller
         );
     }
 
-    public function reviews(): JsonResponse
+    public function reviews(Request $request): JsonResponse
     {
         $auth = Auth::user();
         $company = $auth->mainCompany();
 
-        $startOfMonth = now()->startOfMonth();
-        $endOfMonth   = now()->endOfMonth();
+        [$currentStart, $currentEnd] = $this->resolvePeriodRange($request);
 
         // Ambil lead yang punya review bulan ini
         $leadsReviews = Lead::query()
             ->where('company_id', $company->id)
-            ->whereHas('reviews', function ($query) use ($startOfMonth, $endOfMonth) {
+            ->whereHas('reviews', function ($query) use ($currentStart, $currentEnd) {
                 $query->where('status', 'reviewed')
-                    ->whereBetween('reviewed_at', [$startOfMonth, $endOfMonth]);
+                    ->whereBetween('reviewed_at', [$currentStart, $currentEnd]);
             })
-            ->with(['reviews' => function ($query) use ($startOfMonth, $endOfMonth) {
+            ->with(['reviews' => function ($query) use ($currentStart, $currentEnd) {
                 $query->where('status', 'reviewed')
-                    ->whereBetween('reviewed_at', [$startOfMonth, $endOfMonth]);
+                    ->whereBetween('reviewed_at', [$currentStart, $currentEnd]);
             }])
             ->get();
 
