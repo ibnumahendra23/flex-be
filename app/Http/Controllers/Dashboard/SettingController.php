@@ -540,7 +540,9 @@ class SettingController extends Controller
 
     public function removeTeamEmployee(CompanyTeam $data, DeleteMultipleRequest $request): JsonResponse
     {
-        $res = $this->service->removeTeamEmployee($data, $request->validated());
+        $ids = $request->validated('ids');
+        $force = filter_var($request->query('force', false), FILTER_VALIDATE_BOOLEAN);
+        $res = $this->service->removeTeamEmployee($data, $ids, $force);
         return ResponseHelper::success(
             $res,
             ModuleLangHelper::get($this->moduleName, 'delete_employee_user')
