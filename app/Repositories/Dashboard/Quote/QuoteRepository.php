@@ -225,7 +225,7 @@ class QuoteRepository implements QuoteRepositoryInterface
         $mainCompany = $user->mainCompany();
         $data = $data->load('company', 'leads.address', 'quoteItems.product');
         // 1. Generate the PDF
-        $pdf = Pdf::loadView('pdf.quotation', ['content' => $data]);
+        $pdf = Pdf::loadView('pdf.quotation', ['content' => $data->toArray()]);
 
         // create folder tmp on storage
         $path = storage_path('app/tmp');
