@@ -13,7 +13,7 @@
         }
 
         body {
-            margin: 18mm;
+            margin: 6mm;
             font-family: 'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
             color: #2B2B2B;
         }
@@ -106,7 +106,7 @@
         }
 
         .unit {
-            width: 10%;
+            width: 15%;
             text-align: left;
         }
 
@@ -120,17 +120,17 @@
         }
 
         .price {
-            width: 18%;
+            width: 20%;
             text-align: right;
         }
 
         .tax {
-            width: 15%;
+            width: 10%;
             text-align: right;
         }
 
         .total {
-            width: 15%;
+            width: 25%;
             text-align: right;
         }
     </style>
