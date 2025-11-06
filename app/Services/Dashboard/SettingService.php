@@ -551,12 +551,12 @@ class SettingService
                 'api.ERROR.TEAM.NOT_FOUND',
             );
         }
-        $leads = $this->repository->getCompanyTeamUserByIds($ids);
-        foreach ($leads as $lead) {
-            $this->repository->removeTeamEmployee($lead, $force);
+        $teamUsers = $this->repository->getCompanyTeamUserByIds($ids);
+        foreach ($teamUsers as $teamUser) {
+            $this->repository->removeTeamEmployee($teamUser, $force);
         }
 
-        return $leads;
+        return $teamUsers;
     }
 
     public function listCompanyAgenda(Request $request): LengthAwarePaginator
