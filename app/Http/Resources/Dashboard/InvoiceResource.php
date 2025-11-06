@@ -4,6 +4,7 @@ namespace App\Http\Resources\Dashboard;
 
 use App\Enums\InvoiceStatusEnum;
 use App\Http\Resources\BaseResource;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class InvoiceResource extends BaseResource
@@ -22,8 +23,7 @@ class InvoiceResource extends BaseResource
             'id' => $this->id,
             'invoice_number' => $this->invoice_number,
             'payment_date' => $this->payment_date?->format('Y-m-d'),
-            'expiration_date' => $this->payment_date?->format('Y-m-d'),
-            'payment_date' => $this->payment_date?->format('Y-m-d'),
+            'expiration_date' => Carbon::parse($this->expiration_date)->format('Y-m-d H:i:s'),
             'notes' => $this->notes,
             'description' => $this->description,
             'hosted_invoice_url' => $this->hosted_invoice_url,
