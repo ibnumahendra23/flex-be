@@ -44,7 +44,7 @@ class CompanyUserResource extends BaseResource
                 'name' => $this->company->name,
             ],
             'workdays' => $this->work_days,
-            'role' => $this->roles->name ?? '-',
+            'role' => $this->company_user_role->name,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

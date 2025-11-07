@@ -34,6 +34,7 @@ class CompanyInvitationResource extends BaseResource
             'email' => $this->email ?? '-',
             'status' => $this->status ?? '-',
             'phone' => $this->phone ?? '-',
+            'role' => $this->roles['name'] ?? '-',
             'created_at' => $this->created_at ?? '-',
             'updated_at' => $this->updated_at ?? '-',
         ];
