@@ -30,6 +30,8 @@ class ProjectLeadResource extends BaseResource
         return [
             'id' => $this->id,
             'name' => $this->lead->name,
+            'email' => $this->lead->email,
+            'phone' => $this->lead->phone,
             'address' => $this->lead->address,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

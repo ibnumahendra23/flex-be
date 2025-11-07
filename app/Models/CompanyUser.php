@@ -120,4 +120,16 @@ class CompanyUser extends Model
 
 		return $query;
 	}
+
+	public function scopeSorts(Builder $query, array $sorts): Builder
+	{
+		foreach ($sorts as $column => $dir) {
+			$direction = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+			if (Schema::hasColumn($this->getTable(), $column)) {
+				$query->orderBy($column, $direction);
+			}
+		}
+
+		return $query;
+	}
 }
