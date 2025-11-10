@@ -37,9 +37,9 @@ class ProjectService
         $perPage = $request->input('per_page', 10);
 
         return match ($type) {
-            'quote' => $project->project_quotes()->paginate($perPage),
+            'quote' => $project->project_quotes()->with('leads')->paginate($perPage),
             'agreement' => $project->project_agreements()->paginate($perPage),
-            'invoice' => $project->project_invoices()->paginate($perPage),
+            'invoice' => $project->project_invoices()->with('lead')->paginate($perPage),
         };
     }
 

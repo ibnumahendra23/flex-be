@@ -274,7 +274,7 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function overviewProject(Project $project): Project
     {
-        $query = $project->load('address');
+        $query = $project->load('address', 'project_leads');
 
         $query->total_document_quote = $query->project_quotes->sum(function ($quote) {
             return $quote->quoteAttachments->count();
