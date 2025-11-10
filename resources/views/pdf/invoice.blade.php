@@ -204,14 +204,14 @@
                 <td class="right"><strong>€ {{ number_format($subtotal, 2, ',', '.') }}</strong></td>
             </tr>
             @php
-            usort($content['agreementItems'], function ($item1, $item2) {
+            usort($content['items'], function ($item1, $item2) {
             return $item1['vat_amount'] <=> $item2['vat_amount'];
                 });
 
 
                 $totaldiscount = 0;
                 @endphp
-                @foreach ($content['agreementItems'] as $item)
+                @foreach ($content['items'] as $item)
                 @php
                 $totaldiscount += ($item['unit_price'] * $item['quantity']) * ($item['vat_amount'] / 100);
                 @endphp

@@ -459,7 +459,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
         // 1. Generate the PDF
         $data = $data->load('company', 'items.product', 'lead.address');
-        $pdf = Pdf::loadView('pdf.invoice', ['content' => $data]);
+        $pdf = Pdf::loadView('pdf.invoice', ['content' => $data->toArray()]);
 
         // create folder tmp on storage
         $path = storage_path('app/tmp');
