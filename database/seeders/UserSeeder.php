@@ -390,7 +390,19 @@ Het team van [Bedrijfsnaam]',
         ];
         $company->company_mail_template()->createMany($mailTemplates);
         $company->company_signature()->create([
-            'mail_signature' => 'Yours sincerely,<br><br>[Name]<br><br>[Function]<br><br>[Company Name]<br>T: [Phone number]<br>E: [Email address]<br>W: [Website]',
+            'mail_signature' => 'Yours sincerely,
+            
+            [Name]
+            
+            [Function]
+            
+            [Company Name]
+            
+            T: [Phone number]
+            
+            E: [Email address]
+            
+            W: [Website]',
             'company_id' => $company->id,
             'signature_name' => 'admin'
         ]);
@@ -403,7 +415,11 @@ Het team van [Bedrijfsnaam]',
                 'subject' => 'Still to call',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
-                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+                'mail_template' => 'Beste [Naam],
+                
+                Het item is verplaatst naar de fase: [Fase] op [Datum].
+                
+                Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
@@ -412,7 +428,11 @@ Het team van [Bedrijfsnaam]',
                 'subject' => '1x GGH',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
-                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+                'mail_template' => 'Beste [Naam],
+                
+                Het item is verplaatst naar de fase: [Fase] op [Datum].
+                
+                Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
@@ -421,7 +441,11 @@ Het team van [Bedrijfsnaam]',
                 'subject' => '2x GGH',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
-                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+                'mail_template' => 'Beste [Naam],
+                
+                Het item is verplaatst naar de fase: [Fase] op [Datum].
+                
+                Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
@@ -430,7 +454,11 @@ Het team van [Bedrijfsnaam]',
                 'subject' => '3x GGH',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
-                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+                'mail_template' => 'Beste [Naam],
+                
+                Het item is verplaatst naar de fase: [Fase] op [Datum].
+                
+                Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
@@ -439,7 +467,11 @@ Het team van [Bedrijfsnaam]',
                 'subject' => '4x GGH',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
-                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+                'mail_template' => 'Beste [Naam],
+                
+                Het item is verplaatst naar de fase: [Fase] op [Datum].
+                
+                Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
@@ -448,7 +480,11 @@ Het team van [Bedrijfsnaam]',
                 'subject' => '5x GGH',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
-                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+                'mail_template' => 'Beste [Naam],
+                
+                Het item is verplaatst naar de fase: [Fase] op [Datum].
+                
+                Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
@@ -457,7 +493,11 @@ Het team van [Bedrijfsnaam]',
                 'subject' => '6x GGH',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
-                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+                'mail_template' => 'Beste [Naam],
+                
+                Het item is verplaatst naar de fase: [Fase] op [Datum].
+                
+                Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
@@ -466,7 +506,11 @@ Het team van [Bedrijfsnaam]',
                 'subject' => 'Planned',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
-                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+                'mail_template' => 'Beste [Naam],
+                
+                Het item is verplaatst naar de fase: [Fase] op [Datum].
+                
+                Met vriendelijke groet,Jouw team'
             ],
             [
                 'company_id' => $company->id,
@@ -475,7 +519,11 @@ Het team van [Bedrijfsnaam]',
                 'subject' => 'Cancelled',
                 'send_email_automatic' => true,
                 'category' => 'new_lead',
-                'mail_template' => 'Beste [Naam],<br><br>Het item is verplaatst naar de fase: [Fase] op [Datum].<br><br>Met vriendelijke groet,Jouw team'
+                'mail_template' => 'Beste [Naam],
+                
+                Het item is verplaatst naar de fase: [Fase] op [Datum].
+                
+                Met vriendelijke groet,Jouw team'
             ],
 
         ];
@@ -492,31 +540,56 @@ Het team van [Bedrijfsnaam]',
                     'title' => 'Still to call',
                     'subject' => 'Still to call',
                     'color' => '#3b82f6',
-                    'mail_template' => 'Beste [Naam],<br><br>Wij nemen binnenkort contact met u op om uw offerte verder te bespreken.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    Wij nemen binnenkort contact met u op om uw offerte verder te bespreken.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Re sent',
                     'subject' => 'Re sent',
                     'color' => '#10b981',
-                    'mail_template' => 'Beste [Naam],<br><br>Uw offerte is opnieuw verzonden. Gelieve deze te bekijken en ons te laten weten of alles in orde is.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    Uw offerte is opnieuw verzonden. Gelieve deze te bekijken en ons te laten weten of alles in orde is.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Negotiation',
                     'subject' => 'Negotiation',
                     'color' => '#f59e0b',
-                    'mail_template' => 'Beste [Naam],<br><br>We bevinden ons momenteel in de onderhandelingsfase met betrekking tot uw offerte.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    We bevinden ons momenteel in de onderhandelingsfase met betrekking tot uw offerte.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Accepted',
                     'subject' => 'Accepted',
                     'color' => '#22c55e',
-                    'mail_template' => 'Beste [Naam],<br><br>Bedankt! Uw offerte is geaccepteerd. We nemen spoedig contact met u op voor de volgende stappen.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    Bedankt! Uw offerte is geaccepteerd. We nemen spoedig contact met u op voor de volgende stappen.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Lost',
                     'subject' => 'Lost',
                     'color' => '#ef4444',
-                    'mail_template' => 'Beste [Naam],<br><br>Uw offerte is helaas niet geaccepteerd. Mocht u nog vragen hebben of een nieuwe offerte willen ontvangen, laat het ons gerust weten.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    Uw offerte is helaas niet geaccepteerd. Mocht u nog vragen hebben of een nieuwe offerte willen ontvangen, laat het ons gerust weten.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
             ],
 
@@ -525,31 +598,56 @@ Het team van [Bedrijfsnaam]',
                     'title' => 'Still to call',
                     'subject' => 'Still to call',
                     'color' => '#3b82f6',
-                    'mail_template' => 'Beste [Naam],<br><br>We nemen binnenkort contact met u op over de openstaande factuur.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    We nemen binnenkort contact met u op over de openstaande factuur.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Payment Credited',
                     'subject' => 'Payment Credited',
                     'color' => '#10b981',
-                    'mail_template' => 'Beste [Naam],<br><br>Uw betaling is ontvangen. Hartelijk dank voor de snelle afhandeling.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    Uw betaling is ontvangen. Hartelijk dank voor de snelle afhandeling.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Refuses to pay',
                     'subject' => 'Refuses to pay',
                     'color' => '#ef4444',
-                    'mail_template' => 'Beste [Naam],<br><br>We hebben begrepen dat u de betaling niet wilt uitvoeren. Mocht er iets mis zijn, neem dan gerust contact met ons op om dit te bespreken.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    We hebben begrepen dat u de betaling niet wilt uitvoeren. Mocht er iets mis zijn, neem dan gerust contact met ons op om dit te bespreken.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Pay appointment',
                     'subject' => 'Pay appointment',
                     'color' => '#f59e0b',
-                    'mail_template' => 'Beste [Naam],<br><br>We hebben een betalingsafspraak ingepland. Dank voor uw medewerking.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    We hebben een betalingsafspraak ingepland. Dank voor uw medewerking.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Paid',
                     'subject' => 'Paid',
                     'color' => '#22c55e',
-                    'mail_template' => 'Beste [Naam],<br><br>Uw factuur is volledig betaald. Bedankt voor uw betaling!<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    Uw factuur is volledig betaald. Bedankt voor uw betaling!
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
             ],
 
@@ -558,31 +656,56 @@ Het team van [Bedrijfsnaam]',
                     'title' => 'In te plannen',
                     'subject' => 'In te plannen',
                     'color' => '#3b82f6',
-                    'mail_template' => 'Beste [Naam],<br><br>We zullen binnenkort contact met u opnemen om een afspraak in te plannen voor uw garantieaanvraag.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    We zullen binnenkort contact met u opnemen om een afspraak in te plannen voor uw garantieaanvraag.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Called',
                     'subject' => 'Called',
                     'color' => '#10b981',
-                    'mail_template' => 'Beste [Naam],<br><br>We hebben telefonisch contact met u opgenomen in verband met uw garantieaanvraag.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    We hebben telefonisch contact met u opgenomen in verband met uw garantieaanvraag.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Scheduled',
                     'subject' => 'Scheduled',
                     'color' => '#f59e0b',
-                    'mail_template' => 'Beste [Naam],<br><br>Uw afspraak voor de garantie is ingepland. We zien u graag op de afgesproken datum.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    Uw afspraak voor de garantie is ingepland. We zien u graag op de afgesproken datum.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Not resolved',
                     'subject' => 'Not resolved',
                     'color' => '#ef4444',
-                    'mail_template' => 'Beste [Naam],<br><br>Helaas is het probleem nog niet opgelost. We nemen opnieuw contact met u op om dit te verhelpen.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    Helaas is het probleem nog niet opgelost. We nemen opnieuw contact met u op om dit te verhelpen.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
                 [
                     'title' => 'Solved',
                     'subject' => 'Solved',
                     'color' => '#22c55e',
-                    'mail_template' => 'Beste [Naam],<br><br>Uw garantieprobleem is succesvol opgelost. Bedankt voor uw geduld en vertrouwen.<br><br>Met vriendelijke groet,<br>Uw team',
+                    'mail_template' => 'Beste [Naam],
+                    
+                    Uw garantieprobleem is succesvol opgelost. Bedankt voor uw geduld en vertrouwen.
+                    
+                    Met vriendelijke groet,
+                    Uw team',
                 ],
             ],
         ];
