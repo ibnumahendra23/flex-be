@@ -224,6 +224,14 @@ class QuoteRepository implements QuoteRepositoryInterface
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
         $data = $data->load('company', 'leads.address', 'quoteItems.product');
+
+        if ($data->pdf_url !== null && $data->sent_at !== null) {
+            foreach ($input['emails'] as $to) {
+                Mail::to($to)->queue(new QuotationSend($data->id, $data->pdf_url, $mainCompany, $input)); // Kirim link S3 & path file lokal
+            }
+            return $data;
+        }
+
         // 1. Generate the PDF
         $pdf = Pdf::loadView('pdf.quotation', ['content' => $data->toArray()]);
 
@@ -257,6 +265,10 @@ class QuoteRepository implements QuoteRepositoryInterface
         // Pastikan $attachmentData berisi URL publik dari file di S3
         // Asumsi: $attachmentData['url'] atau $attachmentData->url adalah link ke S3
         $attachmentLink = $attachmentData['url'] ?? null; // Sesuaikan jika strukturnya berbeda
+
+        $data->update([
+            'pdf_url' => $attachmentLink,
+        ]);
 
         // 5. Kirim email untuk setiap penerima
         foreach ($input['emails'] as $to) {

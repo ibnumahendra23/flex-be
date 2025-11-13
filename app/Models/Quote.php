@@ -40,7 +40,8 @@ class Quote extends Model
         'reject_reason',
         'pipeline_id',
         'created_by',
-        'expiration_date'
+        'expiration_date',
+        'pdf_url'
     ];
 
     protected $casts = [

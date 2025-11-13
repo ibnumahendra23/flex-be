@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('invoice_number')->unique();
             $table->string('stripe_invoice_id')->nullable()->unique();
             $table->string('hosted_invoice_url')->nullable();
+            $table->string('pdf_url')->nullable();
             $table->foreignUuid('project_id')->nullable()->constrained('projects')->nullOnDelete();
             $table->foreignUuid('company_id')->constrained('companies')->cascadeOnDelete();
             $table->uuid('pipeline_id')->nullable();

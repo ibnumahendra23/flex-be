@@ -38,6 +38,7 @@ return new class extends Migration
             $table->timestamp('accepted_at')->nullable();
             $table->timestamp('rejected_at')->nullable();
             $table->timestamp('revised_at')->nullable();
+            $table->string('pdf_url')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

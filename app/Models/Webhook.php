@@ -25,6 +25,10 @@ class Webhook extends Model
     {
         return $this->belongsTo(Company::class);
     }
+    public function environments()
+    {
+        return $this->hasMany(WebhookEnvironment::class);
+    }
 
     public function scopeSearch(Builder $query, ?string $search): Builder
     {

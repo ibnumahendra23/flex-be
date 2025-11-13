@@ -23,6 +23,14 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+
+        Schema::create('webhook_environments', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('webhook_id')->constrained('webhooks')->onDelete('cascade');
+            $table->string('environment');
+            $table->string('value');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -31,5 +39,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('webhooks');
+        Schema::dropIfExists('webhook_environments');
     }
 };

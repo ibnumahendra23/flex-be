@@ -386,7 +386,14 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
 
-        $item = $data->first();
+        $item = $data;
+
+        if ($data->pdf_url !== null && $data->hosted_invoice_url !== null) {
+            foreach ($input['emails'] as $to) {
+                Mail::to($to)->queue(new InvoiceSend($data->id, $data->pdf_url, $mainCompany, $input, $data->hosted_invoice_url)); // Kirim link S3 & path file lokal
+            }
+            return $data;
+        }
 
         $dt = Carbon::parse($data['expiration_date'])->startOfDay();
         $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
@@ -399,11 +406,13 @@ class InvoiceRepository implements InvoiceRepositoryInterface
                 $coupon = $stripe->coupons->create([
                     'duration' => 'once',
                     'percent_off' => $data['discount_amount'],
+                    'name' => 'Discount',
                 ]);
             } else {
                 $coupon = $stripe->coupons->create([
                     'duration' => 'once',
                     'amount_off' => $data['discount_amount'],
+                    'name' => 'Discount',
                 ]);
             }
         }
@@ -417,7 +426,8 @@ class InvoiceRepository implements InvoiceRepositoryInterface
                 'days_until_due' => $dueDate, // ambil dari expiration date
                 'discounts' => [
                     ['coupon' => $coupon->id]
-                ]
+                ],
+                'number' => $data->invoice_number,
             ]);
         } else {
             $invoice = $stripe->invoices->create([
@@ -425,25 +435,26 @@ class InvoiceRepository implements InvoiceRepositoryInterface
                 'auto_advance' => false,
                 'collection_method' => 'send_invoice',
                 'days_until_due' => $dueDate, // ambil dari expiration date
+                'number' => $data->invoice_number,
             ]);
         }
 
         // tambahkan item ke invoice
         foreach ($item->items as $item) {
-            $taxRate = $stripe->taxRates->create([
-                'display_name' => 'BTW', // Nama yang akan terlihat di invoice
-                'percentage'   => $item['vat_amount'],
-                'inclusive'    => true, // Jika true, pajak sudah termasuk dalam harga
-            ]);
-            $taxRateId = $taxRate->id;
+            // $taxRate = $stripe->taxRates->create([
+            //     'display_name' => 'BTW', // Nama yang akan terlihat di invoice
+            //     'percentage'   => $item['vat_amount'],
+            //     'inclusive'    => true, // Jika true, pajak sudah termasuk dalam harga
+            // ]);
+            // $taxRateId = $taxRate->id;
             $stripe->invoiceItems->create([
                 'customer'    => $mainCompany->stripe_id,
                 'invoice'     => $invoice->id,
-                'unit_amount'  => (int) round($item['unit_price'] * 100), // harga per unit (cents)
+                'unit_amount'  => (int) ($item['unit_price'] * 100) + (($item['unit_price'] * 100) * $item['vat_amount'] / 100), // harga per unit (cents)
                 'quantity'     => (int) $item['quantity'],
                 'currency'    => 'eur', // sesuaikan currency
                 'description' => $item['title'] . ' - ( Tax ' . $item['vat_amount'] . '% )',
-                'tax_rates'   => [$taxRateId],
+                // 'tax_rates'   => [$taxRateId],
             ]);
         }
 
@@ -451,11 +462,6 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $invoice = $stripe->invoices->finalizeInvoice($invoice->id, []);
         $stripe->invoices->sendInvoice($invoice->id, []);
 
-        // update invoice id di invoice
-        $data->update([
-            'stripe_invoice_id' => $invoice->id,
-            'hosted_invoice_url' => $invoice->hosted_invoice_url
-        ]);
 
         // 1. Generate the PDF
         $data = $data->load('company', 'items.product', 'lead.address');
@@ -491,6 +497,13 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         // Pastikan $attachmentData berisi URL publik dari file di S3
         // Asumsi: $attachmentData['url'] atau $attachmentData->url adalah link ke S3
         $attachmentLink = $attachmentData['url'] ?? null; // Sesuaikan jika strukturnya berbeda
+
+        // update invoice id di invoice
+        $data->update([
+            'stripe_invoice_id' => $invoice->id,
+            'hosted_invoice_url' => $invoice->hosted_invoice_url,
+            'pdf_url' => $attachmentLink,
+        ]);
 
         // 5. Kirim email untuk setiap penerima
         foreach ($input['emails'] as $to) {
