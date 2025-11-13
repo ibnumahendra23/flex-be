@@ -6,9 +6,9 @@
     $contactEmail = data_get($company, 'email');
     $subscriptionPlan = data_get($subscription ?? null, 'stripe_price');
     $subscriptionStatus = data_get($subscription ?? null, 'stripe_status');
-    $title = __('Pengingat Pembayaran Langganan');
+    $title = __('Herinnering onbetaalde abonnementskosten');
     $emailSubject = $emailTitle = $title;
-    $intro = __('Halo, pembayaran langganan Anda belum kami terima.');
+    $intro = __('Hallo, we hebben je abonnementsbetaling nog niet ontvangen.');
 @endphp
 
 @section('email-header')
@@ -25,7 +25,7 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Kami belum menerima pembayaran terbaru untuk langganan{{ $subscriptionPlan ? ' dengan paket ' . e($subscriptionPlan) : '' }}.
+                            We hebben de laatste betaling voor je abonnement{{ $subscriptionPlan ? ' met pakket ' . e($subscriptionPlan) : '' }} nog niet ontvangen.
                         </p>
                     </td>
                 </tr>
@@ -33,7 +33,7 @@
                     <tr>
                         <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                             <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                                Status langganan saat ini: <strong>{{ e(strtoupper($subscriptionStatus)) }}</strong>.
+                                Huidige abonnementsstatus: <strong>{{ e(strtoupper($subscriptionStatus)) }}</strong>.
                             </p>
                         </td>
                     </tr>
@@ -41,7 +41,7 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Mohon selesaikan pembayaran Anda secepatnya agar layanan tetap aktif.
+                            Rond je betaling zo snel mogelijk af zodat de dienst actief blijft.
                         </p>
                     </td>
                 </tr>
@@ -49,7 +49,7 @@
                     <tr>
                         <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                             <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                                Butuh bantuan? Hubungi kami di <a href="mailto:{{ e($contactEmail) }}">{{ e($contactEmail) }}</a>.
+                                Hulp nodig? Neem contact met ons op via <a href="mailto:{{ e($contactEmail) }}">{{ e($contactEmail) }}</a>.
                             </p>
                         </td>
                     </tr>
@@ -57,14 +57,14 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:10px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Terima kasih atas perhatian Anda.
+                            Bedankt voor je aandacht.
                         </p>
                     </td>
                 </tr>
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-top:10px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#666666;font-size:14px">
-                            {{ __('email.invitation.ignore_if_not_you') }}
+                            {{ __('Negeer deze e-mail als deze niet voor jou bedoeld is.') }}
                         </p>
                     </td>
                 </tr>

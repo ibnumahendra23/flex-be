@@ -18,11 +18,11 @@
     }
 
     $packageName = data_get($company, 'package_items.name') ?: data_get($company, 'subscriptions.0.name');
-    $title = __('Masa Trial Akan Berakhir');
+    $title = __('Proefperiode verloopt binnenkort');
     $emailSubject = $emailTitle = $title;
     $intro = $formattedTrialEndsAt
-        ? __('Halo, masa uji coba Anda akan berakhir pada :date.', ['date' => e($formattedTrialEndsAt)])
-        : __('Halo, masa uji coba Anda akan segera berakhir.');
+        ? __('Hallo, je proefperiode eindigt op :date.', ['date' => e($formattedTrialEndsAt)])
+        : __('Hallo, je proefperiode loopt binnenkort af.');
 @endphp
 
 @section('email-header')
@@ -40,7 +40,7 @@
                     <tr>
                         <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                             <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                                Paket saat ini: <strong>{{ e($packageName) }}</strong>.
+                                Huidig pakket: <strong>{{ e($packageName) }}</strong>.
                             </p>
                         </td>
                     </tr>
@@ -48,7 +48,7 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Untuk memastikan layanan tetap aktif, mohon pilih paket berbayar sebelum masa trial berakhir.
+                            Kies een betaald pakket voordat de proefperiode afloopt om de dienst actief te houden.
                         </p>
                     </td>
                 </tr>
@@ -56,7 +56,7 @@
                     <tr>
                         <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                             <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                                Jika Anda memerlukan bantuan, silakan hubungi kami di <a href="mailto:{{ e($contactEmail) }}">{{ e($contactEmail) }}</a>.
+                                Heb je hulp nodig? Neem contact met ons op via <a href="mailto:{{ e($contactEmail) }}">{{ e($contactEmail) }}</a>.
                             </p>
                         </td>
                     </tr>
@@ -64,14 +64,14 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:10px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Terima kasih telah mencoba layanan {{ e($companyName) }}.
+                            Bedankt dat je {{ e($companyName) }} hebt uitgeprobeerd.
                         </p>
                     </td>
                 </tr>
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-top:10px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#666666;font-size:14px">
-                            {{ __('email.invitation.ignore_if_not_you') }}
+                            {{ __('Negeer deze e-mail als deze niet voor jou bedoeld is.') }}
                         </p>
                     </td>
                 </tr>

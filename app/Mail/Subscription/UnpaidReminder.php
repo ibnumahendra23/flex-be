@@ -28,7 +28,7 @@ class UnpaidReminder extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Unpaid Reminder', // Use the subject from input or default to the translated subject
+            subject: __('email.subscription.unpaid_reminder_subject'),
         );
     }
 

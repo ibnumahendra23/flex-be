@@ -3,7 +3,7 @@
 @php
     $title = __('email.appointment.subject');
     if ($title === 'email.appointment.subject') {
-        $title = __('Janji Temu');
+        $title = __('Afspraak');
     }
     $emailSubject = $emailTitle = $title;
     $messageBody = $body ?? '';
@@ -28,13 +28,6 @@
                         </td>
                     </tr>
                 @endif
-                <tr>
-                    <td align="left" style="padding:0;Margin:0;padding-top:20px">
-                        <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#666666;font-size:14px">
-                            {{ __('email.invitation.ignore_if_not_you') }}
-                        </p>
-                    </td>
-                </tr>
             </table>
         </td>
     </tr>

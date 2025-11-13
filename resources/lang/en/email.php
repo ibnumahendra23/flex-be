@@ -56,8 +56,29 @@ return [
         'outro' => 'Best regards, :app',
         'ignore_if_not_you' => 'If you did not expect this invitation, you can safely ignore this email.',
     ],
+    'invoice' => [
+        'subject' => 'Your invoice is ready',
+        'reminder_subject' => 'Invoice reminder',
+    ],
+    'agreement' => [
+        'subject' => 'Your agreement is ready',
+    ],
+    'quote' => [
+        'subject' => 'Your quotation is ready',
+    ],
+    'appointment' => [
+        'subject' => 'Appointment details',
+    ],
+    'pipeline' => [
+        'subject' => 'Pipeline update',
+    ],
+    'lead' => [
+        'subject' => 'Review request',
+    ],
     'reserved' => 'All rights reserved.',
     'subscription' => [
-        'unpaid_reminder_subject' => 'Unpaid Subscription Reminder',
+        'unpaid_reminder_subject' => 'Unpaid subscription reminder',
+        'invoice_payment_failed_subject' => 'Subscription payment failed',
+        'trial_ending_subject' => 'Trial ending soon',
     ],
 ];

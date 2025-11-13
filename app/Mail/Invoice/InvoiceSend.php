@@ -35,9 +35,7 @@ class InvoiceSend extends Mailable
     public function envelope(): Envelope
     {
 
-        $subject = __('email.invoice.subject', [
-            'invoice' => 'Invoice',
-        ]);
+        $subject = __('email.invoice.subject');
 
         assert(is_string($subject));
 

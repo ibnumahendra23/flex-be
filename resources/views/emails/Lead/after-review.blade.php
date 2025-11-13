@@ -2,7 +2,7 @@
 
 @php
     $companyName = config('app.name');
-    $title = __('After Review');
+    $title = __('Na beoordeling');
     $emailSubject = $emailTitle = $title;
     $messageBody = $body ?? '';
 @endphp

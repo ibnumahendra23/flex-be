@@ -55,8 +55,29 @@ return [
         'outro' => 'Met vriendelijke groeten, :app',
         'ignore_if_not_you' => 'Als je deze uitnodiging niet verwachtte, kun je deze e-mail veilig negeren.',
     ],
+    'invoice' => [
+        'subject' => 'Je factuur is klaar',
+        'reminder_subject' => 'Factuurherinnering',
+    ],
+    'agreement' => [
+        'subject' => 'Je overeenkomst is klaar',
+    ],
+    'quote' => [
+        'subject' => 'Je offerte is klaar',
+    ],
+    'appointment' => [
+        'subject' => 'Afspraakdetails',
+    ],
+    'pipeline' => [
+        'subject' => 'Pipeline-update',
+    ],
+    'lead' => [
+        'subject' => 'Beoordelingsverzoek',
+    ],
     'reserved' => 'Alle rechten voorbehouden.',
     'subscription' => [
         'unpaid_reminder_subject' => 'Onbetaalde abonnementherinnering',
+        'invoice_payment_failed_subject' => 'Abonnementsbetaling mislukt',
+        'trial_ending_subject' => 'Proefperiode loopt af',
     ],
 ];

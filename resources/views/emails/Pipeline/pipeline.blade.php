@@ -3,7 +3,7 @@
 @php
     $title = __('email.pipeline.subject');
     if ($title === 'email.pipeline.subject') {
-        $title = __('Pembaruan Pipeline');
+        $title = __('Pipeline-update');
     }
     $emailSubject = $emailTitle = $title;
     $messageBody = $body ?? '';
@@ -31,7 +31,7 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-top:20px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#666666;font-size:14px">
-                            {{ __('email.invitation.ignore_if_not_you') }}
+                            {{ __('Negeer deze e-mail als jij dit niet hebt aangevraagd.') }}
                         </p>
                     </td>
                 </tr>

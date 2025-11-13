@@ -3,7 +3,7 @@
 @php
     $title = __('email.password_reset.subject', ['name' => $user->name]);
     if ($title === 'email.password_reset.subject') {
-        $title = __('Reset Password');
+        $title = __('Wachtwoord resetten');
     }
     $emailSubject = $emailTitle = $title;
     $intro = __('email.password_reset.hello', ['name' => e($user->name)]);

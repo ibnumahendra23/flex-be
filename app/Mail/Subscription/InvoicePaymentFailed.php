@@ -28,13 +28,13 @@ class InvoicePaymentFailed extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Payment Invoice Failed', // Use the subject from input or default to the translated subject
+            subject: __('email.subscription.invoice_payment_failed_subject'),
         );
     }
 
     public function build()
     {
-        return $this->subject(__('email.Subscription.subject'))
+        return $this->subject(__('email.subscription.invoice_payment_failed_subject'))
                     ->view('emails.Subscription.invoice_payment_failed')
                     ->with([
                         'body' => $this->company,

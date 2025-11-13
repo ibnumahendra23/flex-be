@@ -4,9 +4,9 @@
     $company = $body ?? null;
     $companyName = data_get($company, 'name') ?: config('app.name');
     $contactEmail = data_get($company, 'email');
-    $title = __('Pembayaran Invoice Gagal');
+    $title = __('Factuurbetaling mislukt');
     $emailSubject = $emailTitle = $title;
-    $intro = __('Halo, kami mengalami kendala saat memproses pembayaran terbaru Anda.');
+    $intro = __('Hallo, we konden je laatste betaling niet verwerken.');
 @endphp
 
 @section('email-header')
@@ -23,7 +23,7 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Pembayaran langganan tidak berhasil diproses. Mohon perbarui metode pembayaran Anda untuk menghindari gangguan layanan.
+                            De abonnementsbetaling is niet gelukt. Werk je betaalmethode bij om onderbrekingen in de dienstverlening te voorkomen.
                         </p>
                     </td>
                 </tr>
@@ -31,7 +31,7 @@
                     <tr>
                         <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                             <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                                Jika Anda membutuhkan bantuan, balas email ini atau hubungi kami di <a href="mailto:{{ e($contactEmail) }}">{{ e($contactEmail) }}</a>.
+                                Heb je hulp nodig? Beantwoord deze e-mail of neem contact met ons op via <a href="mailto:{{ e($contactEmail) }}">{{ e($contactEmail) }}</a>.
                             </p>
                         </td>
                     </tr>
@@ -39,14 +39,14 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:10px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Terima kasih telah menggunakan layanan {{ e($companyName) }}.
+                            Bedankt dat je gebruikmaakt van {{ e($companyName) }}.
                         </p>
                     </td>
                 </tr>
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-top:10px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#666666;font-size:14px">
-                            {{ __('email.invitation.ignore_if_not_you') }}
+                            {{ __('Negeer deze e-mail als deze niet voor jou bedoeld is.') }}
                         </p>
                     </td>
                 </tr>

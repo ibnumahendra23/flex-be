@@ -29,9 +29,7 @@ class QuotationSend extends Mailable
     public function envelope(): Envelope
     {
 
-        $subject = __('email.quote.subject', [
-            'quote' => 'Quotation',
-        ]);
+        $subject = __('email.quote.subject');
 
         assert(is_string($subject));
 

@@ -34,7 +34,7 @@
 @php
     $logoUrl ??= asset('assets/img/emails/logo.png');
     $viewOnlineUrl ??= url('/');
-    $viewOnlineText ??= __('View online version');
+    $viewOnlineText ??= __('Bekijk online versie');
     $socialLinks ??= [];
     $companyName ??= config('app.name');
     $companyAddress ??= null;

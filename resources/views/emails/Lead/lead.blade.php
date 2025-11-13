@@ -2,7 +2,7 @@
 
 @php
     $companyName = config('app.name');
-    $title = __('Review');
+    $title = __('Beoordeling');
     $emailSubject = $emailTitle = $title;
     $messageBody = $body ?? '';
     $reviewUrl = $linkReview ?? '#';
@@ -29,7 +29,7 @@
                 @endif
                 @include('emails.partials.button', [
                     'href' => $reviewUrl,
-                    'label' => __('Link To Review'),
+                    'label' => __('Ga naar beoordeling'),
                 ])
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-top:20px">

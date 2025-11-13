@@ -4,7 +4,7 @@
     $companyName = config('app.name');
     $title = __('email.invitation.subject', ['name' => $user->name]);
     if ($title === 'email.invitation.subject') {
-        $title = __('Undangan Bergabung');
+        $title = __('Uitnodiging om mee te doen');
     }
     $emailSubject = $emailTitle = $title;
     $intro = __('email.invitation.hello', ['name' => e($user->name)]) . '<br>' . __('email.invitation.intro');

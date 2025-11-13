@@ -29,9 +29,7 @@ class AgreementSend extends Mailable
     public function envelope(): Envelope
     {
 
-        $subject = __('email.agreement.subject', [
-            'agreement' => 'Agreement',
-        ]);
+        $subject = __('email.agreement.subject');
 
         assert(is_string($subject));
 

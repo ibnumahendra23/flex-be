@@ -32,13 +32,13 @@ class InvoiceReminderSend extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Reminder', // Use the subject from input or default to the translated subject
+            subject: __('email.invoice.reminder_subject'),
         );
     }
 
     public function build()
     {
-        return $this->subject(__('email.invoice.subject'))
+        return $this->subject(__('email.invoice.reminder_subject'))
                     ->view('emails.Invoice.reminder-invoice')
                     ->with([
                         'lead' => $this->lead,

@@ -28,13 +28,13 @@ class TrialEndingSoon extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Trial Ending Soon', // Use the subject from input or default to the translated subject
+            subject: __('email.subscription.trial_ending_subject'),
         );
     }
 
     public function build()
     {
-        return $this->subject(__('email.Subscription.subject'))
+        return $this->subject(__('email.subscription.trial_ending_subject'))
                     ->view('emails.Subscription.trial_ending_soon')
                     ->with([
                         'body' => $this->company,

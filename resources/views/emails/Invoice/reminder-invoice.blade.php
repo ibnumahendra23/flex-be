@@ -4,7 +4,7 @@
     $defaultCompanyName = config('app.name');
     $companyName = data_get($mainCompany ?? null, 'name') ?: $defaultCompanyName;
     $customerName = data_get($lead ?? null, 'name') ?: data_get($lead ?? null, 'contact_name');
-    $customerName = $customerName ?: __('Pelanggan');
+    $customerName = $customerName ?: __('Klant');
     $invoiceNumber = data_get($invoice ?? null, 'invoice_number');
     $paymentLink = $paymentUrl ?? data_get($invoice ?? null, 'hosted_invoice_url');
     $dueDate = data_get($invoice ?? null, 'payment_date') ?: data_get($invoice ?? null, 'expiration_date');
@@ -20,9 +20,9 @@
         }
     }
 
-    $title = __('Pengingat Invoice');
+    $title = __('Factuurherinnering');
     $emailSubject = $emailTitle = $title;
-    $intro = 'Halo ' . e($customerName) . ',';
+    $intro = 'Hallo ' . e($customerName) . ',';
 @endphp
 
 @section('email-header')
@@ -39,27 +39,27 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Kami ingin mengingatkan bahwa invoice Anda{{ $invoiceNumber ? ' dengan nomor ' . e($invoiceNumber) : '' }} akan segera jatuh tempo{{ $formattedDueDate ? ' pada ' . e($formattedDueDate) : '' }}.
+                            We willen je eraan herinneren dat je factuur{{ $invoiceNumber ? ' met nummer ' . e($invoiceNumber) : '' }} binnenkort vervalt{{ $formattedDueDate ? ' op ' . e($formattedDueDate) : '' }}.
                         </p>
                     </td>
                 </tr>
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Anda dapat melihat detail lengkap dan melakukan pembayaran dengan cepat melalui tautan di bawah ini.
+                            Je kunt alle details bekijken en direct betalen via de link hieronder.
                         </p>
                     </td>
                 </tr>
                 @if(!empty($paymentLink))
                     @include('emails.partials.button', [
                         'href' => $paymentLink,
-                        'label' => __('Lihat Invoice'),
+                        'label' => __('Factuur bekijken'),
                     ])
                 @else
                     <tr>
                         <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                             <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                                Silakan hubungi kami untuk mendapatkan tautan pembayaran terbaru.
+                                Neem contact met ons op om een nieuwe betaallink te ontvangen.
                             </p>
                         </td>
                     </tr>
@@ -67,29 +67,29 @@
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Jika Anda sudah melakukan pembayaran, mohon abaikan email ini.
+                            Heb je al betaald, negeer deze e-mail dan.
                         </p>
                     </td>
                 </tr>
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:15px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Terima kasih atas bisnis Anda!
+                            Bedankt voor je vertrouwen!
                         </p>
                     </td>
                 </tr>
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-bottom:10px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#333333;font-size:16px">
-                            Hormat kami,<br>
-                            Tim {{ e($companyName) }}
+                            Met vriendelijke groet,<br>
+                            Team {{ e($companyName) }}
                         </p>
                     </td>
                 </tr>
                 <tr>
                     <td align="left" style="padding:0;Margin:0;padding-top:10px">
                         <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:24px;letter-spacing:0;color:#666666;font-size:14px">
-                            {{ __('email.invitation.ignore_if_not_you') }}
+                            {{ __('Negeer deze e-mail als deze niet voor jou bedoeld is.') }}
                         </p>
                     </td>
                 </tr>
