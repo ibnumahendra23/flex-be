@@ -41,7 +41,8 @@ class QuotationSend extends Mailable
     public function build()
     {
         $quote = Quote::where('id', $this->quoteId)->with('leads.address', 'quoteItems')->first();
-        $portalUrl = env('FRONTEND_URL') . '/portal/quotation/' . $quote->id;
+        $leadId = optional($quote->leads->first())->id;
+        $portalUrl = $this->buildPortalUrl($leadId, $quote->id);
 
         return $this->subject(__('email.quote.subject'))
             ->view('emails.Quotation.quotation')
@@ -71,5 +72,17 @@ class QuotationSend extends Mailable
         $attachments = array_merge($quoteAttachments, (array) $this->attachmentLink, $companyAttachments);
 
         return $attachments;
+    }
+
+    private function buildPortalUrl(?string $leadId, ?string $moduleId): ?string
+    {
+        if (empty($leadId) || empty($moduleId)) {
+            return null;
+        }
+
+        $baseUrl = env('FRONTEND_URL') ?: config('app.url') ?: url('/');
+        $baseUrl = rtrim($baseUrl, '/');
+
+        return "{$baseUrl}/portal/{$leadId}/quotes/{$moduleId}";
     }
 }

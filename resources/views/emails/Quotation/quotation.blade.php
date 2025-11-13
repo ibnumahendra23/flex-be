@@ -2,7 +2,6 @@
 
 @php
     $companyName = data_get($mainCompany ?? null, 'name') ?: config('app.name');
-    $portalUrl ??= url('/');
     $messageBody = $body ?? null;
     $title = __('Offerte');
     $emailSubject = $emailTitle = $title;
@@ -27,10 +26,12 @@
                         </td>
                     </tr>
                 @endif
-                @include('emails.partials.button', [
-                    'href' => $portalUrl,
-                    'label' => __('Open offerteportaal'),
-                ])
+                @if(!empty($portalUrl))
+                    @include('emails.partials.button', [
+                        'href' => $portalUrl,
+                        'label' => __('Open offerteportaal'),
+                    ])
+                @endif
             </table>
         </td>
     </tr>

@@ -47,7 +47,8 @@ class InvoiceSend extends Mailable
     public function build()
     {
         $invoice = Invoice::where('id', $this->invoiceId)->with('lead', 'items')->first();
-        $portalUrl = env('FRONTEND_URL') . '/portal/invoice/' . $invoice->id;
+        $leadId = data_get($invoice->lead, 'id');
+        $portalUrl = $this->buildPortalUrl($leadId, $invoice->id);
 
         return $this->subject(__('email.invoice.subject'))
             ->view('emails.Invoice.invoice')
@@ -78,5 +79,17 @@ class InvoiceSend extends Mailable
         $attachments = array_merge($invoiceAttachments, (array) $this->attachmentLink, $companyAttachments);
 
         return $attachments;
+    }
+
+    private function buildPortalUrl(?string $leadId, ?string $moduleId): ?string
+    {
+        if (empty($leadId) || empty($moduleId)) {
+            return null;
+        }
+
+        $baseUrl = env('FRONTEND_URL') ?: config('app.url') ?: url('/');
+        $baseUrl = rtrim($baseUrl, '/');
+
+        return "{$baseUrl}/portal/{$leadId}/invoices/{$moduleId}";
     }
 }

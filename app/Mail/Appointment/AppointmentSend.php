@@ -20,7 +20,7 @@ class AppointmentSend extends Mailable
      *
      * @param Agreement $agreementId
      */
-    public function __construct(private string $lead, private string $appointment, private mixed $mailTemplate) {}
+    public function __construct(private mixed $lead, private mixed $appointment, private mixed $mailTemplate) {}
 
     /**
      * Get the message envelope.
@@ -63,10 +63,13 @@ class AppointmentSend extends Mailable
         // Ganti placeholder dengan value
         $finalBody = str_replace(array_keys($placeholders), array_values($placeholders), $this->mailTemplate->content);
 
+        $portalUrl = $this->buildPortalUrl(data_get($lead, 'id'), data_get($appointment, 'id'));
+
         return $this->subject(__('email.appointment.subject'))
                     ->view('emails.Appointment.appointment')
                     ->with([
                         'body' => $finalBody,
+                        'portalUrl' => $portalUrl,
                     ]);
     }
 
@@ -77,8 +80,18 @@ class AppointmentSend extends Mailable
      */
     public function attachments(): array
     {
-        return [
-            
-        ];
+        return [];
+    }
+
+    private function buildPortalUrl(?string $leadId, ?string $moduleId): ?string
+    {
+        if (empty($leadId) || empty($moduleId)) {
+            return null;
+        }
+
+        $baseUrl = env('FRONTEND_URL') ?: config('app.url') ?: url('/');
+        $baseUrl = rtrim($baseUrl, '/');
+
+        return "{$baseUrl}/portal/{$leadId}/appointments/{$moduleId}";
     }
 }

@@ -2,7 +2,6 @@
 
 @php
     $messageBody = $body ?? null;
-    $portalUrl ??= url('/');
     $title = __('Overeenkomst');
     $emailSubject = $emailTitle = $title;
 @endphp
@@ -26,10 +25,12 @@
                         </td>
                     </tr>
                 @endif
-                @include('emails.partials.button', [
-                    'href' => $portalUrl,
-                    'label' => __('Open overeenkomstportaal'),
-                ])
+                @if(!empty($portalUrl))
+                    @include('emails.partials.button', [
+                        'href' => $portalUrl,
+                        'label' => __('Open overeenkomstportaal'),
+                    ])
+                @endif
             </table>
         </td>
     </tr>

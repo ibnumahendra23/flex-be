@@ -53,7 +53,7 @@
                                         <tr>
                                             <td align="center" style="padding:0;Margin:0;padding-bottom:35px">
                                                 <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:18px;letter-spacing:0;color:#333333;font-size:12px">
-                                                    {{ $companyName }} © {{ now()->year }} {{ $companyName }}, {{ __('email.footer.rights_reserved') }}
+                                                    ©{{ now()->year }} {{ $companyName }}, {{ __('email.footer.rights_reserved') }}
                                                 </p>
                                                 @if($companyAddress)
                                                     <p style="Margin:0;mso-line-height-rule:exactly;font-family:arial, 'helvetica neue', helvetica, sans-serif;line-height:18px;letter-spacing:0;color:#333333;font-size:12px">

@@ -28,6 +28,12 @@
                         </td>
                     </tr>
                 @endif
+                @if(!empty($portalUrl))
+                    @include('emails.partials.button', [
+                        'href' => $portalUrl,
+                        'label' => __('Open afspraakportaal'),
+                    ])
+                @endif
             </table>
         </td>
     </tr>

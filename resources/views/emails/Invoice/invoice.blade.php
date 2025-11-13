@@ -1,7 +1,6 @@
 @extends('emails.layouts.base')
 
 @php
-    $portalUrl ??= url('/');
     $invoiceLink ??= url('/');
     $title = __('Factuur');
     $emailSubject = $emailTitle = $title;
@@ -27,10 +26,12 @@
                         </td>
                     </tr>
                 @endif
-                @include('emails.partials.button', [
-                    'href' => $portalUrl,
-                    'label' => __('Factuurportaal'),
-                ])
+                @if(!empty($portalUrl))
+                    @include('emails.partials.button', [
+                        'href' => $portalUrl,
+                        'label' => __('Factuurportaal'),
+                    ])
+                @endif
                 @include('emails.partials.button', [
                     'href' => $invoiceLink,
                     'label' => __('Link naar Stripe'),

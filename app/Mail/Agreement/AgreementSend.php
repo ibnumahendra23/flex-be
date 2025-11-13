@@ -41,7 +41,8 @@ class AgreementSend extends Mailable
     public function build()
     {
         $agreement = Agreement::where('id', $this->agreementId)->with('lead', 'agreementItems')->first();
-        $portalUrl = env('FRONTEND_URL') . '/portal/agreement/' . $agreement->id;
+        $leadId = optional($agreement->lead->first())->id;
+        $portalUrl = $this->buildPortalUrl($leadId, $agreement->id);
 
         return $this->subject(__('email.agreement.subject'))
             ->view('emails.Agreement.agreement')
@@ -70,5 +71,17 @@ class AgreementSend extends Mailable
         // gabungkan dengan $this->attachmentLink (pastikan ini array juga)
         $attachments = array_merge($agremeentAttachments, (array) $this->attachmentLink, $companyAttachments);
         return $attachments;
+    }
+
+    private function buildPortalUrl(?string $leadId, ?string $moduleId): ?string
+    {
+        if (empty($leadId) || empty($moduleId)) {
+            return null;
+        }
+
+        $baseUrl = env('FRONTEND_URL') ?: config('app.url') ?: url('/');
+        $baseUrl = rtrim($baseUrl, '/');
+
+        return "{$baseUrl}/portal/{$leadId}/work-agreements/{$moduleId}";
     }
 }
