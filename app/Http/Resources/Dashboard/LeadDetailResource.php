@@ -39,6 +39,7 @@ class LeadDetailResource extends BaseResource
             'email' => $this->email ?? '-',
             'phone' => $this->phone ?? '-',
             'source' => $this->source ?? '-',
+            'status' => $this->status ?? '-',
             'company' => new CompanyResource($this->whenLoaded('company')),
             'created_at' => $this->created_at?->toDateTimeString(),
             'updated_at' => $this->updated_at?->toDateTimeString(),
