@@ -64,7 +64,7 @@ class CostController extends Controller
     {
         $request->validate([
             'project_id' => 'nullable|uuid',
-            'attachments' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:5120',
+            'attachments' => 'required|file|mimes:pdf,jpg,jpeg,png,webp,heic,heif,gif|max:5120',
         ]);
         $file = $request->file('attachments');
 
@@ -159,8 +159,7 @@ class CostController extends Controller
     {
         $validated = $request->validate([
             'urls' => ['nullable', 'array'],
-            'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['file', 'max:2048', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx'],
+            'attachments' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,gif,svg,heic,heif,pdf,doc,docx,xls,xlsx'],
         ]);
         $res = $this->service->attachments($data, $validated);
 

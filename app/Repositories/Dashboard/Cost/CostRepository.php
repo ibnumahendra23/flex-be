@@ -10,6 +10,7 @@ use App\Models\Project;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -135,11 +136,14 @@ class CostRepository implements CostRepositoryInterface
     public function attachments(Cost $cost, array $input): Cost
     {
         $allAttachments = $input['urls'] ?? [];
-        if (!empty($input['attachments']) && request()->hasFile('attachments')) {
-
+        if (request()->hasFile('attachments')) {
             $user = auth()->user();
             $mainCompany = $user->mainCompany();
-            foreach (request()->file('attachments') as $file) {
+            $files = Arr::wrap(request()->file('attachments'));
+            foreach ($files as $file) {
+                if (!$file) {
+                    continue;
+                }
                 $attachmentData = FileHelper::uploadFile(
                     $file,
                     $mainCompany->id,
