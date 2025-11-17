@@ -23,7 +23,7 @@ class UpdateMailTemplatesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', 'string', Rule::in(['agreement', 'invoice', 'quotation' , 'appointment'])],
+            'type' => ['required', 'string', Rule::in(['agreement', 'invoice', 'quotation', 'appointment', 'review'])],
             'subject' => 'required|string|max:255',
             'content' => 'required|string',
         ];
