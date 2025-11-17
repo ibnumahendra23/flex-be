@@ -17,6 +17,7 @@ use App\Services\OpenAiCostService;
 use Illuminate\Auth\Events\Validated;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Imagick;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CostController extends Controller
@@ -67,9 +68,27 @@ class CostController extends Controller
         ]);
         $file = $request->file('attachments');
 
-        // 2. Encode file menjadi base64 untuk dikirim ke OpenAI
-        $base64Image = base64_encode($file->get());
+        $fileContent = $file->get();
         $mimeType = $file->getMimeType();
+
+        if ($mimeType === 'application/pdf') {
+            if (!extension_loaded('imagick')) {
+                return ResponseHelper::error(null, ModuleLangHelper::get($this->moduleName, 'store'), [
+                    'PDF conversie wordt niet ondersteund op deze server.'
+                ], 500);
+            }
+
+            $imagick = new \Imagick();
+            $imagick->setResolution(200, 200);
+            $imagick->readImageBlob($fileContent);
+            $imagick->setIteratorIndex(0);
+            $imagick->setImageFormat('png');
+            $fileContent = $imagick->getImageBlob();
+            $mimeType = 'image/png';
+        }
+
+        // 2. Encode file menjadi base64 untuk dikirim ke OpenAI
+        $base64Image = base64_encode($fileContent);
 
         $responseByAi = $this->openAiCostService->createCostFromAi($base64Image, $mimeType);
 
