@@ -135,7 +135,9 @@ class CostRepository implements CostRepositoryInterface
 
     public function attachments(Cost $cost, array $input): Cost
     {
-        $allAttachments = $input['urls'] ?? [];
+        $existingAttachmentMap = $cost->costAttachments->pluck('url', 'path')->toArray();
+        $allAttachments = $input['urls'] ?? null;
+
         if (request()->hasFile('attachments')) {
             $user = auth()->user();
             $mainCompany = $user->mainCompany();
@@ -157,14 +159,21 @@ class CostRepository implements CostRepositoryInterface
                     'url' => $attachmentData['url'],
                     'path' => $attachmentData['path']
                 ]);
+                $allAttachments = ($allAttachments ?? array_values($existingAttachmentMap));
                 $allAttachments[] = $attachmentData['url'];
             }
         }
-        // delete cost attachments
-        $existingAttachmentUrl = $cost->costAttachments->pluck('url', 'path')->toArray();
-        $attachmentTodelete = array_diff($existingAttachmentUrl, $allAttachments);
-        FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
-        $cost->costAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
+
+        if (is_array($allAttachments)) {
+            $urlsToKeep = array_filter($allAttachments);
+            $attachmentToDelete = array_filter($existingAttachmentMap, function ($url) use ($urlsToKeep) {
+                return !in_array($url, $urlsToKeep);
+            });
+            if (!empty($attachmentToDelete)) {
+                FileHelper::deleteMultipleFiles(array_keys($attachmentToDelete));
+                $cost->costAttachments()->whereIn('url', array_values($attachmentToDelete))->delete();
+            }
+        }
 
         return $cost;
     }
