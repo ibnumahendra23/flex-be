@@ -82,6 +82,11 @@ class WebhookIngressController extends Controller
 
     protected function createLeadFromPayload(Company $company, array $payload): Lead
     {
+        $lead = Lead::where('email', $payload['email'])->orWhere('phone', $payload['phone'])->first();
+        if ($lead) {
+            return $lead;
+        }
+
         return DB::transaction(function () use ($company, $payload) {
             $lead = Lead::create([
                 'company_id' => $company->id,
@@ -164,8 +169,8 @@ class WebhookIngressController extends Controller
 
         $originDomain = $this->sanitizeDomain($originDomain);
 
-        return collect($allowed)->map(fn ($domain) => $this->sanitizeDomain($domain))
-            ->contains(fn ($domain) => Str::is($domain, $originDomain));
+        return collect($allowed)->map(fn($domain) => $this->sanitizeDomain($domain))
+            ->contains(fn($domain) => Str::is($domain, $originDomain));
     }
 
     protected function extractDomain(?string $url): ?string

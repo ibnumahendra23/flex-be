@@ -28,6 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class AppointmentRepository implements AppointmentRepositoryInterface
 {
@@ -247,6 +248,19 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                             'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'guaranteed_schedule')->first()->id,
                         ]);
                     }
+                }
+
+                if (!empty($data['appointment_type']) && $data['appointment_type'] == AppointmentTypeEnum::CREDIT->value) {
+                    $invoice = Invoice::where('company_id', $companyId)->where('id', data['invoices'][0])->first();
+                    $invoice->update([
+                        'status' => InvoiceStatusEnum::CREDIT->value
+                    ]);
+                    // duplicate invoice from old invoice
+                    $oldInvoice = $invoice;
+                    $newInvoice = $oldInvoice->replicate();
+                    $newInvoice->id = Str::uuid();
+                    $newInvoice->status = InvoiceStatusEnum::PAID->value;
+                    $newInvoice->save();
                 }
 
 
