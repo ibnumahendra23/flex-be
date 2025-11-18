@@ -12,25 +12,25 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('webhooks', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
-            $table->string('name');
-            $table->enum('platform_type', [WebhookTypeEnum::values()])->default(WebhookTypeEnum::TRUST->value);
-            $table->enum('status', ['active', 'inactive'])->default('active');
-            $table->string('url');
-            $table->text('description')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        // Schema::create('webhooks', function (Blueprint $table) {
+        //     $table->uuid('id')->primary();
+        //     $table->foreignUuid('company_id')->constrained('companies')->onDelete('cascade');
+        //     $table->string('name');
+        //     $table->enum('platform_type', [WebhookTypeEnum::values()])->default(WebhookTypeEnum::TRUST->value);
+        //     $table->enum('status', ['active', 'inactive'])->default('active');
+        //     $table->string('url');
+        //     $table->text('description')->nullable();
+        //     $table->timestamps();
+        //     $table->softDeletes();
+        // });
 
-        Schema::create('webhook_environments', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->foreignUuid('webhook_id')->constrained('webhooks')->onDelete('cascade');
-            $table->string('environment');
-            $table->string('value');
-            $table->timestamps();
-        });
+        // Schema::create('webhook_environments', function (Blueprint $table) {
+        //     $table->uuid('id')->primary();
+        //     $table->foreignUuid('webhook_id')->constrained('webhooks')->onDelete('cascade');
+        //     $table->string('environment');
+        //     $table->string('value');
+        //     $table->timestamps();
+        // });
     }
 
     /**
@@ -38,7 +38,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('webhooks');
-        Schema::dropIfExists('webhook_environments');
+        // Schema::dropIfExists('webhooks');
+        // Schema::dropIfExists('webhook_environments');
     }
 };

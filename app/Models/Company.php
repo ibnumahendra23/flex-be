@@ -134,6 +134,11 @@ class Company extends Model
 		return $this->hasMany(CompanyPosition::class);
 	}
 
+	public function webhooks()
+	{
+		return $this->hasMany(Webhook::class);
+	}
+
 	public function company_teams()
 	{
 		return $this->hasMany(CompanyTeam::class);

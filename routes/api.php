@@ -40,6 +40,9 @@ use App\Http\Controllers\Dashboard\PipelineController;
 use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\RequestFeatureController;
 use App\Http\Controllers\Dashboard\StaffController;
+use App\Http\Controllers\Integration\WebhookController;
+use App\Http\Controllers\Integration\WebhookIngressController;
+use App\Http\Controllers\Integration\WebhookLogController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -51,6 +54,7 @@ Route::apiResource('package', PackageController::class)->only(['index', 'show'])
 
 //webhook untuk stripe
 Route::post('stripe/webhooks', [PaymentController::class, 'handleWebhook']);
+Route::post('public/webhooks/{company}/wordpress-lead', [WebhookIngressController::class, 'handleWordpressLead']);
 // ----------------------
 // Protected endpoints (require authentication, localization)
 // ----------------------
@@ -378,11 +382,21 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
             Route::patch('/', [SettingController::class, 'updateReputation']);
         });
 
-        Route::prefix('/webhook')->group(function () {
-            Route::get('/', [SettingController::class, 'listWebhook']);
-            Route::put('/{webhook}', [SettingController::class, 'updateWebhook']);
-            Route::delete('/', [SettingController::class, 'destroyWebhook']);
-            Route::post('/', [SettingController::class, 'storeWebhook']);
+        // Legacy webhook routes (deprecated while rebuilding webhook system)
+        // Route::prefix('/webhook')->group(function () {
+        //     Route::get('/', [SettingController::class, 'listWebhook']);
+        //     Route::put('/{webhook}', [SettingController::class, 'updateWebhook']);
+        //     Route::delete('/', [SettingController::class, 'destroyWebhook']);
+        //     Route::post('/', [SettingController::class, 'storeWebhook']);
+        // });
+
+        Route::prefix('/setting/integrations/webhooks')->group(function () {
+            Route::get('/', [WebhookController::class, 'index']);
+            Route::post('/', [WebhookController::class, 'store']);
+            Route::put('/{webhook}', [WebhookController::class, 'update']);
+            Route::delete('/{webhook}', [WebhookController::class, 'destroy']);
+            Route::post('/{webhook}/regenerate-secret', [WebhookController::class, 'regenerateSecret']);
+            Route::get('/logs', [WebhookLogController::class, 'index']);
         });
     });
 
