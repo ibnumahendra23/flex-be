@@ -592,6 +592,10 @@ video {
   background-color: #f1f5f9;
 }
 
+.p-1{
+  padding: 0.25rem;
+}
+
 .p-3{
   padding: 0.75rem;
 }
@@ -652,6 +656,10 @@ video {
 
 .text-center{
   text-align: center;
+}
+
+.text-left{
+  text-align: left;
 }
 
 .text-right{

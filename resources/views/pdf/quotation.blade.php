@@ -176,7 +176,7 @@
                     <div class="card-sm">
                         <div>
                             <p class="text-slate-500 text-xs font-bold">Bedrijf</p>
-                            <p class="font-bold text-main">{{ $safe(data_get($company, 'name'), $appName) }}</p>
+                            <p class="font-medium">{{ $safe(data_get($company, 'name'), $appName) }}</p>
                         </div>
                         <div style="margin-top:0.4rem;">
                             <p class="text-slate-500 text-xs font-bold">E-mail</p>
@@ -196,7 +196,7 @@
                     <div class="card-sm">
                         <div>
                             <p class="text-slate-500 text-xs font-bold">Klant</p>
-                            <p class="font-bold text-main">{{ $safe(data_get($customer, 'name')) }}</p>
+                            <p class="font-medium">{{ $safe(data_get($customer, 'name')) }}</p>
                         </div>
                         <div style="margin-top:0.4rem;">
                             <p class="text-slate-500 text-xs font-bold">E-mail</p>
@@ -247,20 +247,20 @@
         <table class="w-full border-collapse border-spacing-0">
             <thead>
                 <tr>
-                    <td class="border-b-2 border-main pb-3 pl-3 font-bold text-main">Aantal</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 font-bold text-main">Eenheid</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 font-bold text-main">Dienst</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 text-right font-bold text-main">Eenheidsprijs</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 text-center font-bold text-main">BTW</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 pr-3 text-right font-bold text-main">Regel totaal</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-left">Aantal</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-left">Eenheid</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-left">Dienst</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-right">Eenheidsprijs</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-right">BTW %</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-right">Regel totaal</td>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($preparedItems as $item)
                     <tr>
-                        <td class="border-b py-3 pl-3 text-center">{{ $formatQuantity($item['quantity']) }}</td>
-                        <td class="border-b py-3 pl-2">{{ $safe($item['unit'] ?? '') }}</td>
-                        <td class="border-b py-3 pl-2">
+                        <td class="border-b p-1 text-left">{{ $formatQuantity($item['quantity']) }}</td>
+                        <td class="border-b p-1 text-left">{{ $safe($item['unit'] ?? '') }}</td>
+                        <td class="border-b p-1 text-left">
                             <p class="font-bold text-neutral-700">
                                 {{ $safe($item['title'] ?? 'Item') }}
                             </p>
@@ -268,13 +268,13 @@
                                 <p class="text-neutral-600">{{ $item['description'] }}</p>
                             @endif
                         </td>
-                        <td class="border-b py-3 pl-2 text-right">{{ $formatMoney($item['unit_price']) }}</td>
-                        <td class="border-b py-3 pl-2 text-center">{{ rtrim(rtrim(number_format($item['vat_rate'], 2, ',', '.'), '0'), ',') }}%</td>
-                        <td class="border-b py-3 pl-2 pr-3 text-right">{{ $formatMoney($item['line_total']) }}</td>
+                        <td class="border-b p-1 text-right">{{ $formatMoney($item['unit_price']) }}</td>
+                        <td class="border-b p-1 text-right">{{ rtrim(rtrim(number_format($item['vat_rate'], 2, ',', '.'), '0'), ',') }}%</td>
+                        <td class="border-b p-1 pr-3 text-right">{{ $formatMoney($item['line_total']) }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="border-b py-3 pl-3 text-center text-slate-500">Geen items</td>
+                        <td colspan="6" class="border-b p-1 text-center text-slate-600">Geen items</td>
                     </tr>
                 @endforelse
             </tbody>
