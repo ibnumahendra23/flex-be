@@ -260,6 +260,32 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     $newInvoice = $oldInvoice->replicate();
                     $newInvoice->id = Str::uuid();
                     $newInvoice->status = InvoiceStatusEnum::PAID->value;
+
+                    $newInvoice->leads()->create([
+                        'lead_id' => $oldInvoice->leads()->first()->lead_id
+                    ]);
+
+                    $newInvoice->address()->create([
+                        'street' => $oldInvoice->address()->first()->street,
+                        'postal_code' => $oldInvoice->address()->first()->postal_code,
+                        'house_number' => $oldInvoice->address()->first()->house_number,
+                        'house_number_addition' => $oldInvoice->address()->first()->house_number_addition,
+                        'city' => $oldInvoice->address()->first()->city,
+                        'province' => $oldInvoice->address()->first()->province,
+                    ]);
+
+                    $newInvoice->items()->createMany($oldInvoice->items()->get()->map(function ($item) {
+                        return [
+                            'title' => $item->title,
+                            'description' => $item->description,
+                            'quantity' => $item->quantity,
+                            'unit_price' => $item->unit_price,
+                            'unit' => $item->unit,
+                            'total' => $item->total,
+                            'vat_amount' => $item->vat_amount,
+                        ];
+                    }));
+
                     $newInvoice->save();
                 }
 
