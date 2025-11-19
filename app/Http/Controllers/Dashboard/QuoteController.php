@@ -471,7 +471,7 @@ class QuoteController extends Controller
     public function portalQuoteDownload($lead_id, $quote_id): Response
     {
         $query = Quote::where('id', $quote_id)
-            ->with(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses'])
+            ->with(['leads.address', 'quoteItems.product', 'quoteLeads', 'quoteAddresses', 'company.latest_address'])
             ->whereHas('quoteLeads', function ($q) use ($lead_id) {
                 $q->where('lead_id', $lead_id);
             })->first();

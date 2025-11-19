@@ -224,7 +224,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        $data = $data->load('company', 'leads.address', 'quoteItems.product');
+        $data = $data->load('company.latest_address', 'leads.address', 'quoteItems.product');
 
         if ($data->pdf_url !== null && $data->sent_at !== null) {
             foreach ($input['emails'] as $to) {
@@ -464,7 +464,7 @@ class QuoteRepository implements QuoteRepositoryInterface
     public function portalQuote(string $lead, string $quote): Quote
     {
         $query = Quote::where('id', $quote)
-            ->with(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses', 'company'])
+            ->with(['leads.address', 'quoteItems.product', 'quoteLeads', 'quoteAddresses', 'company.latest_address'])
             ->whereHas('quoteLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();

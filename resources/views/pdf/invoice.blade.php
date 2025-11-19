@@ -305,11 +305,4 @@
         </div>
     </div>
 
-    <footer class="fixed bottom-0 left-0 bg-slate-100 w-full text-neutral-600 text-center text-xs py-3">
-        {{ $safe(data_get($company, 'name'), config('app.name')) }}
-        <span class="text-slate-300 px-2">|</span>
-        {{ $safe(data_get($company, 'email'), config('mail.from.address')) }}
-        <span class="text-slate-300 px-2">|</span>
-        {{ $safe(data_get($company, 'phone')) }}
-    </footer>
 @endsection
