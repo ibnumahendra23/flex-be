@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Checkout;
+use Illuminate\Support\Str;
 
 class InvoiceRepository implements InvoiceRepositoryInterface
 {
@@ -474,8 +475,9 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         }
 
         // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
-        $pdfFileName = 'invoice_' . $data->id . '_' . time() . '.pdf'; // Tambahkan timestamp agar unik
-        $pdfTempFilePath = storage_path('app/tmp/' . $pdfFileName);
+        $pdfFileName = $this->formatPdfFileName('Invoice', $data->invoice_number ?? null, (string) $data->id);
+        $tmpFileName = Str::uuid()->toString() . '-' . $pdfFileName;
+        $pdfTempFilePath = storage_path('app/tmp/' . $tmpFileName);
         file_put_contents($pdfTempFilePath, $pdf->download());
 
         // 3. Buat objek UploadedFile dari file sementara lokal
@@ -575,5 +577,22 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         Mail::to($lead->email)->queue(new LeadAfterReviewSend($company->subject, $company->mail_template));
 
         return $review;
+    }
+
+    protected function formatPdfFileName(string $prefix, ?string $number, string $fallback): string
+    {
+        $raw = $number ?: $fallback;
+        $sanitized = (string) Str::of($raw)
+            ->ascii()
+            ->replace([' ', '_'], '-')
+            ->replaceMatches('/[^A-Za-z0-9\-]/', '')
+            ->replaceMatches('/-+/', '-')
+            ->trim('-');
+
+        if ($sanitized === '') {
+            $sanitized = $fallback;
+        }
+
+        return sprintf('%s-%s.pdf', $prefix, $sanitized);
     }
 }

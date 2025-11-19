@@ -86,7 +86,7 @@ class LeadRepository implements LeadRepositoryInterface
 
     public function show(Lead $lead): Lead
     {
-        return $lead->load('address', 'company', 'woz_warde');
+        return $lead->load('address', 'company.latest_address', 'woz_warde');
     }
 
     public function destroy(Lead $lead, bool $force = false): Lead

@@ -47,7 +47,7 @@ class CompanyResource extends BaseResource
             'website' => $this->website ?? '-',
             'logo_url' => $this->logo_url ?? null,
             'status' => $this->status,
-            'address' => $this->whenLoaded('company_addresses'),
+            'address' => $this->whenLoaded('latest_address'),
             'users' => UserResource::collection(
                 $this->whenLoaded('users')
             ),

@@ -1,263 +1,315 @@
-<!doctype html>
-<html>
+@extends('pdf.layouts.document')
 
-<head>
-    <meta charset="utf-8">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap');
+@section('title', 'Invoice')
 
-        html,
-        body {
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
+@section('content')
+@php
+    $company = data_get($content, 'company', []);
+    if ($company instanceof \Illuminate\Database\Eloquent\Model) {
+        $company = $company->toArray();
+    }
+
+    $customer = data_get($content, 'lead.0', []);
+    if ($customer instanceof \Illuminate\Database\Eloquent\Model) {
+        $customer = $customer->toArray();
+    }
+
+    $customerAddress = data_get($customer, 'address', []);
+    if ($customerAddress instanceof \Illuminate\Database\Eloquent\Model) {
+        $customerAddress = $customerAddress->toArray();
+    }
+
+    $logoUrl = data_get($company, 'logo_url');
+
+    $items = data_get($content, 'items', []);
+    $invoiceNumber = data_get($content, 'invoice_number', '-');
+    $paymentDate = data_get($content, 'payment_date');
+    $dueDate = data_get($content, 'expiration_date');
+    $notes = data_get($content, 'notes') ?? data_get($content, 'description');
+    $discountType = data_get($content, 'discount_type');
+    $discountRaw = data_get($content, 'discount_amount', 0);
+    $createdAt = data_get($content, 'created_at');
+
+    $leadsRaw = data_get($content, 'lead', data_get($content, 'leads', []));
+    if ($leadsRaw instanceof \Illuminate\Support\Collection) {
+        $leadsRaw = $leadsRaw->toArray();
+    }
+    if ($leadsRaw instanceof \Illuminate\Database\Eloquent\Model) {
+        $leadsRaw = [$leadsRaw->toArray()];
+    }
+    if (!is_array($leadsRaw)) {
+        $leadsRaw = [];
+    }
+    $leads = array_values($leadsRaw);
+
+    $invoiceAddress = data_get($content, 'address', []);
+    if ($invoiceAddress instanceof \Illuminate\Database\Eloquent\Model) {
+        $invoiceAddress = $invoiceAddress->toArray();
+    }
+
+    $formatDate = function ($date) {
+        return $date ? \Illuminate\Support\Carbon::parse($date)->format('d F Y') : '-';
+    };
+
+    $formatMoney = function ($value) {
+        $value = (float) ($value ?? 0);
+        return '€ ' . number_format($value, 2, ',', '.');
+    };
+
+    $safe = function ($value, $fallback = '-') {
+        return $value !== null && $value !== '' ? $value : $fallback;
+    };
+
+    $statusLabels = [
+        'concept' => 'Concept',
+        'sent' => 'Verzonden',
+        'paid' => 'Betaald',
+        'expired' => 'Verlopen',
+        'cancelled' => 'Geannuleerd',
+        'with_bailiff' => 'Bij deurwaarder',
+        'lawsuit' => 'Rechtszaak',
+    ];
+    $status = strtolower((string) data_get($content, 'status', ''));
+    $statusLabel = $statusLabels[$status] ?? ($status ? ucfirst($status) : '-');
+
+    $toFloat = function ($value) {
+        if ($value === null || $value === '') {
+            return 0.0;
+        }
+        if (is_numeric($value)) {
+            return (float) $value;
+        }
+        $normalized = preg_replace('/[^0-9,.-]/', '', (string) $value);
+        if (substr_count($normalized, ',') === 1 && substr_count($normalized, '.') === 0) {
+            $normalized = str_replace(',', '.', $normalized);
+        } else {
+            $normalized = str_replace(',', '', $normalized);
+        }
+        return (float) $normalized;
+    };
+
+    $formatQuantity = function ($value) use ($toFloat) {
+        $number = $toFloat($value);
+        if (abs($number - round($number)) < 0.00001) {
+            return number_format($number, 0, ',', '.');
+        }
+        return rtrim(rtrim(number_format($number, 2, ',', '.'), '0'), ',');
+    };
+
+    $preparedItems = [];
+    $vatGroups = [];
+    $subtotal = 0;
+
+    foreach ((array) $items as $rawItem) {
+        $quantity = $toFloat(data_get($rawItem, 'quantity', 0));
+        $unitPrice = $toFloat(data_get($rawItem, 'unit_price', 0));
+        $lineTotal = $toFloat(data_get($rawItem, 'total', $quantity * $unitPrice));
+        $vatRate = $toFloat(data_get($rawItem, 'vat_amount', 0));
+        $lineVat = $lineTotal * ($vatRate / 100);
+        $subtotal += $lineTotal;
+
+        $vatKey = (string) $vatRate;
+        if (!isset($vatGroups[$vatKey])) {
+            $vatGroups[$vatKey] = ['base' => 0, 'vat' => 0];
+        }
+        $vatGroups[$vatKey]['base'] += $lineTotal;
+        $vatGroups[$vatKey]['vat'] += $lineVat;
+
+        $preparedItems[] = [
+            'quantity' => $quantity,
+            'unit' => data_get($rawItem, 'unit'),
+            'title' => data_get($rawItem, 'title'),
+            'product' => data_get($rawItem, 'product.title'),
+            'description' => data_get($rawItem, 'description'),
+            'unit_price' => $unitPrice,
+            'vat_rate' => $vatRate,
+            'line_total' => $lineTotal,
+        ];
+    }
+
+    if (empty($preparedItems)) {
+        $subtotal = $toFloat(data_get($content, 'subtotal', 0));
+    }
+
+    ksort($vatGroups, SORT_NUMERIC);
+    $vatTotal = array_sum(array_column($vatGroups, 'vat'));
+    $subTotalWithVat = $subtotal + $vatTotal;
+    $discountValue = in_array(strtolower((string) $discountType), ['percentage', 'percent'], true)
+        ? $subTotalWithVat * ($toFloat($discountRaw) / 100)
+        : $toFloat($discountRaw);
+    $discountValue = max($discountValue, 0);
+    $grandTotal = max($subTotalWithVat - $discountValue, 0);
+
+    $leadNames = implode(', ', array_filter(array_map(fn ($lead) => $lead['name'] ?? null, $leads)));
+    $leadEmail = data_get($leads, '0.email');
+    $leadPhone = data_get($leads, '0.phone');
+
+    $formatAddress = function ($address) {
+        if (empty($address) || !is_array($address)) {
+            return '-';
         }
 
-        body {
-            margin: 6mm;
-            font-family: 'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-            color: #2B2B2B;
-        }
+        $street = trim(($address['street'] ?? '') . ' ' . ($address['house_number'] ?? ''));
+        $cityLine = trim(($address['postal_code'] ?? '') . ' ' . ($address['city'] ?? ''));
+        $province = trim((string) ($address['province'] ?? ''));
 
-        h1 {
-            font-size: 40px;
-            color: #252b6f;
-            font-weight: 700;
-            margin: 0 0 12px 0;
-            text-transform: uppercase;
-        }
-
-        .subtitle {
-            font-size: 15px;
-            color: #4f5875;
-            margin-bottom: 24px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 28px;
-        }
-
-        .card {
-            border: 1.4px solid #cfd5ea;
-            border-radius: 16px;
-            padding: 16px 20px;
-            background: #ffffff;
-        }
-
-        .card-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: #f2851e;
-            margin: 0 0 8px;
-        }
-
-        .card p {
-            margin: 2px 0;
-            font-size: 14px;
-            color: #39415a;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-            margin-bottom: 24px;
-        }
-
-        th,
-        td {
-            padding: 9px 10px;
-            border: 1px solid #e7e9f2;
-            font-size: 13px;
-            word-break: break-word;
-        }
-
-        th {
-            background: #252b6f;
-            color: #ffffff;
-            font-weight: 700;
-            text-align: left;
-        }
-
-        td.right,
-        th.right {
-            text-align: right;
-        }
-
-        tbody tr:nth-child(even) td {
-            background: #f9fafc;
-        }
-
-        .totals td {
-            border-top: 2px solid #252b6f;
-            font-weight: 700;
-            background: #f4f5fb;
-        }
-
-        .totals td:first-child {
-            text-align: right;
-        }
-
-        .quantity {
-            width: 13%;
-            text-align: center;
-        }
-
-        .unit {
-            width: 13%;
-            text-align: left;
-        }
-
-        .product {
-            width: 30%;
-            text-align: left;
-        }
-
-        .product p {
-            margin: 0;
-        }
-
-        .price {
-            width: 20%;
-            text-align: right;
-        }
-
-        .tax {
-            width: 13%;
-            text-align: right;
-        }
-
-        .total {
-            width: 25%;
-            text-align: right;
-        }
-    </style>
-</head>
-
-<body>
-    <header>
-        <h1>Factuur</h1>
-        <div class="subtitle">
-            Factuurnummer: {{ $content['invoice_number'] ?? 'n.v.t.' }}<br>
-            Factuurdatum: {{ \Illuminate\Support\Carbon::parse($content['payment_date'])->format('d F Y') }}<br>
-            Vervaldatum: {{ \Illuminate\Support\Carbon::parse($content['expiration_date'])->format('d F Y') }}
+        return implode(', ', array_filter([$street, $cityLine, $province]));
+    };
+@endphp
+    <div class="px-14 py-6">
+        <div class="flex items-start justify-between">
+            <div>
+                @if(!empty($logoUrl))
+                    <img src="{{ $logoUrl }}" class="h-12" alt="Company logo">
+                @else
+                    <p class="text-main font-bold" style="font-size: 1.5rem;">
+                        {{ $safe(data_get($company, 'name'), config('app.name')) }}
+                    </p>
+                @endif
+                <p class="text-slate-400 text-sm mt-2">Factuur {{ $invoiceNumber }}</p>
+            </div>
+            <div class="text-right text-sm text-neutral-600">
+                <p class="font-bold text-main">Factuurdetails</p>
+                <p>Factuurdatum: {{ $formatDate($paymentDate) }}</p>
+                <p>Vervaldatum: {{ $formatDate($dueDate) }}</p>
+                <p>Bewerkt op: {{ $formatDate($createdAt) }}</p>
+            </div>
         </div>
-    </header>
+    </div>
 
-    <section class="grid">
-        <div class="card">
-            <div class="card-title">Factuur aan</div>
-            <p>{{ $content['lead'][0]['name'] ?? 'Onbekend' }}</p>
-            <p>{{ $content['lead'][0]['email'] }}</p>
-            <p>{{ $content['lead'][0]['phone'] }}</p>
-
-            <p>{{ $content['lead'][0]['address']['street'] }} - {{ $content['lead'][0]['address']['house_number'] }}</p>
-            <p>{{ $content['lead'][0]['address']['postal_code'] }} {{ $content['lead'][0]['address']['city'] }}</p>
-            <p>{{ $content['lead'][0]['address']['province'] }}</p>
+    <div class="px-14 grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm">
+        <div class="border rounded-xl px-6 py-5">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wide">Klant</p>
+            <div class="mt-4 space-y-3">
+                <div>
+                    <p class="text-slate-400 text-xs uppercase">Klant</p>
+                    <p class="font-bold text-main">{{ $leadNames ?: '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-400 text-xs uppercase">Email</p>
+                    <p class="font-medium">{{ $safe($leadEmail) }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-400 text-xs uppercase">Phone</p>
+                    <p class="font-medium">{{ $safe($leadPhone) }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-400 text-xs uppercase">Address</p>
+                    <p class="font-medium">{{ $formatAddress($invoiceAddress) }}</p>
+                </div>
+            </div>
         </div>
 
-        <div class="card">
-            <div class="card-title">Samenvatting</div>
-            <p>BTW totaal: {{ $content['vat_amount'] ?? 'n.v.t.' }}</p>
-            <p><strong>Subtotaal (excl. BTW): {{ $content['subtotal'] ?? 'n.v.t.' }}</strong></p>
-            <p>Korting: {{ $content['discount_amount'] ?? 'n.v.t.' }}</p>
-            <p><strong>Totaal: {{ $content['subtotal'] - $content['discount_amount'] + $content['vat_amount'] }}</strong></p>
+        <div class="border rounded-xl px-6 py-5">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wide">Factuur details</p>
+            <div class="mt-4 space-y-3">
+                <div>
+                    <p class="text-slate-400 text-xs uppercase">Status</p>
+                    <p class="font-bold text-main">{{ $statusLabel }}</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-slate-400 text-xs uppercase">Factuurdatum</p>
+                        <p class="font-medium">{{ $formatDate($paymentDate) }}</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs uppercase">Vervaldatum</p>
+                        <p class="font-medium">{{ $formatDate($dueDate) }}</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-slate-400 text-xs uppercase">Omschrijving</p>
+                    <p class="font-medium whitespace-pre-line">{{ $safe(data_get($content, 'description')) }}</p>
+                </div>
+                <div>
+                    <p class="text-slate-400 text-xs uppercase">Notities</p>
+                    <p class="font-medium whitespace-pre-line">{{ $safe($notes) }}</p>
+                </div>
+            </div>
         </div>
-    </section>
+    </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th class="quantity">Aantal</th>
-                <th class="unit">Eenheid</th>
-                <th class="product">Product</th>
-                <th class="price">Eenheidsprijs</th>
-                <th class="tax">BTW %</th>
-                <th class="total">Regel totaal</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php
-            $subtotal = 0;
-            @endphp
-            @foreach ($content['items'] as $item)
-            @php
-            $subtotal += ($item['unit_price'] * $item['quantity']);
-            @endphp
-            <tr>
-                <td class="quantity">{{ number_format($item['quantity'], 0, ',', '.') }}</td>
-                <td class="unit">{{ $item['unit'] ?? 'stuks' }}</td>
-                <td class="product">{{ $item['title'] }} {{ isset($item['product']) ? '(' . $item['product']['title'] . ')' : ''}}<br>{{ $item['description'] ?? 'Geen beschrijving' }}</td>
-                <td class="price">€ {{ number_format($item['unit_price'], 2, ',', '.') }}</td>
-                <td class="tax">{{ number_format($item['vat_amount'], 0, ',', '.') }}%</td>
-                <td class="total">€{{ number_format($item['unit_price'] * $item['quantity'], 2, ',', '.') }}</td>
-            </tr>
-            @endforeach
-            @php
-            $total_inc_vat = $subtotal * ($content['vat_amount'] / 100);
-            @endphp
-
-            <tr>
-                <td colspan="5" class="right"><strong>Subtotaal (excl. BTW)</strong></td>
-                <td class="right"><strong>€ {{ number_format($subtotal, 2, ',', '.') }}</strong></td>
-            </tr>
-            @php
-            usort($content['items'], function ($item1, $item2) {
-            return $item1['vat_amount'] <=> $item2['vat_amount'];
-                });
-
-
-                $totaldiscount = 0;
-                @endphp
-                @foreach ($content['items'] as $item)
-                @php
-                $totaldiscount += ($item['unit_price'] * $item['quantity']) * ($item['vat_amount'] / 100);
-                @endphp
+    <div class="px-14 py-10 text-sm text-neutral-700">
+        <table class="w-full border-collapse border-spacing-0">
+            <thead>
                 <tr>
-                    <td colspan="5" class="right"><strong>BTW {{ number_format($item['vat_amount'], 0, ',', '.') }}%</strong></td>
-                    <td class="right">€ {{ number_format(($item['unit_price'] * $item['quantity']) * ($item['vat_amount'] / 100), 2, ',', '.') }}</td>
+                    <td class="border-b-2 border-main pb-3 pl-3 font-bold text-main">Aantal</td>
+                    <td class="border-b-2 border-main pb-3 pl-2 font-bold text-main">Eenheid</td>
+                    <td class="border-b-2 border-main pb-3 pl-2 font-bold text-main">Product/Dienst</td>
+                    <td class="border-b-2 border-main pb-3 pl-2 text-right font-bold text-main">Eenheidsprijs</td>
+                    <td class="border-b-2 border-main pb-3 pl-2 text-center font-bold text-main">BTW %</td>
+                    <td class="border-b-2 border-main pb-3 pl-2 pr-3 text-right font-bold text-main">Regel totaal</td>
                 </tr>
-                @endforeach
-
-                <tr>
-                    <td colspan="5" class="right"><strong>Totaal incl. BTW</strong></td>
-                    <td class="right"><strong>€ {{ number_format($subtotal + $totaldiscount, 2, ',', '.') }}</strong></td>
-                </tr>
-
-                <tr>
-                    <td colspan="5" class="right">
-                        <span style="color: red;">Korting</span>
-                        <span style="color: red;">@if($content['discount_type'] == 'percentage')
-                            ({{ number_format($content['discount_amount'], 0, ',', '.') }}%)
-                            @else
-                            ({{ number_format($content['discount_amount'], 0, ',', '.') }})
+            </thead>
+            <tbody>
+                @forelse ($preparedItems as $item)
+                    <tr>
+                        <td class="border-b py-3 pl-3 text-center">{{ $formatQuantity($item['quantity']) }}</td>
+                        <td class="border-b py-3 pl-2">{{ $safe($item['unit'] ?? '') }}</td>
+                        <td class="border-b py-3 pl-2">
+                            <p class="font-bold text-neutral-700">
+                                {{ $safe($item['title'] ?? 'Item') }}
+                                @if(!empty($item['product']))
+                                    ({{ $item['product'] }})
+                                @endif
+                            </p>
+                            @if(!empty($item['description']))
+                                <p class="text-neutral-600">{{ $item['description'] }}</p>
                             @endif
-                        </span>
-                    </td>
-                    <td class="right">
-                        <span style="color: red;">
-                            @php
-                            if($content['discount_type'] == 'percentage'){
-                            $discount = ($subtotal + $totaldiscount) * ($content['discount_amount'] / 100);
-                            }else{
-                            $discount = ($subtotal + $totaldiscount) -$content['discount_amount'];
-                            }
-                            @endphp
-                            - € {{ number_format($discount, 2, ',', '.') }}
-                        </span>
-                    </td>
-                </tr>
+                        </td>
+                        <td class="border-b py-3 pl-2 text-right">{{ $formatMoney($item['unit_price']) }}</td>
+                        <td class="border-b py-3 pl-2 text-center">{{ rtrim(rtrim(number_format($item['vat_rate'], 2, ',', '.'), '0'), ',') }}%</td>
+                        <td class="border-b py-3 pl-2 pr-3 text-right">{{ $formatMoney($item['line_total']) }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="border-b py-3 pl-3 text-center text-slate-400">Geen items</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
 
-                <tr class="total-bar">
-                    <td colspan="5" class="right" style="font-size: 18px;"><strong>Grand Total</strong></td>
-                    <td class="right" style="font-size: 18px; font-weight: bold;">€ {{ number_format(($subtotal + $totaldiscount) - $discount, 2, ',', '.') }}</td>
-                </tr>
-        </tbody>
-    </table>
+        <div style="max-width: 280px; margin-left: auto; margin-top: 1.5rem;">
+            <table class="w-full border-collapse border-spacing-0 text-sm">
+                <tbody>
+                    <tr>
+                        <td class="py-1 text-neutral-600">Subtotaal (excl. BTW)</td>
+                        <td class="py-1 text-right font-bold text-main">{{ $formatMoney($subtotal) }}</td>
+                    </tr>
+                    @foreach ($vatGroups as $rate => $group)
+                        <tr>
+                            <td class="py-1 text-neutral-600">BTW {{ rtrim(rtrim(number_format((float) $rate, 2, ',', '.'), '0'), ',') }}%</td>
+                            <td class="py-1 text-right font-bold text-main">{{ $formatMoney($group['vat']) }}</td>
+                        </tr>
+                    @endforeach
+                    <tr>
+                        <td class="py-1 text-neutral-600">Totaal incl. BTW</td>
+                        <td class="py-1 text-right font-bold text-main">{{ $formatMoney($subTotalWithVat) }}</td>
+                    </tr>
+                    @if ($discountValue > 0)
+                        <tr>
+                            <td class="py-1 text-neutral-600">Korting
+                                @if(in_array(strtolower((string) $discountType), ['percentage', 'percent'], true))
+                                    ({{ rtrim(rtrim(number_format($toFloat($discountRaw), 2, ',', '.'), '0'), ',') }}%)
+                                @endif
+                            </td>
+                            <td class="py-1 text-right font-bold text-main">- {{ $formatMoney($discountValue) }}</td>
+                        </tr>
+                    @endif
+                    <tr>
+                        <td class="py-1 font-bold text-neutral-700">Grand Total</td>
+                        <td class="py-1 text-right font-bold text-neutral-700">{{ $formatMoney($grandTotal) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 
-
-</body>
-
-</html>
+    <footer class="fixed bottom-0 left-0 bg-slate-100 w-full text-neutral-600 text-center text-xs py-3">
+        {{ $safe(data_get($company, 'name'), config('app.name')) }}
+        <span class="text-slate-300 px-2">|</span>
+        {{ $safe(data_get($company, 'email'), config('mail.from.address')) }}
+        <span class="text-slate-300 px-2">|</span>
+        {{ $safe(data_get($company, 'phone')) }}
+    </footer>
+@endsection

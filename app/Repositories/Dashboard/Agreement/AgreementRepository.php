@@ -19,7 +19,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
-use Str;
+use Illuminate\Support\Str;
 
 class AgreementRepository implements AgreementRepositoryInterface
 {
@@ -389,8 +389,9 @@ class AgreementRepository implements AgreementRepositoryInterface
         }
 
         // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
-        $pdfFileName = 'agreement_' . $data->id . '_' . time() . '.pdf'; // Tambahkan timestamp agar unik
-        $pdfTempFilePath = storage_path('app/tmp/' . $pdfFileName);
+        $pdfFileName = $this->formatPdfFileName('Agreement', $data->agreement_number ?? null, (string) $data->id);
+        $tmpFileName = Str::uuid()->toString() . '-' . $pdfFileName;
+        $pdfTempFilePath = storage_path('app/tmp/' . $tmpFileName);
         file_put_contents($pdfTempFilePath, $pdf->download());
 
         // 3. Buat objek UploadedFile dari file sementara lokal
@@ -506,5 +507,22 @@ class AgreementRepository implements AgreementRepositoryInterface
             });
 
         return $query->paginate($perPage);
+    }
+
+    protected function formatPdfFileName(string $prefix, ?string $number, string $fallback): string
+    {
+        $raw = $number ?: $fallback;
+        $sanitized = (string) Str::of($raw)
+            ->ascii()
+            ->replace([' ', '_'], '-')
+            ->replaceMatches('/[^A-Za-z0-9\-]/', '')
+            ->replaceMatches('/-+/', '-')
+            ->trim('-');
+
+        if ($sanitized === '') {
+            $sanitized = $fallback;
+        }
+
+        return sprintf('%s-%s.pdf', $prefix, $sanitized);
     }
 }

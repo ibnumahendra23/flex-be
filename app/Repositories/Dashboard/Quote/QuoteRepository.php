@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class QuoteRepository implements QuoteRepositoryInterface
 {
@@ -242,8 +243,9 @@ class QuoteRepository implements QuoteRepositoryInterface
         }
 
         // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
-        $pdfFileName = 'quotation_' . $data->id . '_' . time() . '.pdf'; // Tambahkan timestamp agar unik
-        $pdfTempFilePath = storage_path('app/tmp/' . $pdfFileName);
+        $pdfFileName = $this->formatPdfFileName('Quotation', $data->quote_number ?? null, (string) $data->id);
+        $tmpFileName = Str::uuid()->toString() . '-' . $pdfFileName;
+        $pdfTempFilePath = storage_path('app/tmp/' . $tmpFileName);
         file_put_contents($pdfTempFilePath, $pdf->download());
 
         // 3. Buat objek UploadedFile dari file sementara lokal
@@ -532,5 +534,22 @@ class QuoteRepository implements QuoteRepositoryInterface
             });
 
         return $query->paginate($perPage);
+    }
+
+    protected function formatPdfFileName(string $prefix, ?string $number, string $fallback): string
+    {
+        $raw = $number ?: $fallback;
+        $sanitized = (string) Str::of($raw)
+            ->ascii()
+            ->replace([' ', '_'], '-')
+            ->replaceMatches('/[^A-Za-z0-9\-]/', '')
+            ->replaceMatches('/-+/', '-')
+            ->trim('-');
+
+        if ($sanitized === '') {
+            $sanitized = $fallback;
+        }
+
+        return sprintf('%s-%s.pdf', $prefix, $sanitized);
     }
 }
