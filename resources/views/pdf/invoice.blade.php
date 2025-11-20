@@ -9,6 +9,11 @@
         $company = $company->toArray();
     }
 
+    $companyAddress = data_get($company, 'latest_address', []);
+    if ($companyAddress instanceof \Illuminate\Database\Eloquent\Model) {
+        $companyAddress = $companyAddress->toArray();
+    }
+
     $customer = data_get($content, 'lead.0', []);
     if ($customer instanceof \Illuminate\Database\Eloquent\Model) {
         $customer = $customer->toArray();
@@ -155,136 +160,187 @@
 
         return implode(', ', array_filter([$street, $cityLine, $province]));
     };
+
+    $appName = config('app.name', env('APP_NAME'));
+    $logoBase64 = null;
+
+    $toBase64 = function (?string $url, string $defaultMime = 'image/png') {
+        if (!$url) {
+            return null;
+        }
+
+        if (str_starts_with($url, 'data:image/')) {
+            return $url;
+        }
+
+        $path = parse_url($url, PHP_URL_PATH) ?? '';
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $mime = match ($extension) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            default => $defaultMime,
+        };
+
+        $imageData = null;
+        $storagePath = \App\Helpers\FileHelper::pathFromUrl($url);
+        if ($storagePath && \Illuminate\Support\Facades\Storage::disk('s3')->exists($storagePath)) {
+            $imageData = \Illuminate\Support\Facades\Storage::disk('s3')->get($storagePath);
+        }
+
+        if ($imageData === null) {
+            $imageData = @file_get_contents($url);
+        }
+
+        if ($imageData === false || $imageData === null) {
+            return null;
+        }
+
+        return 'data:' . $mime . ';base64,' . base64_encode($imageData);
+    };
+
+    $logoBase64 = $toBase64($logoUrl);
 @endphp
-    <div class="px-14 py-6">
-        <div class="flex items-start justify-between">
-            <div>
-                @if(!empty($logoUrl))
-                    <img src="{{ $logoUrl }}" class="h-12" alt="Company logo">
-                @else
-                    <p class="text-main font-bold" style="font-size: 1.5rem;">
-                        {{ $safe(data_get($company, 'name'), config('app.name')) }}
-                    </p>
-                @endif
-                <p class="text-slate-400 text-sm mt-2">Factuur {{ $invoiceNumber }}</p>
-            </div>
-            <div class="text-right text-sm text-neutral-600">
-                <p class="font-bold text-main">Factuurdetails</p>
-                <p>Factuurdatum: {{ $formatDate($paymentDate) }}</p>
-                <p>Vervaldatum: {{ $formatDate($dueDate) }}</p>
-                <p>Bewerkt op: {{ $formatDate($createdAt) }}</p>
-            </div>
+    <div class="px-10 py-4">
+        <table class="w-full">
+            <tr>
+                <td class="align-top">
+                    @if($logoBase64)
+                        <img src="{{ $logoBase64 }}" style="height:32px;width:auto;" alt="Company logo">
+                    @elseif(!empty($logoUrl))
+                        <img src="{{ $logoUrl }}" style="height:32px;width:auto;" alt="Company logo">
+                    @else
+                        <p class="text-main font-bold" style="font-size: 1.25rem;">
+                            {{ $safe(data_get($company, 'name'), $appName) }}
+                        </p>
+                    @endif
+                </td>
+                <td class="text-right align-top">
+                    <p class="text-xl font-bold text-main tracking-wide">Factuur</p>
+                    <p class="text-sm text-neutral-700 mt-1">{{ $invoiceNumber }}</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="px-10 text-sm">
+        <table class="inline-table">
+            <tr>
+                <td class="align-top" style="width:50%;padding-right:0.5rem;">
+                    <div>
+                        <p class="text-neutral-500 font-bold text-xs uppercase" style="margin-bottom: 0.5rem;">Billed to</p>
+                        <div>
+                            <p class="text-slate-500 text-xs font-bold">Klant</p>
+                            <p class="font-medium">{{ $leadNames ?: '-' }}</p>
+                        </div>
+                        <div style="margin-top:0.4rem;">
+                            <p class="text-slate-500 text-xs font-bold">E-mail</p>
+                            <p class="font-medium">{{ $safe($leadEmail) }}</p>
+                        </div>
+                        <div style="margin-top:0.4rem;">
+                            <p class="text-slate-500 text-xs font-bold">Telefoon</p>
+                            <p class="font-medium">{{ $safe($leadPhone) }}</p>
+                        </div>
+                        <div style="margin-top:0.4rem;">
+                            <p class="text-slate-500 text-xs font-bold">Adres</p>
+                            <p class="font-medium">{{ $formatAddress($invoiceAddress) }}</p>
+                        </div>
+                    </div>
+                </td>
+                <td class="align-top" style="width:50%;padding-left:0.5rem;">
+                    <div>
+                        <p class="text-neutral-500 font-bold text-xs uppercase" style="margin-bottom: 0.5rem;">Billed from</p>
+                        <div>
+                            <p class="text-slate-500 text-xs font-bold">Bedrijf</p>
+                            <p class="font-medium">{{ $safe(data_get($company, 'name'), $appName) }}</p>
+                        </div>
+                        <div style="margin-top:0.4rem;">
+                            <p class="text-slate-500 text-xs font-bold">E-mail</p>
+                            <p class="font-medium">{{ $safe(data_get($company, 'email')) }}</p>
+                        </div>
+                        <div style="margin-top:0.4rem;">
+                            <p class="text-slate-500 text-xs font-bold">Telefoon</p>
+                            <p class="font-medium">{{ $safe(data_get($company, 'phone')) }}</p>
+                        </div>
+                        <div style="margin-top:0.4rem;">
+                            <p class="text-slate-500 text-xs font-bold">Adres</p>
+                            <p class="font-medium">{{ $formatAddress($companyAddress) }}</p>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="px-10 text-sm" style="margin-top: 0.5rem;">
+        <div>
+            <table class="w-full text-sm">
+                <tr>
+                    <td class="text-neutral-600 py-0.5">Factuurdatum:</td>
+                    <td class="text-right font-medium py-0.5">{{ $formatDate($paymentDate) }}</td>
+                </tr>
+                <tr>
+                    <td class="text-neutral-600 py-0.5">Vervaldatum:</td>
+                    <td class="text-right font-medium py-0.5">{{ $formatDate($dueDate) }}</td>
+                </tr>
+            </table>
         </div>
     </div>
 
-    <div class="px-14 grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm">
-        <div class="border rounded-xl px-6 py-5">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wide">Klant</p>
-            <div class="mt-4 space-y-3">
-                <div>
-                    <p class="text-slate-400 text-xs uppercase">Klant</p>
-                    <p class="font-bold text-main">{{ $leadNames ?: '-' }}</p>
-                </div>
-                <div>
-                    <p class="text-slate-400 text-xs uppercase">Email</p>
-                    <p class="font-medium">{{ $safe($leadEmail) }}</p>
-                </div>
-                <div>
-                    <p class="text-slate-400 text-xs uppercase">Phone</p>
-                    <p class="font-medium">{{ $safe($leadPhone) }}</p>
-                </div>
-                <div>
-                    <p class="text-slate-400 text-xs uppercase">Address</p>
-                    <p class="font-medium">{{ $formatAddress($invoiceAddress) }}</p>
-                </div>
-            </div>
-        </div>
 
-        <div class="border rounded-xl px-6 py-5">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wide">Factuur details</p>
-            <div class="mt-4 space-y-3">
-                <div>
-                    <p class="text-slate-400 text-xs uppercase">Status</p>
-                    <p class="font-bold text-main">{{ $statusLabel }}</p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <p class="text-slate-400 text-xs uppercase">Factuurdatum</p>
-                        <p class="font-medium">{{ $formatDate($paymentDate) }}</p>
-                    </div>
-                    <div>
-                        <p class="text-slate-400 text-xs uppercase">Vervaldatum</p>
-                        <p class="font-medium">{{ $formatDate($dueDate) }}</p>
-                    </div>
-                </div>
-                <div>
-                    <p class="text-slate-400 text-xs uppercase">Omschrijving</p>
-                    <p class="font-medium whitespace-pre-line">{{ $safe(data_get($content, 'description')) }}</p>
-                </div>
-                <div>
-                    <p class="text-slate-400 text-xs uppercase">Notities</p>
-                    <p class="font-medium whitespace-pre-line">{{ $safe($notes) }}</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="px-14 py-10 text-sm text-neutral-700">
+    <div class="px-10 py-4 text-sm text-neutral-700">
         <table class="w-full border-collapse border-spacing-0">
             <thead>
                 <tr>
-                    <td class="border-b-2 border-main pb-3 pl-3 font-bold text-main">Aantal</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 font-bold text-main">Eenheid</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 font-bold text-main">Product/Dienst</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 text-right font-bold text-main">Eenheidsprijs</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 text-center font-bold text-main">BTW %</td>
-                    <td class="border-b-2 border-main pb-3 pl-2 pr-3 text-right font-bold text-main">Regel totaal</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-left">Aantal</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-left">Eenheid</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-left">Product/Dienst</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-right">Eenheidsprijs</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-right">BTW %</td>
+                    <td class="border-b-2 border-main p-1 font-bold text-main text-right">Regel totaal</td>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($preparedItems as $item)
                     <tr>
-                        <td class="border-b py-3 pl-3 text-center">{{ $formatQuantity($item['quantity']) }}</td>
-                        <td class="border-b py-3 pl-2">{{ $safe($item['unit'] ?? '') }}</td>
-                        <td class="border-b py-3 pl-2">
+                        <td class="border-b p-1 text-left">{{ $formatQuantity($item['quantity']) }}</td>
+                        <td class="border-b p-1 text-left">{{ $safe($item['unit'] ?? '') }}</td>
+                        <td class="border-b p-1 text-left">
                             <p class="font-bold text-neutral-700">
                                 {{ $safe($item['title'] ?? 'Item') }}
-                                @if(!empty($item['product']))
-                                    ({{ $item['product'] }})
-                                @endif
                             </p>
                             @if(!empty($item['description']))
                                 <p class="text-neutral-600">{{ $item['description'] }}</p>
                             @endif
                         </td>
-                        <td class="border-b py-3 pl-2 text-right">{{ $formatMoney($item['unit_price']) }}</td>
-                        <td class="border-b py-3 pl-2 text-center">{{ rtrim(rtrim(number_format($item['vat_rate'], 2, ',', '.'), '0'), ',') }}%</td>
-                        <td class="border-b py-3 pl-2 pr-3 text-right">{{ $formatMoney($item['line_total']) }}</td>
+                        <td class="border-b p-1 text-right">{{ $formatMoney($item['unit_price']) }}</td>
+                        <td class="border-b p-1 text-right">{{ rtrim(rtrim(number_format($item['vat_rate'], 2, ',', '.'), '0'), ',') }}%</td>
+                        <td class="border-b p-1 pr-3 text-right">{{ $formatMoney($item['line_total']) }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="border-b py-3 pl-3 text-center text-slate-400">Geen items</td>
+                        <td colspan="6" class="border-b p-1 text-center text-slate-600">Geen items</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
 
-        <div style="max-width: 280px; margin-left: auto; margin-top: 1.5rem;">
+        <div style="max-width: 260px; margin-left: auto; margin-top: 0.75rem;">
             <table class="w-full border-collapse border-spacing-0 text-sm">
                 <tbody>
                     <tr>
                         <td class="py-1 text-neutral-600">Subtotaal (excl. BTW)</td>
-                        <td class="py-1 text-right font-bold text-main">{{ $formatMoney($subtotal) }}</td>
+                        <td class="py-1 text-right font-bold">{{ $formatMoney($subtotal) }}</td>
                     </tr>
                     @foreach ($vatGroups as $rate => $group)
                         <tr>
                             <td class="py-1 text-neutral-600">BTW {{ rtrim(rtrim(number_format((float) $rate, 2, ',', '.'), '0'), ',') }}%</td>
-                            <td class="py-1 text-right font-bold text-main">{{ $formatMoney($group['vat']) }}</td>
+                            <td class="py-1 text-right font-bold">{{ $formatMoney($group['vat']) }}</td>
                         </tr>
                     @endforeach
                     <tr>
                         <td class="py-1 text-neutral-600">Totaal incl. BTW</td>
-                        <td class="py-1 text-right font-bold text-main">{{ $formatMoney($subTotalWithVat) }}</td>
+                        <td class="py-1 text-right font-bold">{{ $formatMoney($subTotalWithVat) }}</td>
                     </tr>
                     @if ($discountValue > 0)
                         <tr>
@@ -293,12 +349,12 @@
                                     ({{ rtrim(rtrim(number_format($toFloat($discountRaw), 2, ',', '.'), '0'), ',') }}%)
                                 @endif
                             </td>
-                            <td class="py-1 text-right font-bold text-main">- {{ $formatMoney($discountValue) }}</td>
+                            <td class="py-1 text-right font-bold text-red-500">- {{ $formatMoney($discountValue) }}</td>
                         </tr>
                     @endif
                     <tr>
-                        <td class="py-1 font-bold text-neutral-700">Grand Total</td>
-                        <td class="py-1 text-right font-bold text-neutral-700">{{ $formatMoney($grandTotal) }}</td>
+                        <td class="py-1 font-bold text-neutral-700 text-md">Grand Total</td>
+                        <td class="py-1 text-right font-bold text-md">{{ $formatMoney($grandTotal) }}</td>
                     </tr>
                 </tbody>
             </table>

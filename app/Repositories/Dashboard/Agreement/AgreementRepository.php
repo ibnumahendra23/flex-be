@@ -445,7 +445,8 @@ class AgreementRepository implements AgreementRepositoryInterface
         $query = Agreement::with(['lead', 'agreementAddress'])
             ->whereHas('lead', function ($q) use ($lead) {
                 $q->where('lead_id', $lead->id);
-            });
+            })
+            ->whereNotIn('status', ['draft', 'concept']);
 
         return $query->paginate($perPage);
     }

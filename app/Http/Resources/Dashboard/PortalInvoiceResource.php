@@ -27,6 +27,7 @@ class PortalInvoiceResource extends BaseResource
             'total_amount' => $this->total_amount,
 
             'status' => $this->status,
+            'payment_url' => $this->hosted_invoice_url,
             'items' => QuoteItemResource::collection($this->whenLoaded('items')),
             'address' => $this->address,
 

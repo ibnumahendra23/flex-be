@@ -19,6 +19,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Cashier\Cashier;
 
@@ -389,7 +390,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $data = PdfStorageService::generateInvoicePdf($data->fresh(), false);
         $data->loadMissing('items');
 
-        if ($data->hosted_invoice_url === null) {
+        if ($data->hosted_invoice_url === null && $data->stripe_invoice_id === null) {
             $dt = Carbon::parse($data['expiration_date'])->startOfDay();
             $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
             $stripe = Cashier::stripe();
@@ -416,7 +417,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
                 'auto_advance' => false,
                 'collection_method' => 'send_invoice',
                 'days_until_due' => $dueDate,
-                'number' => $data->invoice_number,
+                'description' => 'Invoice ' . $data->invoice_number,
             ];
 
             if ($coupon) {
@@ -448,6 +449,15 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             ]);
 
             $data->refresh();
+        } elseif ($data->stripe_invoice_id) {
+            // If invoice was already created in Stripe, just resend it
+            $stripe = Cashier::stripe();
+            try {
+                $stripe->invoices->sendInvoice($data->stripe_invoice_id, []);
+            } catch (\Exception $e) {
+                // If invoice cannot be resent (maybe already paid), continue with email
+                Log::warning('Failed to resend Stripe invoice: ' . $e->getMessage());
+            }
         }
 
         foreach ($input['emails'] as $to) {
@@ -498,7 +508,8 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $query = Invoice::with(['lead', 'address'])
             ->whereHas('leads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead->id);
-            });
+            })
+            ->whereNotIn('status', ['draft', 'concept']);
 
         return $query->paginate($perPage);
     }

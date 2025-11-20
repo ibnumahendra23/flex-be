@@ -480,7 +480,8 @@ class QuoteRepository implements QuoteRepositoryInterface
         $query = Quote::with(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses'])
             ->whereHas('quoteLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead->id);
-            });
+            })
+            ->whereNotIn('status', ['draft', 'concept']);
 
         return $query->paginate($perPage);
     }
