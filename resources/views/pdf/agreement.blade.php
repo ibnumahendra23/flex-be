@@ -421,12 +421,13 @@
         <div class="px-10 py-4 text-sm text-neutral-700">
             <table class="w-full">
                 <tr>
-                    <td></td>
-                    <td class="signature-container">
-                        <p class="text-main font-bold">Handtekening klant</p>
-                        <div style="margin-top: 0.5rem;">
-                            <img src="{{ $signatureBase64 ?: $signatureUrl }}" alt="Handtekening">
-                            <p class="mt-2 font-medium">{{ $safe(data_get($customer, 'name')) }}</p>
+                    <td class="signature-wrapper"> {{-- align to right --}}
+                        <div class="signature-container"> {{-- keep centered inside --}}
+                            <p class="text-main font-bold">Handtekening klant</p>
+                            <div style="margin-top: 0.5rem;">
+                                <img src="{{ $signatureBase64 ?: $signatureUrl }}" alt="Handtekening">
+                                <p class="mt-2 font-medium">{{ $safe(data_get($customer, 'name')) }}</p>
+                            </div>
                         </div>
                     </td>
                 </tr>

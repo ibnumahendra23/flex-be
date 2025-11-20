@@ -46,6 +46,7 @@ class QuoteResource extends JsonResource
             'rejected_at' => $this->rejected_at?->toISOString(),
             'revised_at' => $this->revised_at?->toISOString(),
             'is_expired' => $this->isExpired(),
+            'expiration_date' => $this->expiration_date,
 
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),

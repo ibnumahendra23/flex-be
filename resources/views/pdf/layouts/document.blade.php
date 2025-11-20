@@ -30,7 +30,15 @@
             border-spacing: 1rem 0;
         }
 
-        .signature-container { text-align: right; }
+        .signature-wrapper { 
+            text-align: right; /* align block to the right */ 
+        }
+
+        /* inner box: keep content centered */
+        .signature-container { 
+            display: inline-block; /* behave like a box */
+            text-align: center;    /* center image + name inside */
+        }
         .signature-container img { max-height: 120px; }
 
         /** Set the margins of the page to 0, so the footer can be of the full height and width **/

@@ -735,6 +735,10 @@ video {
   color: #ef4444;
 }
 
+.list-disc{
+  list-style-type: disc;
+}
+
 @page {
   margin: 0;
 }
