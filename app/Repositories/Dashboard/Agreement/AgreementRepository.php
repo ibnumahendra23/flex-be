@@ -145,21 +145,13 @@ class AgreementRepository implements AgreementRepositoryInterface
 
             PdfStorageService::generateAgreementPdf($agreement->fresh(), true);
 
-            return $agreement->fresh()->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments', 'company.latest_address']);
+            return $agreement->fresh()->load($this->agreementDetailRelations());
         });
     }
 
     public function showAgreement(Agreement $data): Agreement
     {
-        return $data->load([
-            'lead.address',
-            'quote',
-            'agreementItems.product',
-            'agremeentExclusions',
-            'agremeentAttachments',
-            'agremeentPayment.terms',
-            'agreementAddress',
-        ]);
+        return $data->load($this->agreementDetailRelations());
     }
 
     public function getByIds(array $ids): Collection
@@ -359,7 +351,7 @@ class AgreementRepository implements AgreementRepositoryInterface
 
             PdfStorageService::generateAgreementPdf($agreement->fresh(), true);
 
-            return $agreement->fresh()->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments', 'company.latest_address']);
+            return $agreement->fresh()->load($this->agreementDetailRelations());
         });
     }
 
@@ -376,22 +368,13 @@ class AgreementRepository implements AgreementRepositoryInterface
             Mail::to($to)->queue(new AgreementSend($data->id, $data->pdf_url, $mainCompany, $input));
         }
 
-        return $data->fresh(['lead', 'agreementItems']);
+        return $data->fresh()->load($this->agreementDetailRelations());
     }
 
     public function portalAgreement(string $lead, string $agreement): Agreement
     {
         $query = Agreement::where('id', $agreement)
-            ->with([
-                'lead.address',
-                'quote',
-                'agreementItems.product',
-                'agremeentExclusions',
-                'agremeentAttachments',
-                'agremeentPayment.terms',
-                'agreementAddress',
-                'company.latest_address'
-            ])
+            ->with($this->agreementDetailRelations())
             ->whereHas('agreementLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
@@ -430,7 +413,9 @@ class AgreementRepository implements AgreementRepositoryInterface
             $query->save();
         }
 
-        return PdfStorageService::generateAgreementPdf($query->fresh(), true);
+        $agreement = PdfStorageService::generateAgreementPdf($query->fresh(), true);
+
+        return $agreement->load($this->agreementDetailRelations());
     }
 
     public function portalAgreementRevision(string $lead, string $agreement, array $input): Agreement
@@ -448,7 +433,9 @@ class AgreementRepository implements AgreementRepositoryInterface
             'note' => $input['revision_note']
         ]);
 
-        return PdfStorageService::generateAgreementPdf($query->fresh(), true);
+        $agreement = PdfStorageService::generateAgreementPdf($query->fresh(), true);
+
+        return $agreement->load($this->agreementDetailRelations());
     }
 
     public function listPortalAgreement(Lead $lead, Request $request): LengthAwarePaginator
@@ -461,5 +448,19 @@ class AgreementRepository implements AgreementRepositoryInterface
             });
 
         return $query->paginate($perPage);
+    }
+    protected function agreementDetailRelations(): array
+    {
+        return [
+            'lead.address',
+            'quote',
+            'agreementItems.product',
+            'agremeentExclusions',
+            'agremeentAttachments',
+            'agremeentPayment.terms',
+            'agreementAddress',
+            'company.latest_address',
+            'agreementRevisions',
+        ];
     }
 }

@@ -179,9 +179,9 @@
             <tr>
                 <td class="align-top">
                     @if($logoBase64)
-                        <img src="{{ $logoBase64 }}" style="height:48px;width:auto;" alt="Company logo">
+                        <img src="{{ $logoBase64 }}" style="height:32px;width:auto;" alt="Company logo">
                     @elseif(!empty($logoUrl))
-                        <img src="{{ $logoUrl }}" style="height:48px;width:auto;" alt="Company logo">
+                        <img src="{{ $logoUrl }}" style="height:32px;width:auto;" alt="Company logo">
                     @else
                         <p class="text-main font-bold" style="font-size: 1.25rem;">
                             {{ $safe(data_get($company, 'name'), $appName) }}
@@ -189,7 +189,8 @@
                     @endif
                 </td>
                 <td class="text-right align-top">
-                    <p class="text-xl font-bold text-main tracking-wide">{{ $quoteNumber }}</p>
+                    <p class="text-xl font-bold text-main tracking-wide">Offerte</p>
+                    <p class="text-sm text-neutral-700 mt-1">#{{ $agreementNumber }}</p>
                 </td>
             </tr>
         </table>
@@ -358,17 +359,4 @@
             </table>
         </div>
     @endif
-
-    <footer class="fixed bottom-0 left-0 bg-slate-100 w-full text-neutral-600 text-center text-xs py-3">
-        {{ $safe($appName) }}
-        @if($appEmail)
-            <span class="text-slate-300 px-2">|</span>{{ $appEmail }}
-        @endif
-        @if($appPhone)
-            <span class="text-slate-300 px-2">|</span>{{ $appPhone }}
-        @endif
-        @if($appAddress)
-            <span class="text-slate-300 px-2">|</span>{{ $appAddress }}
-        @endif
-    </footer>
 @endsection

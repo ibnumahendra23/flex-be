@@ -32,6 +32,8 @@ class AgreementDetailResource extends JsonResource
             'description_work' => $this->description_work,
             'warranty' => $this->warranty,
             'general_term_conditions' => $this->general_term_conditions,
+            'customer_signature' => $this->customer_signature,
+            'reject_reason' => $this->reject_reason,
 
             'subtotal' => $this->subtotal,
             'vat_amount' => $this->vat_amount,
@@ -63,6 +65,13 @@ class AgreementDetailResource extends JsonResource
                 'name' => $this->company->name,
                 'address' => $this->company->latest_address
             ]),
+            'revisions' => $this->whenLoaded('agreementRevisions', fn () => $this->agreementRevisions->map(function ($revision) {
+                return [
+                    'id' => $revision->id,
+                    'note' => $revision->note,
+                    'created_at' => $revision->created_at?->toISOString(),
+                ];
+            })),
         ];
     }
 }

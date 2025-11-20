@@ -33,54 +33,88 @@
         .signature-container { text-align: right; }
         .signature-container img { max-height: 120px; }
 
+        /** Set the margins of the page to 0, so the footer can be of the full height and width **/
+        @page {
+            margin: 0cm 0cm;
+        }
+
+        /** Define now the real margins of every page in the PDF **/
         body {
-            margin: 0;
+            margin-top: 1cm;
+            margin-left: 1cm;
+            margin-right: 1cm;
+            margin-bottom: 1.5cm;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
 
-        .content-wrapper {
-            padding: 0 24px 120px;
-        }
-
+        /** Define the footer rules **/
         footer {
-            position: fixed;
-            left: 0;
-            bottom: 0;
-            width: calc(100% + 72px);
-            margin-left: -36px;
-            background: linear-gradient(120deg, #ea580c, #fb923c);
-            color: #fff;
-            text-align: center;
-            font-size: 0.85rem;
-            padding: 0.65rem 1rem;
-            box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
-        }
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #00254d;
+        color: #fff;
+        padding: 0.5cm 1cm;
+        font-size: 0.6rem;
+    }
 
-        .footer-content {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 1.2rem;
-            flex-wrap: wrap;
-        }
+    .footer-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
 
-        .footer-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-weight: 600;
-        }
+    .footer-left {
+        width: 10%;
+        vertical-align: middle;
+    }
 
-        .footer-icon svg {
-            width: 0.9rem;
-            height: 0.9rem;
-            fill: currentColor;
-        }
+    .footer-left img {
+        height: auto;
+        width: 100%;
+    }
 
-        @page {
-            margin: 36px 36px 120px 36px;
-        }
+    .footer-right {
+        width: 90%;
+        vertical-align: middle;
+        text-align: right;
+    }
+
+    /* Tabel kecil di kanan untuk 3 item */
+    .footer-right-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .footer-item-cell {
+        text-align: right;
+        white-space: nowrap;
+        padding-left: 20px;
+    }
+
+    /* reset kemungkinan style lama */
+    .footer-item-cell,
+    .footer-item-cell span {
+        background: none !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    /* Icon + text inline */
+    .footer-icon {
+        width: 11px;
+        height: 11px;
+        vertical-align: middle;
+        margin-right: 2px;
+        margin-top: 5px;
+        filter: brightness(0) invert(1);
+    }
+
+    /* override kalau di template ada img { display:block; } */
+    .footer-right img {
+        display: inline !important; /* keep icon & text in one line */
+    }
     </style>
     @stack('styles')
 </head>
@@ -91,46 +125,82 @@
         $appEmail = env('APP_EMAIL');
         $appPhone = env('APP_PHONE');
         $appAddress = env('APP_ADDRESS');
+        $appWebsite = env('APP_URL');
+        
+        // Convert images to base64
+        $toBase64Image = function($filename) {
+            $path = public_path('assets/img/pdf/' . $filename);
+            if (file_exists($path)) {
+                return base64_encode(file_get_contents($path));
+            }
+            return null;
+        };
+        
+        $logoBase64 = $toBase64Image('logo.png');
+        $mapIconBase64 = $toBase64Image('map-marker-2-128.png');
+        $globeIconBase64 = $toBase64Image('globe-128.png');
+        $phoneIconBase64 = $toBase64Image('phone-128.png');
     @endphp
-    <div class="content-wrapper">
-        @yield('content')
-    </div>
+    
+    <!-- Define footer block before content -->
     <footer>
-        <div class="footer-content">
-            @if($appName)
-                <span class="footer-item">
-                    <span class="footer-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16h-6v-6H9v6H3V4a1 1 0 0 1 1-1zm6 5v3h4V8h-4zm-4 9h2v-4H6v4z"/></svg>
-                    </span>
-                    {{ $appName }}
-                </span>
-            @endif
-            @if($appEmail)
-                <span class="footer-item">
-                    <span class="footer-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm0 2v.35l8 5.3 8-5.3V7H4zm16 10V9.65l-7.4 4.9a1 1 0 0 1-1.2 0L4 9.65V17h16z"/></svg>
-                    </span>
-                    {{ $appEmail }}
-                </span>
-            @endif
-            @if($appPhone)
-                <span class="footer-item">
-                    <span class="footer-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 3.16a1 1 0 0 1 1.11-.27l3.54 1.42a1 1 0 0 1 .63.92v2.77a1 1 0 0 1-.29.71l-1.71 1.71a13.05 13.05 0 0 0 5.66 5.66l1.71-1.71a1 1 0 0 1 .71-.29h2.77a1 1 0 0 1 .92.63l1.42 3.54a1 1 0 0 1-.27 1.11 5 5 0 0 1-3.54 1.32C9.27 21.99 2 14.72 2 6.7a5 5 0 0 1 1.32-3.54z"/></svg>
-                    </span>
-                    {{ $appPhone }}
-                </span>
-            @endif
-            @if($appAddress)
-                <span class="footer-item">
-                    <span class="footer-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 4.07-3.45 8.39-6.11 10.84a1.5 1.5 0 0 1-1.78 0C8.45 17.39 5 13.07 5 9a7 7 0 0 1 7-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
-                    </span>
-                    {{ $appAddress }}
-                </span>
-            @endif
-        </div>
-    </footer>
+    <table class="footer-table">
+        <tr>
+            <td class="footer-left">
+                @if($logoBase64)
+                    <img src="data:image/png;base64,{{ $logoBase64 }}" alt="{{ $appName }}">
+                @endif
+            </td>
+
+            <td class="footer-right">
+                <table class="footer-right-table">
+                    <tr>
+                        @if($appAddress)
+                            <td class="footer-item-cell">
+                                <img
+                                    src="data:image/png;base64,{{ $mapIconBase64 }}"
+                                    class="footer-icon"
+                                    alt="address"
+                                >
+                                <span>{{ $appAddress }}</span>
+                            </td>
+                        @endif
+
+                        @if($appWebsite)
+                            <td class="footer-item-cell">
+                                <img
+                                    src="data:image/png;base64,{{ $globeIconBase64 }}"
+                                    class="footer-icon"
+                                    alt="website"
+                                >
+                                <span>{{ str_replace(['http://', 'https://'], '', $appWebsite) }}</span>
+                            </td>
+                        @endif
+
+                        @if($appPhone)
+                            <td class="footer-item-cell">
+                                <img
+                                    src="data:image/png;base64,{{ $phoneIconBase64 }}"
+                                    class="footer-icon"
+                                    alt="phone"
+                                >
+                                <span>{{ $appPhone }}</span>
+                            </td>
+                        @endif
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</footer>
+
+
+
+    <!-- Wrap the content inside a main tag -->
+    <main>
+        @yield('content')
+    </main>
+    
     @stack('scripts')
 </body>
 
