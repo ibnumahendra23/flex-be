@@ -28,6 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class AppointmentRepository implements AppointmentRepositoryInterface
 {
@@ -247,6 +248,45 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                             'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'guaranteed_schedule')->first()->id,
                         ]);
                     }
+                }
+
+                if (!empty($data['appointment_type']) && $data['appointment_type'] == AppointmentTypeEnum::CREDIT->value) {
+                    $invoice = Invoice::where('company_id', $companyId)->where('id', data['invoices'][0])->first();
+                    $invoice->update([
+                        'status' => InvoiceStatusEnum::CREDIT->value
+                    ]);
+                    // duplicate invoice from old invoice
+                    $oldInvoice = $invoice;
+                    $newInvoice = $oldInvoice->replicate();
+                    $newInvoice->id = Str::uuid();
+                    $newInvoice->status = InvoiceStatusEnum::PAID->value;
+
+                    $newInvoice->leads()->create([
+                        'lead_id' => $oldInvoice->leads()->first()->lead_id
+                    ]);
+
+                    $newInvoice->address()->create([
+                        'street' => $oldInvoice->address()->first()->street,
+                        'postal_code' => $oldInvoice->address()->first()->postal_code,
+                        'house_number' => $oldInvoice->address()->first()->house_number,
+                        'house_number_addition' => $oldInvoice->address()->first()->house_number_addition,
+                        'city' => $oldInvoice->address()->first()->city,
+                        'province' => $oldInvoice->address()->first()->province,
+                    ]);
+
+                    $newInvoice->items()->createMany($oldInvoice->items()->get()->map(function ($item) {
+                        return [
+                            'title' => $item->title,
+                            'description' => $item->description,
+                            'quantity' => $item->quantity,
+                            'unit_price' => $item->unit_price,
+                            'unit' => $item->unit,
+                            'total' => $item->total,
+                            'vat_amount' => $item->vat_amount,
+                        ];
+                    }));
+
+                    $newInvoice->save();
                 }
 
 

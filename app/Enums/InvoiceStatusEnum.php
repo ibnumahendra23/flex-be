@@ -16,6 +16,7 @@ enum InvoiceStatusEnum: string
     case REJECTED = 'rejected';
     case REVISED = 'revised';
     case WARRANTY = 'warranty';
+    case CREDIT = 'credit';
     case PASS_DUE = 'pass_due';
     case WARRANTY_SOLVED = 'warranty_solved';
 

@@ -7,6 +7,7 @@ enum AppointmentTypeEnum: string
     case QUOTATION = 'quotation';
     case INSTALATION = 'instalation';
     case WARRANTY = 'warranty';
+    case CREDIT = 'credit';
 
     public static function values(): array
     {

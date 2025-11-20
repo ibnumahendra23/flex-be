@@ -390,7 +390,7 @@ Route::middleware(['api', 'auth:sanctum', 'localize'])->group(function () {
         //     Route::post('/', [SettingController::class, 'storeWebhook']);
         // });
 
-        Route::prefix('/setting/integrations/webhooks')->group(function () {
+        Route::prefix('/integrations/webhooks')->group(function () {
             Route::get('/', [WebhookController::class, 'index']);
             Route::post('/', [WebhookController::class, 'store']);
             Route::put('/{webhook}', [WebhookController::class, 'update']);

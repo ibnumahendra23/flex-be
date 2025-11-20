@@ -48,7 +48,7 @@ class StoreAppointmentRequest extends FormRequest
             'address.city' => ['required', 'string', 'max:255'],
             'address.province' => ['required', 'string', 'max:255'],
 
-            'invoices' => ['required_if:appointment_type,' . AppointmentTypeEnum::WARRANTY->value, 'array', 'min:1', 'exists:invoices,id'],
+            'invoices' => ['required_if:appointment_type,' . AppointmentTypeEnum::WARRANTY->value . '|' . AppointmentTypeEnum::CREDIT->value, 'array', 'min:1', 'exists:invoices,id'],
             'invoices.*' => ['uuid'],
         ];
     }
@@ -81,8 +81,8 @@ class StoreAppointmentRequest extends FormRequest
     // }
 
     /**
-     * Prepare the data for validation.
-     */
+ * Prepare the data for validation.
+ */
     // protected function prepareForValidation(): void
     // {
     //     // Set default values
@@ -94,8 +94,8 @@ class StoreAppointmentRequest extends FormRequest
     // }
 
     /**
-     * Configure the validator instance.
-     */
+ * Configure the validator instance.
+ */
     // public function withValidator($validator): void
     // {
     //     $validator->after(function ($validator) {
