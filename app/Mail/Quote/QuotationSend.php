@@ -4,8 +4,8 @@ namespace App\Mail\Quote;
 
 use App\Models\Company;
 use App\Models\Quote;
-use Exception;
 use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Attachment;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -65,13 +65,21 @@ class QuotationSend extends Mailable
         $company = Company::find($this->mainCompany->id);
         $companyAttachments = $company->quotation_attachments->pluck('url')->toArray();
 
-        // ambil semua path dari relasi quoteAttachments
         $quoteAttachments = $quote->quoteAttachments->pluck('url')->toArray();
 
-        // gabungkan dengan $this->attachmentLink (pastikan ini array juga)
-        $attachments = array_merge($quoteAttachments, (array) $this->attachmentLink, $companyAttachments);
+        $fileName = PdfStorageService::buildFileName('Quotation', $quote->quote_number, (string) $quote->id);
+        $pdfAttachment = Attachment::fromUrl($quote->pdf_url ?? $this->attachmentLink)
+            ->as($fileName)
+            ->withMime('application/pdf');
 
-        return $attachments;
+        $otherAttachments = collect(array_merge($quoteAttachments, $companyAttachments))
+            ->filter()
+            ->map(function ($url) {
+                return Attachment::fromUrl($url);
+            })
+            ->all();
+
+        return array_merge([$pdfAttachment], $otherAttachments);
     }
 
     private function buildPortalUrl(?string $leadId, ?string $moduleId): ?string

@@ -202,6 +202,46 @@ class FileHelper
         return $roleMapping[$user->global_role_id] ?? 'user';
     }
 
+    /**
+     * Extract relative storage path from a public S3/MinIO URL.
+     */
+    public static function pathFromUrl(?string $url): ?string
+    {
+        if (!$url) {
+            return null;
+        }
+
+        $path = parse_url($url, PHP_URL_PATH);
+        if (!$path) {
+            return null;
+        }
+
+        $path = ltrim($path, '/');
+        $bucket = config('filesystems.disks.s3.bucket');
+        if ($bucket && str_starts_with($path, $bucket . '/')) {
+            $path = substr($path, strlen($bucket) + 1);
+        }
+
+        return $path;
+    }
+
+    /**
+     * Delete a file based on its public URL.
+     */
+    public static function deleteFileByUrl(?string $url): void
+    {
+        $path = self::pathFromUrl($url);
+        if (!$path) {
+            return;
+        }
+
+        try {
+            Storage::disk('s3')->delete($path);
+        } catch (\Exception $e) {
+            Log::warning("Failed to delete file via URL", ['url' => $url, 'error' => $e->getMessage()]);
+        }
+    }
+
     public static function deleteMultipleFiles(array $paths): bool
     {
         return Storage::disk('s3')->delete($paths);

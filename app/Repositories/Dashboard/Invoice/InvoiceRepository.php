@@ -7,25 +7,20 @@ use App\Exceptions\TranslatableException;
 use App\Helpers\FileHelper;
 use App\Mail\Invoice\InvoiceSend;
 use App\Mail\Lead\LeadAfterReviewSend;
-use App\Models\Company;
 use App\Models\CompanyReputation;
 use App\Models\Invoice;
 use App\Models\Lead;
 use App\Models\LeadReview;
 use App\Models\PipelineCard;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\PdfStorageService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Cashier\Cashier;
-use Laravel\Cashier\Checkout;
-use Illuminate\Support\Str;
 
 class InvoiceRepository implements InvoiceRepositoryInterface
 {
@@ -107,7 +102,9 @@ class InvoiceRepository implements InvoiceRepositoryInterface
                 'lead_id' => $request['leads']
             ]);
 
-            return $invoice->load(['items', 'lead', 'invoiceAttachments']);
+            $invoice = PdfStorageService::generateInvoicePdf($invoice->fresh(), true);
+
+            return $invoice->load(['items', 'lead', 'invoiceAttachments', 'company.latest_address']);
         });
     }
 
@@ -177,7 +174,9 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             'lead_id' => $data['leads'][0]
         ]);
 
-        return $invoice->load(['address', 'project', 'items', 'lead', 'invoiceAttachments']);
+        $invoice = PdfStorageService::generateInvoicePdf($invoice->fresh(), true);
+
+        return $invoice->load(['address', 'project', 'items', 'lead', 'invoiceAttachments', 'company.latest_address']);
     }
 
     public function update(Invoice $invoice, array $data): Invoice
@@ -259,9 +258,9 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
         $invoice->invoiceAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
 
+        $invoice = PdfStorageService::generateInvoicePdf($invoice->fresh(), true);
 
-
-        return $invoice->fresh(['address', 'project', 'items', 'leads', 'invoiceAttachments']);
+        return $invoice->load(['address', 'project', 'items', 'leads', 'invoiceAttachments', 'company.latest_address']);
     }
 
     public function getByIds(array $ids): Collection
@@ -387,133 +386,73 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
 
-        $item = $data;
+        $data = PdfStorageService::generateInvoicePdf($data->fresh(), false);
+        $data->loadMissing('items');
 
-        if ($data->pdf_url !== null && $data->hosted_invoice_url !== null) {
-            foreach ($input['emails'] as $to) {
-                Mail::to($to)->queue(new InvoiceSend($data->id, $data->pdf_url, $mainCompany, $input, $data->hosted_invoice_url)); // Kirim link S3 & path file lokal
+        if ($data->hosted_invoice_url === null) {
+            $dt = Carbon::parse($data['expiration_date'])->startOfDay();
+            $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
+            $stripe = Cashier::stripe();
+
+            $coupon = null;
+            if ($data['discount_amount'] > 0) {
+                if ($data['discount_type'] === "percentage") {
+                    $coupon = $stripe->coupons->create([
+                        'duration' => 'once',
+                        'percent_off' => $data['discount_amount'],
+                        'name' => 'Discount',
+                    ]);
+                } else {
+                    $coupon = $stripe->coupons->create([
+                        'duration' => 'once',
+                        'amount_off' => $data['discount_amount'],
+                        'name' => 'Discount',
+                    ]);
+                }
             }
-            return $data;
-        }
 
-        $dt = Carbon::parse($data['expiration_date'])->startOfDay();
-        $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
-        // create invoice to stripe
-        $stripe = Cashier::stripe();
-
-        //create cupon
-        if ($data['discount_amount'] > 0) {
-            if ($data['discount_type'] == "percentage") {
-                $coupon = $stripe->coupons->create([
-                    'duration' => 'once',
-                    'percent_off' => $data['discount_amount'],
-                    'name' => 'Discount',
-                ]);
-            } else {
-                $coupon = $stripe->coupons->create([
-                    'duration' => 'once',
-                    'amount_off' => $data['discount_amount'],
-                    'name' => 'Discount',
-                ]);
-            }
-        }
-
-        // buat draft invoice dulu
-        if ($data['discount_amount'] > 0) {
-            $invoice = $stripe->invoices->create([
+            $invoicePayload = [
                 'customer' => $mainCompany->stripe_id,
                 'auto_advance' => false,
                 'collection_method' => 'send_invoice',
-                'days_until_due' => $dueDate, // ambil dari expiration date
-                'discounts' => [
-                    ['coupon' => $coupon->id]
-                ],
+                'days_until_due' => $dueDate,
                 'number' => $data->invoice_number,
+            ];
+
+            if ($coupon) {
+                $invoicePayload['discounts'] = [['coupon' => $coupon->id]];
+            }
+
+            $remoteInvoice = $stripe->invoices->create($invoicePayload);
+
+            foreach ($data->items as $item) {
+                $baseAmount = (int) round($item->unit_price * 100);
+                $unitAmount = (int) round($baseAmount + ($baseAmount * ($item->vat_amount / 100)));
+
+                $stripe->invoiceItems->create([
+                    'customer'    => $mainCompany->stripe_id,
+                    'invoice'     => $remoteInvoice->id,
+                    'unit_amount' => $unitAmount,
+                    'quantity'    => (int) $item->quantity,
+                    'currency'    => 'eur',
+                    'description' => $item->title . ' - ( Tax ' . $item->vat_amount . '% )',
+                ]);
+            }
+
+            $remoteInvoice = $stripe->invoices->finalizeInvoice($remoteInvoice->id, []);
+            $stripe->invoices->sendInvoice($remoteInvoice->id, []);
+
+            $data->update([
+                'stripe_invoice_id' => $remoteInvoice->id,
+                'hosted_invoice_url' => $remoteInvoice->hosted_invoice_url,
             ]);
-        } else {
-            $invoice = $stripe->invoices->create([
-                'customer' => $mainCompany->stripe_id,
-                'auto_advance' => false,
-                'collection_method' => 'send_invoice',
-                'days_until_due' => $dueDate, // ambil dari expiration date
-                'number' => $data->invoice_number,
-            ]);
+
+            $data->refresh();
         }
 
-        // tambahkan item ke invoice
-        foreach ($item->items as $item) {
-            // $taxRate = $stripe->taxRates->create([
-            //     'display_name' => 'BTW', // Nama yang akan terlihat di invoice
-            //     'percentage'   => $item['vat_amount'],
-            //     'inclusive'    => true, // Jika true, pajak sudah termasuk dalam harga
-            // ]);
-            // $taxRateId = $taxRate->id;
-            $stripe->invoiceItems->create([
-                'customer'    => $mainCompany->stripe_id,
-                'invoice'     => $invoice->id,
-                'unit_amount'  => (int) ($item['unit_price'] * 100) + (($item['unit_price'] * 100) * $item['vat_amount'] / 100), // harga per unit (cents)
-                'quantity'     => (int) $item['quantity'],
-                'currency'    => 'eur', // sesuaikan currency
-                'description' => $item['title'] . ' - ( Tax ' . $item['vat_amount'] . '% )',
-                // 'tax_rates'   => [$taxRateId],
-            ]);
-        }
-
-        // finalisasi & kirim invoice
-        $invoice = $stripe->invoices->finalizeInvoice($invoice->id, []);
-        $stripe->invoices->sendInvoice($invoice->id, []);
-
-
-        // 1. Generate the PDF
-        $data = $data->load('company', 'items.product', 'lead.address');
-        $pdf = Pdf::loadView('pdf.invoice', ['content' => $data->toArray()]);
-
-        // create folder tmp on storage
-        $path = storage_path('app/tmp');
-        if (!File::isDirectory($path)) { // Check if the directory already exists
-            File::makeDirectory($path, 0777, true, true); // Create the directory recursively with permissions
-        }
-
-        // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
-        $pdfFileName = $this->formatPdfFileName('Invoice', $data->invoice_number ?? null, (string) $data->id);
-        $tmpFileName = Str::uuid()->toString() . '-' . $pdfFileName;
-        $pdfTempFilePath = storage_path('app/tmp/' . $tmpFileName);
-        file_put_contents($pdfTempFilePath, $pdf->download());
-
-        // 3. Buat objek UploadedFile dari file sementara lokal
-        $uploadedFile = new UploadedFile(
-            $pdfTempFilePath,
-            $pdfFileName,
-            'application/pdf'
-        );
-
-        // 4. Upload file ke S3 menggunakan FileHelper::uploadFile
-        $attachmentData = FileHelper::uploadFile(
-            $uploadedFile, // Sekarang menggunakan objek UploadedFile yang benar
-            $mainCompany->id,
-            'invoices',
-            'company',
-            null
-        );
-
-        // Pastikan $attachmentData berisi URL publik dari file di S3
-        // Asumsi: $attachmentData['url'] atau $attachmentData->url adalah link ke S3
-        $attachmentLink = $attachmentData['url'] ?? null; // Sesuaikan jika strukturnya berbeda
-
-        // update invoice id di invoice
-        $data->update([
-            'stripe_invoice_id' => $invoice->id,
-            'hosted_invoice_url' => $invoice->hosted_invoice_url,
-            'pdf_url' => $attachmentLink,
-        ]);
-
-        // 5. Kirim email untuk setiap penerima
         foreach ($input['emails'] as $to) {
-            Mail::to($to)->queue(new InvoiceSend($data->id, $attachmentLink, $mainCompany, $input, $invoice->hosted_invoice_url)); // Kirim link S3 & path file lokal
+            Mail::to($to)->queue(new InvoiceSend($data->id, $data->pdf_url, $mainCompany, $input, $data->hosted_invoice_url));
         }
-
-        // 6. Hapus temporary file setelah selesai diupload dan dikirim
-        unlink($pdfTempFilePath);
 
         return $data->fresh(['lead', 'items']);
     }
@@ -521,7 +460,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
     public function portalInvoice(string $lead, string $invoice): Invoice
     {
         $query = Invoice::where('id', $invoice)
-            ->with(['company', 'project', 'items.product', 'lead', 'invoiceAttachments'])
+            ->with(['company.latest_address', 'project', 'items.product', 'lead', 'invoiceAttachments'])
             ->whereHas('leads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
@@ -549,7 +488,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
             $query->reject();
         }
 
-        return $query;
+        return PdfStorageService::generateInvoicePdf($query->fresh(), true);
     }
 
     public function listPortalInvoice(Lead $lead, Request $request): LengthAwarePaginator
@@ -577,22 +516,5 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         Mail::to($lead->email)->queue(new LeadAfterReviewSend($company->subject, $company->mail_template));
 
         return $review;
-    }
-
-    protected function formatPdfFileName(string $prefix, ?string $number, string $fallback): string
-    {
-        $raw = $number ?: $fallback;
-        $sanitized = (string) Str::of($raw)
-            ->ascii()
-            ->replace([' ', '_'], '-')
-            ->replaceMatches('/[^A-Za-z0-9\-]/', '')
-            ->replaceMatches('/-+/', '-')
-            ->trim('-');
-
-        if ($sanitized === '') {
-            $sanitized = $fallback;
-        }
-
-        return sprintf('%s-%s.pdf', $prefix, $sanitized);
     }
 }

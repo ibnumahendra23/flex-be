@@ -14,13 +14,15 @@ use App\Http\Requests\Dashboard\Invoice\UpdateInvoiceRequest;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\InvoiceResource;
 use App\Http\Resources\Dashboard\PortalInvoiceResource;
+use App\Helpers\FileHelper;
 use App\Models\Invoice;
 use App\Models\Lead;
 use App\Services\Dashboard\InvoiceService;
 use App\Services\OpenAiInvoiceService;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Response;
+use App\Services\PdfStorageService;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InvoiceController extends Controller
 {
@@ -155,11 +157,11 @@ class InvoiceController extends Controller
         return ResponseHelper::success(new PortalInvoiceResource($res), ModuleLangHelper::get($this->moduleName, 'portal_invoice'));
     }
 
-    public function portalInvoiceDownload($lead_id, $invoice_id): Response
+    public function portalInvoiceDownload($lead_id, $invoice_id): StreamedResponse
     {
         $query = Invoice::where('id', $invoice_id)
-            ->with('company', 'project', 'items.product', 'lead.address')
-            ->whereHas('lead', function ($q) use ($lead_id) {
+            ->with('company.latest_address', 'project', 'items.product', 'lead.address')
+            ->whereHas('leads', function ($q) use ($lead_id) {
                 $q->where('lead_id', $lead_id);
             })->first();
 
@@ -170,8 +172,27 @@ class InvoiceController extends Controller
                 'api.ERROR.INVOICE.NOT_FOUND'
             );
         }
-        $pdf = Pdf::loadView('pdf.invoice', ['content' => $query]);
-        return $pdf->download('invoice.pdf');
+
+        $invoice = PdfStorageService::generateInvoicePdf($query, false);
+        $storage = Storage::disk('s3');
+        $path = $invoice->pdf_path ?: FileHelper::pathFromUrl($invoice->pdf_url);
+
+        if (!$path || !$storage->exists($path)) {
+            $invoice = PdfStorageService::generateInvoicePdf($invoice->fresh(), true);
+            $path = $invoice->pdf_path ?: FileHelper::pathFromUrl($invoice->pdf_url);
+        }
+
+        if (!$path || !$storage->exists($path)) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.INVOICE.NOT_FOUND',
+                'api.ERROR.INVOICE.NOT_FOUND'
+            );
+        }
+
+        $fileName = PdfStorageService::buildFileName('Invoice', $invoice->invoice_number, (string) $invoice->id);
+
+        return $storage->download($path, $fileName, ['Content-Type' => 'application/pdf']);
     }
 
     public function portalInvoiceStatus($lead_id, $invoice_id, Request $request): JsonResponse

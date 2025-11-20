@@ -11,15 +11,12 @@ use App\Models\AgreementLead;
 use App\Models\AgreementPaymentTerm;
 use App\Models\CompanyProductCategory;
 use App\Models\Lead;
-use Barryvdh\DomPDF\Facade\Pdf;
 use DB;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
+use App\Services\PdfStorageService;
 
 class AgreementRepository implements AgreementRepositoryInterface
 {
@@ -146,7 +143,9 @@ class AgreementRepository implements AgreementRepositoryInterface
                 'lead_id' => $data['leads'][0]
             ]);
 
-            return $agreement->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
+            PdfStorageService::generateAgreementPdf($agreement->fresh(), true);
+
+            return $agreement->fresh()->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments', 'company.latest_address']);
         });
     }
 
@@ -358,69 +357,24 @@ class AgreementRepository implements AgreementRepositoryInterface
             FileHelper::deleteMultipleFiles(array_keys($attachmentTodelete));
             $agreement->agremeentAttachments()->whereIn('url', array_values($attachmentTodelete))->delete();
 
-            return $agreement->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments']);
+            PdfStorageService::generateAgreementPdf($agreement->fresh(), true);
+
+            return $agreement->fresh()->load(['lead.address', 'quote', 'agremeentExclusions', 'agremeentPayment', 'agremeentAttachments', 'company.latest_address']);
         });
     }
 
     public function send(Agreement $data, array $input): Agreement
     {
         $data->send();
-        $data->with([
-            'lead.address',
-            'quote',
-            'agreementItems.product',
-            'agremeentExclusions',
-            'agremeentPayment.terms',
-            'agreementAddress'
-        ]);
 
         $user = auth()->user();
         $mainCompany = $user->mainCompany();
 
-        // 1. Generate the PDF
-        $data = $data->load('company', 'agreementItems.product', 'lead.address');
-        // dd($data->toArray());
-        $pdf = Pdf::loadView('pdf.agreement', ['content' => $data->toArray()]);
+        $data = PdfStorageService::generateAgreementPdf($data->fresh(), false);
 
-        // create folder tmp on storage
-        $path = storage_path('app/tmp');
-        if (!File::isDirectory($path)) { // Check if the directory already exists
-            File::makeDirectory($path, 0777, true, true); // Create the directory recursively with permissions
-        }
-
-        // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
-        $pdfFileName = $this->formatPdfFileName('Agreement', $data->agreement_number ?? null, (string) $data->id);
-        $tmpFileName = Str::uuid()->toString() . '-' . $pdfFileName;
-        $pdfTempFilePath = storage_path('app/tmp/' . $tmpFileName);
-        file_put_contents($pdfTempFilePath, $pdf->download());
-
-        // 3. Buat objek UploadedFile dari file sementara lokal
-        $uploadedFile = new UploadedFile(
-            $pdfTempFilePath,
-            $pdfFileName,
-            'application/pdf'
-        );
-
-        // 4. Upload file ke S3 menggunakan FileHelper::uploadFile
-        $attachmentData = FileHelper::uploadFile(
-            $uploadedFile, // Sekarang menggunakan objek UploadedFile yang benar
-            $mainCompany->id,
-            'agreements',
-            'company',
-            null
-        );
-
-        // Pastikan $attachmentData berisi URL publik dari file di S3
-        // Asumsi: $attachmentData['url'] atau $attachmentData->url adalah link ke S3
-        $attachmentLink = $attachmentData['url'] ?? null; // Sesuaikan jika strukturnya berbeda
-
-        // 5. Kirim email untuk setiap penerima
         foreach ($input['emails'] as $to) {
-            Mail::to($to)->queue(new AgreementSend($data->id, $attachmentLink, $mainCompany, $input)); // Kirim link S3 & path file lokal
+            Mail::to($to)->queue(new AgreementSend($data->id, $data->pdf_url, $mainCompany, $input));
         }
-
-        // 6. Hapus temporary file setelah selesai diupload dan dikirim
-        unlink($pdfTempFilePath);
 
         return $data->fresh(['lead', 'agreementItems']);
     }
@@ -436,7 +390,7 @@ class AgreementRepository implements AgreementRepositoryInterface
                 'agremeentAttachments',
                 'agremeentPayment.terms',
                 'agreementAddress',
-                'company'
+                'company.latest_address'
             ])
             ->whereHas('agreementLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
@@ -476,7 +430,7 @@ class AgreementRepository implements AgreementRepositoryInterface
             $query->save();
         }
 
-        return $query;
+        return PdfStorageService::generateAgreementPdf($query->fresh(), true);
     }
 
     public function portalAgreementRevision(string $lead, string $agreement, array $input): Agreement
@@ -494,7 +448,7 @@ class AgreementRepository implements AgreementRepositoryInterface
             'note' => $input['revision_note']
         ]);
 
-        return $query;
+        return PdfStorageService::generateAgreementPdf($query->fresh(), true);
     }
 
     public function listPortalAgreement(Lead $lead, Request $request): LengthAwarePaginator
@@ -509,19 +463,6 @@ class AgreementRepository implements AgreementRepositoryInterface
         return $query->paginate($perPage);
     }
 
-    protected function formatPdfFileName(string $prefix, ?string $number, string $fallback): string
-    {
-        $raw = $number ?: $fallback;
-        $sanitized = (string) Str::of($raw)
-            ->ascii()
-            ->replace([' ', '_'], '-')
-            ->replaceMatches('/[^A-Za-z0-9\-]/', '')
-            ->replaceMatches('/-+/', '-')
-            ->trim('-');
-
-        if ($sanitized === '') {
-            $sanitized = $fallback;
-        }
 
         return sprintf('%s-%s.pdf', $prefix, $sanitized);
     }

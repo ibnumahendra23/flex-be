@@ -134,19 +134,45 @@
     $appAddress = env('APP_ADDRESS');
 
     $logoBase64 = null;
-    if ($logoUrl) {
-        $imageData = @file_get_contents($logoUrl);
-        if ($imageData !== false) {
-            $extension = strtolower(pathinfo(parse_url($logoUrl, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
-            $mime = match ($extension) {
-                'jpg', 'jpeg' => 'image/jpeg',
-                'gif' => 'image/gif',
-                'svg' => 'image/svg+xml',
-                default => 'image/png',
-            };
-            $logoBase64 = 'data:' . $mime . ';base64,' . base64_encode($imageData);
+    $signatureBase64 = null;
+
+    $toBase64 = function (?string $url, string $defaultMime = 'image/png') {
+        if (!$url) {
+            return null;
         }
-    }
+
+        if (str_starts_with($url, 'data:image/')) {
+            return $url;
+        }
+
+        $path = parse_url($url, PHP_URL_PATH) ?? '';
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $mime = match ($extension) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            default => $defaultMime,
+        };
+
+        $imageData = null;
+        $storagePath = \App\Helpers\FileHelper::pathFromUrl($url);
+        if ($storagePath && \Illuminate\Support\Facades\Storage::disk('s3')->exists($storagePath)) {
+            $imageData = \Illuminate\Support\Facades\Storage::disk('s3')->get($storagePath);
+        }
+
+        if ($imageData === null) {
+            $imageData = @file_get_contents($url);
+        }
+
+        if ($imageData === false || $imageData === null) {
+            return null;
+        }
+
+        return 'data:' . $mime . ';base64,' . base64_encode($imageData);
+    };
+
+    $logoBase64 = $toBase64($logoUrl);
+    $signatureBase64 = $toBase64($signatureUrl);
 @endphp
     <div class="px-10 py-4">
         <table class="w-full">
@@ -324,7 +350,7 @@
                     <td class="signature-container">
                         <p class="text-main font-bold">Handtekening klant</p>
                         <div style="margin-top: 0.5rem;">
-                            <img src="{{ $signatureUrl }}" alt="Handtekening">
+                            <img src="{{ $signatureBase64 ?: $signatureUrl }}" alt="Handtekening">
                             <p class="mt-2 font-medium">{{ $safe(data_get($customer, 'name')) }}</p>
                         </div>
                     </td>

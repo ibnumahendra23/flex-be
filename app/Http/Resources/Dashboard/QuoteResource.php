@@ -31,6 +31,7 @@ class QuoteResource extends JsonResource
             'planned_start_date' => $this->planned_start_date->format('Y-m-d'),
             'status' => $this->status,
             'notes' => $this->notes,
+            'customer_signature' => $this->customer_signature,
 
             'subtotal' => $this->subtotal,
             'vat_amount' => $this->vat_amount,
@@ -67,6 +68,13 @@ class QuoteResource extends JsonResource
                 $companyAttachments,
                 $this->quoteAttachments->toArray()
             ),
+            'revisions' => $this->whenLoaded('quoteRevisions', fn () => $this->quoteRevisions->map(function ($revision) {
+                return [
+                    'id' => $revision->id,
+                    'note' => $revision->note,
+                    'created_at' => $revision->created_at?->toISOString(),
+                ];
+            })),
         ];
     }
 }

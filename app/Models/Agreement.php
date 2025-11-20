@@ -38,7 +38,8 @@ class Agreement extends Model
         'revised_at',
         'sent_at',
         'created_by',
-        'pdf_url'
+        'pdf_url',
+        'pdf_path'
     ];
 
     protected $casts = [

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\AgreementStatusEnum;
 use App\Exceptions\TranslatableException;
+use App\Helpers\FileHelper;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
@@ -15,11 +16,12 @@ use App\Http\Resources\AgreementResource;
 use App\Models\Agreement;
 use App\Models\Lead;
 use App\Services\Dashboard\AgreementService;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\PdfStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AgreementController extends Controller
 {
@@ -90,7 +92,7 @@ class AgreementController extends Controller
         return ResponseHelper::success(new AgreementDetailResource($res), ModuleLangHelper::get($this->moduleName, 'portal_agreement'));
     }
 
-    public function portalAgreementDownload($lead_id, $agreement_id): Response
+    public function portalAgreementDownload($lead_id, $agreement_id): StreamedResponse
     {
         $query = Agreement::where('id', $agreement_id)
             ->with([
@@ -99,9 +101,10 @@ class AgreementController extends Controller
                 'agreementItems.product',
                 'agremeentExclusions',
                 'agremeentPayment.terms',
-                'agreementAddress'
+                'agreementAddress',
+                'company.latest_address'
             ])
-            ->whereHas('lead', function ($q) use ($lead_id) {
+            ->whereHas('agreementLeads', function ($q) use ($lead_id) {
                 $q->where('lead_id', $lead_id);
             })->first();
 
@@ -112,8 +115,27 @@ class AgreementController extends Controller
                 'api.ERROR.AGREEMENT.NOT_FOUND'
             );
         }
-        $pdf = Pdf::loadView('pdf.agreement', ['content' => $query]);
-        return $pdf->download('agreement.pdf');
+
+        $agreement = PdfStorageService::generateAgreementPdf($query, false);
+        $storage = Storage::disk('s3');
+        $path = $agreement->pdf_path ?: FileHelper::pathFromUrl($agreement->pdf_url);
+
+        if (!$path || !$storage->exists($path)) {
+            $agreement = PdfStorageService::generateAgreementPdf($agreement->fresh(), true);
+            $path = $agreement->pdf_path ?: FileHelper::pathFromUrl($agreement->pdf_url);
+        }
+
+        if (!$path || !$storage->exists($path)) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.AGREEMENT.NOT_FOUND',
+                'api.ERROR.AGREEMENT.NOT_FOUND'
+            );
+        }
+
+        $fileName = PdfStorageService::buildFileName('Agreement', $agreement->agreement_number, (string) $agreement->id);
+
+        return $storage->download($path, $fileName, ['Content-Type' => 'application/pdf']);
     }
 
     public function portalAgreementStatus($lead_id, $agreement_id, Request $request): JsonResponse

@@ -79,7 +79,8 @@ class Invoice extends Model
         'stripe_invoice_id',
         'hosted_invoice_url',
         'created_by',
-        'pdf_url'
+        'pdf_url',
+        'pdf_path'
     ];
 
     protected $casts = [

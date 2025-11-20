@@ -41,7 +41,8 @@ class Quote extends Model
         'pipeline_id',
         'created_by',
         'expiration_date',
-        'pdf_url'
+        'pdf_url',
+        'pdf_path'
     ];
 
     protected $casts = [

@@ -10,17 +10,12 @@ use App\Helpers\FileHelper;
 use App\Mail\Quote\QuotationSend;
 use App\Models\Lead;
 use App\Models\Pipeline;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\File as HttpFile;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use App\Services\PdfStorageService;
 
 class QuoteRepository implements QuoteRepositoryInterface
 {
@@ -50,7 +45,7 @@ class QuoteRepository implements QuoteRepositoryInterface
 
     public function show(Quote $quote): Quote
     {
-        $result = $quote->load(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses']);
+        $result = $quote->load(['leads', 'quoteItems.product', 'quoteLeads', 'quoteAddresses', 'quoteRevisions']);
         return $result;
     }
 
@@ -111,8 +106,9 @@ class QuoteRepository implements QuoteRepositoryInterface
             'type' => 'quote',
             'lead_id' => $data['leads'][0]
         ]);
+        PdfStorageService::generateQuotePdf($quote->fresh(), true);
 
-        return $quote->load(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses', 'quoteAttachments']);
+        return $quote->fresh()->load(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses', 'quoteAttachments', 'company.latest_address', 'quoteRevisions']);
     }
 
     public function update(Quote $quote, array $data): Quote
@@ -203,7 +199,9 @@ class QuoteRepository implements QuoteRepositoryInterface
         // Recalculate quote totals
         $quote->calculateTotals();
 
-        return $quote->fresh(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses', 'quoteAttachments']);
+        PdfStorageService::generateQuotePdf($quote->fresh(), true);
+
+        return $quote->fresh(['leads', 'quoteItems', 'quoteLeads', 'quoteAddresses', 'quoteAttachments', 'company.latest_address', 'quoteRevisions']);
     }
 
     public function destroy(Quote $quote, bool $force = false): Quote
@@ -224,61 +222,12 @@ class QuoteRepository implements QuoteRepositoryInterface
 
         $user = Auth::user();
         $mainCompany = $user->mainCompany();
-        $data = $data->load('company.latest_address', 'leads.address', 'quoteItems.product');
 
-        if ($data->pdf_url !== null && $data->sent_at !== null) {
-            foreach ($input['emails'] as $to) {
-                Mail::to($to)->queue(new QuotationSend($data->id, $data->pdf_url, $mainCompany, $input)); // Kirim link S3 & path file lokal
-            }
-            return $data;
-        }
+        $data = PdfStorageService::generateQuotePdf($data->fresh(), false);
 
-        // 1. Generate the PDF
-        $pdf = Pdf::loadView('pdf.quotation', ['content' => $data->toArray()]);
-
-        // create folder tmp on storage
-        $path = storage_path('app/tmp');
-        if (!File::isDirectory($path)) { // Check if the directory already exists
-            File::makeDirectory($path, 0777, true, true); // Create the directory recursively with permissions
-        }
-
-        // 2. Simpan PDF ke temporary file lokal untuk diupload oleh FileHelper
-        $pdfFileName = $this->formatPdfFileName('Quotation', $data->quote_number ?? null, (string) $data->id);
-        $tmpFileName = Str::uuid()->toString() . '-' . $pdfFileName;
-        $pdfTempFilePath = storage_path('app/tmp/' . $tmpFileName);
-        file_put_contents($pdfTempFilePath, $pdf->download());
-
-        // 3. Buat objek UploadedFile dari file sementara lokal
-        $uploadedFile = new UploadedFile(
-            $pdfTempFilePath,
-            $pdfFileName,
-            'application/pdf'
-        );
-
-        // 4. Upload file ke S3 menggunakan FileHelper::uploadFile
-        $attachmentData = FileHelper::uploadFile(
-            $uploadedFile, // Sekarang menggunakan objek UploadedFile yang benar
-            $mainCompany->id,
-            'quotations',
-            'company',
-            null
-        );
-
-        // Pastikan $attachmentData berisi URL publik dari file di S3
-        // Asumsi: $attachmentData['url'] atau $attachmentData->url adalah link ke S3
-        $attachmentLink = $attachmentData['url'] ?? null; // Sesuaikan jika strukturnya berbeda
-
-        $data->update([
-            'pdf_url' => $attachmentLink,
-        ]);
-
-        // 5. Kirim email untuk setiap penerima
         foreach ($input['emails'] as $to) {
-            Mail::to($to)->queue(new QuotationSend($data->id, $attachmentLink, $mainCompany, $input)); // Kirim link S3 & path file lokal
+            Mail::to($to)->queue(new QuotationSend($data->id, $data->pdf_url, $mainCompany, $input));
         }
-
-        // 6. Hapus temporary file setelah selesai diupload dan dikirim
-        unlink($pdfTempFilePath);
 
         return $data->fresh(['lead', 'quoteItems']);
     }
@@ -464,7 +413,7 @@ class QuoteRepository implements QuoteRepositoryInterface
     public function portalQuote(string $lead, string $quote): Quote
     {
         $query = Quote::where('id', $quote)
-            ->with(['leads.address', 'quoteItems.product', 'quoteLeads', 'quoteAddresses', 'company.latest_address'])
+            ->with(['leads.address', 'quoteItems.product', 'quoteLeads', 'quoteAddresses', 'company.latest_address', 'quoteRevisions'])
             ->whereHas('quoteLeads', function ($q) use ($lead) {
                 $q->where('lead_id', $lead);
             })->first();
@@ -503,7 +452,7 @@ class QuoteRepository implements QuoteRepositoryInterface
             $query->save();
         }
 
-        return $query;
+        return PdfStorageService::generateQuotePdf($query->fresh(), true);
     }
 
     public function portalQuoteRevision(string $lead, string $quote, array $input): Quote
@@ -517,11 +466,11 @@ class QuoteRepository implements QuoteRepositoryInterface
             throw new TranslatableException(404, 'api.ERROR.NOT_FOUND', 'api.ERROR.NOT_FOUND');
         }
         $query->revise();
-        $quote = $query->quoteRevisions()->create([
+        $query->quoteRevisions()->create([
             'note' => $input['revision_note']
         ]);
 
-        return $query;
+        return PdfStorageService::generateQuotePdf($query->fresh(), true);
     }
 
     public function listPortalQuote(Lead $lead, Request $request): LengthAwarePaginator
@@ -534,22 +483,5 @@ class QuoteRepository implements QuoteRepositoryInterface
             });
 
         return $query->paginate($perPage);
-    }
-
-    protected function formatPdfFileName(string $prefix, ?string $number, string $fallback): string
-    {
-        $raw = $number ?: $fallback;
-        $sanitized = (string) Str::of($raw)
-            ->ascii()
-            ->replace([' ', '_'], '-')
-            ->replaceMatches('/[^A-Za-z0-9\-]/', '')
-            ->replaceMatches('/-+/', '-')
-            ->trim('-');
-
-        if ($sanitized === '') {
-            $sanitized = $fallback;
-        }
-
-        return sprintf('%s-%s.pdf', $prefix, $sanitized);
     }
 }

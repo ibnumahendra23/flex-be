@@ -8,18 +8,20 @@ use App\Http\Requests\Dashboard\Quote\UpdateQuoteRequest;
 use App\Http\Resources\Dashboard\QuoteResource;
 use App\Http\Resources\Dashboard\InvoiceResource;
 use App\Services\Dashboard\QuoteService;
+use App\Services\PdfStorageService;
 use App\Models\Quote;
 use App\Enums\QuoteStatusEnum;
 use App\Exceptions\TranslatableException;
+use App\Helpers\FileHelper;
 use App\Helpers\ModuleLangHelper;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\DeleteMultipleRequest;
 use App\Http\Resources\Dashboard\PortalQuoteResource;
 use App\Models\Lead;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Validation\Rule;
 
 /**
@@ -468,7 +470,7 @@ class QuoteController extends Controller
         return ResponseHelper::success(new PortalQuoteResource($res), ModuleLangHelper::get($this->moduleName, 'portal_quote'));
     }
 
-    public function portalQuoteDownload($lead_id, $quote_id): Response
+    public function portalQuoteDownload($lead_id, $quote_id): StreamedResponse
     {
         $query = Quote::where('id', $quote_id)
             ->with(['leads.address', 'quoteItems.product', 'quoteLeads', 'quoteAddresses', 'company.latest_address'])
@@ -483,8 +485,27 @@ class QuoteController extends Controller
                 'api.ERROR.QUOTE.NOT_FOUND'
             );
         }
-        $pdf = Pdf::loadView('pdf.quotation', ['content' => $query]);
-        return $pdf->download('quotation.pdf');
+
+        $quote = PdfStorageService::generateQuotePdf($query, false);
+        $storage = Storage::disk('s3');
+        $path = $quote->pdf_path ?: FileHelper::pathFromUrl($quote->pdf_url);
+
+        if (!$path || !$storage->exists($path)) {
+            $quote = PdfStorageService::generateQuotePdf($quote->fresh(), true);
+            $path = $quote->pdf_path ?: FileHelper::pathFromUrl($quote->pdf_url);
+        }
+
+        if (!$path || !$storage->exists($path)) {
+            throw new TranslatableException(
+                404,
+                'api.ERROR.QUOTE.NOT_FOUND',
+                'api.ERROR.QUOTE.NOT_FOUND'
+            );
+        }
+
+        $fileName = PdfStorageService::buildFileName('Quotation', $quote->quote_number, (string) $quote->id);
+
+        return $storage->download($path, $fileName, ['Content-Type' => 'application/pdf']);
     }
 
     public function portalQuoteStatus($lead_id, $quote_id, Request $request): JsonResponse
