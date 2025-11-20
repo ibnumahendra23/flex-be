@@ -28,12 +28,21 @@ class ProjectCostResource extends BaseResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'amount' => $this->cost->amount,
-            'description' => $this->cost->description,
+            'id' => $this->cost->id,
+            'project_id' => $this->cost->project_id,
+            'company' => $this->cost->company,
             'due_date' => $this->cost->due_date,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'description' => $this->cost->description,
+            'type' => $this->cost->type,
+            'note' => $this->cost->notes,
+            'amount' => $this->cost->amount,
+            'percentage' => $this->cost->percentage,
+            'vat_amount' => $this->cost->vat_amount,
+            'total_amount' => $this->cost->total_amount,
+            'status' => $this->cost->status,
+            'tags' => $this->cost->tags,
+            'created_at' => $this->cost->created_at,
+            'updated_at' => $this->cost->updated_at,
         ];
     }
 }

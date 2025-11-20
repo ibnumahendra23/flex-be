@@ -23,14 +23,14 @@ Make sure to return only valid JSON without any additional text.
 
 Fields to extract:
 - company (string)
-- due_date (YYYY-MM-DD or null)
+- due_date or date (YYYY-MM-DD or today if not available with format YYYY-MM-DD)
 - description (string)
 - type (string)
 - amount (number)
-- percentage (number/null if not available)
-- vat_amount (number/null if not available)
+- percentage (number/0 if not available)
+- vat_amount (number/0 if not available)
 - total_amount (number)
-- notes (string/null if not available)
+- notes (string/empty string if not available)
 - tags (array of strings, empty if not available)
 
 ### Example Input:
