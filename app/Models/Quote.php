@@ -344,18 +344,12 @@ class Quote extends Model
                     $query->whereDate('planned_start_date', $value);
                     break;
 
-
-                    // if you later need a date-range filter:
-                    // case 'start_date':
-                    // case 'end_date':
-                    //     // parse & apply date filters here
-                    //     break;
-
-                    // default:
+                default:
                     // only apply if the column actually exists
                     if (Schema::hasColumn($this->getTable(), $field)) {
                         $query->where($field, $value);
                     }
+                    break;
             }
         }
 

@@ -441,12 +441,23 @@ class AgreementRepository implements AgreementRepositoryInterface
     public function listPortalAgreement(Lead $lead, Request $request): LengthAwarePaginator
     {
         $perPage = $request->input('per_page', 10);
+        $search = $request->input('search');
+        $filters = $request->input('filters', []);
+        $sorts = $request->input('sorts', []);
 
         $query = Agreement::with(['lead', 'agreementAddress'])
             ->whereHas('lead', function ($q) use ($lead) {
                 $q->where('lead_id', $lead->id);
             })
-            ->whereNotIn('status', ['draft', 'concept']);
+            ->whereNotIn('status', ['draft', 'concept'])
+            ->filter($filters)
+            ->search($search, null);
+
+        if (!empty($sorts)) {
+            $query->sorts($sorts);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
 
         return $query->paginate($perPage);
     }
