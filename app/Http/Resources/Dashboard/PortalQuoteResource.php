@@ -24,6 +24,7 @@ class PortalQuoteResource extends JsonResource
             'status' => $this->status,
             'notes' => $this->notes,
             'customer_signature' => $this->customer_signature,
+            'reject_reason' => $this->reject_reason,
 
             'subtotal' => $this->subtotal,
             'vat_amount' => $this->vat_amount,
