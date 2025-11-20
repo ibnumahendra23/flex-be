@@ -462,8 +462,4 @@ class AgreementRepository implements AgreementRepositoryInterface
 
         return $query->paginate($perPage);
     }
-
-
-        return sprintf('%s-%s.pdf', $prefix, $sanitized);
-    }
 }
