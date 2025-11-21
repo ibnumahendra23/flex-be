@@ -408,6 +408,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
                         'duration' => 'once',
                         'amount_off' => $data['discount_amount'],
                         'name' => 'Discount',
+                        'currency' => 'eur',
                     ]);
                 }
             }

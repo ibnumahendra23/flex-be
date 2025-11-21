@@ -21,6 +21,7 @@ use App\Models\Lead;
 use App\Models\Pipeline;
 use App\Models\PipelineCard;
 use App\Models\User;
+use App\Repositories\Dashboard\Invoice\InvoiceRepository;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Laravel\Cashier\Cashier;
 
 class AppointmentRepository implements AppointmentRepositoryInterface
 {
@@ -187,8 +189,9 @@ class AppointmentRepository implements AppointmentRepositoryInterface
     {
         $user = Auth::user();
         $companyId = $user->mainCompany()->id;
+        $mainCompany = $user->mainCompany();
 
-        return DB::transaction(function () use ($data, $companyId, $user) {
+        return DB::transaction(function () use ($data, $companyId, $user, $mainCompany) {
             $appointments = collect($data['dates'])->map(function ($value) use ($data, $companyId, $user) {
                 $appointment = Appointment::create([
                     'company_id' => $companyId,
@@ -233,62 +236,6 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                     });
                 }
 
-                if (!empty($data['appointment_type']) && $data['appointment_type'] == AppointmentTypeEnum::WARRANTY->value) {
-                    $appointment->invoices()->createMany(
-                        collect($data['invoices'])->map(fn($invoiceId) => ['invoice_id' => $invoiceId])
-                    );
-
-                    foreach ($data['invoices'] as $invoice) {
-                        $invoice = Invoice::where('company_id', $companyId)->where('id', $invoice)->first();
-                        $invoice->update([
-                            'status' => InvoiceStatusEnum::WARRANTY->value
-                        ]);
-                        $invoice->pipelines()->create([
-                            'company_id' => $companyId,
-                            'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'guaranteed_schedule')->first()->id,
-                        ]);
-                    }
-                }
-
-                if (!empty($data['appointment_type']) && $data['appointment_type'] == AppointmentTypeEnum::CREDIT->value) {
-                    $invoice = Invoice::where('company_id', $companyId)->where('id', data['invoices'][0])->first();
-                    $invoice->update([
-                        'status' => InvoiceStatusEnum::CREDIT->value
-                    ]);
-                    // duplicate invoice from old invoice
-                    $oldInvoice = $invoice;
-                    $newInvoice = $oldInvoice->replicate();
-                    $newInvoice->id = Str::uuid();
-                    $newInvoice->status = InvoiceStatusEnum::PAID->value;
-
-                    $newInvoice->leads()->create([
-                        'lead_id' => $oldInvoice->leads()->first()->lead_id
-                    ]);
-
-                    $newInvoice->address()->create([
-                        'street' => $oldInvoice->address()->first()->street,
-                        'postal_code' => $oldInvoice->address()->first()->postal_code,
-                        'house_number' => $oldInvoice->address()->first()->house_number,
-                        'house_number_addition' => $oldInvoice->address()->first()->house_number_addition,
-                        'city' => $oldInvoice->address()->first()->city,
-                        'province' => $oldInvoice->address()->first()->province,
-                    ]);
-
-                    $newInvoice->items()->createMany($oldInvoice->items()->get()->map(function ($item) {
-                        return [
-                            'title' => $item->title,
-                            'description' => $item->description,
-                            'quantity' => $item->quantity,
-                            'unit_price' => $item->unit_price,
-                            'unit' => $item->unit,
-                            'total' => $item->total,
-                            'vat_amount' => $item->vat_amount,
-                        ];
-                    }));
-
-                    $newInvoice->save();
-                }
-
 
                 $appointment->activities()->create([
                     'type' => 'appointment',
@@ -296,6 +243,137 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                 ]);
                 return $appointment;
             });
+
+            if (!empty($data['appointment_type']) && $data['appointment_type'] == AppointmentTypeEnum::WARRANTY->value) {
+                $appointment->invoices()->createMany(
+                    collect($data['invoices'])->map(fn($invoiceId) => ['invoice_id' => $invoiceId])
+                );
+
+                foreach ($data['invoices'] as $invoice) {
+                    $invoice = Invoice::where('company_id', $companyId)->where('id', $invoice)->first();
+                    $invoice->update([
+                        'status' => InvoiceStatusEnum::WARRANTY->value
+                    ]);
+                    $invoice->pipelines()->create([
+                        'company_id' => $companyId,
+                        'pipeline_card_id' => PipelineCard::where('company_id', $companyId)->where('category', 'guaranteed_schedule')->first()->id,
+                    ]);
+                }
+            }
+
+            if (!empty($data['appointment_type']) && $data['appointment_type'] == AppointmentTypeEnum::CREDIT->value) {
+                foreach ($data['invoices'] as $invoice) {
+                    $invoice = Invoice::where('company_id', $companyId)->where('id', $invoice)->first();
+                    $invoice->update([
+                        'status' => InvoiceStatusEnum::CREDIT->value
+                    ]);
+
+                    // duplicate invoice from old invoice, set status to paid on database
+                    $newInvoice = Invoice::create([
+                        'company_id' => $companyId,
+                        'created_by' => $user->id,
+                        'status' => InvoiceStatusEnum::PAID->value,
+                        'description' => $invoice->description,
+                        'payment_date' => $invoice->payment_date,
+                        'expiration_date' => $invoice->expiration_date,
+                        'notes' => $invoice->notes,
+                        'subtotal' => $invoice->subtotal * -1,
+                        'vat_amount' => $invoice->vat_amount * -1,
+                        'discount_amount' => $invoice->discount_amount,
+                        'discount_type' => $invoice->discount_type,
+                        'total_inc_vat' => $invoice->total_inc_vat * -1,
+                        'total_amount' => $invoice->total_amount * -1,
+                    ]);
+                    $newInvoice->leads()->create([
+                        'lead_id' => $invoice->leads()->first()->lead_id
+                    ]);
+
+                    $newInvoice->address()->create([
+                        'street' => $invoice->address()->first()->street,
+                        'postal_code' => $invoice->address()->first()->postal_code,
+                        'house_number' => $invoice->address()->first()->house_number,
+                        'house_number_addition' => $invoice->address()->first()->house_number_addition,
+                        'city' => $invoice->address()->first()->city,
+                        'province' => $invoice->address()->first()->province,
+                    ]);
+
+                    $newInvoice->items()->createMany($invoice->items()->get()->map(function ($item) {
+                        return [
+                            'product_id' => $item->product_id,
+                            'title' => $item->title,
+                            'description' => $item->description,
+                            'quantity' => $item->quantity,
+                            'unit_price' => $item->unit_price * -1,
+                            'unit' => $item->unit,
+                            'total' => $item->total * -1,
+                            'vat_amount' => $item->vat_amount * -1,
+                        ];
+                    }));
+
+                    $invoice->invoiceAttachments()->createMany($invoice->invoiceAttachments()->get()->map(function ($attachment) {
+                        return [
+                            'name' => $attachment->name,
+                            'url' => $attachment->url,
+                            'path' => $attachment->path,
+                        ];
+                    }));
+
+                    // TODO: update old invoice on stripe with status credit
+
+                    // create new invoice on stripe with negative amount
+                    $stripe = Cashier::stripe();
+                    $dt = Carbon::parse($newInvoice['expiration_date'])->startOfDay();
+                    $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
+                    $coupon = null;
+                    if ($newInvoice['discount_amount'] > 0) {
+                        if ($newInvoice['discount_type'] === "percentage") {
+                            $coupon = $stripe->coupons->create([
+                                'duration' => 'once',
+                                'percent_off' => $newInvoice['discount_amount'],
+                                'name' => 'Discount',
+                            ]);
+                        } else {
+                            $coupon = $stripe->coupons->create([
+                                'duration' => 'once',
+                                'amount_off' => (int) $newInvoice['discount_amount'] * 100, // Invalid integer: 16.00
+                                'name' => 'Discount',
+                                'currency' => 'eur',
+                            ]);
+                        }
+                    }
+
+                    $invoicePayload = [
+                        'customer' => $mainCompany->stripe_id,
+                        'auto_advance' => false,
+                        'collection_method' => 'send_invoice',
+                        'days_until_due' => $dueDate,
+                        'description' => 'Invoice ' . $newInvoice['invoice_number'],
+                    ];
+
+                    if ($coupon) {
+                        $invoicePayload['discounts'] = [['coupon' => $coupon->id]];
+                    }
+
+                    $remoteInvoice = $stripe->invoices->create($invoicePayload);
+
+                    foreach ($newInvoice->items as $item) {
+                        $baseAmount = (int) round($item->unit_price * 100);
+                        $unitAmount = (int) round($baseAmount + ($baseAmount * ($item->vat_amount / 100)));
+
+                        $stripe->invoiceItems->create([
+                            'customer'    => $mainCompany->stripe_id,
+                            'invoice'     => $remoteInvoice->id,
+                            'unit_amount' => $unitAmount,
+                            'quantity'    => (int) $item->quantity,
+                            'currency'    => 'eur',
+                            'description' => $item->title . ' - ( Tax ' . $item->vat_amount . '% )',
+                        ]);
+                    }
+
+                    $remoteInvoice = $stripe->invoices->finalizeInvoice($remoteInvoice->id, []);
+                    $stripe->invoices->sendInvoice($remoteInvoice->id, []);
+                }
+            }
 
 
 
