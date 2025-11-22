@@ -406,7 +406,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
                 } else {
                     $coupon = $stripe->coupons->create([
                         'duration' => 'once',
-                        'amount_off' => $data['discount_amount'],
+                        'amount_off' => (int)($data['discount_amount'] * 100),
                         'name' => 'Discount',
                         'currency' => 'eur',
                     ]);

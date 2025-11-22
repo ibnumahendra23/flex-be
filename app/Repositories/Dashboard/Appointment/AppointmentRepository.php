@@ -306,22 +306,23 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                             'unit_price' => $item->unit_price * -1,
                             'unit' => $item->unit,
                             'total' => $item->total * -1,
-                            'vat_amount' => $item->vat_amount * -1,
+                            'vat_amount' => $item->vat_amount,
                         ];
                     }));
 
-                    $invoice->invoiceAttachments()->createMany($invoice->invoiceAttachments()->get()->map(function ($attachment) {
+                    $newInvoice->invoiceAttachments()->createMany($invoice->invoiceAttachments()->get()->map(function ($attachment) {
                         return [
                             'name' => $attachment->name,
                             'url' => $attachment->url,
                             'path' => $attachment->path,
                         ];
                     }));
+                    $stripe = Cashier::stripe();
+                    // update old invoice on stripe with status uncollectible
+                    $stripe->invoices->markUncollectible($invoice->stripe_invoice_id);
 
-                    // TODO: update old invoice on stripe with status credit
 
                     // create new invoice on stripe with negative amount
-                    $stripe = Cashier::stripe();
                     $dt = Carbon::parse($newInvoice['expiration_date'])->startOfDay();
                     $dueDate = Carbon::now()->startOfDay()->diffInDays($dt);
                     $coupon = null;
@@ -335,7 +336,7 @@ class AppointmentRepository implements AppointmentRepositoryInterface
                         } else {
                             $coupon = $stripe->coupons->create([
                                 'duration' => 'once',
-                                'amount_off' => (int) $newInvoice['discount_amount'] * 100, // Invalid integer: 16.00
+                                'amount_off' => (int)($newInvoice['discount_amount'] * 100),
                                 'name' => 'Discount',
                                 'currency' => 'eur',
                             ]);
@@ -372,6 +373,11 @@ class AppointmentRepository implements AppointmentRepositoryInterface
 
                     $remoteInvoice = $stripe->invoices->finalizeInvoice($remoteInvoice->id, []);
                     $stripe->invoices->sendInvoice($remoteInvoice->id, []);
+
+                    $newInvoice->update([
+                        'stripe_invoice_id' => $remoteInvoice->id,
+                        'hosted_invoice_url' => $remoteInvoice->hosted_invoice_url,
+                    ]);
                 }
             }
 
