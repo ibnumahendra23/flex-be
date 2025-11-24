@@ -33,16 +33,13 @@ class CreateQuptePipeline extends Command
         return DB::transaction(function () {
             Quote::where('status', QuoteStatusEnum::SENT->value)
                 ->where('expiration_date', '<', now()->format('Y-m-d'))->chunk(10)->each(function (Collection $quotes) {
-                    $pipelines = [];
-                    foreach ($quotes as $quote) {
-                        if ($quote->expiration_date < now()) {
-                            $pipelines[] = Pipeline::create([
-                                'moduleable_id' => $quote->id,
-                                'moduleable_type' => Quote::class,
-                                'company_id' => $quote->company_id,
-                            ]);
-                        }
-                    }
+                    $pipelines = $quotes->map(function (Quote $quote) {
+                        return [
+                            'moduleable_id' => $quote->id,
+                            'moduleable_type' => Quote::class,
+                            'company_id' => $quote->company_id,
+                        ];
+                    })->toArray();
                     Pipeline::insert($pipelines);
                 });
         });

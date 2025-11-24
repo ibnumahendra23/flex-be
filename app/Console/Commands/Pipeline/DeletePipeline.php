@@ -32,9 +32,9 @@ class DeletePipeline extends Command
             Pipeline::where('created_at', '<', now()->subDays(1))
                 ->chunk(10)
                 ->each(function (Collection $pipelines) {
-                    foreach ($pipelines as $pipeline) {
+                    $pipelines->each(function (Pipeline $pipeline) {
                         $pipeline->delete();
-                    }
+                    });
                 });
         });
     }
