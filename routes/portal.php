@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Dashboard\AgreementController;
 use App\Http\Controllers\Dashboard\InvoiceController;
+use App\Http\Controllers\Dashboard\PortalAnalyticsController;
 use App\Http\Controllers\Dashboard\QuoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,8 @@ Route::prefix('portal')->group(function () {
 
   Route::put('lead/{lead_id}/review/{review_id}', [InvoiceController::class, 'portalReview']); // accepted, rejected
 
+  //================================ Analytics =================================\\
+  Route::get('lead/{lead_id}/analytics', PortalAnalyticsController::class);
 
   
 });
