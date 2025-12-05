@@ -1,4 +1,4 @@
-# Flexavi Backend API
+# Flex Backend API
 
 ![Laravel 12](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![PHP 8.2+](https://img.shields.io/badge/PHP-8.2+-777BB4?logo=php&logoColor=white)
@@ -21,7 +21,7 @@ A comprehensive SaaS platform backend built with Laravel 12, providing role-base
 
 ## 🎯 Overview
 
-Flexavi is a multi-tenant SaaS platform designed for business management and team collaboration. The backend API provides a robust foundation for managing companies, employees, leads, projects, invoices, and more with flexible permission controls.
+Flex is a multi-tenant SaaS platform designed for business management and team collaboration. The backend API provides a robust foundation for managing companies, employees, leads, projects, invoices, and more with flexible permission controls.
 
 ### Key Characteristics
 
@@ -135,7 +135,7 @@ Flexavi is a multi-tenant SaaS platform designed for business management and tea
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd flexavi-be
+   cd flex-be
    ```
 
 2. **Install PHP dependencies**
@@ -163,7 +163,7 @@ Flexavi is a multi-tenant SaaS platform designed for business management and tea
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
    DB_PORT=3306
-   DB_DATABASE=flexavi
+   DB_DATABASE=flex
    DB_USERNAME=root
    DB_PASSWORD=
    ```
@@ -195,19 +195,19 @@ Flexavi is a multi-tenant SaaS platform designed for business management and tea
 Key environment variables to configure in `.env`:
 
 ```env
-APP_NAME=Flexavi
+APP_NAME=Flex
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://api.flexavi.com
+APP_URL=https://api.flex.com
 
 # Database
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
-DB_DATABASE=flexavi
+DB_DATABASE=flex
 
 # Mail
-MAIL_FROM_ADDRESS=noreply@flexavi.com
-MAIL_FROM_NAME=Flexavi
+MAIL_FROM_ADDRESS=noreply@flex.com
+MAIL_FROM_NAME=Flex
 
 # Stripe
 STRIPE_PUBLIC_KEY=your_stripe_public_key
